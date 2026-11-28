@@ -63,7 +63,6 @@ public partial class AboutView : UserControl
         AboutVersionText.Text = (es ? "Versión " : "Version ") + currentVerLabel;
         AboutDescriptionText.Text = Strings.T("Description");
         UpdatesSectionLbl.Text = Strings.T("UpdatesAndMaintenance");
-        CheckUpdateTitleLbl.Text = Strings.T("CheckUpdatesAction");
         RefreshUpdateStatus();
         AboutFooterCopyright.Text = Strings.T("Copyright");
         AboutFooterCopyright.ToolTip = Strings.T("Website");
@@ -111,8 +110,21 @@ public partial class AboutView : UserControl
         var checking = Strings.T("CheckingUpdates");
         UpdateBtn.IsEnabled = !_checkingForUpdates;
         UpdateBtn.Content = _checkingForUpdates ? checking : Strings.T("CheckUpdates");
-        CheckUpdateDescLbl.Text = _checkingForUpdates ? checking :
-            _lastUpdateCheck?.StatusMessage ?? Strings.T("CheckUpdatesDesc");
+        if (_checkingForUpdates)
+        {
+            CheckUpdateTitleLbl.Text = Strings.T("CheckUpdatesAction");
+            CheckUpdateDescLbl.Text = checking;
+        }
+        else if (_lastUpdateCheck is { StatusKey: "UpToDate" } upToDate)
+        {
+            CheckUpdateTitleLbl.Text = Strings.T("UpToDateHeadline");
+            CheckUpdateDescLbl.Text = upToDate.StatusMessage;
+        }
+        else
+        {
+            CheckUpdateTitleLbl.Text = Strings.T("CheckUpdatesAction");
+            CheckUpdateDescLbl.Text = _lastUpdateCheck?.StatusMessage ?? Strings.T("CheckUpdatesDesc");
+        }
     }
 
     private void SuiteMoreBtn_Click(object sender, RoutedEventArgs e) => OpenUrl(WebsiteUrl);
