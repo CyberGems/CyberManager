@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberManager](#-dale-una-estrella-a-cybermanager)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -282,6 +283,18 @@ dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 | `Espacio` / `Intro` | Contraer/extender grupo | Aplicación |
 | `Escape` | Limpiar la búsqueda / enfocar la cuadrícula | Aplicación |
 | `Apps` / `Shift+F10` | Abrir el menú contextual | Aplicación |
+
+---
+
+## ⭐ Dale una estrella a CyberManager
+
+¿Te sirve **CyberManager**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberManager">
+    <img src="https://cybergems.org/media/star/cybermanager-star-es.gif" alt="Dale una estrella a CyberManager en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
