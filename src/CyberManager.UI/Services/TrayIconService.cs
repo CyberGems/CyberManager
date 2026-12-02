@@ -99,6 +99,7 @@ public sealed class TrayIconService : IDisposable
     private MenuItem? _subWebsiteItem;
     private MenuItem? _subDonateItem;
     private MenuItem? _subAboutItem;
+    private MenuItem? _subTrayPinItem;
     private MenuItem? _subCheckUpdateItem;
     private MenuItem? _settingsMenuItem;
     private MenuItem? _exitMenuItem;
@@ -111,6 +112,7 @@ public sealed class TrayIconService : IDisposable
     private bool _widgetChecked;
     private Action? _onOpenSettings;
     private Action? _onOpenAbout;
+    private Action? _onOpenTrayPinTip;
     private Action? _onCheckForUpdates;
     private Action? _onExit;
 
@@ -127,7 +129,8 @@ public sealed class TrayIconService : IDisposable
         Action onOpenSettings,
         Action onOpenAbout,
         Action onCheckForUpdates,
-        Action onExit)
+        Action onExit,
+        Action? onOpenTrayPinTip = null)
     {
         _ownerWindow = ownerWindow;
         _onToggleShow = onToggleShow;
@@ -136,6 +139,7 @@ public sealed class TrayIconService : IDisposable
         _onToggleWidget = onToggleWidget;
         _onOpenSettings = onOpenSettings;
         _onOpenAbout = onOpenAbout;
+        _onOpenTrayPinTip = onOpenTrayPinTip;
         _onCheckForUpdates = onCheckForUpdates;
         _onExit = onExit;
 
@@ -339,6 +343,15 @@ public sealed class TrayIconService : IDisposable
         if (miStyle != null) _subAboutItem.Style = miStyle;
         _subAboutItem.Click += (_, _) => _onOpenAbout?.Invoke();
 
+        // Submenu: Keep visible in tray
+        _subTrayPinItem = new MenuItem
+        {
+            Header = Strings.T("TrayMenuPinTip"),
+            Icon = CreatePathIcon("M 12 17 V 22 M 9 10.8 C 9 11.7 8.4 12.4 7.7 12.8 L 6 13.7 C 5.4 14 5 14.6 5 15.3 V 16 H 19 V 15.3 C 19 14.6 18.6 14 18 13.7 L 16.3 12.8 C 15.6 12.4 15 11.7 15 10.8 V 7 H 16 C 17.1 7 18 6.1 18 5 C 18 3.9 17.1 3 16 3 H 8 C 6.9 3 6 3.9 6 5 C 6 6.1 6.9 7 8 7 H 9 Z")
+        };
+        if (miStyle != null) _subTrayPinItem.Style = miStyle;
+        _subTrayPinItem.Click += (_, _) => _onOpenTrayPinTip?.Invoke();
+
         // Submenu: Check for Updates
         _subCheckUpdateItem = new MenuItem
         {
@@ -359,6 +372,7 @@ public sealed class TrayIconService : IDisposable
         _helpMenuItem.Items.Add(_subWebsiteItem);
         _helpMenuItem.Items.Add(_subDonateItem);
         _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
+        _helpMenuItem.Items.Add(_subTrayPinItem);
         _helpMenuItem.Items.Add(_subAboutItem);
         _helpMenuItem.Items.Add(_subCheckUpdateItem);
 
@@ -598,6 +612,7 @@ public sealed class TrayIconService : IDisposable
         if (_subWebsiteItem != null) _subWebsiteItem.Header = Strings.T("Website");
         if (_subDonateItem != null) _subDonateItem.Header = Strings.T("Donate");
         if (_subAboutItem != null) _subAboutItem.Header = $"{Strings.T("AboutSubtitle")}...";
+        if (_subTrayPinItem != null) _subTrayPinItem.Header = Strings.T("TrayMenuPinTip");
         if (_subCheckUpdateItem != null) _subCheckUpdateItem.Header = Strings.T("CheckForUpdates");
         // Re-derives the notice from the stored version so a language switch relabels it instead
         // of leaving the previous language behind.

@@ -87,6 +87,7 @@ public sealed class AppSettings
     public double CompactWindowTop { get; set; }
     public double CompactWindowWidth { get; set; } = 560;
     public double CompactWindowHeight { get; set; } = 360;
+    public bool HasSeenTrayPinTip { get; set; }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

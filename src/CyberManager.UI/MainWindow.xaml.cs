@@ -161,6 +161,8 @@ public partial class MainWindow : Window
     private readonly GlobalHotkeyService _hotkeyService = new();
     private readonly TrayIconService _trayService = new();
     private FloatingMetricsWindow? _metricsWidget;
+    private Dialogs.TrayPinTipWindow? _trayPinTipWindow;
+    private DispatcherTimer? _trayPinTipTimer;
     private bool _isExplicitExit;
     private bool _isCloseDialogOpen;
     private bool _isLoaded;
@@ -368,7 +370,8 @@ public partial class MainWindow : Window
                 OpenSettingsFromTray,
                 OpenAboutFromTray,
                 CheckForUpdatesFromShell,
-                ExitApplication);
+                ExitApplication,
+                () => ShowTrayPinTip(automatic: false));
 
             // Single instance: a second launch broadcasts a wake-up that lands on this
             // window's message loop. Surfacing through the shared entry point keeps the
@@ -400,6 +403,9 @@ public partial class MainWindow : Window
 
             if (App.Settings.AutoCheckForUpdates)
                 _ = CheckForUpdatesOnStartupAsync();
+
+            if (!App.Settings.HasSeenTrayPinTip)
+                ScheduleTrayPinTip();
 
             _ = RefreshAsync(cancellationToken: _lifetimeCts.Token);
             UpdateTimerState();
@@ -443,6 +449,8 @@ public partial class MainWindow : Window
             _settingsSaveTimer.Stop();
             _lifetimeCts.Cancel();
             _updateNotice?.Close();
+            _trayPinTipTimer?.Stop();
+            _trayPinTipWindow?.Close();
             _hotkeyService.Dispose();
             _trayService.Dispose();
         }
@@ -3612,6 +3620,7 @@ public partial class MainWindow : Window
             UpdateEmptyState();
             CompactView.SetPinned(Topmost);
             _trayService.UpdateLocalization();
+            _trayPinTipWindow?.RefreshLanguage();
             UpdateCategoryChips();
 
             if (ProcGrid.Columns.Count >= 7)
@@ -4285,9 +4294,56 @@ public partial class MainWindow : Window
         NavigateToTab(MainTab.About);
     }
 
+    private void ScheduleTrayPinTip()
+    {
+        _trayPinTipTimer?.Stop();
+        _trayPinTipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
+        _trayPinTipTimer.Tick += (_, _) =>
+        {
+            _trayPinTipTimer?.Stop();
+            _trayPinTipTimer = null;
+            if (!_isClosed && !App.Settings.HasSeenTrayPinTip)
+            {
+                ShowTrayPinTip(automatic: true);
+            }
+        };
+        _trayPinTipTimer.Start();
+    }
+
+    private void ShowTrayPinTip(bool automatic)
+    {
+        if (_isClosed) return;
+        _trayPinTipTimer?.Stop();
+        _trayPinTipTimer = null;
+        if (_trayPinTipWindow != null)
+        {
+            _trayPinTipWindow.Close();
+            _trayPinTipWindow = null;
+        }
+        var win = new Dialogs.TrayPinTipWindow(automatic, markSeen =>
+        {
+            if (markSeen && !App.Settings.HasSeenTrayPinTip)
+            {
+                App.Settings.HasSeenTrayPinTip = true;
+                App.Settings.Save();
+            }
+        });
+        win.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_trayPinTipWindow, win))
+            {
+                _trayPinTipWindow = null;
+            }
+        };
+        _trayPinTipWindow = win;
+        win.Present();
+    }
+
     private void ExitApplication()
     {
         _isExplicitExit = true;
+        _trayPinTipTimer?.Stop();
+        _trayPinTipWindow?.Close();
         _hotkeyService.Dispose();
         _trayService.Dispose();
         Close();
