@@ -1,8 +1,8 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
 using CyberManager.Common.I18n;
+using CyberManager.UI.Helpers;
 
 namespace CyberManager.UI.Dialogs;
 
@@ -81,14 +81,7 @@ public partial class TrayPinTipWindow : Window
         {
             _onMarkSeen(true);
         }
-        try
-        {
-            Process.Start(new ProcessStartInfo("ms-settings:taskbar") { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Unable to open Windows taskbar settings: {ex}");
-        }
+        WindowsNotificationArea.OpenIconSettings();
         Close();
     }
 }
