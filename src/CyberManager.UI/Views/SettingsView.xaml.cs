@@ -22,6 +22,7 @@ public partial class SettingsView : UserControl
     public event Func<string, bool>? HotkeyChangeRequested;
     public event Func<string, bool>? WidgetHotkeyChangeRequested;
     public event RoutedEventHandler? AboutRequested;
+    public event Action? WelcomeGuideRequested;
 
     private bool _initializing = true;
     private bool _syncingStartup;
@@ -343,6 +344,11 @@ public partial class SettingsView : UserControl
         AboutRequested?.Invoke(this, new RoutedEventArgs());
     }
 
+    private void WelcomeGuideBtn_Click(object sender, RoutedEventArgs e)
+    {
+        WelcomeGuideRequested?.Invoke();
+    }
+
     private void FooterAboutBorder_MouseEnter(object sender, MouseEventArgs e)
     {
         FooterVersionText.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
@@ -430,6 +436,10 @@ public partial class SettingsView : UserControl
         ThemeTitleLbl.Text = Strings.T("Theme");
         ThemeDescLbl.Text = Strings.T("ThemeDesc");
         ThemeInstantNote.Text = Strings.T("ThemeInstantNote");
+        WelcomeGuideTitleLbl.Text = Strings.T("SettingsWelcomeGuideTitle");
+        WelcomeGuideDescLbl.Text = Strings.T("SettingsWelcomeGuideDesc");
+        WelcomeGuideBtn.Content = Strings.T("SettingsWelcomeGuideBtn");
+        AutomationProperties.SetName(WelcomeGuideBtn, Strings.T("SettingsWelcomeGuideBtn"));
         RefreshThemeCards();
 
         // Performance

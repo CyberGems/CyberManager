@@ -87,6 +87,7 @@ public sealed class AppSettings
     public double CompactWindowTop { get; set; }
     public double CompactWindowWidth { get; set; } = 560;
     public double CompactWindowHeight { get; set; } = 360;
+    public bool OnboardingCompleted { get; set; }
     public bool HasSeenTrayPinTip { get; set; }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -112,9 +113,11 @@ public sealed class AppSettings
                 : LegacySettingsPath;
             if (File.Exists(sourcePath))
             {
+                var rawJson = File.ReadAllText(sourcePath);
                 var settings = JsonSerializer.Deserialize<AppSettings>(
-                    File.ReadAllText(sourcePath),
+                    rawJson,
                     JsonOptions) ?? new();
+                ApplyOnboardingDefault(settings, rawJson);
                 settings.Normalize();
                 if (ApplyWidgetHotkeyMigration(settings))
                     settings.Save();
@@ -204,6 +207,31 @@ public sealed class AppSettings
             {
                 try { File.Delete(temporaryPath); } catch (IOException) { }
             }
+        }
+    }
+
+    public static bool ApplyOnboardingDefault(AppSettings settings, string rawJson)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(rawJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                return false;
+
+            foreach (var prop in doc.RootElement.EnumerateObject())
+            {
+                if (string.Equals(prop.Name, nameof(OnboardingCompleted), StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+
+            // Existing profiles from before onboarding shipped already know the app;
+            // only fresh installations should start with OnboardingCompleted = false.
+            settings.OnboardingCompleted = true;
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
         }
     }
 

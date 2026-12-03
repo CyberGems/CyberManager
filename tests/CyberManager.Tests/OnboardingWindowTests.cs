@@ -1,0 +1,97 @@
+using System.Windows;
+using System.Windows.Controls;
+using CyberManager.Common.I18n;
+using CyberManager.Common.Settings;
+using CyberManager.UI.Dialogs;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+[Collection("StringsSequential")]
+public class OnboardingWindowTests
+{
+    [Fact]
+    public Task OnboardingWindow_SwitchesStepsLanguagesAndThemesCleanly() => OnSta(() =>
+    {
+        var prevLang = Strings.Current;
+        try
+        {
+            var settings = new AppSettings
+            {
+                Language = Lang.En,
+                Theme = AppTheme.CyberManager,
+                RefreshIntervalMs = 800,
+                OnboardingCompleted = false
+            };
+
+            Strings.Current = Lang.En;
+
+            var window = new OnboardingWindow(isReplay: false, onLiveSettingsChanged: null, settings: settings, persist: false)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                Left = -10000,
+                Top = -10000
+            };
+
+            Assert.Equal(0, window.CurrentStep);
+            Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("StepWelcomePanel")).Visibility);
+            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("StepBehaviorPanel")).Visibility);
+            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("StepReadyPanel")).Visibility);
+
+            foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+            {
+                window.SelectThemeOption(theme);
+                Assert.Equal(theme, settings.Theme);
+            }
+
+            Assert.Equal(FontWeights.Bold, ((TextBlock)window.FindName("ThemeLightNameText")).FontWeight);
+            Assert.Equal(FontWeights.SemiBold, ((TextBlock)window.FindName("ThemeDefaultNameText")).FontWeight);
+
+            window.SelectLanguageOption(Lang.Es);
+            Assert.Equal(Lang.Es, settings.Language);
+            Assert.Equal(Lang.Es, Strings.Current);
+            Assert.Equal(Strings.T("OnboardingWelcomeHeading"), ((TextBlock)window.FindName("WelcomeHeadingText")).Text);
+
+            window.SelectLanguageOption(Lang.En);
+            Assert.Equal(Lang.En, settings.Language);
+            Assert.Equal(Strings.T("OnboardingWelcomeHeading"), ((TextBlock)window.FindName("WelcomeHeadingText")).Text);
+
+            window.GoToStep(1);
+            Assert.Equal(1, window.CurrentStep);
+            Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("StepBehaviorPanel")).Visibility);
+            Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("BackBtn")).Visibility);
+
+            window.GoToStep(2);
+            Assert.Equal(2, window.CurrentStep);
+            Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("StepReadyPanel")).Visibility);
+            Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("SkipBtn")).Visibility);
+            Assert.Equal(Strings.T("OnboardingFinish"), ((Button)window.FindName("NextBtn")).Content);
+
+            window.Close();
+        }
+        finally
+        {
+            Strings.Current = prevLang;
+        }
+    });
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                action();
+                completion.SetResult();
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task;
+    }
+}

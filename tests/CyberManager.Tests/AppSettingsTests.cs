@@ -224,4 +224,26 @@ public class AppSettingsTests
         Assert.True(settings.WidgetAlwaysOnTop);
         Assert.False(settings.WidgetBoundsSaved);
     }
+
+    [Fact]
+    public void AppSettings_OnboardingDefaultsFalse_AndMigratesLegacyProfiles()
+    {
+        var fresh = new AppSettings();
+        Assert.False(fresh.OnboardingCompleted);
+
+        var legacyJson = """{"Theme":0,"Language":0}""";
+        var migrated = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(legacyJson)!;
+        Assert.True(AppSettings.ApplyOnboardingDefault(migrated, legacyJson));
+        Assert.True(migrated.OnboardingCompleted);
+
+        var explicitFalseJson = """{"Theme":0,"OnboardingCompleted":false}""";
+        var explicitFalse = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(explicitFalseJson)!;
+        Assert.False(AppSettings.ApplyOnboardingDefault(explicitFalse, explicitFalseJson));
+        Assert.False(explicitFalse.OnboardingCompleted);
+
+        var explicitTrueJson = """{"Theme":0,"OnboardingCompleted":true}""";
+        var explicitTrue = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(explicitTrueJson)!;
+        Assert.False(AppSettings.ApplyOnboardingDefault(explicitTrue, explicitTrueJson));
+        Assert.True(explicitTrue.OnboardingCompleted);
+    }
 }

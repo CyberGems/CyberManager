@@ -125,7 +125,15 @@ public class StringsTests
             "DiskActiveTime", "DiskTransferRate", "DiskReadSpeed", "DiskWriteSpeed", "DiskResponseTime",
             "DiskQueueLength", "DiskTotalRead", "DiskTotalWritten", "DiskTransfers", "DiskCount", "DiskHistoryHint",
             "DiskCombinedHint", "DiskSelectedHint", "DiskWarmingUp", "DiskUnavailable", "DiskLedRates",
-            "DiskReading", "DiskWriting", "DiskReadingWriting", "DiskIdle"
+            "DiskReading", "DiskWriting", "DiskReadingWriting", "DiskIdle",
+            "OnboardingTitle", "OnboardingStep1", "OnboardingStep2", "OnboardingStep3",
+            "OnboardingWelcomeHeading", "OnboardingWelcomeSubtitle", "OnboardingLanguageLabel", "OnboardingThemeLabel",
+            "OnboardingBehaviorHeading", "OnboardingBehaviorSubtitle", "OnboardingRefreshRateLabel",
+            "OnboardingStartWithWindowsDesc", "OnboardingTrayOnCloseDesc", "OnboardingGroupProcessesDesc",
+            "OnboardingReadyHeading", "OnboardingReadySubtitle", "OnboardingTipHotkeyTitle", "OnboardingTipHotkeyDesc",
+            "OnboardingTipCompactTitle", "OnboardingTipCompactDesc", "OnboardingTipTrayTitle", "OnboardingTipTrayDesc",
+            "OnboardingSkip", "OnboardingBack", "OnboardingNext", "OnboardingFinish",
+            "SettingsWelcomeGuideTitle", "SettingsWelcomeGuideDesc", "SettingsWelcomeGuideBtn"
         };
         foreach (var key in keys)
         {

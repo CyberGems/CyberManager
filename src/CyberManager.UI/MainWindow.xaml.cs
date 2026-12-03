@@ -162,6 +162,7 @@ public partial class MainWindow : Window
     private readonly TrayIconService _trayService = new();
     private FloatingMetricsWindow? _metricsWidget;
     private Dialogs.TrayPinTipWindow? _trayPinTipWindow;
+    private bool _isOnboardingOpen;
     private DispatcherTimer? _trayPinTipTimer;
     private bool _isExplicitExit;
     private bool _isCloseDialogOpen;
@@ -307,32 +308,8 @@ public partial class MainWindow : Window
         SettingsTabContent.HotkeyChangeRequested += SettingsView_HotkeyChangeRequested;
         SettingsTabContent.WidgetHotkeyChangeRequested += SettingsView_WidgetHotkeyChangeRequested;
         SettingsTabContent.DefaultsReset += SettingsView_DefaultsReset;
-        SettingsTabContent.SettingsChanged += () =>
-        {
-            ApplySortingAndFilter();
-            if (!string.Equals(_pendingSearch, App.Settings.SearchText, StringComparison.Ordinal))
-            {
-                SyncSearchFromSettings();
-            }
-            ApplyTheme();
-            ApplyLanguage();
-            if (_isCompactMode != App.Settings.CompactMode)
-            {
-                ApplyViewMode(App.Settings.CompactMode, restoreBounds: false);
-            }
-            _timer.Interval = TimeSpan.FromMilliseconds(App.Settings.RefreshIntervalMs);
-            Topmost = App.Settings.AlwaysOnTop;
-            CompactView.SetPinned(Topmost);
-            SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
-            SyncCategoryFilterRadio();
-            UpdateCategoryChips();
-            GroupToggleCheck.IsChecked = App.Settings.GroupProcesses;
-            SystemFilterCheck.IsChecked = App.Settings.HideSystemProcesses;
-            FontSizeSlider.Value = App.Settings.RowFontSize;
-            ProcGrid.FontSize = App.Settings.RowFontSize;
-            CompactView.RowFontSize = Math.Min(App.Settings.RowFontSize, 13);
-            FontSizeLabel.Text = $"{App.Settings.RowFontSize:F0}px";
-        };
+        SettingsTabContent.WelcomeGuideRequested += () => ShowOnboarding(isReplay: true);
+        SettingsTabContent.SettingsChanged += SyncUiFromSettings;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -394,9 +371,10 @@ public partial class MainWindow : Window
                 SetMetricsWidgetVisible(true);
             }
 
-            // Start Minimized Check
+            // Start Minimized Check (keep window visible during first-run onboarding)
             var args = Environment.GetCommandLineArgs();
-            if (App.Settings.StartMinimized || args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)))
+            if (App.Settings.OnboardingCompleted &&
+                (App.Settings.StartMinimized || args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase))))
             {
                 Hide();
             }
@@ -404,8 +382,16 @@ public partial class MainWindow : Window
             if (App.Settings.AutoCheckForUpdates)
                 _ = CheckForUpdatesOnStartupAsync();
 
-            if (!App.Settings.HasSeenTrayPinTip)
+            if (!App.Settings.OnboardingCompleted)
+            {
+                Dispatcher.BeginInvoke(
+                    () => ShowOnboarding(isReplay: false),
+                    System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            }
+            else if (!App.Settings.HasSeenTrayPinTip)
+            {
                 ScheduleTrayPinTip();
+            }
 
             _ = RefreshAsync(cancellationToken: _lifetimeCts.Token);
             UpdateTimerState();
@@ -4294,15 +4280,88 @@ public partial class MainWindow : Window
         NavigateToTab(MainTab.About);
     }
 
-    private void ScheduleTrayPinTip()
+    private void SyncUiFromSettings()
+    {
+        ApplySortingAndFilter();
+        if (!string.Equals(_pendingSearch, App.Settings.SearchText, StringComparison.Ordinal))
+        {
+            SyncSearchFromSettings();
+        }
+        ApplyTheme();
+        ApplyLanguage();
+        if (_isCompactMode != App.Settings.CompactMode)
+        {
+            ApplyViewMode(App.Settings.CompactMode, restoreBounds: false);
+        }
+        _timer.Interval = TimeSpan.FromMilliseconds(App.Settings.RefreshIntervalMs);
+        Topmost = App.Settings.AlwaysOnTop;
+        CompactView.SetPinned(Topmost);
+        SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
+        SyncCategoryFilterRadio();
+        UpdateCategoryChips();
+        GroupToggleCheck.IsChecked = App.Settings.GroupProcesses;
+        SystemFilterCheck.IsChecked = App.Settings.HideSystemProcesses;
+        FontSizeSlider.Value = App.Settings.RowFontSize;
+        ProcGrid.FontSize = App.Settings.RowFontSize;
+        CompactView.RowFontSize = Math.Min(App.Settings.RowFontSize, 13);
+        FontSizeLabel.Text = $"{App.Settings.RowFontSize:F0}px";
+    }
+
+    private void ShowOnboarding(bool isReplay)
+    {
+        if (_isClosed || _isOnboardingOpen) return;
+        _isOnboardingOpen = true;
+        try
+        {
+            if (WindowState == WindowState.Minimized)
+                WindowState = WindowState.Normal;
+            if (!IsVisible)
+                Show();
+            Activate();
+
+            var wasFirstRun = !App.Settings.OnboardingCompleted;
+            var dialog = new Dialogs.OnboardingWindow(
+                isReplay,
+                onLiveSettingsChanged: () =>
+                {
+                    SyncUiFromSettings();
+                    SettingsTabContent?.LoadCurrentSettings();
+                })
+            {
+                Owner = this
+            };
+
+            dialog.ShowDialog();
+
+            if ((wasFirstRun || !isReplay) && !App.Settings.OnboardingCompleted)
+            {
+                App.Settings.OnboardingCompleted = true;
+                App.Settings.Save();
+            }
+
+            SyncUiFromSettings();
+            SettingsTabContent?.LoadCurrentSettings();
+
+            if (wasFirstRun && !isReplay && !App.Settings.HasSeenTrayPinTip)
+            {
+                ScheduleTrayPinTip(1.5);
+            }
+        }
+        finally
+        {
+            _isOnboardingOpen = false;
+        }
+    }
+
+    private void ScheduleTrayPinTip(double delaySeconds = 1.8)
     {
         _trayPinTipTimer?.Stop();
-        _trayPinTipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.8) };
+        _trayPinTipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(delaySeconds) };
         _trayPinTipTimer.Tick += (_, _) =>
         {
             _trayPinTipTimer?.Stop();
             _trayPinTipTimer = null;
-            if (!_isClosed && !App.Settings.HasSeenTrayPinTip)
+            if (!_isClosed && App.Settings.OnboardingCompleted && !App.Settings.HasSeenTrayPinTip)
             {
                 ShowTrayPinTip(automatic: true);
             }

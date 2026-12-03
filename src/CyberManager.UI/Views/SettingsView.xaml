@@ -252,6 +252,21 @@
                                 </StackPanel>
                             </Border>
                         </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
+
+                        <!-- WELCOME GUIDE REPLAY -->
+                        <Grid Margin="0,2,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                <TextBlock x:Name="WelcomeGuideTitleLbl" Text="Guía de bienvenida" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="WelcomeGuideDescLbl" Text="Vuelve a ver los pasos iniciales de idioma, tema y opciones básicas." FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button x:Name="WelcomeGuideBtn" Grid.Column="1" Content="Mostrar guía de bienvenida" Style="{StaticResource SecondaryActionBtn}" VerticalAlignment="Center" Click="WelcomeGuideBtn_Click"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

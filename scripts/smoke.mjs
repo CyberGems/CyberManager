@@ -202,4 +202,20 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
+if (APP === 'CyberManager') {
+  const onboardingXaml = path.resolve('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml');
+  const onboardingCs = path.resolve('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml.cs');
+  const mainWindowCs = path.resolve('src/CyberManager.UI/MainWindow.xaml.cs');
+  if (!fs.existsSync(onboardingXaml) || !fs.existsSync(onboardingCs)) {
+    console.error('SMOKE FAIL CyberManager - missing OnboardingWindow dialog files');
+    process.exit(1);
+  }
+  const mainSource = fs.readFileSync(mainWindowCs, 'utf8');
+  if (!mainSource.includes('OnboardingCompleted') || !mainSource.includes('ShowOnboarding') || !mainSource.includes('App.Settings.OnboardingCompleted && !App.Settings.HasSeenTrayPinTip')) {
+    console.error('SMOKE FAIL CyberManager - onboarding/tray-pin gating missing in MainWindow');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager onboarding & tray-pin gating');
+}
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
