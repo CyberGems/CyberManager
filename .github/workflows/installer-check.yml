@@ -3,9 +3,19 @@ name: Installer check
 # Compile CyberManager.iss on every push and pull request so a broken installer
 # script (bad quoting, a missing file or an unknown language) fails here instead
 # of during a tagged release. release.yml only reaches its ISCC step for tags.
+# Docs-only commits skip the run, since the publish step is the slow part.
 on:
   push:
+    paths: &paths
+      - 'CyberManager.iss'
+      - 'installer/**'
+      - 'src/**'
+      - 'Directory.Build.props'
+      - 'CyberManager.slnx'
+      - 'scripts/check-i18n.ps1'
+      - '.github/workflows/installer-check.yml'
   pull_request:
+    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -18,10 +28,14 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      - name: Check Localization
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/check-i18n.ps1
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: |
             10.0.x
