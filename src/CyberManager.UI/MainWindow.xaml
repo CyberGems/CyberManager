@@ -1469,8 +1469,8 @@
                                                     <Setter TargetName="UserPill" Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding UserShortName}" Value="SYSTEM">
-                                                    <Setter TargetName="UserPill" Property="Background" Value="#183B82F6"/>
-                                                    <Setter TargetName="UserPill" Property="BorderBrush" Value="#353B82F6"/>
+                                                    <Setter TargetName="UserPill" Property="Background" Value="#180D6B7B"/>
+                                                    <Setter TargetName="UserPill" Property="BorderBrush" Value="#350D6B7B"/>
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>
