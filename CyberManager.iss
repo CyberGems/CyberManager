@@ -99,7 +99,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: deskto
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: string; ValueName: "{app}\{#AppExeName}"; ValueData: "~ RUNASADMIN HIGHDPIAWARE"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "schtasks"; Parameters: "create /tn ""CyberManager"" /tr """{app}\{#AppExeName}"" --minimized" /sc onlogon /rl highest /f"; Tasks: startup; Flags: runhidden
+Filename: "schtasks"; Parameters: "create /tn ""CyberManager"" /tr """"{app}\{#AppExeName}"" --minimized"" /sc onlogon /rl highest /f"; Tasks: startup; Flags: runhidden
 Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser
 
 [UninstallRun]
