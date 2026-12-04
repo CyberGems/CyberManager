@@ -1,0 +1,76 @@
+name: Installer check
+
+# Compile CyberManager.iss on every push and pull request so a broken installer
+# script (bad quoting, a missing file or an unknown language) fails here instead
+# of during a tagged release. release.yml only reaches its ISCC step for tags.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Compile Inno Setup installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            9.0.x
+
+      - name: Restore Dependencies
+        run: dotnet restore CyberManager.slnx
+
+      - name: Publish Win-x64 Application
+        run: dotnet publish src/CyberManager.UI/CyberManager.UI.csproj -c Release -r win-x64 --self-contained true -o ./publish-win64
+
+      - name: Copy Extra Assets
+        shell: pwsh
+        run: |
+          if (-not (Test-Path ./publish-win64/Assets)) {
+            New-Item -ItemType Directory -Force -Path ./publish-win64/Assets | Out-Null
+          }
+          Copy-Item src/CyberManager.UI/Assets/CyberManager.ico ./publish-win64/
+          Copy-Item src/CyberManager.UI/Assets/CyberManager.ico ./publish-win64/Assets/
+          if (Test-Path src/CyberManager.UI/Assets/CyberManager.png) {
+            Copy-Item src/CyberManager.UI/Assets/CyberManager.png ./publish-win64/Assets/
+          }
+          if (-not (Test-Path ./publish-win64/CyberManager.exe)) {
+            throw './publish-win64/CyberManager.exe was not produced, so the installer payload would be empty.'
+          }
+
+      - name: Compile Installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $props = Get-Content Directory.Build.props -Raw
+          if ($props -notmatch '<Version>([^<]+)</Version>') {
+            throw 'Could not read <Version> from Directory.Build.props.'
+          }
+          $version = $Matches[1]
+
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup 6 was not found at $iscc."
+          }
+
+          & $iscc "/DAppVersion=$version" CyberManager.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "ISCC failed with exit code $LASTEXITCODE."
+          }
+
+          $setup = "./CyberManager-Setup-$version.exe"
+          if (-not (Test-Path $setup)) {
+            throw "ISCC reported success but $setup is missing."
+          }
+          $size = [Math]::Round((Get-Item $setup).Length / 1MB, 1)
+          Write-Host "Compiled $setup ($size MB) from CyberManager.iss."
