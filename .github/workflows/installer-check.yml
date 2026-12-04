@@ -10,6 +10,7 @@ on:
       - 'CyberManager.iss'
       - 'installer/**'
       - 'src/**'
+      - 'tests/**'
       - '*.props'
       - '*.targets'
       - '*.slnx'
