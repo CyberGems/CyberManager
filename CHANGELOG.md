@@ -2,6 +2,28 @@
 
 All notable changes to CyberManager are documented here.
 
+## [1.10.0] - 2026-12-04
+
+### 🇺🇸 English
+
+- Ship six interface languages: English, Spanish, German, French, Italian and Portuguese (Brazil). The language list lives in one registry that drives the Settings picker, the onboarding cards, the settings file and the installer.
+- Replace the two-column string table with one embedded JSON catalog per language, with English as the reference and the fallback, so a missing value can no longer ship as an empty label or in the wrong language.
+- Move every visible XAML string to a catalog binding, including automation names and help text, so changing the language updates the window in place without a restart.
+- Store the language by code in settings and keep reading the old numeric value, so an existing profile keeps the language it had.
+- Translate the German, French, Italian and Portuguese catalogs. They have no native reviewer on record yet, so treat their wording as unverified.
+- Ship the same six languages in the installer, each with its own custom messages, and keep the language selector visible on every run.
+- Add a localization guard (`scripts/check-i18n.ps1`) that fails on key mismatches, empty values, placeholder drift, dead keys, hardcoded XAML text and installer gaps, and replace the text-equality tests with parity and placeholder tests.
+
+### 🇪🇸 Español
+
+- Incluye seis idiomas de interfaz: inglés, español, alemán, francés, italiano y portugués (Brasil). La lista de idiomas vive en un único registro del que derivan el selector de Configuración, las tarjetas del onboarding, el archivo de ajustes y el instalador.
+- Sustituye la tabla de cadenas de dos columnas por un catálogo JSON incrustado por idioma, con el inglés como referencia y respaldo, para que un valor ausente no pueda publicarse como etiqueta vacía ni en el idioma equivocado.
+- Lleva cada texto visible del XAML a un binding del catálogo, incluidos los nombres de accesibilidad y el texto de ayuda, de modo que cambiar de idioma actualice la ventana en el sitio sin reiniciar.
+- Guarda el idioma por código en los ajustes y sigue leyendo el valor numérico anterior, para que un perfil existente conserve el idioma que tenía.
+- Traduce los catálogos de alemán, francés, italiano y portugués. Todavía no tienen revisor nativo, así que su redacción queda sin verificar.
+- Incluye los mismos seis idiomas en el instalador, cada uno con sus mensajes propios, y mantiene visible el selector de idioma en cada ejecución.
+- Añade un guard de localización (`scripts/check-i18n.ps1`) que falla ante claves descuadradas, valores vacíos, marcadores desplazados, claves muertas, texto literal en XAML y huecos del instalador, y sustituye los tests de igualdad de texto por tests de paridad y de marcadores.
+
 ## [1.9.0] - 2026-11-18
 
 ### 🇺🇸 English
