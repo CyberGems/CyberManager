@@ -67,6 +67,8 @@ Cuando el PC va lento, el Administrador de tareas es lo primero que abres, y muc
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberManager no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberManager/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas
