@@ -1,494 +1,132 @@
-using System.Globalization;
+using System.IO;
+using System.Text.Json;
 
 namespace CyberManager.Common.I18n;
 
-public enum Lang { Es, En }
-
+/// <summary>
+/// Single source of truth for user-facing text. Every shipped language has its
+/// own catalog under <c>I18n/Locales</c>, embedded in this assembly and loaded
+/// by the same code that reads the <see cref="Languages"/> registry. A key that
+/// is missing from the active catalog falls back to English, and a key missing
+/// everywhere surfaces as the key itself so it stays visible during development.
+/// </summary>
 public static class Strings
 {
-    public static Lang Current { get; set; } = Lang.Es;
+    private const string ResourcePrefix = "CyberManager.Common.I18n.Locales.";
 
-    private static readonly Dictionary<string, (string En, string Es)> Map = new()
+    // One readonly field holds both results, so the load runs once and the
+    // problems cannot be wiped by a later static initializer.
+    private static readonly (Dictionary<string, Dictionary<string, string>> Catalogs, List<string> Problems) Loaded =
+        LoadCatalogs();
+
+    private static Lang _current = Languages.Default;
+
+    /// <summary>
+    /// Active interface language. An unknown value is ignored, so the active
+    /// language is always one the app ships.
+    /// </summary>
+    public static Lang Current
     {
-        ["GitHubStar"] = ("Star on GitHub", "Dar una estrella en GitHub"),
-        ["GitHubStarBusy"] = ("Starring…", "Enviando estrella…"),
-        ["GitHubStarStarred"] = ("Starred, thank you", "Estrella añadida, gracias"),
-        ["GitHubStarOpened"] = ("Complete your star on GitHub", "Completa la estrella en GitHub"),
-        ["GitHubStarFailed"] = ("Could not open GitHub. Retry", "No se pudo abrir GitHub. Reintentar"),
-        ["AppTitle"] = ("CyberManager — Ultra-Light Task Manager", "CyberManager — Gestor de Tareas Ultra-Ligero"),
-        ["AppSubtitle"] = ("Virtualized task manager", "Gestor de tareas virtualizado"),
-        ["WfpEngineBadge"] = ("NT ENGINE", "MOTOR NT"),
-        ["SearchPlaceholder"] = ("Search process, PID or path...", "Buscar proceso, PID o ruta..."),
-        ["Process"] = ("Process", "Proceso"),
-        ["ProcessProperties"] = ("Process properties", "Propiedades del proceso"),
-        ["FileInformation"] = ("File information", "Información del archivo"),
-        ["Runtime"] = ("Runtime", "Ejecución"),
-        ["FriendlyName"] = ("Friendly name", "Nombre descriptivo"),
-        ["ImageName"] = ("Image name", "Nombre de imagen"),
-        ["Pid"] = ("PID", "PID"),
-        ["Cpu"] = ("CPU", "CPU"),
-        ["Ram"] = ("RAM", "RAM"),
-        ["Memory"] = ("Memory", "Memoria"),
-        ["Threads"] = ("Threads", "Hilos"),
-        ["Path"] = ("Path", "Ruta"),
-        ["User"] = ("User", "Usuario"),
-        ["UserName"] = ("User name", "Nombre de usuario"),
-        ["CategoryAll"] = ("All", "Todos"),
-        ["CategoryApps"] = ("Applications", "Aplicaciones"),
-        ["CategoryBackground"] = ("Background", "Segundo plano"),
-        ["CategoryAllCount"] = ("All ({0})", "Todos ({0})"),
-        ["CategoryAppsCount"] = ("Applications ({0})", "Aplicaciones ({0})"),
-        ["CategoryBgCount"] = ("Background ({0})", "Segundo plano ({0})"),
-        ["CategoryFilter"] = ("Filter by category", "Filtrar por categoría"),
-        ["Company"] = ("Company", "Empresa"),
-        ["Product"] = ("Product", "Producto"),
-        ["OriginalFilename"] = ("Original filename", "Nombre de archivo original"),
-        ["ParentProcess"] = ("Parent PID", "PID padre"),
-        ["StartTime"] = ("Start time", "Hora de inicio"),
-        ["WindowTitle"] = ("Window title", "Título de ventana"),
-        ["Instances"] = ("Instances", "Instancias"),
-        ["Status"] = ("Status", "Estado"),
-        ["Running"] = ("Running", "En ejecución"),
-        ["Suspended"] = ("Suspended", "Suspendido"),
-        ["Exited"] = ("Exited", "Finalizado"),
-        ["Kill"] = ("End Task", "Finalizar tarea"),
-        ["KillTree"] = ("End Process Tree", "Finalizar árbol"),
-        ["Suspend"] = ("Suspend", "Suspender"),
-        ["Resume"] = ("Resume", "Reanudar"),
-        ["Restart"] = ("Restart Process", "Reiniciar proceso"),
-        ["CopyPath"] = ("Copy path", "Copiar ruta"),
-        ["CopyProcessInfo"] = ("Copy process information", "Copiar información del proceso"),
-        ["ProcessInfoCopied"] = ("Process info copied to clipboard!", "¡Información del proceso copiada al portapapeles!"),
-        ["OpenFolder"] = ("Open folder", "Abrir carpeta"),
-        ["SearchOnline"] = ("Search online", "Buscar en línea"),
-        ["Priority"] = ("Priority", "Prioridad"),
-        ["NoProcesses"] = ("No processes found", "No se encontraron procesos"),
-        ["NoSearchMatches"] = ("No matches for \"{0}\"", "Sin coincidencias para \"{0}\""),
-        ["NoProcessesFiltered"] = ("No processes match the active filters", "Ningún proceso coincide con los filtros activos"),
-        ["Unknown"] = ("Unknown", "Desconocido"),
-        ["ProcessesCount"] = ("{0} processes", "{0} procesos"),
-        ["ProcessesShown"] = ("{0} of {1} shown", "{0} de {1} mostrados"),
-        ["GroupedProcessesTip"] = ("Grouped view: {0} applications ({1} total processes)\nLast refresh: {2}", "Vista agrupada: {0} aplicaciones ({1} procesos totales)\nÚltima actualización: {2}"),
-        ["NormalProcessesTip"] = ("{0} active system processes\nLast refresh: {1}", "{0} procesos activos en el sistema\nÚltima actualización: {1}"),
-        ["ProcessesFilterTip"] = ("Showing {0} matches out of {1} total processes\nLast refresh: {2}", "Mostrando {0} coincidencias de {1} procesos totales\nÚltima actualización: {2}"),
-        ["CpuTotal"] = ("CPU {0:F1}%", "CPU {0:F1}%"),
-        ["MemTotal"] = ("RAM {0:F1} GB", "RAM {0:F1} GB"),
-        ["CpuModel"] = ("CPU model", "Modelo de CPU"),
-        ["TotalRam"] = ("Total RAM: {0:F1} GB", "RAM total: {0:F1} GB"),
-        ["TotalRamLabel"] = ("Total RAM", "RAM total"),
-        ["Refresh"] = ("Refresh", "Actualizar"),
-        ["PauseDetection"] = ("Freeze", "Congelar"),
-        ["ResumeDetection"] = ("Resume", "Reanudar"),
-        ["DetectionPaused"] = ("Process detection paused", "Detección de procesos en pausa"),
-        ["AlwaysOnTop"] = ("Always on top", "Siempre visible"),
-        ["FloatingWidget"] = ("Floating Widget", "Widget flotante"),
-        ["CloseWidget"] = ("Close widget", "Cerrar widget"),
-        ["GroupByApp"] = ("Group by application", "Agrupar por aplicación"),
-        ["HideSystemProcesses"] = ("Hide system processes", "Ocultar procesos del sistema"),
-        ["Ungroup"] = ("Flat process list", "Lista plana de procesos"),
-        ["KillConfirm"] = ("End {0} (PID {1})?", "¿Finalizar {0} (PID {1})?"),
-        ["KillTreeConfirm"] = ("End process tree for {0}?", "¿Finalizar árbol de {0}?"),
-        ["KillGroupConfirm"] = ("End all {0} instances of {1}?", "¿Finalizar las {0} instancias de {1}?"),
-        ["KillSelectionConfirm"] = ("End {0} selected processes ({1} instances in total)?", "¿Finalizar los {0} procesos seleccionados ({1} instancias en total)?"),
-        ["KillSelectionDone"] = ("Ended {0} process(es).", "Se finalizaron {0} proceso(s)."),
-        ["SelectionCount"] = ("{0} selected ({1} instances)", "{0} seleccionados ({1} instancias)"),
-        ["SelectionCountShort"] = ("{0} selected", "{0} seleccionados"),
-        ["EndSelected"] = ("End selected ({0})", "Finalizar selección ({0})"),
-        ["EndSelectedTooltip"] = ("End the {0} selected processes", "Finalizar los {0} procesos seleccionados"),
-        ["EndTaskTooltip"] = ("End Task", "Finalizar tarea"),
-        ["DeleteKey"] = ("Del", "Supr"),
-        ["ClearSelection"] = ("Clear selection", "Limpiar selección"),
-        ["SingleProcessOnly"] = ("Available for a single process only", "Disponible solo para un proceso"),
-        ["SuspendConfirm"] = ("Suspend {0} (PID {1})?", "¿Suspender {0} (PID {1})?"),
-        ["SuspendGroupConfirm"] = ("Suspend all {0} instances of {1}?", "¿Suspender las {0} instancias de {1}?"),
-        ["ResumeConfirm"] = ("Resume {0} (PID {1})?", "¿Reanudar {0} (PID {1})?"),
-        ["ResumeGroupConfirm"] = ("Resume all {0} instances of {1}?", "¿Reanudar las {0} instancias de {1}?"),
-        ["RestartConfirm"] = ("Restart {0} (PID {1})?\n\nThe process will be closed and relaunched from its executable path.\nOriginal command-line arguments and working directory will not be preserved.", "¿Reiniciar {0} (PID {1})?\n\nEl proceso se cerrará y se volverá a lanzar desde la ruta de su ejecutable.\nNo se conservarán los argumentos de línea de comandos ni el directorio de trabajo originales."),
-        ["RestartUnavailable"] = ("Restart is not available: no executable path was found for this process.", "El reinicio no está disponible: no se encontró la ruta del ejecutable de este proceso."),
-        ["RestartPackagedUnsupported"] = ("Windows apps (Microsoft Store / UWP) cannot be restarted by CyberManager. Their files are protected by the system and they are launched through their own application identity, so there is no executable path we can safely relaunch.", "Las aplicaciones de Windows (Microsoft Store / UWP) no se pueden reiniciar desde CyberManager. Sus archivos están protegidos por el sistema y se lanzan a través de su propia identidad de aplicación, por lo que no hay una ruta de ejecutable que podamos relanzar de forma segura."),
-        ["RestartFailed"] = ("Could not restart the process. The original process was left running.", "No se pudo reiniciar el proceso. El proceso original se dejó en ejecución."),
-        ["RestartHintSuspended"] = ("Restart is unavailable while the process is suspended. Resume it first.", "El reinicio no está disponible mientras el proceso está suspendido. Reanúdalo primero."),
-        ["RestartHintNoPath"] = ("Restart is unavailable: the executable path could not be read for this process.", "El reinicio no está disponible: no se pudo leer la ruta del ejecutable de este proceso."),
-        ["RestartHintPackaged"] = ("Restart is unavailable for Windows apps (Microsoft Store / UWP): they are launched through their own app identity, not by running a file.", "El reinicio no está disponible para aplicaciones de Windows (Microsoft Store / UWP): se lanzan a través de su propia identidad de aplicación, no ejecutando un archivo."),
-        ["RestartShortcutHint"] = ("Ctrl+R", "Ctrl+R"),
-        ["MainProcess"] = ("Main window", "Ventana principal"),
-        ["WorkerProcess"] = ("Worker / Background process", "Proceso worker / segundo plano"),
-        ["Settings"] = ("Settings", "Configuración"),
-        ["About"] = ("About CyberManager", "Acerca de CyberManager"),
-        ["Theme"] = ("Application theme", "Tema de la aplicación"),
-        ["Language"] = ("Language", "Idioma"),
-        ["ThemeCyberManager"] = ("CyberManager — Obsidian & Neon Cyan", "CyberManager — Obsidiana y Cyan Neón"),
-        ["ThemeGray"] = ("Gray — Charcoal & Indigo", "Gris — Carbón e Índigo"),
-        ["ThemeLight"] = ("Light — Slate & Royal Blue", "Claro — Pizarra y Azul Real"),
-        ["ThemeInstantNote"] = ("Applies instantly without restarting the application.", "Se aplica al instante sin necesidad de reiniciar la aplicación."),
-        ["Ok"] = ("OK", "Aceptar"),
-        ["Cancel"] = ("Cancel", "Cancelar"),
-        ["DoNotShowAgain"] = ("Don't show again", "No mostrar de nuevo"),
-        ["Close"] = ("Close", "Cerrar"),
-        ["Updated"] = ("Updated", "Actualizado"),
-        ["TextMenuUndo"] = ("Undo", "Deshacer"),
-        ["TextMenuRedo"] = ("Redo", "Rehacer"),
-        ["TextMenuCut"] = ("Cut", "Cortar"),
-        ["TextMenuCopy"] = ("Copy", "Copiar"),
-        ["TextMenuPaste"] = ("Paste", "Pegar"),
-        ["TextMenuSelectAll"] = ("Select all", "Seleccionar todo"),
-        ["TextMenuDelete"] = ("Delete", "Eliminar"),
-        ["LanguageDesc"] = ("Language used across menus, dialogs, and metrics.", "Idioma usado en menús, ventanas y métricas."),
-        ["ThemeDesc"] = ("Select visual accent and background style.", "Elige el aspecto visual característico de CyberManager."),
-        ["WidgetPinned"] = ("Pinned", "Fijado"),
-        ["WidgetUnpinned"] = ("Not pinned", "Sin fijar"),
-        ["Ready"] = ("Ready", "Listo"),
-        ["AboutSubtitle"] = ("About", "Acerca de"),
-        ["Version"] = ("Version", "Versión"),
-        ["CheckUpdatesAction"] = ("Check for updates", "Buscar actualizaciones"),
-        ["CheckUpdates"] = ("Check now", "Comprobar ahora"),
-        ["CheckingUpdates"] = ("Checking...", "Comprobando..."),
-        ["UpToDateHeadline"] = ("CyberManager is up to date", "CyberManager está actualizado"),
-        ["UpToDate"] = ("You're up to date on {0}", "Estás al día con la versión {0}"),
-        ["UpdateAvailable"] = ("Update {0} available", "Actualización {0} disponible"),
-        ["UpdateAvailableTitle"] = ("Update available", "Actualización disponible"),
-        ["UpdateViewGitHub"] = ("View on GitHub", "Ver en GitHub"),
-        ["UpdateSkipVersion"] = ("Skip version", "Omitir versión"),
-        ["UpdateNow"] = ("Update now", "Actualizar ahora"),
-        ["UpdateDownloadingTitle"] = ("Downloading update", "Descargando actualización"),
-        ["UpdateDownloadProgress"] = ("Download progress", "Progreso de la descarga"),
-        ["UpdateDownloadBackground"] = ("Download in background", "Descargar en segundo plano"),
-        ["UpdateCancelDownload"] = ("Cancel download", "Cancelar descarga"),
-        ["UpdateCancelling"] = ("Cancelling download…", "Cancelando la descarga…"),
-        ["UpdateReady"] = ("Update ready", "Actualización lista"),
-        ["UpdateRestart"] = ("Restart to update", "Reiniciar para actualizar"),
-        ["UpdateOpenDownloadFolder"] = ("Open download folder", "Abrir carpeta de descarga"),
-        ["UpdateHighlights"] = ("Release highlights", "Novedades de la versión"),
-        ["UpdateNotesUnavailable"] = ("Release notes are unavailable.", "Las notas de la versión no están disponibles."),
-        ["UpdateSkipFailed"] = ("Could not skip this version. Try again.", "No se pudo omitir esta versión. Vuelve a intentarlo."),
-        ["UpdateDownloadFailed"] = ("Could not download the update. Try again.", "No se pudo descargar la actualización. Vuelve a intentarlo."),
-        ["UpdatePackageMissing"] = ("The downloaded package is missing. Download it again.", "No se encontró el paquete descargado. Descárgalo de nuevo."),
-        ["UpdateInstallFailed"] = ("Could not start the installer. Try again.", "No se pudo iniciar el instalador. Vuelve a intentarlo."),
-        ["UpdateOpenReleaseFailed"] = ("Could not open the release on GitHub.", "No se pudo abrir la versión en GitHub."),
-        ["UpdateOpenFolderFailed"] = ("Could not open the download folder.", "No se pudo abrir la carpeta de descarga."),
-        ["UpdateReadyDescription"] = ("A new version of CyberManager is ready to install.", "Hay una nueva versión de CyberManager lista para instalar."),
-        ["InstalledVersion"] = ("Installed version {0}", "Versión instalada {0}"),
-        ["AvailableVersion"] = ("Available version {0}", "Versión disponible {0}"),
-        ["Update"] = ("Update", "Actualizar"),
-        ["UpdateTagUnrecognized"] = ("Could not compare against release tag {0}.", "No se pudo comparar con la etiqueta de versión {0}."),
-        ["OpenReleases"] = ("Open releases", "Abrir releases"),
-        ["UpdateCheckFailed"] = ("Could not check updates. Check your connection.", "No se pudo comprobar actualizaciones. Verifica tu conexión."),
-        ["UpdateCheckTimeout"] = ("Timeout while checking updates.", "Tiempo agotado al comprobar actualizaciones."),
-        ["UpdatePackageUnavailable"] = ("A compatible update package is not available for this architecture.", "No hay un paquete de actualización compatible con esta arquitectura."),
-        ["UnexpectedResponse"] = ("Unexpected server response.", "Respuesta inesperada del servidor."),
-        ["Copyright"] = ("© CyberGems • 2026", "© CyberGems • 2026"),
-        ["Description"] = ("CyberManager is a lightweight, high‑capacity virtualized task manager. Powered by the native NT engine, it offers instant search and a compact mode. The ultimate alternative to Windows Task Manager.", "CyberManager es un gestor de tareas ligero y virtualizado de alta capacidad. Impulsado por el motor NT nativo, ofrece búsqueda instantánea y modo compacto. La alternativa definitiva al Administrador de tareas de Windows."),
-        ["UpdatesAndMaintenance"] = ("Updates and Maintenance", "Actualizaciones y Mantenimiento"),
-        ["SearchProcesses"] = ("Search processes", "Buscar procesos"),
-        ["Clear"] = ("Clear", "Limpiar"),
-        ["RecentSearches"] = ("Recent searches", "Búsquedas recientes"),
-        ["NoRecentSearches"] = ("No recent searches", "No hay búsquedas recientes"),
-        ["ClearSearchHistory"] = ("Clear search history", "Limpiar historial de búsqueda"),
-        ["RunNewTask"] = ("Run new task", "Ejecutar nueva tarea"),
-        ["NewTaskDescription"] = ("Open a program, folder, document or Internet resource.", "Abre un programa, una carpeta, un documento o un recurso de Internet."),
-        ["NewTaskCommand"] = ("Open", "Abrir"),
-        ["NewTaskPlaceholder"] = ("Program, path or URL", "Programa, ruta o URL"),
-        ["NewTaskCommandHint"] = ("Arguments and environment variables are supported. Use quotes around paths with spaces.", "Admite argumentos y variables de entorno. Usa comillas en las rutas con espacios."),
-        ["NewTaskAdministrator"] = ("Run with administrative privileges", "Ejecutar con privilegios de administrador"),
-        ["NewTaskAdminHint"] = ("Windows may ask for permission to continue.", "Windows puede solicitar autorización para continuar."),
-        ["NewTaskHistory"] = ("Recent tasks", "Tareas recientes"),
-        ["NewTaskHistoryHint"] = ("Select an entry to use it again. The last {0} successful launches are kept.", "Selecciona una entrada para reutilizarla. Se conservan los últimos {0} comandos abiertos correctamente."),
-        ["NewTaskHistoryEmpty"] = ("The tasks you open will appear here.", "Las tareas que abras aparecerán aquí."),
-        ["ClearTaskHistory"] = ("Clear history", "Vaciar historial"),
-        ["RemoveTaskHistory"] = ("Remove from history", "Eliminar del historial"),
-        ["NewTaskRun"] = ("Run", "Ejecutar"),
-        ["NewTaskOpening"] = ("Opening…", "Abriendo…"),
-        ["NewTaskBrowse"] = ("Browse…", "Examinar…"),
-        ["NewTaskBrowseTitle"] = ("Choose a program or document", "Elige un programa o documento"),
-        ["NewTaskFileFilter"] = ("Programs and shortcuts|*.exe;*.com;*.bat;*.cmd;*.lnk;*.msc|All files|*.*", "Programas y accesos directos|*.exe;*.com;*.bat;*.cmd;*.lnk;*.msc|Todos los archivos|*.*"),
-        ["NewTaskInvalidCommand"] = ("Check the command and close any quotation marks around the path.", "Revisa el comando y cierra las comillas de la ruta."),
-        ["NewTaskCancelled"] = ("The request was cancelled. No new task was opened.", "La solicitud fue cancelada. No se abrió ninguna tarea nueva."),
-        ["NewTaskFailed"] = ("Windows could not open the task. {0}", "Windows no pudo abrir la tarea. {0}"),
-        ["NewTaskOpened"] = ("Task open request sent", "Solicitud de apertura de tarea enviada"),
-        ["ShowHeavyProcesses"] = ("Show the heaviest processes", "Mostrar los procesos más pesados"),
-        ["Minimize"] = ("Minimize", "Minimizar"),
-        ["Maximize"] = ("Maximize", "Maximizar"),
-        ["Restore"] = ("Restore", "Restaurar"),
-        ["RefreshFailed"] = ("Refresh failed", "Falló la actualización"),
-        ["ProcessActionFailed"] = ("Process action failed", "Falló la acción sobre el proceso"),
-        ["ProcessUnavailable"] = ("The selected process is no longer available.", "El proceso seleccionado ya no está disponible."),
-        ["Website"] = ("Website", "Sitio web"),
-        ["OnlineDocs"] = ("Documentation", "Documentación online"),
-        ["DocumentationWiki"] = ("Documentation & Wiki", "Documentación y Wiki"),
-        ["MoreOptions"] = ("More options", "Más opciones"),
-        ["AboutCyberManager"] = ("About CyberManager...", "Acerca de CyberManager..."),
-        ["GitHub"] = ("GitHub", "GitHub"),
-        ["Issues"] = ("Issues", "Problemas"),
-        ["DonateProject"] = ("Donate to project", "Donar al proyecto"),
-        ["MoreAppsFromCyberGems"] = ("More apps from CyberGems", "Más aplicaciones de CyberGems"),
-        ["SeeMore"] = ("See more...", "Ver más..."),
-        ["VisitCyberGems"] = ("Visit CyberGems website", "Visitar sitio web de CyberGems"),
-        ["DiagnosticInfo"] = ("Copy diagnostic information", "Copiar información de diagnóstico"),
-        ["DiagnosticInfoCopied"] = ("Diagnostic info copied to clipboard!", "¡Información de diagnóstico copiada al portapapeles!"),
-        ["PriorityIdle"] = ("Idle / Low", "Baja / Inactiva"),
-        ["PriorityBelowNormal"] = ("Below Normal", "Inferior normal"),
-        ["PriorityNormal"] = ("Normal", "Normal"),
-        ["PriorityAboveNormal"] = ("Above Normal", "Superior normal"),
-        ["PriorityHigh"] = ("High", "Alta"),
-        ["PriorityRealTime"] = ("Real Time", "Tiempo real"),
-        ["SetPriority"] = ("Set Priority", "Establecer prioridad"),
-        ["TextSize"] = ("Text size", "Tamaño de texto"),
-        ["ElevationRequired"] = ("Administrator privileges required for this operation.", "Se requieren privilegios de administrador para esta operación."),
-        ["ConfirmAction"] = ("Confirm Action", "Confirmar Acción"),
-        ["CollectingProcesses"] = ("Collecting processes...", "Recopilando procesos..."),
-        ["InitializingNtEngine"] = ("Initializing NT Engine • Calculating CPU deltas", "Inicializando Motor NT • Calculando deltas de CPU"),
-        ["MemoryCompressionDesc"] = ("NT Kernel — RAM memory compression in background", "Kernel NT — Compresión de memoria RAM en segundo plano"),
-        ["RegistryDesc"] = ("Windows Registry Subsystem (Kernel Hive & Cache)", "Subsistema de Registro de Windows (Kernel Hive y Caché)"),
-        ["SystemDesc"] = ("Windows NT Operating System Kernel (ntoskrnl.exe)", "Núcleo del Sistema Operativo Windows NT (ntoskrnl.exe)"),
-        ["SecureSystemDesc"] = ("Virtualization-based Security isolated environment (VBS)", "Entorno aislado de seguridad basada en virtualización (VBS)"),
-        ["IdleDesc"] = ("Processors idle / sleep time", "Tiempo de inactividad de los procesadores del sistema"),
-        ["ProtectedSystemProcess"] = ("Protected Windows system process", "Proceso protegido del sistema de Windows"),
-        ["ShowCyberManager"] = ("Show", "Mostrar"),
-        ["ShowMainWindow"] = ("Show CyberManager", "Mostrar CyberManager"),
-        ["HideCyberManager"] = ("Hide", "Ocultar"),
-        ["MinimizeToTray"] = ("Minimize to tray", "Minimizar a la bandeja"),
-        ["StartWithWindows"] = ("Start with Windows", "Iniciar con Windows"),
-        ["Exit"] = ("Exit", "Salir"),
-        ["Help"] = ("Help", "Ayuda"),
-        ["Faq"] = ("Frequently Asked Questions", "Preguntas Frecuentes"),
-        ["Changelog"] = ("Changelog", "Historial de cambios"),
-        ["Donate"] = ("Donate", "Donar"),
-        ["TrayMenuPinTip"] = ("Keep visible in tray...", "Mantener visible en bandeja..."),
-        ["TrayPinTitle"] = ("Keep CyberManager visible in the tray", "Mantén CyberManager visible en la bandeja"),
-        ["TrayPinBodyBefore"] = ("Windows hides new icons behind the ", "Windows oculta los iconos nuevos detrás de la flecha "),
-        ["TrayPinBodyAfter"] = (" arrow. Drag CyberManager to the taskbar, or pin it in Windows Settings.", ". Arrastra CyberManager a la barra de tareas, o fíjalo en Configuración de Windows."),
-        ["TrayPinDontShow"] = ("Don't show again", "No mostrar más"),
-        ["TrayPinGotIt"] = ("Got it", "Entendido"),
-        ["TrayPinOpenSettings"] = ("Open Windows Settings", "Abrir Configuración de Windows"),
-        ["TrayPinClose"] = ("Close", "Cerrar"),
-        ["CheckForUpdates"] = ("Check for Update...", "Buscar actualizaciones..."),
-        ["RefreshProcesses"] = ("Refresh Processes", "Actualizar procesos"),
-        ["PathCopied"] = ("Path copied to clipboard", "Ruta copiada al portapapeles"),
-        ["GlobalHotkeyTip"] = ("Global Hotkey: {0}", "Atajo Global: {0}"),
-        ["KeyboardHelp"] = ("Keyboard shortcuts: Ctrl+F Search • ↓ Select • Space Expand • Del Kill • Shift+Del Tree • Ctrl+G Group • Alt+C Compact • F5 Refresh", "Atajos de teclado: Ctrl+F Buscar • ↓ Seleccionar • Espacio Expandir • Supr Finalizar • Shift+Supr Árbol • Ctrl+G Agrupar • Alt+C Compacto • F5 Actualizar"),
-        ["AutoUpdateTitle"] = ("Update notifications", "Avisos de actualización"),
-        ["AutoUpdateDesc"] = ("Checks for new versions at startup and notifies you when one is available.", "Busca nuevas versiones al iniciar y avisa si hay una disponible."),
-        ["CheckUpdatesDesc"] = ("Check whether a newer version is available.", "Comprueba si hay una versión más reciente."),
-        ["DownloadingUpdate"] = ("Downloading update... {0:F0}%", "Descargando actualización... {0:F0}%"),
-        ["DownloadComplete"] = ("Download Complete", "Descarga completada"),
-        ["DownloadCompleteDesc"] = ("The update was downloaded successfully. CyberManager will now restart to apply the update.", "La actualización se descargó correctamente. CyberManager se reiniciará para aplicar la actualización."),
-        ["DownloadFailed"] = ("Download Failed", "Error al descargar"),
-        ["Download"] = ("Download", "Descargar"),
-        ["Later"] = ("Later", "Más tarde"),
-        ["Current"] = ("Current:", "Actual:"),
-        ["Latest"] = ("Latest:", "Última:"),
-        ["UpdatePrompt"] = ("A new version is available. Would you like to download and install it now?", "Una nueva versión está disponible. ¿Deseas descargarla e instalarla ahora?"),
-        ["OpenBrowser"] = ("Open Browser", "Abrir navegador"),
-        ["NavProcesses"] = ("Processes", "Procesos"),
-        ["NavPerformance"] = ("Performance", "Rendimiento"),
-        ["NavSettings"] = ("Settings", "Configuración"),
-        ["NavProcessesTip"] = ("Processes", "Procesos"),
-        ["NavPerformanceTip"] = ("Performance & Telemetry", "Rendimiento y Telemetría"),
-        ["NavSettingsTip"] = ("Settings & Preferences", "Configuración y preferencias"),
-        ["NavStartup"] = ("Startup", "Inicio"),
-        ["NavStartupTip"] = ("Startup apps", "Aplicaciones de inicio"),
-        ["StartupTitle"] = ("Startup apps", "Aplicaciones de inicio"),
-        ["StartupSubtitle"] = ("Programs Windows launches when you sign in.", "Programas que Windows inicia al entrar en tu cuenta."),
-        ["StartupName"] = ("Name", "Nombre"),
-        ["StartupPublisher"] = ("Publisher", "Editor"),
-        ["StartupSource"] = ("Source", "Origen"),
-        ["StartupEnabled"] = ("Enabled", "Habilitado"),
-        ["StartupDisabled"] = ("Disabled", "Deshabilitado"),
-        ["StartupCount"] = ("{0} entries", "{0} entradas"),
-        ["StartupEmpty"] = ("No startup apps found", "No se encontraron aplicaciones de inicio"),
-        ["StartupActionEnable"] = ("Enable", "Habilitar"),
-        ["StartupActionDisable"] = ("Disable", "Deshabilitar"),
-        ["StartupActionChange"] = ("Change state", "Cambiar estado"),
-        ["StartupEnableConfirm"] = ("Start {0} automatically when you sign in?", "¿Iniciar {0} automáticamente al entrar en tu cuenta?"),
-        ["StartupDisableConfirm"] = ("Stop starting {0} automatically? The app stays installed.", "¿Dejar de iniciar {0} automáticamente? La aplicación seguirá instalada."),
-        ["StartupToggleDoneEnabled"] = ("{0} will now start with Windows.", "{0} se iniciará con Windows."),
-        ["StartupToggleDoneDisabled"] = ("{0} will no longer start with Windows.", "{0} ya no se iniciará con Windows."),
-        ["StartupToggleFailed"] = ("The startup entry could not be updated.", "No se pudo actualizar la entrada de inicio."),
-        ["StartupBackupNotice"] = ("The original StartupApproved value is saved before every change.", "El valor original de StartupApproved se guarda antes de cada cambio."),
-        ["StartupSelectRow"] = ("Select an entry to change its state", "Selecciona una entrada para cambiar su estado"),
-        ["StartupActionUndo"] = ("Undo", "Deshacer"),
-        ["StartupUndoTooltip"] = ("Restores the value saved before the last change; unavailable when the backup has no entry", "Restaura el valor guardado antes del último cambio; no está disponible si el respaldo no tiene registro"),
-        ["StartupUndoConfirm"] = ("Restore the startup state {0} had before your last change?", "¿Restaurar el estado de inicio que {0} tenía antes de tu último cambio?"),
-        ["StartupUndoDoneEnabled"] = ("Backup restored: {0} will start with Windows again.", "Respaldo restaurado: {0} volverá a iniciarse con Windows."),
-        ["StartupUndoDoneDisabled"] = ("Backup restored: {0} will not start with Windows again.", "Respaldo restaurado: {0} volverá a no iniciarse con Windows."),
-        ["StartupUndoNothing"] = ("The backup has no change saved for this entry.", "El respaldo no tiene ningún cambio guardado para esta entrada."),
-        ["StartupUndoFailed"] = ("The saved startup state could not be restored.", "No se pudo restaurar el estado de inicio guardado."),
-        ["StartupSourceRegistryUser"] = ("Registry (current user)", "Registro (usuario actual)"),
-        ["StartupSourceRegistryMachine"] = ("Registry (all users)", "Registro (todos los usuarios)"),
-        ["StartupSourceRegistryMachine32"] = ("Registry, 32-bit (all users)", "Registro, 32 bits (todos los usuarios)"),
-        ["StartupSourceFolderUser"] = ("Startup folder (current user)", "Carpeta de inicio (usuario actual)"),
-        ["StartupSourceFolderCommon"] = ("Startup folder (all users)", "Carpeta de inicio (todos los usuarios)"),
-        ["SystemInformation"] = ("System Information", "Información del Sistema"),
-        ["Summary"] = ("Summary", "Resumen"),
-        ["CpuHistory"] = ("CPU History", "Historial de CPU"),
-        ["MemoryHistory"] = ("Memory History", "Historial de Memoria"),
-        ["Disks"] = ("Disks", "Discos"),
-        ["DiskActivity"] = ("Disk activity", "Actividad de discos"),
-        ["OpenDiskPerformance"] = ("Open disk performance", "Abrir rendimiento de discos"),
-        ["AllDisksCombined"] = ("All disks combined", "Todos los discos combinados"),
-        ["DiskNumber"] = ("Disk {0}", "Disco {0}"),
-        ["DiskSelection"] = ("Select a physical disk or all disks", "Seleccionar un disco físico o todos los discos"),
-        ["DiskActiveTime"] = ("Active time (%)", "Tiempo activo (%)"),
-        ["DiskTransferRate"] = ("Transfer rate", "Velocidad de transferencia"),
-        ["DiskReadSpeed"] = ("Read", "Lectura"),
-        ["DiskWriteSpeed"] = ("Write", "Escritura"),
-        ["DiskResponseTime"] = ("Average response time", "Tiempo medio de respuesta"),
-        ["DiskQueueLength"] = ("Current disk queue", "Cola actual del disco"),
-        ["DiskTotalRead"] = ("Total read (session)", "Total leído (sesión)"),
-        ["DiskTotalWritten"] = ("Total written (session)", "Total escrito (sesión)"),
-        ["DiskTransfers"] = ("Transfers per second", "Transferencias por segundo"),
-        ["DiskCount"] = ("Physical disks", "Discos físicos"),
-        ["DiskHistoryHint"] = ("Last 60 s • Every 500 ms • Byte totals since monitoring started", "Últimos 60 s • Cada 500 ms • Totales de bytes desde el inicio del monitoreo"),
-        ["DiskCombinedHint"] = ("Active time is averaged across available disks. Transfer rates and byte totals are summed.", "El tiempo activo es el promedio de los discos disponibles. Las velocidades y los totales de bytes se suman."),
-        ["DiskSelectedHint"] = ("Activity and transfers for the selected physical disk. Drive letters identify its volumes.", "Actividad y transferencias del disco físico seleccionado. Las letras identifican sus volúmenes."),
-        ["DiskWarmingUp"] = ("Collecting initial disk samples…", "Recopilando las primeras muestras de discos…"),
-        ["DiskUnavailable"] = ("Windows could not read disk performance data. Check device availability and access permissions.", "Windows no pudo leer el rendimiento de los discos. Comprueba que estén disponibles y que tengas permisos de acceso."),
-        ["DiskLedRates"] = ("Read {0} • Write {1}", "Lectura {0} • Escritura {1}"),
-        ["DiskReading"] = ("Reading (green)", "Lectura (verde)"),
-        ["DiskWriting"] = ("Writing (red)", "Escritura (rojo)"),
-        ["DiskReadingWriting"] = ("Reading and writing (amber)", "Lectura y escritura (ámbar)"),
-        ["DiskIdle"] = ("Idle", "En reposo"),
-        ["HistorySamples"] = ("History: latest {0} samples", "Historial: últimas {0} muestras"),
-        ["CpuLegend"] = ("(User / Kernel)", "(Usuario / Kernel)"),
-        ["MemoryLegend"] = ("(In Use / Commit)", "(En uso / Commit)"),
-        ["CpuActivityHistory"] = ("CPU Activity History (User & Kernel Time)", "Historial de actividad de CPU (tiempo de usuario y kernel)"),
-        ["ProcessorTopology"] = ("Processor Topology", "Topología del procesador"),
-        ["PhysicalMemoryCommitHistory"] = ("Physical Memory & Commit History", "Historial de memoria física y Commit"),
-        ["PhysicalMemoryGb"] = ("Physical Memory (GB)", "Memoria física (GB)"),
-        ["CommittedTotal"] = ("Committed Total", "Total confirmado"),
-        ["CommitLimit"] = ("Commit Limit", "Límite de Commit"),
-        ["CommitPeak"] = ("Commit Peak", "Pico de Commit"),
-        ["TotalHandles"] = ("Total Handles", "Total de handles"),
-        ["SystemActivityOverview"] = ("System Activity Overview", "Resumen de actividad del sistema"),
-        ["TotalActiveProcesses"] = ("Total Active System Processes", "Total de procesos activos"),
-        ["SystemOverviewTitle"] = ("System", "Sistema"),
-        ["SystemUptime"] = ("Up Time", "Tiempo de actividad"),
-        ["SystemFileCache"] = ("File Cache", "Caché de archivos"),
-        ["MemoryLoadPercent"] = ("Memory Load", "Carga de memoria"),
-        ["TelemetryFooter"] = ("⚡ Real-time telemetry via NT Kernel Engine • 60s sample window", "⚡ Telemetría en tiempo real mediante el motor NT • ventana de 60 s"),
-        ["IoHistory"] = ("System Activity", "Actividad del sistema"),
-        ["Totals"] = ("Totals", "Totales"),
-        ["Handles"] = ("Handles", "Handles"),
-        ["Processes"] = ("Processes", "Procesos"),
-        ["CpuMetrics"] = ("CPU Metrics", "Métricas de CPU"),
-        ["CpuTotalLabel"] = ("Total CPU", "CPU Total"),
-        ["CpuKernelLabel"] = ("Kernel CPU", "CPU Kernel"),
-        ["CpuUserLabel"] = ("User CPU", "CPU Usuario"),
-        ["PhysicalMemory"] = ("Physical Memory", "Memoria Física"),
-        ["TotalMemory"] = ("Total", "Total"),
-        ["AvailableMemory"] = ("Available", "Disponible"),
-        ["InUseMemory"] = ("In Use", "En uso"),
-        ["CommitCharge"] = ("Commit Charge (GB)", "Carga de Commit (GB)"),
-        ["CommitTotalLabel"] = ("Committed", "Confirmada"),
-        ["CommitLimitLabel"] = ("Limit", "Límite"),
-        ["CommitPeakLabel"] = ("Peak", "Pico"),
-        ["KernelPool"] = ("Kernel Memory (MB)", "Memoria del Kernel (MB)"),
-        ["PagedPool"] = ("Paged Pool", "Pool Paginado"),
-        ["NonPagedPool"] = ("Non-Paged Pool", "Pool No Paginado"),
-        ["Topology"] = ("Hardware Topology", "Topología del Procesador"),
-        ["Cores"] = ("Cores", "Núcleos"),
-        ["Sockets"] = ("Sockets", "Sockets"),
-        ["LogicalProcessors"] = ("Logical Processors", "Procesadores Lógicos"),
-        ["OpenSystemInfoTip"] = ("Click to open System Information", "Clic para abrir Información del Sistema"),
-        ["SettingsTitle"] = ("Settings", "Configuración"),
-        ["SettingsSubtitle"] = ("Preferences • UI Behavior • System Options", "Preferencias • Comportamiento de UI • Opciones del Sistema"),
-        ["GeneralSettings"] = ("General & Appearance", "General y Apariencia"),
-        ["ProcessViewSettings"] = ("Process List", "Lista de Procesos"),
-        ["CompactModeTitle"] = ("Compact mode", "Modo compacto"),
-        ["CompactModeDesc"] = ("Show a dense live process monitor with CPU, memory, PID and full context actions.", "Muestra un monitor compacto en vivo con CPU, memoria, PID y todas las acciones contextuales."),
-        ["CompactMode"] = ("Compact mode", "Modo compacto"),
-        ["MoreDetails"] = ("More details", "Más detalles"),
-        ["CompactModeHeader"] = ("Compact monitor", "Monitor compacto"),
-        ["CompactContextHint"] = ("Right-click a process for actions", "Clic derecho en un proceso para ver acciones"),
-        ["PerformanceSettings"] = ("Performance & Engine", "Rendimiento y Motor"),
-        ["SystemSettings"] = ("System & Integration", "Sistema e Integración"),
-        ["ShowIdleProcessTitle"] = ("Show System Idle Process (PID 0)", "Mostrar proceso System Idle (PID 0)"),
-        ["ShowIdleProcessDesc"] = ("Displays CPU idle time as a process row. Disable to hide it like Windows Task Manager does.", "Muestra el tiempo ocioso del CPU como una fila. Desactívalo para ocultarlo como hace el Administrador de Tareas."),
-        ["GroupByAppTitle"] = ("Group processes by application", "Agrupar procesos por aplicación"),
-        ["GroupByAppDesc"] = ("Combines multiple instances of the same app under an expandable hierarchy.", "Agrupa múltiples instancias de una aplicación bajo un encabezado jerárquico expandible."),
-        ["HighlightSuspendedTitle"] = ("Dim suspended processes", "Atenuar procesos suspendidos"),
-        ["HighlightSuspendedDesc"] = ("Visually dims suspended or energy-saving background processes.", "Distingue visualmente con menor opacidad los procesos suspendidos o en ahorro de energía."),
-        ["HighlightNewProcessesTitle"] = ("Highlight new processes", "Resaltar procesos nuevos"),
-        ["HighlightNewProcessesDesc"] = ("Briefly highlights new processes entering the system with a soft fade.", "Resalta brevemente con un destello suave los procesos nuevos que entran al sistema."),
-        ["HideSystemProcessesTitle"] = ("Hide system processes", "Ocultar procesos del sistema"),
-        ["HideSystemProcessesDesc"] = ("Hides Windows system processes (kernel tasks, drivers and Windows system images) while keeping your applications and the desktop shell.", "Oculta los procesos del sistema de Windows (tareas del kernel, controladores e imágenes del sistema) manteniendo tus aplicaciones y el shell de escritorio."),
-        ["RefreshIntervalTitle"] = ("Refresh Rate", "Frecuencia de actualización"),
-        ["RefreshIntervalDesc"] = ("Determines how frequently NT metrics and graphs are sampled.", "Determina la frecuencia con que el Motor NT actualiza procesos y gráficos."),
-        ["RefreshFast"] = ("Fast (500 ms)", "Rápido (500 ms)"),
-        ["RefreshNormal"] = ("Normal (800 ms — Default)", "Normal (800 ms — Predeterminado)"),
-        ["RefreshSlow"] = ("Slow (2000 ms)", "Lento (2000 ms)"),
-        ["RefreshPaused"] = ("Paused", "Pausado"),
-        ["AlwaysOnTopTitle"] = ("Always on top", "Siempre visible"),
-        ["AlwaysOnTopDesc"] = ("Keeps the CyberManager window floating above other applications.", "Mantiene la ventana de CyberManager superpuesta a otras aplicaciones."),
-        ["StartWithWindowsTitle"] = ("Start with Windows", "Iniciar con Windows"),
-        ["StartWithWindowsDesc"] = ("Automatically launch CyberManager when you log into Windows.", "Ejecutar CyberManager automáticamente al iniciar sesión en Windows."),
-        ["MinimizeToTrayOnMinimizeTitle"] = ("Send to notification area when minimizing", "Enviar a la bandeja al minimizar"),
-        ["MinimizeToTrayOnMinimizeDesc"] = ("On: hiding the window removes its taskbar button and keeps it available from the notification area. Off: the taskbar button remains visible.", "Activado: al minimizar, desaparece de la barra de tareas y queda disponible en la bandeja. Desactivado: conserva su botón en la barra de tareas."),
-        ["MinimizeToTrayOnCloseTitle"] = ("Send to notification area when closing", "Enviar a la bandeja al cerrar"),
-        ["MinimizeToTrayOnCloseDesc"] = ("On: closing the window keeps CyberManager running in the notification area. Off: the application exits completely.", "Activado: al cerrar la ventana, CyberManager sigue activo en la bandeja. Desactivado: la aplicación se cierra completamente."),
-        ["MinimizeToTrayTitle"] = ("Minimize to tray", "Minimizar a la bandeja del sistema"),
-        ["MinimizeToTrayDesc"] = ("Closing the window keeps CyberManager running in the notification area.", "Al cerrar la ventana, CyberManager permanece activo en la bandeja del sistema."),
-        ["CloseWindowTitle"] = ("Close window", "Cerrar ventana"),
-        ["CloseWindowQuestion"] = ("What would you like to do when closing the window? Minimizing to the notification area keeps CyberManager running in the background; exiting closes it completely.", "¿Qué te gustaría hacer al cerrar la ventana? Minimizar a la bandeja mantiene CyberManager en segundo plano; salir la cierra por completo."),
-        ["CloseOptionTrayTitle"] = ("Minimize to tray", "Minimizar a la bandeja"),
-        ["CloseOptionTrayDesc"] = ("Keeps CyberManager running in the background", "Mantiene CyberManager en segundo plano"),
-        ["CloseOptionQuitTitle"] = ("Exit", "Salir"),
-        ["CloseOptionQuitDesc"] = ("Closes CyberManager completely", "Cierra CyberManager por completo"),
-        ["RememberMyChoice"] = ("Remember my choice", "Recordar mi elección"),
-        ["KeyHintSpace"] = ("Space", "Espacio"),
-        ["SuiteSuggestionsTitle"] = ("Show CyberGems app recommendations", "Mostrar recomendaciones de apps de CyberGems"),
-        ["SuiteSuggestionsDesc"] = ("Show the CyberGems suite in About and the tray menu.", "Muestra la suite de CyberGems en Acerca de y en el menú de la bandeja."),
-        ["MoreFromCyberGems"] = ("More from CyberGems", "Más de CyberGems"),
-        ["SuiteMoreOnline"] = ("More details online...", "Más detalles online..."),
-        ["GlobalHotkeyTitle"] = ("Global Hotkey", "Atajo de teclado global"),
-        ["GlobalHotkeyDesc"] = ("Click the field and press a modifier combination plus a key. It updates and works immediately.", "Haz clic en el campo y pulsa una combinación de modificadores y una tecla. Se actualiza y funciona al instante."),
-        ["GlobalHotkeyCaptureHint"] = ("Press modifiers + key.", "Pulsa modificadores + tecla."),
-        ["GlobalHotkeyReset"] = ("Restore shortcut", "Restaurar atajo"),
-        ["GlobalHotkeyClear"] = ("Clear shortcut", "Limpiar atajo"),
-        ["ResetDefaults"] = ("Reset Defaults", "Restablecer"),
-        ["RestoreFactorySettings"] = ("Restore factory settings", "Restaurar ajustes de fábrica"),
-        ["SettingsSaved"] = ("Settings saved", "Configuración guardada"),
-        ["AutoStartFailed"] = ("Could not update Windows startup settings.", "No se pudo actualizar el inicio automático de Windows."),
-        ["GlobalHotkeyUnavailable"] = ("The global hotkey could not be registered. It may already be in use.", "No se pudo registrar el atajo global. Puede que ya esté en uso."),
-        ["WidgetHotkeyTitle"] = ("Floating widget hotkey", "Atajo del widget flotante"),
-        ["WidgetHotkeyDesc"] = ("Shows or hides the floating metrics widget.", "Muestra u oculta el widget flotante de métricas."),
+        get => _current;
+        set
+        {
+            if (value is not null && Languages.Find(value.Code) is not null)
+            {
+                _current = value;
+            }
+        }
+    }
 
-        // Onboarding & Welcome Guide
-        ["OnboardingTitle"] = ("Welcome to CyberManager", "Bienvenido a CyberManager"),
-        ["OnboardingStep1"] = ("Welcome", "Bienvenida"),
-        ["OnboardingStep2"] = ("Behavior", "Comportamiento"),
-        ["OnboardingStep3"] = ("Ready", "Listo"),
-        ["OnboardingWelcomeHeading"] = ("Ultra-light Windows monitoring", "Monitorización Windows ultraligera"),
-        ["OnboardingWelcomeSubtitle"] = ("Pick your language and look to get started right away.", "Elige tu idioma y apariencia para empezar enseguida."),
-        ["OnboardingLanguageLabel"] = ("Language", "Idioma"),
-        ["OnboardingThemeLabel"] = ("Appearance", "Apariencia"),
-        ["OnboardingBehaviorHeading"] = ("Performance & tray behavior", "Rendimiento y bandeja"),
-        ["OnboardingBehaviorSubtitle"] = ("Tune how fast CyberManager samples and how it runs in the background.", "Ajusta la frecuencia de muestreo y cómo se ejecuta en segundo plano."),
-        ["OnboardingRefreshRateLabel"] = ("Refresh rate", "Frecuencia de actualización"),
-        ["OnboardingStartWithWindowsDesc"] = ("Launch CyberManager automatically when signing in.", "Inicia CyberManager automáticamente al iniciar sesión."),
-        ["OnboardingTrayOnCloseDesc"] = ("Keep monitoring in the notification area instead of exiting.", "Mantén el monitor en la bandeja del sistema en lugar de salir."),
-        ["OnboardingGroupProcessesDesc"] = ("Combine multiple instances under one expandable application row.", "Agrupa múltiples instancias bajo una fila expandible por aplicación."),
-        ["OnboardingReadyHeading"] = ("All set to monitor your PC", "Todo listo para supervisar tu PC"),
-        ["OnboardingReadySubtitle"] = ("Keep these quick shortcuts handy whenever you need them:", "Ten a mano estos accesos rápidos cuando los necesites:"),
-        ["OnboardingTipHotkeyTitle"] = ("Global shortcut (Alt+Shift+M)", "Atajo global (Alt+Shift+M)"),
-        ["OnboardingTipHotkeyDesc"] = ("Bring up or hide CyberManager from anywhere in Windows.", "Muestra u oculta CyberManager desde cualquier parte de Windows."),
-        ["OnboardingTipCompactTitle"] = ("Compact mode & floating widget", "Modo compacto y widget flotante"),
-        ["OnboardingTipCompactDesc"] = ("Switch to the mini monitor (Ctrl+M) or toggle the live CPU/RAM overlay (Alt+Shift+F1).", "Cambia al monitor mini (Ctrl+M) o activa el widget flotante de CPU/RAM (Alt+Shift+F1)."),
-        ["OnboardingTipTrayTitle"] = ("System tray controls", "Controles en la bandeja"),
-        ["OnboardingTipTrayDesc"] = ("Pin the tray icon for instant CPU stats, pause toggles and quick settings.", "Fija el icono en la bandeja para ver uso al instante y acceder rápido a ajustes."),
-        ["OnboardingSkip"] = ("Skip", "Omitir"),
-        ["OnboardingBack"] = ("Back", "Atrás"),
-        ["OnboardingNext"] = ("Next", "Siguiente"),
-        ["OnboardingFinish"] = ("Get started", "Comenzar"),
-        ["SettingsWelcomeGuideTitle"] = ("Welcome guide", "Guía de bienvenida"),
-        ["SettingsWelcomeGuideDesc"] = ("Replay the quick setup steps for language, theme and monitoring basics.", "Vuelve a ver los pasos iniciales de idioma, tema y opciones básicas."),
-        ["SettingsWelcomeGuideBtn"] = ("Show welcome guide", "Mostrar guía de bienvenida"),
-    };
+    /// <summary>Every key defined in the reference catalog, for completeness tests.</summary>
+    public static IEnumerable<string> Keys => ReferenceCatalog.Keys;
 
+    /// <summary>
+    /// Catalog problems found while loading (a missing or empty embedded file).
+    /// Exposed so the test suite can fail on a catalog the runtime had to skip.
+    /// </summary>
+    public static IReadOnlyList<string> LoadProblems => Loaded.Problems;
+
+    /// <summary>Value of a key in the active catalog, falling back to English.</summary>
     public static string T(string key, params object[] args)
     {
-        if (!Map.TryGetValue(key, out var v)) return key;
-        var s = Current == Lang.Es ? v.Es : v.En;
-        return args.Length == 0 ? s : string.Format(CultureInfo.CurrentCulture, s, args);
+        var text = Get(key);
+        return args.Length == 0 ? text : string.Format(System.Globalization.CultureInfo.CurrentCulture, text, args);
+    }
+
+    /// <summary>Value of a key, falling back to English and then to the key itself.</summary>
+    public static string Get(string key)
+    {
+        if (TryGet(Current, key, out var text))
+        {
+            return text;
+        }
+
+        if (TryGet(Languages.Default, key, out var fallback))
+        {
+            return fallback;
+        }
+
+        // A missing key is a programming error; return the key instead of an
+        // empty string so it is visible during development and in reports.
+        return key;
+    }
+
+    /// <summary>Value of a key in one specific catalog, or null when it is absent there.</summary>
+    public static string? Get(string key, Lang language) =>
+        TryGet(language, key, out var text) ? text : null;
+
+    private static Dictionary<string, string> ReferenceCatalog =>
+        Loaded.Catalogs.TryGetValue(Languages.Default.Code, out var catalog)
+            ? catalog
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+
+    private static bool TryGet(Lang language, string key, out string text)
+    {
+        if (Loaded.Catalogs.TryGetValue(language.Code, out var catalog)
+            && catalog.TryGetValue(key, out var value))
+        {
+            text = value;
+            return true;
+        }
+
+        text = string.Empty;
+        return false;
+    }
+
+    private static (Dictionary<string, Dictionary<string, string>>, List<string>) LoadCatalogs()
+    {
+        var catalogs = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+        var problems = new List<string>();
+        var assembly = typeof(Strings).Assembly;
+
+        foreach (var language in Languages.All)
+        {
+            var resourceName = ResourcePrefix + language.Code + ".json";
+            using var stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream is null)
+            {
+                problems.Add($"Missing embedded catalog {resourceName}.");
+                continue;
+            }
+
+            try
+            {
+                using var reader = new StreamReader(stream);
+                var parsed = JsonSerializer.Deserialize<Dictionary<string, string>>(reader.ReadToEnd());
+                if (parsed is null || parsed.Count == 0)
+                {
+                    problems.Add($"Catalog {resourceName} is empty.");
+                    continue;
+                }
+
+                catalogs[language.Code] = new Dictionary<string, string>(parsed, StringComparer.Ordinal);
+            }
+            catch (JsonException ex)
+            {
+                problems.Add($"Catalog {resourceName} is not valid JSON: {ex.Message}");
+            }
+        }
+
+        return (catalogs, problems);
     }
 }

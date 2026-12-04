@@ -18,13 +18,13 @@ public class OnboardingWindowTests
         {
             var settings = new AppSettings
             {
-                Language = Lang.En,
+                Language = Lang.English,
                 Theme = AppTheme.CyberManager,
                 RefreshIntervalMs = 800,
                 OnboardingCompleted = false
             };
 
-            Strings.Current = Lang.En;
+            Strings.Current = Lang.English;
 
             var window = new OnboardingWindow(isReplay: false, onLiveSettingsChanged: null, settings: settings, persist: false)
             {
@@ -47,13 +47,13 @@ public class OnboardingWindowTests
             Assert.Equal(FontWeights.Bold, ((TextBlock)window.FindName("ThemeLightNameText")).FontWeight);
             Assert.Equal(FontWeights.SemiBold, ((TextBlock)window.FindName("ThemeDefaultNameText")).FontWeight);
 
-            window.SelectLanguageOption(Lang.Es);
-            Assert.Equal(Lang.Es, settings.Language);
-            Assert.Equal(Lang.Es, Strings.Current);
+            window.SelectLanguageOption(Lang.Spanish);
+            Assert.Equal(Lang.Spanish, settings.Language);
+            Assert.Equal(Lang.Spanish, Strings.Current);
             Assert.Equal(Strings.T("OnboardingWelcomeHeading"), ((TextBlock)window.FindName("WelcomeHeadingText")).Text);
 
-            window.SelectLanguageOption(Lang.En);
-            Assert.Equal(Lang.En, settings.Language);
+            window.SelectLanguageOption(Lang.English);
+            Assert.Equal(Lang.English, settings.Language);
             Assert.Equal(Strings.T("OnboardingWelcomeHeading"), ((TextBlock)window.FindName("WelcomeHeadingText")).Text);
 
             window.GoToStep(1);

@@ -34,7 +34,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_DifferentFriendlyName_HeaderIncludesFriendlyThenImageName()
     {
-        Strings.Current = Lang.En;
+        Strings.Current = Lang.English;
         var metadata = new ProcessMetadata("Google Chrome", "Google LLC", "Chrome", "1.0.0", "chrome.exe");
 
         var header = Header(ProcessSummaryText.Build(CreateProcess(), metadata));
@@ -45,7 +45,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_SameFriendlyName_HeaderDoesNotDuplicateName()
     {
-        Strings.Current = Lang.En;
+        Strings.Current = Lang.English;
         var metadata = new ProcessMetadata("chrome.exe", "", "", "", "");
 
         var header = Header(ProcessSummaryText.Build(CreateProcess(), metadata));
@@ -56,7 +56,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_EmptyFriendlyName_HeaderUsesImageName()
     {
-        Strings.Current = Lang.En;
+        Strings.Current = Lang.English;
         var metadata = new ProcessMetadata("", "", "", "", "");
 
         var header = Header(ProcessSummaryText.Build(CreateProcess(), metadata));
@@ -67,7 +67,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_ZeroPid_HeaderOmitsPidSegment()
     {
-        Strings.Current = Lang.En;
+        Strings.Current = Lang.English;
         var process = CreateProcess();
         process.Pid = 0;
 
@@ -79,7 +79,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_Spanish_HeaderAndLabelsAreSpanish()
     {
-        Strings.Current = Lang.Es;
+        Strings.Current = Lang.Spanish;
         var metadata = new ProcessMetadata("Google Chrome", "", "", "", "");
 
         var summary = ProcessSummaryText.Build(CreateProcess(), metadata);
@@ -95,7 +95,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_ContainsExpectedRows()
     {
-        Strings.Current = Lang.En;
+        Strings.Current = Lang.English;
         var metadata = new ProcessMetadata("Google Chrome", "Google LLC", "Chrome", "1.0.0", "chrome.exe");
 
         var summary = ProcessSummaryText.Build(CreateProcess(), metadata);

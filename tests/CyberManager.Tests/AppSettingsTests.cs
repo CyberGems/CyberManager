@@ -135,7 +135,7 @@ public class AppSettingsTests
     {
         var settings = new AppSettings
         {
-            Language = CyberManager.Common.I18n.Lang.En,
+            Language = CyberManager.Common.I18n.Lang.English,
             Theme = AppTheme.Light,
             AlwaysOnTop = true,
             GroupProcesses = false,
@@ -166,7 +166,7 @@ public class AppSettingsTests
 
         settings.ResetToDefaults();
 
-        Assert.Equal(CyberManager.Common.I18n.Lang.Es, settings.Language);
+        Assert.Equal(new AppSettings().Language, settings.Language);
         Assert.Equal(AppTheme.CyberManager, settings.Theme);
         Assert.False(settings.AlwaysOnTop);
         Assert.True(settings.GroupProcesses);

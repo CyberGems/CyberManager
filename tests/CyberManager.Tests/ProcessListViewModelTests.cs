@@ -429,22 +429,22 @@ public class ProcessListViewModelTests
         {
             var proc = new ProcessInfo { Status = "Exited" };
 
-            Strings.Current = Lang.Es;
+            Strings.Current = Lang.Spanish;
             Assert.Equal("Finalizado", proc.StatusFormatted);
 
-            Strings.Current = Lang.En;
+            Strings.Current = Lang.English;
             Assert.Equal("Exited", proc.StatusFormatted);
 
             proc.Status = "Running";
-            Strings.Current = Lang.Es;
+            Strings.Current = Lang.Spanish;
             Assert.Equal("En ejecución", proc.StatusFormatted);
-            Strings.Current = Lang.En;
+            Strings.Current = Lang.English;
             Assert.Equal("Running", proc.StatusFormatted);
 
             proc.Status = "Suspended";
-            Strings.Current = Lang.Es;
+            Strings.Current = Lang.Spanish;
             Assert.Equal("Suspendido", proc.StatusFormatted);
-            Strings.Current = Lang.En;
+            Strings.Current = Lang.English;
             Assert.Equal("Suspended", proc.StatusFormatted);
         }
         finally
@@ -459,7 +459,7 @@ public class ProcessListViewModelTests
         var originalLang = Strings.Current;
         try
         {
-            Strings.Current = Lang.En;
+            Strings.Current = Lang.English;
             var processes = new[]
             {
                 new ProcessInfo { Pid = 10, Name = "AppA.exe", Status = "Running" },

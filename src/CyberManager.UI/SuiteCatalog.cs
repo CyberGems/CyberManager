@@ -1,7 +1,24 @@
+using CyberManager.Common.I18n;
+
 namespace CyberManager.UI;
 
 /// <summary>Sister apps shown in the About window. CyberManager itself is omitted.</summary>
-internal sealed record SuiteApp(string Slug, string Name, string PitchEn, string PitchEs, string Site);
+internal sealed record SuiteApp(string Slug, string Name, string PitchEn, string PitchEs, string Site)
+{
+    /// <summary>Pitches that exist for a shipped language, keyed by language code.</summary>
+    private Dictionary<string, string> Pitches => new(StringComparer.OrdinalIgnoreCase)
+    {
+        [Languages.Spanish.Code] = PitchEs
+    };
+
+    /// <summary>
+    /// One-line pitch for the active language. The suite copy only exists in
+    /// English and Spanish, so every other language reads the English line
+    /// instead of branching on a language code at the call site.
+    /// </summary>
+    internal string PitchFor(Lang language) =>
+        Pitches.TryGetValue(language.Code, out var pitch) ? pitch : PitchEn;
+}
 
 internal static class SuiteCatalog
 {

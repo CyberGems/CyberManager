@@ -17,6 +17,7 @@ public partial class OnboardingWindow : Window
     private readonly bool _isReplay;
     private readonly bool _persist;
     private bool _syncingControls;
+    private readonly Dictionary<Lang, (Button Card, TextBlock Tag)> _languageCards = new();
 
     public int CurrentStep { get; private set; }
 
@@ -37,6 +38,7 @@ public partial class OnboardingWindow : Window
         CyberManagerWindowChrome.Apply(this, 14);
         PreviewKeyDown += OnPreviewKeyDown;
 
+        BuildLanguageCards();
         SyncControlsFromSettings();
         ApplyLocalization();
         ShowStep(0);
@@ -167,12 +169,64 @@ public partial class OnboardingWindow : Window
         }
     }
 
+    /// <summary>
+    /// Builds one choice card per shipped language from the registry, showing the
+    /// name in its own language so six cards fit without a hardcoded pair.
+    /// </summary>
+    private void BuildLanguageCards()
+    {
+        if (_languageCards.Count > 0) return;
+
+        LanguageCardsHost.Children.Clear();
+        var style = (Style)FindResource("OnbChoiceCardBtn");
+
+        foreach (var language in Languages.All)
+        {
+            var name = new TextBlock
+            {
+                Text = language.NativeName,
+                FontSize = 13.5,
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            name.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+
+            var tag = new TextBlock
+            {
+                Text = language.Code.ToUpperInvariant(),
+                FontSize = 11,
+                FontWeight = FontWeights.Bold,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            tag.SetResourceReference(TextBlock.ForegroundProperty, "SubTextBrush");
+
+            var content = new Grid();
+            content.Children.Add(name);
+            content.Children.Add(tag);
+
+            var card = new Button
+            {
+                Style = style,
+                Content = content,
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            AutomationProperties.SetName(card, language.NativeName);
+            card.Click += (_, _) => SelectLanguageOption(language);
+
+            _languageCards[language] = (card, tag);
+            LanguageCardsHost.Children.Add(card);
+        }
+    }
+
     private void RefreshSelections()
     {
-        SetCardSelected(LangEnBtn, _settings.Language == Lang.En);
-        SetCardSelected(LangEsBtn, _settings.Language == Lang.Es);
-        LangEnTag.SetResourceReference(TextBlock.ForegroundProperty, _settings.Language == Lang.En ? "AccentBrush" : "SubTextBrush");
-        LangEsTag.SetResourceReference(TextBlock.ForegroundProperty, _settings.Language == Lang.Es ? "AccentBrush" : "SubTextBrush");
+        foreach (var (language, (card, tag)) in _languageCards)
+        {
+            var selected = _settings.Language == language;
+            SetCardSelected(card, selected);
+            tag.SetResourceReference(TextBlock.ForegroundProperty, selected ? "AccentBrush" : "SubTextBrush");
+        }
 
         ApplyThemeCard(ThemeDefaultBtn, ThemeDefaultPreview, ThemeDefaultNameText, "ThemeCyberManager", AppTheme.CyberManager);
         ApplyThemeCard(ThemeGrayBtn, ThemeGrayPreview, ThemeGrayNameText, "ThemeGray", AppTheme.Gray);
@@ -256,10 +310,6 @@ public partial class OnboardingWindow : Window
         _onLiveSettingsChanged?.Invoke();
         RefreshSelections();
     }
-
-    private void LangEnBtn_Click(object sender, RoutedEventArgs e) => SelectLanguageOption(Lang.En);
-
-    private void LangEsBtn_Click(object sender, RoutedEventArgs e) => SelectLanguageOption(Lang.Es);
 
     private void ThemeDefaultBtn_Click(object sender, RoutedEventArgs e) => SelectThemeOption(AppTheme.CyberManager);
 

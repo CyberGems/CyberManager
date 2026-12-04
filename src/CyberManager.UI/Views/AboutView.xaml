@@ -1,4 +1,4 @@
-<UserControl x:Class="CyberManager.UI.Views.AboutView"
+<UserControl xmlns:i18n="clr-namespace:CyberManager.UI.Localization"  x:Class="CyberManager.UI.Views.AboutView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" TextOptions.TextHintingMode="Fixed"
@@ -137,11 +137,11 @@
                                 <TextBlock x:Name="AboutVersionText" Text="Version v1.0.0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                             </Border>
                         </StackPanel>
-                        <TextBlock x:Name="AboutTitleText" Text="Acerca de ᐧ CyberManager" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="AboutTitleText" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Grid.Row="1" x:Name="AboutDescriptionText" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" LineHeight="19" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,0" TextWrapping="Wrap" Text="CyberManager es un gestor de tareas ligero y virtualizado de alta capacidad. Impulsado por el motor NT nativo, ofrece búsqueda instantánea y modo compacto. La alternativa definitiva al Administrador de tareas de Windows."/>
+                <TextBlock Grid.Row="1" x:Name="AboutDescriptionText" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" LineHeight="19" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,0" TextWrapping="Wrap" Text="{Binding [Description], Source={x:Static i18n:Loc.Instance}}"/>
             </Grid>
         </Border>
 
@@ -149,7 +149,7 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Center" Padding="0,0,6,0">
             <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch">
                 <!-- Updates & Maintenance -->
-                <TextBlock x:Name="UpdatesSectionLbl" Text="Actualizaciones y Mantenimiento" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,6"/>
+                <TextBlock x:Name="UpdatesSectionLbl" Text="{Binding [UpdatesAndMaintenance], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,6"/>
                 <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="14,9" Margin="0,0,0,14">
                     <StackPanel>
                         <Grid MinHeight="44">
@@ -164,11 +164,11 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
-                                <TextBlock x:Name="CheckUpdateTitleLbl" Text="Buscar actualizaciones" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="CheckUpdateTitleLbl" Text="{Binding [CheckUpdatesAction], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="CheckUpdateDescLbl" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" FontSize="11" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
 
-                            <Button x:Name="UpdateBtn" Grid.Column="2" Content="Comprobar ahora" Style="{StaticResource ModernActionButton}" VerticalAlignment="Center" MinWidth="116" Height="32" Click="UpdateCheckButton_Click"/>
+                            <Button x:Name="UpdateBtn" Grid.Column="2" Content="{Binding [CheckUpdates], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernActionButton}" VerticalAlignment="Center" MinWidth="116" Height="32" Click="UpdateCheckButton_Click"/>
                         </Grid>
 
                     </StackPanel>
@@ -176,11 +176,11 @@
 
                 <!-- More apps from CyberGems -->
                 <StackPanel x:Name="SuiteSection" Margin="0,4,0,0">
-                    <TextBlock x:Name="SuiteSectionLbl" Text="Más aplicaciones de CyberGems" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="SuiteSectionLbl" Text="{Binding [MoreAppsFromCyberGems], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="13.5" Margin="0,0,0,6"/>
                     <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="12,10">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <StackPanel x:Name="SuiteAppsHost" Orientation="Horizontal" VerticalAlignment="Center"/>
-                            <Button x:Name="SuiteMoreBtn" Content="Ver más..." Style="{StaticResource ModernActionButton}" Margin="8,0,0,0" MinWidth="96" Height="32" Padding="12,0" Click="SuiteMoreBtn_Click"/>
+                            <Button x:Name="SuiteMoreBtn" Content="{Binding [SeeMore], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernActionButton}" Margin="8,0,0,0" MinWidth="96" Height="32" Padding="12,0" Click="SuiteMoreBtn_Click"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

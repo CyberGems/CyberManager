@@ -13,11 +13,13 @@ internal static class ReleaseNotes
 
         const RegexOptions html = RegexOptions.IgnoreCase | RegexOptions.Singleline;
         const string details = @"<details\b[^>]*>\s*<summary\b[^>]*>(?<title>.*?)</summary>(?<notes>.*?)</details>";
-        var spanish = language == Lang.Es
+        // Each language declares the title pattern of its own block in the registry;
+        // a language without one (or a release without its block) reads English.
+        var localized = language.ReleaseNotesDetailsPattern is { } pattern
             ? Regex.Matches(body, details, html).FirstOrDefault(block =>
-                Regex.IsMatch(block.Groups["title"].Value, "español|spanish", RegexOptions.IgnoreCase))
+                Regex.IsMatch(block.Groups["title"].Value, pattern, RegexOptions.IgnoreCase))
             : null;
-        var content = spanish?.Groups["notes"].Value ?? Regex.Replace(body, details, "", html);
+        var content = localized?.Groups["notes"].Value ?? Regex.Replace(body, details, "", html);
         content = Regex.Replace(content, @"<!--.*?-->|<p\b[^>]*>.*?</p>|```.*?```", "", html);
         content = Regex.Replace(content,
             @"^#{2,6}[^\S\r\n]+[^\r\n]*?(?:Before you install|Antes de instalar|Downloads|Descargas|VirusTotal|Checksums)[^\r\n]*(?:\r?\n|\z).*?(?=^#{1,6}[^\S\r\n]|\z)",

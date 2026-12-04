@@ -70,7 +70,8 @@ public partial class SettingsView : UserControl
         HideSystemSwitch.IsChecked = App.Settings.HideSystemProcesses;
 
         // Language
-        LangComboBox.SelectedIndex = App.Settings.Language == Lang.Es ? 0 : 1;
+        PopulateLanguageCombo();
+        LangComboBox.SelectedIndex = LanguageIndex(App.Settings.Language);
 
         // Theme
         switch (App.Settings.Theme)
@@ -159,7 +160,10 @@ public partial class SettingsView : UserControl
     {
         if (_initializing) return;
 
-        var newLang = LangComboBox.SelectedIndex == 0 ? Lang.Es : Lang.En;
+        var index = LangComboBox.SelectedIndex;
+        if (index < 0 || index >= Languages.All.Count) return;
+
+        var newLang = Languages.All[index];
         if (App.Settings.Language != newLang)
         {
             App.Settings.Language = newLang;
@@ -167,6 +171,28 @@ public partial class SettingsView : UserControl
             RefreshLocalization();
             SaveAndNotify();
         }
+    }
+
+    /// <summary>Rebuilds the picker from the registry so it never carries a hardcoded list.</summary>
+    private void PopulateLanguageCombo()
+    {
+        if (LangComboBox.Items.Count == Languages.All.Count) return;
+
+        LangComboBox.Items.Clear();
+        foreach (var language in Languages.All)
+        {
+            LangComboBox.Items.Add(new ComboBoxItem { Content = language.NativeName });
+        }
+    }
+
+    private static int LanguageIndex(Lang language)
+    {
+        for (var i = 0; i < Languages.All.Count; i++)
+        {
+            if (Languages.All[i] == language) return i;
+        }
+
+        return 0;
     }
 
     private void ThemeRadio_Click(object sender, RoutedEventArgs e)
@@ -433,6 +459,7 @@ public partial class SettingsView : UserControl
         // General
         LanguageTitleLbl.Text = Strings.T("Language");
         LanguageDescLbl.Text = Strings.T("LanguageDesc");
+        AutomationProperties.SetName(LangComboBox, Strings.T("Language"));
         ThemeTitleLbl.Text = Strings.T("Theme");
         ThemeDescLbl.Text = Strings.T("ThemeDesc");
         ThemeInstantNote.Text = Strings.T("ThemeInstantNote");

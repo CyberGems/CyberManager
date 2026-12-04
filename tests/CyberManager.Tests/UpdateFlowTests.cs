@@ -31,12 +31,12 @@ public class UpdateFlowTests
             - Installer instructions
             """;
 
-        Assert.Collection(ReleaseNotes.Peek(body, Lang.En),
+        Assert.Collection(ReleaseNotes.Peek(body, Lang.English),
             item => Assert.Equal("Copy process details", item),
             item => Assert.Equal("Shortcuts", item),
             item => Assert.Equal("Theme cards", item),
             item => Assert.Equal("New toggles", item));
-        Assert.Equal("Copiar detalles", Assert.Single(ReleaseNotes.Peek(body, Lang.Es)));
+        Assert.Equal("Copiar detalles", Assert.Single(ReleaseNotes.Peek(body, Lang.Spanish)));
     }
 
     [Fact]

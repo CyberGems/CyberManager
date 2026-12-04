@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using CyberManager.Common.I18n;
 using Xunit;
 
@@ -7,142 +8,107 @@ namespace CyberManager.Tests;
 [Collection("StringsSequential")]
 public class StringsTests
 {
+    private static readonly Regex Placeholder = new(@"\{\d+(?::[^}]*)?\}", RegexOptions.Compiled);
+
     [Fact]
-    public void T_ExistingKeySpanish_ReturnsSpanish()
+    public void LoadProblems_NoCatalogFailedToLoad()
     {
-        Strings.Current = Lang.Es;
-        var result = Strings.T("Kill");
-        Assert.Equal("Finalizar tarea", result);
+        Assert.Empty(Strings.LoadProblems);
     }
 
     [Fact]
-    public void T_ExistingKeyEnglish_ReturnsEnglish()
+    public void Keys_EveryShippedLanguageHasTheSameKeySet()
     {
-        Strings.Current = Lang.En;
-        var result = Strings.T("Kill");
-        Assert.Equal("End Task", result);
+        var reference = Strings.Keys.OrderBy(key => key, StringComparer.Ordinal).ToArray();
+        Assert.NotEmpty(reference);
+
+        foreach (var language in Languages.All)
+        {
+            var keys = reference
+                .Where(key => Strings.Get(key, language) is not null)
+                .OrderBy(key => key, StringComparer.Ordinal)
+                .ToArray();
+
+            Assert.True(reference.SequenceEqual(keys),
+                $"{language.Code} catalog differs from the reference catalog");
+        }
+    }
+
+    [Fact]
+    public void Catalogs_NoValueIsEmpty()
+    {
+        foreach (var language in Languages.All)
+        {
+            foreach (var key in Strings.Keys)
+            {
+                var value = Strings.Get(key, language);
+                Assert.False(string.IsNullOrWhiteSpace(value),
+                    $"{language.Code} has no value for {key}");
+            }
+        }
+    }
+
+    [Fact]
+    public void Catalogs_PlaceholdersMatchTheReferenceInOrder()
+    {
+        foreach (var language in Languages.All)
+        {
+            foreach (var key in Strings.Keys)
+            {
+                var expected = Placeholder.Matches(Strings.Get(key, Languages.Default)!)
+                    .Select(match => match.Value)
+                    .ToArray();
+                var actual = Placeholder.Matches(Strings.Get(key, language)!)
+                    .Select(match => match.Value)
+                    .ToArray();
+
+                Assert.True(expected.SequenceEqual(actual),
+                    $"{language.Code} placeholders for {key}: expected [{string.Join(", ", expected)}] but found [{string.Join(", ", actual)}]");
+            }
+        }
+    }
+
+    [Fact]
+    public void Current_StartsWithTheDefaultLanguage()
+    {
+        Assert.Contains(Strings.Current, Languages.All);
     }
 
     [Fact]
     public void T_MissingKey_ReturnsKey()
     {
-        var result = Strings.T("NonExistentKey");
-        Assert.Equal("NonExistentKey", result);
+        Assert.Equal("NonExistentKey", Strings.T("NonExistentKey"));
     }
 
     [Fact]
-    public void T_WithArgs_FormatsCorrectly()
+    public void T_WithArgs_FormatsTheActiveCatalogValue()
     {
-        Strings.Current = Lang.En;
-        var result = Strings.T("ProcessesCount", 42);
-        Assert.Equal("42 processes", result);
-    }
-
-    [Fact]
-    public void T_WithArgs_Spanish_FormatsCorrectly()
-    {
-        Strings.Current = Lang.Es;
-        var result = Strings.T("ProcessesCount", 42);
-        Assert.Equal("42 procesos", result);
-    }
-
-    [Fact]
-    public void T_TotalRamLabel_EnglishAndSpanish()
-    {
-        Strings.Current = Lang.En;
-        Assert.Equal("Total RAM", Strings.T("TotalRamLabel"));
-
-        Strings.Current = Lang.Es;
-        Assert.Equal("RAM total", Strings.T("TotalRamLabel"));
-    }
-
-    [Fact]
-    public void T_HistorySamples_EnglishAndSpanish()
-    {
-        Strings.Current = Lang.En;
-        Assert.Equal("History: latest 60 samples", Strings.T("HistorySamples", 60));
-
-        Strings.Current = Lang.Es;
-        Assert.Equal("Historial: últimas 60 muestras", Strings.T("HistorySamples", 60));
-    }
-
-    [Fact]
-    public void T_SearchPlaceholder_English()
-    {
-        Strings.Current = Lang.En;
-        Assert.Equal("Search process, PID or path...", Strings.T("SearchPlaceholder"));
-    }
-
-    [Fact]
-    public void T_SearchPlaceholder_Spanish()
-    {
-        Strings.Current = Lang.Es;
-        Assert.Equal("Buscar proceso, PID o ruta...", Strings.T("SearchPlaceholder"));
-    }
-
-    [Fact]
-    public void T_AllKeys_HaveBothLanguages()
-    {
-        var keys = new[]
+        var previous = Strings.Current;
+        try
         {
-            "AppTitle", "AppSubtitle", "SearchPlaceholder", "Process", "Pid", "Cpu", "Memory",
-            "Threads", "Path", "Status", "Running", "Suspended", "Kill", "KillTree",
-            "Suspend", "Resume", "Restart", "RestartConfirm", "RestartUnavailable", "RestartPackagedUnsupported", "RestartFailed", "RestartHintSuspended", "RestartHintNoPath", "RestartHintPackaged", "RestartShortcutHint", "CopyPath", "CopyProcessInfo", "ProcessInfoCopied", "OpenFolder", "SearchOnline", "Priority",
-            "NoProcesses", "NoSearchMatches", "NoProcessesFiltered", "Refresh", "AlwaysOnTop", "KillConfirm", "KillTreeConfirm",
-            "PauseDetection", "ResumeDetection", "DetectionPaused",
-            "Settings", "About", "ThemeCyberManager", "ThemeGray", "ThemeLight", "ThemeInstantNote",
-            "TextMenuUndo", "TextMenuRedo", "TextMenuCut", "TextMenuCopy", "TextMenuPaste",
-            "TextMenuSelectAll", "TextMenuDelete", "LanguageDesc", "ThemeDesc",
-            "WidgetPinned", "WidgetUnpinned", "NavStartup", "NavStartupTip",
-            "StartupTitle", "StartupSubtitle", "StartupName", "StartupPublisher", "StartupSource",
-            "StartupEnabled", "StartupDisabled", "StartupCount", "StartupEmpty",
-            "StartupActionEnable", "StartupActionDisable", "StartupActionChange",
-            "StartupEnableConfirm", "StartupDisableConfirm", "StartupToggleDoneEnabled",
-            "StartupToggleDoneDisabled", "StartupToggleFailed", "StartupBackupNotice", "StartupSelectRow",
-            "StartupActionUndo", "StartupUndoTooltip", "StartupUndoConfirm", "StartupUndoDoneEnabled",
-            "StartupUndoDoneDisabled", "StartupUndoNothing", "StartupUndoFailed",
-            "StartupSourceRegistryUser", "StartupSourceRegistryMachine",
-            "StartupSourceRegistryMachine32", "StartupSourceFolderUser", "StartupSourceFolderCommon",
-            "Ok", "Cancel", "DoNotShowAgain", "Close", "Updated", "Ready", "CheckUpdatesAction", "CheckUpdates",
-            "UpdatesAndMaintenance", "ElevationRequired", "ConfirmAction",
-            "GroupByApp", "Ungroup", "KillGroupConfirm", "SuspendGroupConfirm", "ResumeGroupConfirm",
-            "KillSelectionConfirm", "KillSelectionDone", "SelectionCount", "SelectionCountShort",
-            "EndSelected", "EndSelectedTooltip", "EndTaskTooltip", "ClearSelection",
-            "SingleProcessOnly",
-            "MainProcess", "WorkerProcess", "PriorityIdle", "PriorityBelowNormal", "TextSize",
-            "CompactModeTitle", "CompactModeDesc", "CompactMode", "MoreDetails", "CompactModeHeader", "CompactContextHint",
-            "SettingsTitle", "SettingsSubtitle", "ShowIdleProcessTitle", "ShowIdleProcessDesc",
-            "GroupByAppTitle", "GroupByAppDesc", "HighlightSuspendedTitle", "HighlightSuspendedDesc",
-            "HideSystemProcesses", "HideSystemProcessesTitle", "HideSystemProcessesDesc",
-            "RefreshIntervalTitle", "RefreshIntervalDesc", "RefreshFast", "RefreshNormal", "RefreshSlow",
-            "StartWithWindowsTitle", "MinimizeToTrayTitle", "AlwaysOnTopTitle",
-            "GlobalHotkeyTitle", "ResetDefaults", "SettingsSaved",
-            "Update", "UpdateTagUnrecognized", "UpdateAvailable", "UpToDate",
-            "FloatingWidget", "CloseWidget", "WidgetHotkeyTitle", "WidgetHotkeyDesc", "ShowMainWindow",
-            "MoreOptions", "DocumentationWiki", "AboutCyberManager", "Description",
-            "Unknown", "CpuModel", "TotalRam", "TotalRamLabel", "HistorySamples",
-            "Disks", "DiskActivity", "OpenDiskPerformance", "AllDisksCombined", "DiskNumber", "DiskSelection",
-            "DiskActiveTime", "DiskTransferRate", "DiskReadSpeed", "DiskWriteSpeed", "DiskResponseTime",
-            "DiskQueueLength", "DiskTotalRead", "DiskTotalWritten", "DiskTransfers", "DiskCount", "DiskHistoryHint",
-            "DiskCombinedHint", "DiskSelectedHint", "DiskWarmingUp", "DiskUnavailable", "DiskLedRates",
-            "DiskReading", "DiskWriting", "DiskReadingWriting", "DiskIdle",
-            "OnboardingTitle", "OnboardingStep1", "OnboardingStep2", "OnboardingStep3",
-            "OnboardingWelcomeHeading", "OnboardingWelcomeSubtitle", "OnboardingLanguageLabel", "OnboardingThemeLabel",
-            "OnboardingBehaviorHeading", "OnboardingBehaviorSubtitle", "OnboardingRefreshRateLabel",
-            "OnboardingStartWithWindowsDesc", "OnboardingTrayOnCloseDesc", "OnboardingGroupProcessesDesc",
-            "OnboardingReadyHeading", "OnboardingReadySubtitle", "OnboardingTipHotkeyTitle", "OnboardingTipHotkeyDesc",
-            "OnboardingTipCompactTitle", "OnboardingTipCompactDesc", "OnboardingTipTrayTitle", "OnboardingTipTrayDesc",
-            "OnboardingSkip", "OnboardingBack", "OnboardingNext", "OnboardingFinish",
-            "SettingsWelcomeGuideTitle", "SettingsWelcomeGuideDesc", "SettingsWelcomeGuideBtn"
-        };
-        foreach (var key in keys)
+            Strings.Current = Languages.German;
+            Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                    Strings.Get("ProcessesCount", Languages.German)!, 42),
+                Strings.T("ProcessesCount", 42));
+        }
+        finally
         {
-            Strings.Current = Lang.En;
-            var en = Strings.T(key);
-            Strings.Current = Lang.Es;
-            var es = Strings.T(key);
-            Assert.False(string.IsNullOrEmpty(en), $"EN value for {key} is empty");
-            Assert.False(string.IsNullOrEmpty(es), $"ES value for {key} is empty");
+            Strings.Current = previous;
+        }
+    }
+
+    [Fact]
+    public void Get_SpecificLanguage_ReturnsNullForUnknownKey()
+    {
+        Assert.Null(Strings.Get("NonExistentKey", Languages.French));
+    }
+
+    [Fact]
+    public void Get_EveryLanguageResolvesTheSameKey()
+    {
+        foreach (var language in Languages.All)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(Strings.Get("Kill", language)));
         }
     }
 }

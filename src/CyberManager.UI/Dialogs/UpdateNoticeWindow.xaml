@@ -1,4 +1,4 @@
-<Window x:Class="CyberManager.UI.Dialogs.UpdateNoticeWindow"
+<Window xmlns:i18n="clr-namespace:CyberManager.UI.Localization"  x:Class="CyberManager.UI.Dialogs.UpdateNoticeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"

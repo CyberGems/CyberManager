@@ -1,4 +1,4 @@
-<Window x:Class="CyberManager.UI.Dialogs.CloseWindowDialog"
+<Window xmlns:i18n="clr-namespace:CyberManager.UI.Localization"  x:Class="CyberManager.UI.Dialogs.CloseWindowDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Close window"
@@ -151,7 +151,7 @@
                 <!-- Header: title + X -->
                 <Grid Margin="20,16,14,0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                     <TextBlock x:Name="DialogTitleText"
-                               Text="Cerrar ventana"
+                               Text="{Binding [CloseWindowTitle], Source={x:Static i18n:Loc.Instance}}"
                                FontSize="15"
                                FontWeight="Bold"
                                Foreground="{DynamicResource TextBrush}"
@@ -160,7 +160,7 @@
                             Style="{StaticResource DialogCloseButton}"
                             HorizontalAlignment="Right"
                             Click="HeaderClose_Click"
-                            AutomationProperties.Name="Close">
+                            AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}">
                         <TextBlock Text="✕" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
                 </Grid>
@@ -172,7 +172,7 @@
                                Foreground="{DynamicResource SubTextBrush}"
                                TextWrapping="Wrap"
                                LineHeight="19"
-                               Text="¿Qué te gustaría hacer al cerrar la ventana? Minimizar a la bandeja mantiene CyberManager en segundo plano; salir la cierra por completo."/>
+                               Text="{Binding [CloseWindowQuestion], Source={x:Static i18n:Loc.Instance}}"/>
 
                     <!-- Option 1: Minimize to tray (Enter) -->
                     <Button x:Name="TrayOptionBtn"
@@ -180,7 +180,7 @@
                             Margin="0,16,0,0"
                             Click="TrayOption_Click"
                             IsDefault="True"
-                            AutomationProperties.Name="Minimize to tray">
+                            AutomationProperties.Name="{Binding [MinimizeToTray], Source={x:Static i18n:Loc.Instance}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -207,8 +207,8 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Name="TrayOptionTitle" Text="Minimizar a la bandeja" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="TrayOptionDesc" Text="Mantiene CyberManager en segundo plano" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TrayOptionTitle" Text="{Binding [MinimizeToTray], Source={x:Static i18n:Loc.Instance}}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="TrayOptionDesc" Text="{Binding [CloseOptionTrayDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <Border Grid.Column="2" Style="{StaticResource KeyHintChip}" Margin="12,0,0,0">
@@ -225,7 +225,7 @@
                             Style="{StaticResource OptionCardButton}"
                             Margin="0,10,0,0"
                             Click="QuitOption_Click"
-                            AutomationProperties.Name="Exit">
+                            AutomationProperties.Name="{Binding [Exit], Source={x:Static i18n:Loc.Instance}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -252,12 +252,12 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Name="QuitOptionTitle" Text="Salir" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-                                <TextBlock x:Name="QuitOptionDesc" Text="Cierra CyberManager por completo" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="QuitOptionTitle" Text="{Binding [Exit], Source={x:Static i18n:Loc.Instance}}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                                <TextBlock x:Name="QuitOptionDesc" Text="{Binding [CloseOptionQuitDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
 
                             <Border Grid.Column="2" Style="{StaticResource KeyHintChip}" Margin="12,0,0,0">
-                                <TextBlock x:Name="QuitKeyHintText" Text="Espacio" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="QuitKeyHintText" Text="{Binding [KeyHintSpace], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center"/>
                             </Border>
                         </Grid>
                     </Button>
@@ -265,10 +265,10 @@
                     <!-- Remember my choice -->
                     <CheckBox x:Name="RememberChoiceCheck"
                               Style="{StaticResource ChoiceCheckBoxStyle}"
-                              Content="Recordar mi elección"
+                              Content="{Binding [RememberMyChoice], Source={x:Static i18n:Loc.Instance}}"
                               Margin="2,16,0,0"
                               HorizontalAlignment="Left"
-                              AutomationProperties.Name="Remember my choice"/>
+                              AutomationProperties.Name="{Binding [RememberMyChoice], Source={x:Static i18n:Loc.Instance}}"/>
                 </StackPanel>
             </StackPanel>
         </Border>

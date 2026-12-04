@@ -5,4 +5,8 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="I18n\Locales\*.json" />
+  </ItemGroup>
 </Project>

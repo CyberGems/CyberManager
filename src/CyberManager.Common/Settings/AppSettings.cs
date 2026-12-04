@@ -20,7 +20,12 @@ public sealed class AppSettings
         "Name", "Status", "Pid", "UserName", "CpuPercent", "WorkingSetBytes", "ThreadCount", "Priority", "ExePath"
     };
 
-    public Lang Language { get; set; } = Lang.Es;
+    /// <summary>
+    /// Interface language. Persisted as its code by <see cref="LanguageJsonConverter"/>,
+    /// which still reads the numeric enum values older profiles stored.
+    /// </summary>
+    [JsonConverter(typeof(LanguageJsonConverter))]
+    public Lang Language { get; set; } = Languages.FromCulture(System.Globalization.CultureInfo.CurrentUICulture);
     public AppTheme Theme { get; set; } = AppTheme.CyberManager;
     public double RefreshIntervalMs { get; set; } = 800;
     public bool AlwaysOnTop { get; set; }
@@ -129,10 +134,7 @@ public sealed class AppSettings
             Debug.WriteLine($"Unable to load settings: {ex}");
         }
 
-        var s = new AppSettings();
-        var sys = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? Lang.Es : Lang.En;
-        s.Language = sys;
-        return s;
+        return new AppSettings();
     }
 
     /// <summary>Widget shortcut that older releases shipped as the default.</summary>

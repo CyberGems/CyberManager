@@ -455,7 +455,7 @@ public sealed class TrayIconService : IDisposable
 
         var description = new TextBlock
         {
-            Text = Strings.Current == Lang.Es ? app.PitchEs : app.PitchEn,
+            Text = app.PitchFor(Strings.Current),
             FontSize = 10.5,
             Opacity = 0.78
         };

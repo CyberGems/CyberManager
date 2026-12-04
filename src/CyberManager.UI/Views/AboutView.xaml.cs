@@ -57,10 +57,9 @@ public partial class AboutView : UserControl
 
     public void RefreshLocalization()
     {
-        var es = Strings.Current == Lang.Es;
         AboutTitleText.Text = $"{Strings.T("AboutSubtitle")} ᐧ CyberManager";
         var currentVerLabel = UpdateService.GetCurrentVersionLabel();
-        AboutVersionText.Text = (es ? "Versión " : "Version ") + currentVerLabel;
+        AboutVersionText.Text = $"{Strings.T("Version")} {currentVerLabel}";
         AboutDescriptionText.Text = Strings.T("Description");
         UpdatesSectionLbl.Text = Strings.T("UpdatesAndMaintenance");
         RefreshUpdateStatus();
@@ -203,8 +202,7 @@ public partial class AboutView : UserControl
 
     private static string SuiteTooltip(SuiteApp app)
     {
-        var pitch = Strings.Current == Lang.Es ? app.PitchEs : app.PitchEn;
-        return $"{app.Name}: {pitch}";
+        return $"{app.Name}: {app.PitchFor(Strings.Current)}";
     }
 
     private static void FadeSuiteIcon(System.Windows.Controls.Image image, double to)
