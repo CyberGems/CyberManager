@@ -487,8 +487,9 @@ public partial class CompactProcessView : UserControl
 
     public void SetPinned(bool pinned)
     {
-        // Borderless buttons: the pinned state is conveyed by icon opacity and the tooltip,
-        // not by a colored plate painted behind the icon.
+        // The active plate comes from the shared icon-button style, so both pin buttons
+        // read the same way: tinted plate and accent glyph when pinned, dim grey when not.
+        PinButton.Tag = pinned ? "Active" : null;
         PinButton.Opacity = pinned ? 1.0 : 0.65;
         var label = pinned ? $"{Strings.T("AlwaysOnTop")} ✓" : Strings.T("AlwaysOnTop");
         PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(label, KeyboardShortcuts.TogglePin);

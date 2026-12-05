@@ -3,7 +3,6 @@ using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Shapes;
 using CyberManager.Common.I18n;
 using CyberManager.Core.Engine;
 using CyberManager.UI.Controls;
@@ -118,7 +117,6 @@ public partial class FloatingMetricsWindow : Window
         Topmost = onTop;
         PinButton.IsChecked = onTop;
         WidgetPinItem.IsChecked = onTop;
-        PinIcon.SetResourceReference(Shape.StrokeProperty, onTop ? "AccentBrush" : "SubTextBrush");
         UpdatePinToolTip();
         UpdatePinAutomationName();
     }
@@ -263,7 +261,11 @@ public partial class FloatingMetricsWindow : Window
         if (_positionApplied && e.HeightChanged) MoveOnScreen(Left, Top);
     }
 
-    private void UpdatePinToolTip() => PinButton.ToolTip = Strings.T("AlwaysOnTop");
+    private void UpdatePinToolTip()
+    {
+        var state = PinButton.IsChecked == true ? Strings.T("WidgetPinned") : Strings.T("WidgetUnpinned");
+        PinButton.ToolTip = $"{Strings.T("AlwaysOnTop")} ({state})";
+    }
 
     private void UpdatePinAutomationName()
     {
