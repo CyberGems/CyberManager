@@ -1,3 +1,6 @@
+using System.Windows.Media;
+using System.Windows.Controls;
+using System.Windows;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Services;
 using Xunit;
@@ -136,5 +139,47 @@ public class AccentTintTests
             var ratio = Contrast(Parse(ink), Parse(accent));
             Assert.True(ratio >= 4.5, $"{theme} pill label is {ratio:F2}:1");
         }
+    }
+
+    /// <summary>
+    /// Picking a swatch has to clear the ring on the previous one. The control
+    /// only listened to Checked at first, so every swatch a user clicked kept
+    /// its ring and the row looked like all colours were selected at once.
+    /// </summary>
+    [Fact]
+    public Task PickingASwatchClearsThePreviousRing() => OnSta(() =>
+    {
+        // No Application here on purpose: creating one breaks the onboarding
+        // fixture, and the control falls back to white when no resources exist.
+        var host = new StackPanel();
+        var first = new CyberManager.UI.Controls.TintSwatchControl { Tag = "cyan", GroupName = "RingTest" };
+        var second = new CyberManager.UI.Controls.TintSwatchControl { Tag = "rose", GroupName = "RingTest" };
+        host.Children.Add(first);
+        host.Children.Add(second);
+
+        first.IsChecked = true;
+        Assert.True(first.IsRingVisible, "the chosen swatch shows its ring");
+        Assert.False(second.IsRingVisible, "an unchosen swatch shows no ring");
+
+        second.IsChecked = true;
+        Assert.False(first.IsRingVisible, "the previous ring clears when another swatch is picked");
+        Assert.True(second.IsRingVisible, "the newly chosen swatch shows its ring");
+
+        // And the group really is exclusive, so only one can end up checked.
+        Assert.NotEqual(true, first.IsChecked);
+        Assert.Equal(true, second.IsChecked);
+    });
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception exception) { completion.SetException(exception); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
     }
 }

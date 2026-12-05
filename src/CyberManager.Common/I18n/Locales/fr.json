@@ -470,5 +470,6 @@
   "violet": "Violet",
   "green": "Vert",
   "amber": "Ambre",
-  "rose": "Rose"
+  "rose": "Rose",
+  "AccentTintLabel": "Teinte d'accent"
 }
