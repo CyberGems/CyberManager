@@ -1,4 +1,3 @@
-using System.Windows;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Services;
 using Xunit;
