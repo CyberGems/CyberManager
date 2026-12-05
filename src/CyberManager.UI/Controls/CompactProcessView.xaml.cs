@@ -181,7 +181,6 @@ public partial class CompactProcessView : UserControl
             KeyboardShortcuts.PauseDetection);
         AutomationProperties.SetName(PauseDetectionButton, Strings.T("PauseDetection"));
         PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("AlwaysOnTop"), KeyboardShortcuts.TogglePin);
-        EngineBadgeText.Text = Strings.T("WfpEngineBadge");
         CompactCpuLabel.Text = Strings.T("Cpu");
         CompactRamLabel.Text = Strings.T("Ram");
         UpdateMetricToolTips();

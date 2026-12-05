@@ -329,32 +329,14 @@
                         Cursor="Hand">
                     <Grid>
                         <Border x:Name="BrandingHoverOverlay" Background="{DynamicResource HeaderBgBrush}" CornerRadius="6" Opacity="0" IsHitTestVisible="False"/>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Image Source="pack://application:,,,/Assets/CyberManager.png"
-                                   Width="24"
-                                   Height="24"
-                                   Stretch="Uniform"
-                                   RenderOptions.BitmapScalingMode="HighQuality"
-                                   Margin="0,0,8,0"/>
-                            <TextBlock Text="CyberManager"
-                                       Foreground="{DynamicResource TextBrush}"
-                                       FontSize="14"
-                                       FontWeight="Bold"
-                                       VerticalAlignment="Center"/>
-                            <Border Background="{DynamicResource CardSecondaryBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="5"
-                                    Padding="5,1"
-                                    Margin="8,0,0,0"
-                                    VerticalAlignment="Center">
-                                <TextBlock x:Name="EngineBadgeText"
-                                           Text="{Binding [WfpEngineBadge], Source={x:Static i18n:Loc.Instance}}"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           FontSize="8.5"
-                                           FontWeight="Bold"/>
-                            </Border>
-                        </StackPanel>
+                        <!-- Icon-only branding: the compact bar keeps just the mark. It stays the
+                             same click target for About (and a drag handle), so the wordmark and the
+                             engine badge, which the full titlebar still shows, are dropped here. -->
+                        <Image Source="pack://application:,,,/Assets/CyberManager.png"
+                               Width="24"
+                               Height="24"
+                               Stretch="Uniform"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Grid>
                     <Border.Triggers>
                         <EventTrigger RoutedEvent="MouseEnter">
