@@ -98,4 +98,53 @@ public class LightAccentTests
         var gray = Parse(ThemeManager.Get(AppTheme.Gray).Accent);
         Assert.Equal("#6366F1", $"#{gray.R:X2}{gray.G:X2}{gray.B:X2}");
     }
+
+    /// <summary>
+    /// The CPU and RAM series colours are painted as text in the sparkline
+    /// headers, the system-info values and the disk legend, yet they were
+    /// picked as chart strokes: the red measured 3.38:1 on the signature face
+    /// and 3.92:1 on the light one. They are lightened or darkened just enough
+    /// to clear 4.5:1 as ink, on every surface each face paints behind text.
+    /// </summary>
+    private static readonly Dictionary<AppTheme, string[]> InkSurfaces = new()
+    {
+        [AppTheme.CyberManager] = new[]
+        {
+            "#090D14", "#131A26", "#1A2535", "#20344A", "#101824", "#1B2737", "#111A27",
+        },
+        [AppTheme.Gray] = new[]
+        {
+            "#121214", "#1A1A1E", "#222228", "#161619", "#16161A", "#14141A",
+        },
+        [AppTheme.Light] = new[]
+        {
+            "#F8FAFC", "#FFFFFF", "#F1F5F9", "#D7ECEF", "#E2E8F0",
+        },
+    };
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void TheSeriesInkReadsOnEverySurfaceOfItsFace(AppTheme theme)
+    {
+        var palette = ThemeManager.Get(theme);
+        var surfaces = InkSurfaces[theme];
+        foreach (var (name, hex) in new[] { ("cpu secondary", palette.CpuSecondary), ("ram secondary", palette.RamSecondary) })
+        {
+            var worst = surfaces.Min(surface => Contrast(Parse(hex), Parse(surface)));
+            Assert.True(worst >= 4.5, $"the {name} ink on {theme} is {worst:F2}:1");
+        }
+    }
+
+    [Fact]
+    public void TheSeriesInkKeepsItsMeaning()
+    {
+        // Lightening for contrast must not turn the red pink or the purple grey.
+        var light = ThemeManager.Get(AppTheme.Light);
+        var danger = Parse(light.CpuSecondary);
+        var purple = Parse(light.RamSecondary);
+        Assert.True(danger.R > danger.G && danger.R > danger.B, "the danger series is not red");
+        Assert.True(purple.B > purple.G && purple.B > purple.R, "the secondary series is not purple");
+    }
 }
