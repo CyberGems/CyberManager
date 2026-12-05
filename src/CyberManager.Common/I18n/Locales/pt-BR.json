@@ -101,7 +101,7 @@
   "Language": "Idioma",
   "ThemeCyberManager": "CyberManager — Obsidiana e ciano neon",
   "ThemeGray": "Cinza — Carvão e índigo",
-  "ThemeLight": "Claro — Ardósia e azul royal",
+  "ThemeLight": "Claro — Ardósia e ciano",
   "ThemeInstantNote": "Aplica-se imediatamente, sem reiniciar o aplicativo.",
   "Ok": "OK",
   "Cancel": "Cancelar",
@@ -462,5 +462,13 @@
   "ProcessList": "Lista de processos",
   "EndSelectedHeader": "Finalizar seleção",
   "TopologyLabel": "Topologia",
-  "CpuEngineSubtitle": "Motor kernel NT • Telemetria em tempo real"
+  "CpuEngineSubtitle": "Motor kernel NT • Telemetria em tempo real",
+  "AccentTintDesc": "Escolhe a cor usada para realces e destaques.",
+  "cyan": "Ciano",
+  "teal": "Verde-azulado",
+  "blue": "Azul",
+  "violet": "Violeta",
+  "green": "Verde",
+  "amber": "Âmbar",
+  "rose": "Rosa"
 }

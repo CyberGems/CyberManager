@@ -28,7 +28,7 @@ public partial class App : System.Windows.Application
 
         Settings = AppSettings.Load();
         Strings.Current = Settings.Language;
-        ThemeManager.Apply(Settings.Theme);
+        ThemeManager.Apply(Settings.Theme, Settings.AccentTint);
         // Every text field gets the suite-styled context menu (see TextFieldContextMenu).
         TextFieldContextMenu.InstallGlobalHandler();
         _ = Task.Run(() =>

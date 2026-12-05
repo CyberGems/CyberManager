@@ -8,6 +8,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
+using CyberManager.UI.Controls;
 using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Views;
@@ -87,6 +88,8 @@ public partial class SettingsView : UserControl
                 break;
         }
 
+
+        BuildTintSwatches();
 
         // Refresh Interval
         RefreshIntervalComboBox.SelectedIndex = App.Settings.RefreshIntervalMs switch
@@ -206,13 +209,72 @@ public partial class SettingsView : UserControl
         if (App.Settings.Theme != theme)
         {
             App.Settings.Theme = theme;
-            ThemeManager.Apply(theme);
+            ThemeManager.Apply(theme, App.Settings.AccentTint);
             SaveAndNotify();
         }
 
         RefreshThemeCards();
+        UpdateTintAvailability();
     }
 
+    private bool _tintSwatchesBuilt;
+
+    /// <summary>
+    /// Builds one radio swatch per tint. GroupName keeps them mutually exclusive
+    /// and the Checked handler persists the pick, the same pattern the theme
+    /// cards already use.
+    /// </summary>
+    private void BuildTintSwatches()
+    {
+        if (_tintSwatchesBuilt) return;
+        _tintSwatchesBuilt = true;
+
+        foreach (var tint in AccentTints.All)
+        {
+            var swatch = new TintSwatchControl
+            {
+                Tag = tint.Id,
+                GroupName = "AccentTintGroup",
+                IsChecked = string.Equals(tint.Id, App.Settings.AccentTint, StringComparison.OrdinalIgnoreCase),
+                Margin = new Thickness(0, 0, 10, 0),
+            };
+            AutomationProperties.SetName(swatch, Strings.T(tint.Id));
+            swatch.Checked += TintSwatch_Checked;
+            TintSwatchHost.Children.Add(swatch);
+        }
+        UpdateTintAvailability();
+    }
+
+    private void TintSwatch_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing) return;
+        if (sender is not TintSwatchControl { Tag: string id }) return;
+        if (string.Equals(id, App.Settings.AccentTint, StringComparison.OrdinalIgnoreCase)) return;
+
+        App.Settings.AccentTint = id;
+        ThemeManager.Apply(App.Settings.Theme, id);
+        // The theme cards paint the accent too, so they have to follow the tint
+        // immediately instead of waiting for the next theme switch.
+        RefreshThemeCards();
+        SaveAndNotify();
+    }
+
+    /// <summary>
+    /// Gray is a monochrome face. The row stays visible so the palette can be
+    /// seen, but it is dimmed: picking a tint there would have no effect.
+    /// </summary>
+    private void UpdateTintAvailability()
+    {
+        var available = App.Settings.Theme != AppTheme.Gray;
+        foreach (var child in TintSwatchHost.Children)
+        {
+            if (child is TintSwatchControl swatch)
+            {
+                swatch.IsEnabled = available;
+                swatch.Opacity = available ? 1.0 : 0.45;
+            }
+        }
+    }
 
     private void RefreshIntervalComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -236,7 +298,7 @@ public partial class SettingsView : UserControl
         var previousWidgetHotkey = App.Settings.WidgetHotkey;
         App.Settings.ResetToDefaults();
         Strings.Current = App.Settings.Language;
-        ThemeManager.Apply(App.Settings.Theme);
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint);
 
         if (HotkeyChangeRequested?.Invoke(App.Settings.GlobalHotkey) == false)
         {

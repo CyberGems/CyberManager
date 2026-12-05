@@ -27,6 +27,12 @@ public sealed class AppSettings
     [JsonConverter(typeof(LanguageJsonConverter))]
     public Lang Language { get; set; } = Languages.FromCulture(System.Globalization.CultureInfo.CurrentUICulture);
     public AppTheme Theme { get; set; } = AppTheme.CyberManager;
+    /// <summary>
+    /// Accent tint id (see <c>AccentTints</c>). Kept as a string so a profile
+    /// written by a newer or older build still loads: an unknown id falls back
+    /// to the signature cyan instead of failing the whole deserialization.
+    /// </summary>
+    public string AccentTint { get; set; } = "cyan";
     public double RefreshIntervalMs { get; set; } = 800;
     public bool AlwaysOnTop { get; set; }
     public bool GroupProcesses { get; set; } = true;

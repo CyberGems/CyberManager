@@ -56,7 +56,7 @@ public partial class OnboardingWindow : Window
             _settings.Theme = theme;
             if (Application.Current != null)
             {
-                ThemeManager.Apply(theme);
+                ThemeManager.Apply(theme, _settings.AccentTint);
             }
             PersistIfNeeded();
             _onLiveSettingsChanged?.Invoke();

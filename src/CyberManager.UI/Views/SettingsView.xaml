@@ -249,6 +249,14 @@
                                     <TextBlock x:Name="ThemeInstantNote" Text="{Binding [ThemeInstantNote], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
                                 </StackPanel>
                             </Border>
+
+                            <!-- ACCENT TINT -->
+                            <TextBlock x:Name="TintTitleLbl" Text="{Binding [AccentTint], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
+                            <TextBlock x:Name="TintDescLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                            <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="14,12">
+                                <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"
+                                            AutomationProperties.Name="{Binding [AccentTint], Source={x:Static i18n:Loc.Instance}}"/>
+                            </Border>
                         </StackPanel>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>

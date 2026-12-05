@@ -23,10 +23,19 @@ public static class ThemeManager
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberManager;
     public static bool IsDarkTheme => CurrentTheme != AppTheme.Light;
 
-    public static void Apply(AppTheme theme)
+    /// <summary>The accent tint currently painted. Gray still uses its own.</summary>
+    public static string AccentTint { get; private set; } = AccentTints.DefaultId;
+
+    /// <summary>
+    /// Applies a theme and an accent tint. The tint overrides the accent
+    /// positions of the palette, so one table decides the app's colour and the
+    /// Rest are left exactly as the face defines them.
+    /// </summary>
+    public static void Apply(AppTheme theme, string? accentTint = null)
     {
         CurrentTheme = theme;
         var p = Palettes[theme];
+        AccentTint = AccentTints.Resolve(accentTint ?? AccentTint).Id;
         var res = WApp.Current.Resources;
         void Set(string k, string hex) => res[k] = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex)!);
         Set("BgBrush", p.Bg); Set("CardBrush", p.Card); Set("CardSecondaryBrush", p.CardSecondary);
@@ -47,6 +56,18 @@ public static class ThemeManager
         res["CpuSecondaryColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.CpuSecondary)!;
         res["RamSecondaryColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.RamSecondary)!;
         res["AccentColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Accent)!;
+
+        // The tint owns the accent positions. Gray is monochrome for its palette
+        // already, but the accent still has to follow what the user picked, so
+        // every face takes its value from the same table.
+        var (accent, accentInk) = AccentTints.For(theme, AccentTint);
+        Set("AccentBrush", accent);
+        Set("AccentFgBrush", accentInk);
+        Set("SwitchActiveBrush", accent);
+        res["AccentColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
+        var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
+        res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(
+            System.Windows.Media.Color.FromArgb(0x33, accentColor.R, accentColor.G, accentColor.B));
         if (WApp.Current.MainWindow != null) WApp.Current.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
     }
 

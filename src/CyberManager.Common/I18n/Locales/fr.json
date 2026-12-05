@@ -101,7 +101,7 @@
   "Language": "Langue",
   "ThemeCyberManager": "CyberManager — Obsidienne et cyan néon",
   "ThemeGray": "Gris — Anthracite et indigo",
-  "ThemeLight": "Clair — Ardoise et bleu roi",
+  "ThemeLight": "Clair — Ardoise et cyan",
   "ThemeInstantNote": "S'applique immédiatement, sans redémarrer l'application.",
   "Ok": "OK",
   "Cancel": "Annuler",
@@ -462,5 +462,13 @@
   "ProcessList": "Liste des processus",
   "EndSelectedHeader": "Terminer la sélection",
   "TopologyLabel": "Topologie",
-  "CpuEngineSubtitle": "Moteur noyau NT • Télémétrie en temps réel"
+  "CpuEngineSubtitle": "Moteur noyau NT • Télémétrie en temps réel",
+  "AccentTintDesc": "Choisit la couleur utilisée pour les surbrillances et les accents.",
+  "cyan": "Cyan",
+  "teal": "Bleu-vert",
+  "blue": "Bleu",
+  "violet": "Violet",
+  "green": "Vert",
+  "amber": "Ambre",
+  "rose": "Rose"
 }
