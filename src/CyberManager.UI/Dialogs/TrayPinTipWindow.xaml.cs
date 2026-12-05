@@ -18,6 +18,7 @@ public partial class TrayPinTipWindow : Window
         _onMarkSeen = onMarkSeen;
         InitializeComponent();
         DontShowCheck.Visibility = _automatic ? Visibility.Visible : Visibility.Collapsed;
+        DontShowCheck.IsChecked = _automatic;
         RefreshLanguage();
         SizeChanged += (_, _) => PositionBottomRight();
         KeyDown += OnKeyDown;
