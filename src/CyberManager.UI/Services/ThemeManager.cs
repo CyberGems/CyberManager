@@ -24,6 +24,10 @@ public static class ThemeManager
         string Warning, string WarningSoft, string WarningBorder,
         string Danger, string DangerSoft, string DangerBorder, string DangerGlow);
 
+    /// <summary>
+    /// The only copy of the palette: App.xaml declares none of these keys, Apply() writes
+    /// them into the application resources before the first window is created.
+    /// </summary>
     private static readonly Dictionary<AppTheme, Palette> Palettes = new()
     {
         [AppTheme.CyberManager] = new("#090D14","#131A26","#1A2535","#20344A","#29394D","#42566B","#F0F6FC","#93A2B4","#24A6B5","#3324A6B5","#FFFFFF","#101824","#1B2737","#111A27","#111A27","#24A6B5","#29394D","#24A6B5","#2024A6B5","#10B981","#2010B981","#F37575","#40F37575","#BE80F9","#FA0F1623","#C40F1623","#403DB5C5","#1EFFFFFF",
