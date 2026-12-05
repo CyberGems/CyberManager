@@ -123,8 +123,8 @@
                     <ControlTemplate TargetType="DataGridRow">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="3,0,0,0">
                             <Grid>
-                                <Border x:Name="NewHighlightOverlay" Background="#3310B981" Opacity="0" IsHitTestVisible="False"/>
-                                <Border x:Name="ExitHighlightOverlay" Background="#33EF4444" Opacity="0" IsHitTestVisible="False"/>
+                                <Border x:Name="NewHighlightOverlay" Background="{DynamicResource SuccessGlowBrush}" Opacity="0" IsHitTestVisible="False"/>
+                                <Border x:Name="ExitHighlightOverlay" Background="{DynamicResource DangerGlowBrush}" Opacity="0" IsHitTestVisible="False"/>
                                 <SelectiveScrollingGrid>
                                     <SelectiveScrollingGrid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></SelectiveScrollingGrid.ColumnDefinitions>
                                     <SelectiveScrollingGrid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></SelectiveScrollingGrid.RowDefinitions>
@@ -141,7 +141,7 @@
                             <DataTrigger Binding="{Binding IsContextTarget}" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                             <DataTrigger Binding="{Binding DimWhenSuspended}" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.6"/></DataTrigger>
                             <DataTrigger Binding="{Binding IsNewlyCreated}" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#10B981"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard x:Name="CompactNewHighlightAnim">
                                         <Storyboard>
@@ -157,7 +157,7 @@
                                 </DataTrigger.ExitActions>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsTerminating}" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#EF4444"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard x:Name="CompactExitHighlightAnim">
                                         <Storyboard>
@@ -905,8 +905,8 @@
                                                            FontWeight="Bold"
                                                            Foreground="{DynamicResource AccentBrush}"/>
                                             </Border>
-                                            <Border Background="#25EF4444"
-                                                    BorderBrush="#60EF4444"
+                                            <Border Background="{DynamicResource DangerSoftBrush}"
+                                                    BorderBrush="{DynamicResource DangerBorderBrush}"
                                                     BorderThickness="1"
                                                     CornerRadius="4"
                                                     Padding="4,1"
@@ -915,7 +915,7 @@
                                                 <TextBlock Text="{Binding StatusFormatted}"
                                                            FontSize="9"
                                                            FontWeight="SemiBold"
-                                                           Foreground="#EF4444"/>
+                                                           Foreground="{DynamicResource DangerBrush}"/>
                                             </Border>
                                         </StackPanel>
                                     </Grid>

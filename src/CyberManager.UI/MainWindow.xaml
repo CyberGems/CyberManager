@@ -409,8 +409,8 @@
                     <ControlTemplate TargetType="DataGridRow">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2,0,0,0">
                             <Grid>
-                                <Border x:Name="NewHighlightOverlay" Background="#3310B981" Opacity="0" IsHitTestVisible="False"/>
-                                <Border x:Name="ExitHighlightOverlay" Background="#33EF4444" Opacity="0" IsHitTestVisible="False"/>
+                                <Border x:Name="NewHighlightOverlay" Background="{DynamicResource SuccessGlowBrush}" Opacity="0" IsHitTestVisible="False"/>
+                                <Border x:Name="ExitHighlightOverlay" Background="{DynamicResource DangerGlowBrush}" Opacity="0" IsHitTestVisible="False"/>
                                 <SelectiveScrollingGrid>
                                     <SelectiveScrollingGrid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></SelectiveScrollingGrid.ColumnDefinitions>
                                     <SelectiveScrollingGrid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></SelectiveScrollingGrid.RowDefinitions>
@@ -434,7 +434,7 @@
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsNewlyCreated}" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#10B981"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard x:Name="NewHighlightAnim">
                                         <Storyboard>
@@ -450,7 +450,7 @@
                                 </DataTrigger.ExitActions>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsTerminating}" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#EF4444"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
                                 <DataTrigger.EnterActions>
                                     <BeginStoryboard x:Name="ExitHighlightAnim">
                                         <Storyboard>
@@ -1101,7 +1101,7 @@
                                     <MenuItem x:Name="ContextKillSelectionItem" Header="{Binding [EndSelectedHeader], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Kill_Click" Visibility="Collapsed">
                                         <MenuItem.Icon>
                                             <Path Data="M 3,3 H 8 V 8 H 3 Z M 12,3 H 17 V 8 H 12 Z M 3,12 H 8 V 17 H 3 Z M 12,12 H 17 V 17 H 12 Z"
-                                                  Fill="#EF4444"
+                                                  Fill="{DynamicResource DangerBrush}"
                                                   Width="14" Height="14" Stretch="Uniform"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </MenuItem.Icon>
@@ -1109,7 +1109,7 @@
                                     <MenuItem x:Name="ContextKillItem" Header="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Kill_Click">
                                         <MenuItem.Icon>
                                             <Path Data="M 4,4 H 12 V 12 H 4 Z"
-                                                  Fill="#EF4444"
+                                                  Fill="{DynamicResource DangerBrush}"
                                                   Width="14" Height="14" Stretch="Uniform"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </MenuItem.Icon>
@@ -1165,7 +1165,7 @@
                                         <MenuItem x:Name="ContextPriorityRealTimeItem" Header="{Binding [PriorityRealTime], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="PriorityRealTime_Click">
                                             <MenuItem.Icon>
                                                 <Path Data="M 13,2 L 5,13 H 11 L 10,22 L 19,10 H 13 Z"
-                                                      Fill="#F59E0B"
+                                                      Fill="{DynamicResource WarningBrush}"
                                                       Width="14" Height="14" Stretch="Uniform"
                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </MenuItem.Icon>
@@ -1395,26 +1395,26 @@
                                         <DataTemplate>
                                             <Grid VerticalAlignment="Center" Margin="8,0,4,0">
                                                 <Border x:Name="StatusPill" CornerRadius="4" Padding="7,2" HorizontalAlignment="Left"
-                                                        Background="#1510B981" BorderBrush="#3010B981" BorderThickness="1">
+                                                        Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1">
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Ellipse x:Name="StatusDot" Width="6" Height="6" Margin="0,0,5,0" Fill="#10B981" VerticalAlignment="Center"/>
+                                                        <Ellipse x:Name="StatusDot" Width="6" Height="6" Margin="0,0,5,0" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
                                                         <TextBlock x:Name="StatusText" Text="{Binding StatusFormatted}" FontSize="10" FontWeight="SemiBold"
-                                                                   Foreground="#10B981" VerticalAlignment="Center"/>
+                                                                   Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding Status}" Value="Suspended">
-                                                    <Setter TargetName="StatusPill" Property="Background" Value="#20F59E0B"/>
-                                                    <Setter TargetName="StatusPill" Property="BorderBrush" Value="#40F59E0B"/>
-                                                    <Setter TargetName="StatusDot" Property="Fill" Value="#F59E0B"/>
-                                                    <Setter TargetName="StatusText" Property="Foreground" Value="#F59E0B"/>
+                                                    <Setter TargetName="StatusPill" Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+                                                    <Setter TargetName="StatusPill" Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}"/>
+                                                    <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource WarningBrush}"/>
+                                                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource WarningBrush}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="Exited">
-                                                    <Setter TargetName="StatusPill" Property="Background" Value="#25EF4444"/>
-                                                    <Setter TargetName="StatusPill" Property="BorderBrush" Value="#50EF4444"/>
-                                                    <Setter TargetName="StatusDot" Property="Fill" Value="#EF4444"/>
-                                                    <Setter TargetName="StatusText" Property="Foreground" Value="#EF4444"/>
+                                                    <Setter TargetName="StatusPill" Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                                    <Setter TargetName="StatusPill" Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}"/>
+                                                    <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>

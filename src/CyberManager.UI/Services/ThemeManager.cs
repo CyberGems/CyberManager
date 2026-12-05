@@ -11,13 +11,30 @@ public static class ThemeManager
         string GridAlt, string HeaderBg, string SearchBg, string InputBg, string SwitchActive, string SwitchTrack,
         string Ram, string RamFill, string Cpu,
         string CpuFill, string CpuSecondary, string CpuSecondaryFill, string RamSecondary, string TrayMenuBg,
-        string MenuGlassBg, string MenuGlassBorder, string MenuSeparator);
+        string MenuGlassBg, string MenuGlassBorder, string MenuSeparator, Semantic Sem);
+
+    /// <summary>
+    /// The three semantic inks plus the fills they paint: success, warning and
+    /// danger. They sit apart from the surface palette because a screen should
+    /// never pick its own green, amber or red, and each face has to answer for
+    /// all three at once.
+    /// </summary>
+    public record Semantic(
+        string Success, string SuccessSoft, string SuccessBorder, string SuccessGlow,
+        string Warning, string WarningSoft, string WarningBorder,
+        string Danger, string DangerSoft, string DangerBorder, string DangerGlow);
 
     private static readonly Dictionary<AppTheme, Palette> Palettes = new()
     {
-        [AppTheme.CyberManager] = new("#090D14","#131A26","#1A2535","#20344A","#29394D","#42566B","#F0F6FC","#93A2B4","#24A6B5","#3324A6B5","#FFFFFF","#101824","#1B2737","#111A27","#111A27","#24A6B5","#29394D","#24A6B5","#2024A6B5","#10B981","#2010B981","#F37575","#40F37575","#BE80F9","#FA0F1623","#C40F1623","#403DB5C5","#1EFFFFFF"),
-        [AppTheme.Gray] = new("#121214","#1A1A1E","#222228","#282834","#2E2E38","#424250","#EDEDF0","#9E9EA8","#6366F1","#336366F1","#FFFFFF","#161619","#222229","#16161A","#16161A","#6366F1","#2E2E38","#00E5FF","#2000E5FF","#10B981","#2010B981","#F05555","#40F05555","#B166F8","#FA14141A","#C414141A","#30FFFFFF","#1EFFFFFF"),
-        [AppTheme.Light] = new("#F8FAFC","#FFFFFF","#F1F5F9","#D7ECEF","#E2E8F0","#CBD5E1","#0F172A","#64748B","#0D6B7B","#220D6B7B","#FFFFFF","#F8FAFC","#F1F5F9","#FFFFFF","#FFFFFF","#0D6B7B","#CBD5E1","#0E7490","#200E7490","#047555","#20047555","#C72222","#40C72222","#7C3AED","#FAF8FAFC","#D8F8FAFC","#50CBD5E1","#200F172A"),
+        [AppTheme.CyberManager] = new("#090D14","#131A26","#1A2535","#20344A","#29394D","#42566B","#F0F6FC","#93A2B4","#24A6B5","#3324A6B5","#FFFFFF","#101824","#1B2737","#111A27","#111A27","#24A6B5","#29394D","#24A6B5","#2024A6B5","#10B981","#2010B981","#F37575","#40F37575","#BE80F9","#FA0F1623","#C40F1623","#403DB5C5","#1EFFFFFF",
+            new("#10B981","#1510B981","#3010B981","#3310B981","#F59E0B","#20F59E0B","#40F59E0B","#EF4444","#25EF4444","#50EF4444","#33EF4444")),
+        [AppTheme.Gray] = new("#121214","#1A1A1E","#222228","#282834","#2E2E38","#424250","#EDEDF0","#9E9EA8","#6366F1","#336366F1","#FFFFFF","#161619","#222229","#16161A","#16161A","#6366F1","#2E2E38","#00E5FF","#2000E5FF","#10B981","#2010B981","#F05555","#40F05555","#B166F8","#FA14141A","#C414141A","#30FFFFFF","#1EFFFFFF",
+            new("#10B981","#1510B981","#3010B981","#3310B981","#F59E0B","#20F59E0B","#40F59E0B","#EF4444","#25EF4444","#50EF4444","#33EF4444")),
+        [AppTheme.Light] = new("#F8FAFC","#FFFFFF","#F1F5F9","#D7ECEF","#E2E8F0","#CBD5E1","#0F172A","#64748B","#0D6B7B","#220D6B7B","#FFFFFF","#F8FAFC","#F1F5F9","#FFFFFF","#FFFFFF","#0D6B7B","#CBD5E1","#0E7490","#200E7490","#047555","#20047555","#C72222","#40C72222","#7C3AED","#FAF8FAFC","#D8F8FAFC","#50CBD5E1","#200F172A",
+            // The dark faces' inks are tuned for a dark surface; on white the same
+            // green, amber and red fall below 4.5:1, so the light face darkens them
+            // the way its CPU and secondary series already do.
+            new("#047555","#15047555","#30047555","#33047555","#B45309","#20B45309","#40B45309","#C72222","#25C72222","#50C72222","#33C72222")),
     };
 
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberManager;
@@ -51,6 +68,12 @@ public static class ThemeManager
         Set("MenuGlassBgBrush", p.MenuGlassBg); Set("MenuGlassBorderBrush", p.MenuGlassBorder);
         Set("TrayMenuBgBrush", p.TrayMenuBg);
         Set("MenuSeparatorBrush", p.MenuSeparator);
+        Set("SuccessBrush", p.Sem.Success); Set("SuccessSoftBrush", p.Sem.SuccessSoft);
+        Set("SuccessBorderBrush", p.Sem.SuccessBorder); Set("SuccessGlowBrush", p.Sem.SuccessGlow);
+        Set("WarningBrush", p.Sem.Warning); Set("WarningSoftBrush", p.Sem.WarningSoft);
+        Set("WarningBorderBrush", p.Sem.WarningBorder);
+        Set("DangerBrush", p.Sem.Danger); Set("DangerSoftBrush", p.Sem.DangerSoft);
+        Set("DangerBorderBrush", p.Sem.DangerBorder); Set("DangerGlowBrush", p.Sem.DangerGlow);
         res["RamColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Ram)!;
         res["CpuColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Cpu)!;
         res["CpuSecondaryColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.CpuSecondary)!;
