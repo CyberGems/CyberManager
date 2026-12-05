@@ -326,9 +326,14 @@
                         Margin="-6,0,0,0"
                         VerticalAlignment="Center"
                         IsHitTestVisible="True"
-                        Cursor="Hand">
+                        Cursor="Hand"
+                        MouseEnter="InteractiveControl_MouseEnter"
+                        MouseLeave="InteractiveControl_MouseLeave">
                     <Grid>
-                        <Border x:Name="BrandingHoverOverlay" Background="{DynamicResource HeaderBgBrush}" CornerRadius="6" Opacity="0" IsHitTestVisible="False"/>
+                        <!-- The plate bleeds past the icon: it used to be exactly the icon's 24px box
+                             and sat behind an opaque bitmap, so the fade-in painted nothing the user
+                             could see. The negative margin keeps it inside the 30px title bar. -->
+                        <Border x:Name="BrandingHoverOverlay" Background="{DynamicResource HeaderBgBrush}" CornerRadius="6" Margin="-5,-2" Opacity="0" IsHitTestVisible="False"/>
                         <!-- Icon-only branding: the compact bar keeps just the mark. It stays the
                              same click target for About (and a drag handle), so the wordmark and the
                              engine badge, which the full titlebar still shows, are dropped here. -->
