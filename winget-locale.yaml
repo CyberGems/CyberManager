@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberManager
 PackageUrl: https://cybergems.org/apps/cybermanager/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberManager/blob/main/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: Fast process manager and system monitor for Windows
