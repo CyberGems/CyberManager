@@ -5,7 +5,7 @@
 **Alcance:** `README.md`, `README.es.md`, `AGENTS.md`, `CHANGELOG.md`, `PENDIENTES.md`, `.github/release-template.md`, `PRIVACY.md` / `PRIVACY.es.md`, `AI-DISCLOSURE.md` / `AI-DISCLOSURE.es.md`, `CyberManager.iss`, manifiestos `winget-*.yaml`, workflows de `.github/workflows/`, `scripts/` y `docs/`.
 **Naturaleza:** solo lectura. No se ha modificado código de la aplicación ni se han aplicado las correcciones propuestas.
 
-**Estado (2026-12-06):** 21 de los 24 hallazgos quedaron aplicados o parcialmente aplicados en documentación, plantillas y manifiestos. P-01 y P-16 (AGENTS.md) siguen pendientes porque ese archivo es de control local protegido y no se ha autorizado su edición; P-15 queda para la próxima versión, porque abrir una sección `1.11.0` hoy sería inventar una release. El informe se conserva versionado con estas excepciones documentadas.
+**Estado (2026-12-06):** 23 de los 24 hallazgos quedaron aplicados o parcialmente aplicados en documentación, plantillas, manifiestos y guías locales. P-01 y P-16 se corrigieron en `AGENTS.md` tras autorización expresa de Carlos; como ese archivo es de control local protegido y está excluido de git, el cambio queda solo en local y no se versiona ni se pushea. P-15 queda para la próxima versión, porque abrir una sección `1.11.0` hoy sería inventar una release. El informe se conserva versionado con estas excepciones documentadas.
 
 ## Método y límites
 
@@ -372,12 +372,12 @@ Carlos aprobó aplicar lo que siga vigente. Se corrigió documentación, plantil
 | P-03 | `winget-installer.yaml` declara `Scope: machine` y `ElevationRequirement: elevationRequired`, coherente con `PrivilegesRequired=admin` y `DefaultDirName={autopf}` del instalador. Pasan las 23 pruebas de `submit-winget.checks.mjs`. |
 | P-04, P-05, P-06, P-07, P-08, P-09, P-10, P-11, P-12, P-13, P-18, P-19, P-20, P-21, P-23 | Ambos README: `Ctrl+I` abre Rendimiento, `Ctrl+5` queda documentado, «bilingual EN/ES» pasa a «six languages», se añaden requisitos y comandos de verificación, el instalador usa `CyberManager-Setup-{version}.exe`, se describe el ZIP portable sin elevación, el acrílico queda limitado a menús y popups, el tema claro se llama teal, se advierte de las cuatro traducciones sin revisor, se enumeran las funciones visibles que faltaban, el índice y los enlaces externos están en español, `Alt+F4` se describe bien y el árbol incluye el proyecto de tests. También se documentan `--minimized` y `CM_TOPMOST_TRACE=1`, y se dice explícitamente que no hay archivo de entorno. |
 | P-17 | `PRIVACY.md` y `PRIVACY.es.md` añaden la conexión de Star mediante `gh` y la descarga de actualizaciones desde assets de GitHub. Se corrigen además dos concordancias («tus aprobaciones») en el texto español. |
+| P-01, P-16 | Tras autorización expresa, `AGENTS.md` dice que la app ya publica seis idiomas, que `src/CyberManager.Common/I18n/Languages.cs` es el único registro y que los catálogos son JSON en `src/CyberManager.Common/I18n/Locales/`; `Strings.cs` solo carga los catálogos y aplica fallback a inglés. También se ajustó una frase de la misma sección que seguía en futuro. Como es un archivo protegido y excluido de git, el cambio es local y no entra en este commit. |
 | P-22 | El comentario de cabecera de `CyberManager.iss` usa el posicionamiento actual. |
 | P-24 | Se añadieron `CyberManager-Setup-*.exe` y `CyberManager-*-Portable-win-x64.zip` a `.gitignore`. El binario antiguo `CyberManager-Setup-v1.7.0.exe` **no se ha borrado**: borrar archivos locales no era necesario para corregir la documentación y no se ha autorizado expresamente. |
 
 **Pendientes documentados, no omitidos:**
 
-- P-01 y P-16: `AGENTS.md` todavía dice que la app solo tiene inglés y español y que las cadenas viven en `Strings.cs`. Es un archivo de control protegido y excluido de git; se necesita autorización expresa para editarlo.
 - P-15: los cambios posteriores a la 1.10.0 (reafirmación del topmost y Dogecoin) seguirán sin entrada en el CHANGELOG hasta que se decida la próxima versión. No se ha abierto una sección `1.11.0` inventada.
 
 La verificación de enlaces externos que proponía el informe no se ha repetido en esta pasada; las comprobaciones locales y los validadores de release y winget sí pasaron.
