@@ -102,7 +102,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 | Understand processes | Friendly names, metadata, and a detailed Properties dialog |
 | Read the list your way | Column visibility menu, remembered sorting, hide system processes |
 | Stay out of the way | System tray + global hotkey (`Alt+Shift+M`) + auto-start |
-| Make it yours | 3 themes, bilingual EN/ES, always-on-top |
+| Make it yours | 3 themes, six languages, always-on-top |
 
 ---
 
@@ -122,6 +122,9 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Remembered Sorting** — The sorted column and direction persist between sessions
 - **Hide System Processes** — Filter out Windows system processes while keeping the desktop shell visible
 - **Pause Detection** — Freeze the process list snapshot while CPU, RAM, and sparklines keep updating
+- **Status Column** — Live lifecycle state (Running, Exiting, Exited), with a fading highlight when a process ends
+- **User Name Column** (optional) — The account running each process, included in search and filtering
+- **Category Filters** — All, Apps, Background and Windows services, as chips in Full mode and a dropdown in Compact mode
 
 ### 🎛️ Process Control
 - **Run New Task**: Open programs (with arguments), folders, documents, or URLs from the Processes toolbar or `Ctrl+N`, with a file picker and an optional administrator checkbox. The last 20 successful open requests are remembered, with individual removal and clear-history actions
@@ -161,13 +164,15 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Auto-Start** — Reliable Windows sign-in startup through scheduled task registration with a registry fallback
 - **Updates**: Optional startup checks and a floating notice with release highlights, manual downloads, and a separate restart action
 - **Keyboard Navigation**: Title-bar controls and branding have shortcut badges; `Alt+M` opens More with the first item focused for arrow-key navigation
+- **First-Run Onboarding**: Language, theme and window behavior in one pass, replayable from Settings
+- **Tray Pin Tip**: Explains the pin the first time the window goes to the notification area
 
 ### 🎨 Customization
-- **3 Themes** — CyberManager (Obsidian & Soft Cyan), Gray (Charcoal & Indigo), Light (Slate & Royal Blue)
+- **3 Themes** — CyberManager (Obsidian & Soft Cyan), Gray (Charcoal & Indigo), Light (Slate & Teal)
 - **Row Font Size** — Adjustable 11–17px with live preview
-- **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings
+- **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact About window, and update prompts that distinguish installed and available versions
-- **Frameless Chrome** — DWM rounded corners, Mica/Acrylic background effects
+- **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups
 - **Factory Reset** — Restore all application preferences to their defaults
 
 ---
@@ -177,7 +182,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 ### Install
 
 1. Download the [latest release](https://github.com/CyberGems/CyberManager/releases/latest)
-2. Run the installer or the [portable version](https://github.com/CyberGems/CyberManager/releases/latest)
+2. Run the installer, or download `CyberManager-{version}-Portable-win-x64.zip` from the same release page and extract it. The installer asks for Administrator rights because it installs under Program Files and registers the sign-in task
 3. Press `Alt+Shift+M` to toggle the window from any application
 
 ### 🛡️ Windows SmartScreen
@@ -191,11 +196,11 @@ To continue:
 
 Windows shows this warning for any installer without a paid code-signing certificate; it does not mean the file is unsafe. Do <strong>not</strong> click "Don't run":
 
-1. Run the `CyberManager-Setup.exe` installer. Windows may show the blue "Windows protected your PC" dialog.
+1. Run the `CyberManager-Setup-{version}.exe` installer. Windows may show the blue "Windows protected your PC" dialog.
 
 ![Windows SmartScreen warning](https://cybergems.org/branding/smartscreen-warning.svg)
 
-2. Click the small **More info** link. The expanded dialog shows your installer: `CyberManager-Setup.exe`.
+2. Click the small **More info** link. The expanded dialog shows your installer: `CyberManager-Setup-{version}.exe`.
 
 ![SmartScreen dialog after More info](https://cybergems.org/branding/smartscreen-runanyway.svg)
 
@@ -229,9 +234,10 @@ See [How Do You Use CyberManager?](https://github.com/CyberGems/CyberManager/wik
 
 ```
 CyberManager.slnx
-├── src/CyberManager.Common/   Models, I18n, Settings
+├── src/CyberManager.Common/   Models, I18n catalogs, Settings
 ├── src/CyberManager.Core/     ProcessCollector, SystemMetricsCollector (NT API)
-└── src/CyberManager.UI/       Frameless WPF, Sparkline, SystemInfoWindow
+├── src/CyberManager.UI/       Frameless WPF, PerformanceView, SettingsView, StartupView, AboutView
+└── tests/CyberManager.Tests/  Common and Core unit tests
 ```
 
 ### Architecture Highlights
@@ -244,7 +250,9 @@ CyberManager.slnx
 
 ### Building from Source (Developers)
 
-Only needed if you want to work on CyberManager or build it yourself; regular users can skip this section.
+Only needed if you want to work on CyberManager or build it yourself; regular users can skip this section. CyberManager needs no environment file or external service to build or run.
+
+Requirements: Windows 10/11 (x64) and the .NET 10 SDK pinned in `global.json`. Node.js 22 is only needed for the smoke check.
 
 ```powershell
 git clone https://github.com/CyberGems/CyberManager.git
@@ -252,6 +260,16 @@ cd CyberManager
 dotnet build
 dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 ```
+
+`dotnet build` at the repository root also builds the test project. Before sending a change, run the checks that CI uses:
+
+```powershell
+dotnet test tests/CyberManager.Tests/CyberManager.Tests.csproj -c Release
+pwsh -NoProfile -File scripts/check-i18n.ps1
+node scripts/smoke.mjs
+```
+
+`--minimized` starts CyberManager hidden in the notification area; the installer uses it for the sign-in task. `CM_TOPMOST_TRACE=1` writes a temporary topmost diagnostic trace to `%TEMP%\CyberManager\topmost-trace.log`; it is a support switch, not a user setting.
 
 ### 🌍 Help translate
 
@@ -268,6 +286,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Alt+C` | Toggle compact mode | Application |
 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Switch to Processes / Performance / Settings | Application |
 | `Ctrl+4` | Open Performance → Disks | Application / Widget |
+| `Ctrl+5` | Open Startup | Application |
 | `Ctrl+N` | Run new task, with recent-task history | Application |
 | `F1` | Open About (also available from branding) | Application |
 | `Alt+M` | Open More and focus its first item; navigate with arrows | Application |
@@ -278,7 +297,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Alt+F4` | Close the app, even when the X is set to minimize to the tray | Application |
 | `Ctrl+F` / `Ctrl+E` | Focus search box | Application |
 | `Ctrl+G` | Toggle process grouping | Application |
-| `Ctrl+I` | Open System Information | Application |
+| `Ctrl+I` | Open Performance | Application |
 | `F5` | Refresh process list | Application |
 | `Ctrl+R` | Restart selected process | Application |
 | `Ctrl+P` | Pause / resume process detection | Application |

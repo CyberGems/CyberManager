@@ -20,3 +20,7 @@ TestResults/
 
 # Release drafts
 release_notes.md
+
+# Local release artifacts
+CyberManager-Setup-*.exe
+CyberManager-*-Portable-win-x64.zip

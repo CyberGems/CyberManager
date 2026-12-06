@@ -5,6 +5,8 @@
 **Alcance:** `README.md`, `README.es.md`, `AGENTS.md`, `CHANGELOG.md`, `PENDIENTES.md`, `.github/release-template.md`, `PRIVACY.md` / `PRIVACY.es.md`, `AI-DISCLOSURE.md` / `AI-DISCLOSURE.es.md`, `CyberManager.iss`, manifiestos `winget-*.yaml`, workflows de `.github/workflows/`, `scripts/` y `docs/`.
 **Naturaleza:** solo lectura. No se ha modificado código de la aplicación ni se han aplicado las correcciones propuestas.
 
+**Estado (2026-12-06):** 21 de los 24 hallazgos quedaron aplicados o parcialmente aplicados en documentación, plantillas y manifiestos. P-01 y P-16 (AGENTS.md) siguen pendientes porque ese archivo es de control local protegido y no se ha autorizado su edición; P-15 queda para la próxima versión, porque abrir una sección `1.11.0` hoy sería inventar una release. El informe se conserva versionado con estas excepciones documentadas.
+
 ## Método y límites
 
 Cada afirmación del README se contrastó con el código, los catálogos de idioma, el instalador y los workflows de CI. No se ejecutó la aplicación: la verificación es estática (lectura de fuentes, `grep`, `git ls-files`).
@@ -360,10 +362,22 @@ Para que la lista anterior se lea en contexto, esto se verificó y no necesita c
 
 Por prioridad: 6 altas, 11 medias, 7 bajas.
 
-## Qué necesito de ti
+## Cierre (2026-12-06)
 
-1. **Decidir el orden de aplicación.** Puedo aplicar todo en un solo commit por archivo (README EN, README ES, AGENTS.md, CHANGELOG, plantilla, winget, privacidad) o empezar solo por las seis altas. Dime cuál prefieres y lo hago sin tocar código.
-2. **Resolver dos discrepancias que no son de redacción.** `Ctrl+I` (P-04): ¿lo documento como «Abrir Rendimiento» o cambio el manejador para que abra el diálogo de Información del Sistema? Y el tema claro (P-11): ¿renombro el color en el README a «Teal» o el nombre comercial «Royal Blue» es el correcto y hay que ajustar el acento de la paleta?
-3. **Confirmar el estado de la 1.10.0.** ¿La reafirmación del topmost (`c527b5c`) entra en una futura 1.11.0 (P-15) o la consideras parte de la 1.10.0 y reescribimos esas notas ya publicadas?
-4. **Autorizar la verificación de enlaces externos.** No he abierto wiki, `cybergems.org`, shields ni VirusTotal. Si me dejas consultarlos, compruebo si las páginas `wiki/Languages-and-Localization`, `wiki/How-Do-You-Use`, `wiki/FAQ`, `cybergems.org/download#smartscreen` y las anclas de capturas siguen existiendo, y añado los resultados como segunda pasada del informe.
-5. **Decidir sobre `CyberManager-Setup-v1.7.0.exe`** (P-24): ¿lo borro de la copia local y añado el patrón al `.gitignore`?
+Carlos aprobó aplicar lo que siga vigente. Se corrigió documentación, plantillas y manifiestos, sin tocar código de la aplicación.
+
+| Puntos | Resultado |
+|---|---|
+| P-02, P-14 | `.github/release-template.md` describe ahora la 1.10.0 en inglés y español; el resumen pasa el validador con 34 palabras. El CHANGELOG corrige la promesa inexistente de `Ctrl+Shift+U` en la entrada 1.9.0. |
+| P-03 | `winget-installer.yaml` declara `Scope: machine` y `ElevationRequirement: elevationRequired`, coherente con `PrivilegesRequired=admin` y `DefaultDirName={autopf}` del instalador. Pasan las 23 pruebas de `submit-winget.checks.mjs`. |
+| P-04, P-05, P-06, P-07, P-08, P-09, P-10, P-11, P-12, P-13, P-18, P-19, P-20, P-21, P-23 | Ambos README: `Ctrl+I` abre Rendimiento, `Ctrl+5` queda documentado, «bilingual EN/ES» pasa a «six languages», se añaden requisitos y comandos de verificación, el instalador usa `CyberManager-Setup-{version}.exe`, se describe el ZIP portable sin elevación, el acrílico queda limitado a menús y popups, el tema claro se llama teal, se advierte de las cuatro traducciones sin revisor, se enumeran las funciones visibles que faltaban, el índice y los enlaces externos están en español, `Alt+F4` se describe bien y el árbol incluye el proyecto de tests. También se documentan `--minimized` y `CM_TOPMOST_TRACE=1`, y se dice explícitamente que no hay archivo de entorno. |
+| P-17 | `PRIVACY.md` y `PRIVACY.es.md` añaden la conexión de Star mediante `gh` y la descarga de actualizaciones desde assets de GitHub. Se corrigen además dos concordancias («tus aprobaciones») en el texto español. |
+| P-22 | El comentario de cabecera de `CyberManager.iss` usa el posicionamiento actual. |
+| P-24 | Se añadieron `CyberManager-Setup-*.exe` y `CyberManager-*-Portable-win-x64.zip` a `.gitignore`. El binario antiguo `CyberManager-Setup-v1.7.0.exe` **no se ha borrado**: borrar archivos locales no era necesario para corregir la documentación y no se ha autorizado expresamente. |
+
+**Pendientes documentados, no omitidos:**
+
+- P-01 y P-16: `AGENTS.md` todavía dice que la app solo tiene inglés y español y que las cadenas viven en `Strings.cs`. Es un archivo de control protegido y excluido de git; se necesita autorización expresa para editarlo.
+- P-15: los cambios posteriores a la 1.10.0 (reafirmación del topmost y Dogecoin) seguirán sin entrada en el CHANGELOG hasta que se decida la próxima versión. No se ha abierto una sección `1.11.0` inventada.
+
+La verificación de enlaces externos que proponía el informe no se ha repetido en esta pasada; las comprobaciones locales y los validadores de release y winget sí pasaron.

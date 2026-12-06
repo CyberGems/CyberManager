@@ -2,7 +2,8 @@
 PackageIdentifier: CyberGems.CyberManager
 PackageVersion: {{VERSION}}
 InstallerType: inno
-Scope: user
+Scope: machine
+ElevationRequirement: elevationRequired
 InstallModes:
 - interactive
 - silent

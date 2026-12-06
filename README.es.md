@@ -31,7 +31,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Índice
 
 - [👋 Introducción](#-introducción)
 - [🖼️ Capturas](#️-capturas)
@@ -48,7 +48,7 @@
 - [🔗 Ver también](#-ver-también)
 
 <details>
-<summary><strong>🔗 Related links (outside this README)</strong></summary>
+<summary><strong>🔗 Enlaces relacionados (fuera de este README)</strong></summary>
 
 - 🌐 [CyberManager en la web](https://cybergems.org/es/apps/cybermanager/) — resumen, descarga y guía de SmartScreen
 - 📚 [Documentación y FAQ — Wiki](https://github.com/CyberGems/CyberManager/wiki/Home-es) — solución de problemas y guías detalladas
@@ -102,7 +102,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 | Entiende los procesos | Nombres amigables, metadatos y un detallado diálogo de Propiedades |
 | Lee la lista a tu manera | Menú de visibilidad de columnas, orden recordado, ocultar procesos del sistema |
 | Mantente fuera del camino | Bandeja del sistema + atajo global (`Alt+Shift+M`) + inicio automático |
-| Hazlo tuyo | 3 temas, bilingüe EN/ES, siempre visible |
+| Hazlo tuyo | 3 temas, seis idiomas, siempre visible |
 
 ---
 
@@ -122,6 +122,9 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Orden recordado**: la columna y la dirección de orden se conservan entre sesiones
 - **Ocultar procesos del sistema**: filtra los procesos del sistema de Windows manteniendo visible el shell de escritorio
 - **Pausar detección**: congela la lista de procesos mientras la CPU, la RAM y las gráficas siguen actualizándose
+- **Columna Estado**: estado del ciclo de vida en vivo (En ejecución, Saliendo, Finalizado), con un resaltado que se desvanece cuando un proceso termina
+- **Columna Usuario** (opcional): la cuenta que ejecuta cada proceso, incluida en la búsqueda y el filtrado
+- **Filtros por categoría**: Todos, Apps, Segundo plano y Servicios de Windows, como chips en el modo Completo y un desplegable en el Compacto
 
 ### 🎛️ Control de procesos
 - **Ejecutar nueva tarea**: abre programas (con argumentos), carpetas, documentos o URL desde la barra de Procesos o con `Ctrl+N`, con selector de archivos y opción de administrador. Recuerda las últimas 20 solicitudes de apertura correctas y permite eliminar entradas o vaciar el historial
@@ -161,13 +164,15 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Inicio automático**: inicio fiable al iniciar sesión en Windows mediante registro de tarea programada, con respaldo en el registro
 - **Actualizaciones**: búsqueda opcional al iniciar y un aviso flotante con novedades, descarga manual y una acción aparte para reiniciar
 - **Navegación por teclado**: los controles de la barra de título y el branding muestran sus atajos en badges; `Alt+M` abre More con el primer elemento enfocado para navegar con las flechas
+- **Primer arranque guiado**: idioma, tema y comportamiento de la ventana en un solo paso, repetible desde Configuración
+- **Consejo del pin en la bandeja**: explica el pin la primera vez que la ventana va al área de notificación
 
 ### 🎨 Personalización
-- **3 temas**: CyberManager (Obsidiana y Cyan Neón), Gris (Carbón e Índigo), Claro (Pizarra y Azul Real)
+- **3 temas**: CyberManager (Obsidiana y Cyan Neón), Gris (Carbón e Índigo), Claro (Pizarra y Verde azulado)
 - **Tamaño de fuente de fila**: ajustable de 11 a 17 px con vista previa en vivo
-- **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración
+- **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de compacto y avisos de actualización que distinguen las versiones instalada y disponible
-- **Chrome sin marco**: esquinas redondeadas de DWM, efectos de fondo Mica y Acrílico
+- **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos
 - **Restablecer valores de fábrica**: restaura todas las preferencias de la aplicación a sus valores predeterminados
 
 ---
@@ -177,7 +182,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 ### Instalar
 
 1. Descarga la [última versión](https://github.com/CyberGems/CyberManager/releases/latest)
-2. Ejecuta el instalador o la [versión portable](https://github.com/CyberGems/CyberManager/releases/latest)
+2. Ejecuta el instalador o descarga `CyberManager-{version}-Portable-win-x64.zip` desde esa misma página y extráelo. El instalador pide permisos de administrador porque instala en Archivos de programa y registra la tarea de inicio de sesión
 3. Pulsa `Alt+Shift+M` para mostrar u ocultar la ventana desde cualquier aplicación
 
 ### 🛡️ Windows SmartScreen
@@ -191,11 +196,11 @@ Para continuar:
 
 Windows muestra este aviso para cualquier instalador sin un certificado de firma de código de pago; no significa que el archivo sea inseguro. No hagas clic en "No ejecutar":
 
-1. Ejecuta el instalador `CyberManager-Setup.exe`. Windows puede mostrar el diálogo azul "Windows protegió tu PC".
+1. Ejecuta el instalador `CyberManager-Setup-{version}.exe`. Windows puede mostrar el diálogo azul "Windows protegió tu PC".
 
 ![Aviso de Windows SmartScreen](https://cybergems.org/branding/smartscreen-warning.svg)
 
-2. Haz clic en el pequeño enlace **Más información**. El diálogo expandido muestra tu instalador: `CyberManager-Setup.exe`.
+2. Haz clic en el pequeño enlace **Más información**. El diálogo expandido muestra tu instalador: `CyberManager-Setup-{version}.exe`.
 
 ![Diálogo de SmartScreen tras Más información](https://cybergems.org/branding/smartscreen-runanyway.svg)
 
@@ -229,9 +234,10 @@ Consulta [¿Cómo se usa CyberManager?](https://github.com/CyberGems/CyberManage
 
 ```
 CyberManager.slnx
-├── src/CyberManager.Common/   Modelos, I18n, Configuración
+├── src/CyberManager.Common/   Modelos, catálogos I18n, Configuración
 ├── src/CyberManager.Core/     ProcessCollector, SystemMetricsCollector (API NT)
-└── src/CyberManager.UI/       WPF sin marco, Sparkline, SystemInfoWindow
+├── src/CyberManager.UI/       WPF sin marco, PerformanceView, SettingsView, StartupView, AboutView
+└── tests/CyberManager.Tests/  Tests unitarios de Common y Core
 ```
 
 ### Aspectos destacados de la arquitectura
@@ -244,7 +250,9 @@ CyberManager.slnx
 
 ### Compilar desde el código fuente (desarrolladores)
 
-Solo necesario si quieres modificar CyberManager o compilarlo tú mismo; los usuarios normales pueden omitir esta sección.
+Solo necesario si quieres modificar CyberManager o compilarlo tú mismo; los usuarios normales pueden omitir esta sección. CyberManager no necesita archivo de entorno ni servicio externo para compilarse ni ejecutarse.
+
+Requisitos: Windows 10/11 (x64) y el SDK de .NET 10 fijado en `global.json`. Node.js 22 solo hace falta para la comprobación de humo.
 
 ```powershell
 git clone https://github.com/CyberGems/CyberManager.git
@@ -252,6 +260,16 @@ cd CyberManager
 dotnet build
 dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 ```
+
+`dotnet build` en la raíz compila también el proyecto de tests. Antes de enviar un cambio, ejecuta las comprobaciones que usa CI:
+
+```powershell
+dotnet test tests/CyberManager.Tests/CyberManager.Tests.csproj -c Release
+pwsh -NoProfile -File scripts/check-i18n.ps1
+node scripts/smoke.mjs
+```
+
+`--minimized` inicia CyberManager oculto en el área de notificación; el instalador lo usa para la tarea de inicio de sesión. `CM_TOPMOST_TRACE=1` escribe una traza temporal del guard de siempre visible en `%TEMP%\CyberManager\topmost-trace.log`; es un modificador de soporte, no un ajuste de usuario.
 
 ### 🌍 Ayuda a traducir
 
@@ -268,6 +286,7 @@ dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 | `Alt+C` | Alternar el modo compacto | Aplicación |
 | `Ctrl+1` / `Ctrl+2` / `Ctrl+3` | Cambiar a Procesos / Rendimiento / Configuración | Aplicación |
 | `Ctrl+4` | Abrir Rendimiento → Discos | Aplicación / Widget |
+| `Ctrl+5` | Abrir Inicio | Aplicación |
 | `Ctrl+N` | Ejecutar nueva tarea, con historial reciente | Aplicación |
 | `F1` | Abrir Acerca de (también desde el branding) | Aplicación |
 | `Alt+M` | Abrir More y enfocar el primer elemento; navegar con flechas | Aplicación |
@@ -275,10 +294,10 @@ dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 | `Alt+U` | Buscar actualizaciones / abrir la actualización disponible | Aplicación |
 | `Alt+P` | Alternar siempre visible | Aplicación |
 | `Win+Arriba` / `Win+Abajo` | Maximiza / restaura o minimiza (gestos de Windows) | Windows |
-| `Alt+F4` | Cerrar según el comportamiento de bandeja/salida configurado | Aplicación |
+| `Alt+F4` | Cerrar la app, incluso cuando la X está configurada para minimizar a la bandeja | Aplicación |
 | `Ctrl+F` / `Ctrl+E` | Enfocar el cuadro de búsqueda | Aplicación |
 | `Ctrl+G` | Alternar la agrupación de procesos | Aplicación |
-| `Ctrl+I` | Abrir Información del Sistema | Aplicación |
+| `Ctrl+I` | Abrir Rendimiento | Aplicación |
 | `F5` | Actualizar la lista de procesos | Aplicación |
 | `Ctrl+R` | Reiniciar el proceso seleccionado | Aplicación |
 | `Ctrl+P` | Pausar / reanudar la detección de procesos | Aplicación |

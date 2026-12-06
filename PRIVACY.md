@@ -11,6 +11,8 @@ These are all the connections CyberManager makes by itself. None of them sends y
 | When | Where | What for | How to turn it off |
 |---|---|---|---|
 | On startup | `api.github.com/repos/CyberGems/CyberManager/releases/latest` | Check for a newer version | `AutoCheckForUpdates` |
+| When you press Star in About, More or the tray menu | `github.com` through the GitHub CLI (`gh api --method PUT user/starred/...`) | Star the repository with your own GitHub session; if the CLI is missing or not signed in, the repository page opens in your browser | Do not press Star |
+| When you download an update from the in-app notice | `github.com` release assets | Download the new installer | Download it from the releases page yourself |
 
 A link you click inside the app, or a web page you open in your browser, is your own action and is not a connection the app makes by itself.
 

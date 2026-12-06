@@ -1,5 +1,5 @@
 ; Script generated for CyberManager
-; Ultra-Lightweight Virtualized Task Manager
+; Fast process manager and system monitor for Windows
 ; Built by CyberGems (https://cybergems.org)
 
 #define AppName "CyberManager"
