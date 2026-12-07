@@ -216,6 +216,25 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager onboarding & tray-pin gating');
+
+  // The tray widget row is an inline switch (Tag="SwitchRow"), not a plain checkable item.
+  // Losing either half leaves a menu row that silently drops back to a check glyph or a row
+  // marked with a tag no template trigger honours.
+  const trayCs = path.resolve('src/CyberManager.UI/Services/TrayIconService.cs');
+  const appXaml = path.resolve('src/CyberManager.UI/App.xaml');
+  const traySource = fs.readFileSync(trayCs, 'utf8');
+  const appXamlSource = fs.readFileSync(appXaml, 'utf8');
+  const widgetStart = traySource.indexOf('// 5. Floating Widget');
+  const widgetBlock = widgetStart >= 0 ? traySource.slice(widgetStart, widgetStart + 900) : '';
+  if (!widgetBlock.includes('Tag = "SwitchRow"')) {
+    console.error('SMOKE FAIL CyberManager - floating widget tray row lost its SwitchRow tag');
+    process.exit(1);
+  }
+  if (!appXamlSource.includes('x:Name="InlineToggle"') || !appXamlSource.includes('<Trigger Property="Tag" Value="SwitchRow">')) {
+    console.error('SMOKE FAIL CyberManager - menu template no longer maps SwitchRow to the inline switch');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager tray widget switch row');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

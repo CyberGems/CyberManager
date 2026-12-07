@@ -267,6 +267,9 @@ public sealed class TrayIconService : IDisposable
             IsCheckable = true,
             IsChecked = _widgetChecked,
             InputGestureText = App.Settings.WidgetHotkey,
+            // The template replaces the check glyph with an inline switch (App.xaml, SwitchRow),
+            // matching the CyberWall tray widget row. The row stays clickable as a normal item.
+            Tag = "SwitchRow",
             Icon = CreatePathIcon("M 3 5 H 21 V 19 H 3 Z M 12 11 H 19 V 17 H 12 Z")
         };
         if (miStyle != null) _widgetMenuItem.Style = miStyle;
