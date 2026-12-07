@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/es/apps/cybermanager/">
+    <img src="https://cybergems.org/featured/cybermanager-es.webp" alt="Vista destacada de CyberManager en escritorio" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Índice

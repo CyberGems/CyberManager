@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cybermanager/">
+    <img src="https://cybergems.org/featured/cybermanager-en.webp" alt="CyberManager featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents
