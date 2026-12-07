@@ -270,6 +270,9 @@ public sealed class TrayIconService : IDisposable
             // The template replaces the check glyph with an inline switch (App.xaml, SwitchRow),
             // matching the CyberWall tray widget row. The row stays clickable as a normal item.
             Tag = "SwitchRow",
+            // Keep the menu open after flipping the switch, so the state change is visible and
+            // the user can flip it back without reopening the tray menu (CyberWall behaviour).
+            StaysOpenOnClick = true,
             Icon = CreatePathIcon("M 3 5 H 21 V 19 H 3 Z M 12 11 H 19 V 17 H 12 Z")
         };
         if (miStyle != null) _widgetMenuItem.Style = miStyle;

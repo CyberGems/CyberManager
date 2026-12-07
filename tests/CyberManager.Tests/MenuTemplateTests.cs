@@ -1,0 +1,168 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Xml.Linq;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+/// <summary>
+/// The tray widget row renders the shared pill switch instead of a check glyph. These tests
+/// load the real styles out of App.xaml (no copy in the test), apply them to a MenuItem, and
+/// assert both halves of that contract: a SwitchRow shows the switch and hides the check, and
+/// any other row keeps the check glyph with no switch. The template is what a screenshot cannot
+/// protect in CI.
+/// </summary>
+public class MenuTemplateTests
+{
+    private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+    private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+    // In App.xaml the prefix maps without an assembly because the styles live in that same
+    // assembly. The extracted dictionary is parsed from the test process, so the prefix has to
+    // name the assembly; elements are re-namespaced to match when the style is copied.
+    private static readonly XNamespace ControlsNamespace = "clr-namespace:CyberManager.UI.Controls";
+    private static readonly XNamespace ControlsWithAssembly = "clr-namespace:CyberManager.UI.Controls;assembly=CyberManager";
+
+    [Fact]
+    public Task SwitchRow_RendersTheInlineSwitchAndHidesTheCheckGlyph() => OnSta(() =>
+        Inspect(isChecked: true, tag: "SwitchRow", (toggle, check) =>
+        {
+            Assert.Equal(Visibility.Visible, toggle.Visibility);
+            Assert.Equal(Visibility.Collapsed, check.Visibility);
+            Assert.True(toggle.IsChecked, "the switch reflects the checked state");
+        }));
+
+    [Fact]
+    public Task PlainCheckableRow_KeepsTheCheckGlyphAndNoSwitch() => OnSta(() =>
+        Inspect(isChecked: true, tag: null, (toggle, check) =>
+        {
+            Assert.Equal(Visibility.Collapsed, toggle.Visibility);
+            Assert.Equal(Visibility.Visible, check.Visibility);
+        }));
+
+    [Fact]
+    public Task SwitchRow_Unchecked_RendersTheSwitchOff() => OnSta(() =>
+        Inspect(isChecked: false, tag: "SwitchRow", (toggle, check) =>
+        {
+            Assert.Equal(Visibility.Visible, toggle.Visibility);
+            Assert.Equal(Visibility.Collapsed, check.Visibility);
+            Assert.False(toggle.IsChecked, "an unchecked row shows the switch off");
+        }));
+
+    /// <summary>
+    /// Builds the real row, shows it offscreen so the template is applied and its triggers run,
+    /// hands both named indicators to the assertions, then closes the window.
+    /// </summary>
+    private static void Inspect(bool isChecked, string? tag, Action<CheckBox, FrameworkElement> assert)
+    {
+        var resources = LoadMenuStyles();
+        var item = new MenuItem
+        {
+            Header = "Floating Widget",
+            IsCheckable = true,
+            IsChecked = isChecked,
+            InputGestureText = "Alt+Shift+F1",
+            Style = (Style)resources["ModernMenuItem"]
+        };
+        if (tag != null) item.Tag = tag;
+
+        var window = new Window
+        {
+            Left = -10000,
+            Top = -10000,
+            Width = 420,
+            Height = 220,
+            ShowInTaskbar = false,
+            Content = item,
+            Resources = resources
+        };
+
+        try
+        {
+            window.Show();
+            item.ApplyTemplate();
+            window.UpdateLayout();
+
+            var template = item.Template ?? throw new InvalidOperationException("the item has no template");
+            var toggle = template.FindName("InlineToggle", item) as CheckBox
+                         ?? throw new InvalidOperationException("InlineToggle is missing from the menu template");
+            var check = template.FindName("CheckGlyph", item) as FrameworkElement
+                        ?? throw new InvalidOperationException("CheckGlyph is missing from the menu template");
+
+            assert(toggle, check);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>
+    /// Reads the two styles the row depends on straight out of the shipped App.xaml and wraps
+    /// them in a throwaway dictionary. Loading the file, instead of rebuilding the template in
+    /// the test, keeps the test honest: it fails when the real XAML stops mapping SwitchRow.
+    /// </summary>
+    private static ResourceDictionary LoadMenuStyles()
+    {
+        var appXamlPath = FindRepositoryFile(Path.Combine("src", "CyberManager.UI", "App.xaml"));
+        var document = XDocument.Load(appXamlPath);
+
+        var styles = document
+            .Descendants(Presentation + "Style")
+            .Where(style => (string?)style.Attribute(Xaml + "Key") is "SuiteToggleSwitch" or "ModernMenuItem")
+            .ToList();
+        Assert.Equal(2, styles.Count);
+
+        foreach (var element in styles.SelectMany(style => style.DescendantsAndSelf()))
+        {
+            if (element.Name.Namespace == ControlsNamespace)
+            {
+                element.Name = ControlsWithAssembly + element.Name.LocalName;
+            }
+        }
+
+        var dictionary = new XDocument(
+            new XElement(
+                Presentation + "ResourceDictionary",
+                new XAttribute(XNamespace.Xmlns + "x", Xaml),
+                new XAttribute(XNamespace.Xmlns + "controls", ControlsWithAssembly),
+                styles.Select(style => new XElement(style))));
+
+        return (ResourceDictionary)XamlReader.Parse(dictionary.ToString());
+    }
+
+    private static string FindRepositoryFile(string relativePath)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null)
+        {
+            var candidate = Path.Combine(directory.FullName, relativePath);
+            if (File.Exists(candidate)) return candidate;
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException($"Could not locate {relativePath} from the test output folder.");
+    }
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                action();
+                completion.SetResult();
+            }
+            catch (Exception exception)
+            {
+                completion.SetException(exception);
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+}
