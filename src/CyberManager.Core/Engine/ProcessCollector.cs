@@ -351,12 +351,27 @@ public sealed class ProcessCollector
 
     #region Window Title Enumeration
 
-    private static Dictionary<int, string> GetTopLevelWindowTitles()
+    internal static Dictionary<int, string> GetTopLevelWindowTitles()
     {
         var dict = new Dictionary<int, string>();
+        var regularWindowPids = new HashSet<int>();
         EnumWindows((hWnd, _) =>
         {
-            if (IsWindowVisible(hWnd))
+            // Infrastructure windows (including Tauri's single-instance event target)
+            // can have WS_VISIBLE despite never being presented to the user.
+            // Owned windows are dialogs/popups, not the application's main window.
+            const int GwlExStyle = -20;
+            const int WsExToolWindow = 0x00000080;
+            const int InfrastructureStyles = WsExToolWindow | 0x08000000 | 0x00000020;
+            const uint GwOwner = 4;
+            int extendedStyle = GetWindowLong(hWnd, GwlExStyle);
+            bool isToolWindow = (extendedStyle & WsExToolWindow) != 0;
+            // Do not reject all tool windows: tray applications also use them
+            // for real panels. Tauri's event target is additionally nonactivating
+            // and input-transparent, unlike those interactive panels.
+            if (IsWindowVisible(hWnd)
+                && (extendedStyle & InfrastructureStyles) != InfrastructureStyles
+                && GetWindow(hWnd, GwOwner) == IntPtr.Zero)
             {
                 int len = GetWindowTextLength(hWnd);
                 if (len > 0)
@@ -365,12 +380,14 @@ public sealed class ProcessCollector
                     if (GetWindowText(hWnd, sb, sb.Capacity) > 0)
                     {
                         if (GetWindowThreadProcessId(hWnd, out uint pid) == 0) return true;
-                        if (pid > 0 && !dict.ContainsKey((int)pid))
+                        if (pid > 0 && (!dict.ContainsKey((int)pid)
+                            || (!isToolWindow && !regularWindowPids.Contains((int)pid))))
                         {
                             var title = sb.ToString();
                             if (!string.IsNullOrWhiteSpace(title))
                             {
                                 dict[(int)pid] = title;
+                                if (!isToolWindow) regularWindowPids.Add((int)pid);
                             }
                         }
                     }
@@ -390,6 +407,12 @@ public sealed class ProcessCollector
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW", ExactSpelling = true)]
+    private static extern int GetWindowLong(IntPtr hWnd, int index);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetWindow(IntPtr hWnd, uint command);
 
     [SuppressMessage("Performance", "CA1838", Justification = "StringBuilder is required by this Win32 API.")]
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
