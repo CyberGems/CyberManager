@@ -52,6 +52,26 @@ public class MenuTemplateTests
         }));
 
     /// <summary>
+    /// All three widget rows must read the same: the tray entry and the two metrics-card context
+    /// menus. The card menus live in MainWindow.xaml, so this reads that file and checks the
+    /// rows by name, which is cheap and catches a row that drops back to a plain check mark.
+    /// </summary>
+    [Fact]
+    public void MetricsCardMenus_CarryTheSwitchRowTag()
+    {
+        var mainXaml = FindRepositoryFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"));
+        var document = XDocument.Load(mainXaml);
+
+        foreach (var name in new[] { "CpuMenuWidgetItem", "RamMenuWidgetItem" })
+        {
+            var element = document.Descendants()
+                .SingleOrDefault(e => (string?)e.Attribute(Xaml + "Name") == name);
+            Assert.True(element != null, $"{name} is missing from MainWindow.xaml");
+            Assert.Equal("SwitchRow", (string?)element!.Attribute("Tag"));
+        }
+    }
+
+    /// <summary>
     /// Builds the real row, shows it offscreen so the template is applied and its triggers run,
     /// hands both named indicators to the assertions, then closes the window.
     /// </summary>

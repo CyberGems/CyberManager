@@ -855,7 +855,7 @@
                             ToolTipService.InitialShowDelay="120" ToolTipService.BetweenShowDelay="0" ToolTipService.ShowDuration="20000">
                         <Border.ContextMenu>
                             <ContextMenu Style="{StaticResource ModernContextMenu}" Opened="MetricsCardMenu_Opened">
-                                <MenuItem x:Name="CpuMenuWidgetItem" Header="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="MetricsWidgetItem_Click">
+                                <MenuItem x:Name="CpuMenuWidgetItem" Header="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Tag="SwitchRow" Style="{StaticResource ModernMenuItem}" Click="MetricsWidgetItem_Click">
                                     <MenuItem.Icon>
                                         <Path Data="M 3 5 H 21 V 19 H 3 Z M 12 11 H 19 V 17 H 12 Z"
                                               Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -900,7 +900,7 @@
                             ToolTipService.InitialShowDelay="120" ToolTipService.BetweenShowDelay="0" ToolTipService.ShowDuration="20000">
                         <Border.ContextMenu>
                             <ContextMenu Style="{StaticResource ModernContextMenu}" Opened="MetricsCardMenu_Opened">
-                                <MenuItem x:Name="RamMenuWidgetItem" Header="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="MetricsWidgetItem_Click">
+                                <MenuItem x:Name="RamMenuWidgetItem" Header="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Tag="SwitchRow" Style="{StaticResource ModernMenuItem}" Click="MetricsWidgetItem_Click">
                                     <MenuItem.Icon>
                                         <Path Data="M 3 5 H 21 V 19 H 3 Z M 12 11 H 19 V 17 H 12 Z"
                                               Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"

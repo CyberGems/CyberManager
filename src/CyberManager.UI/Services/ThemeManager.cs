@@ -58,6 +58,17 @@ public static class ThemeManager
         var p = Palettes[theme];
         AccentTint = AccentTints.Resolve(accentTint ?? AccentTint).Id;
         var res = WApp.Current.Resources;
+        FillResources(res, theme, AccentTint);
+        if (WApp.Current.MainWindow != null) WApp.Current.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
+    }
+
+    /// <summary>
+    /// Writes one theme's colours into a resource dictionary. Kept separate from
+    /// <see cref="Apply"/> so the palette seed can be checked without a live Application.
+    /// </summary>
+    internal static void FillResources(System.Windows.ResourceDictionary res, AppTheme theme, string? accentTint)
+    {
+        var p = Palettes[theme];
         void Set(string k, string hex) => res[k] = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex)!);
         Set("BgBrush", p.Bg); Set("CardBrush", p.Card); Set("CardSecondaryBrush", p.CardSecondary);
         Set("SelectionBgBrush", p.SelectionBg); Set("BorderBrush", p.Border); Set("BorderLightBrush", p.BorderLight);
@@ -87,7 +98,7 @@ public static class ThemeManager
         // The tint owns the accent positions. Gray is monochrome for its palette
         // already, but the accent still has to follow what the user picked, so
         // every face takes its value from the same table.
-        var (accent, accentInk) = AccentTints.For(theme, AccentTint);
+        var (accent, accentInk) = AccentTints.For(theme, accentTint);
         Set("AccentBrush", accent);
         Set("AccentFgBrush", accentInk);
         Set("SwitchActiveBrush", accent);
@@ -95,7 +106,6 @@ public static class ThemeManager
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromArgb(0x33, accentColor.R, accentColor.G, accentColor.B));
-        if (WApp.Current.MainWindow != null) WApp.Current.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
     }
 
     public static Palette Get(AppTheme t) => Palettes[t];
