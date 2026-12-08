@@ -14,9 +14,15 @@ namespace CyberManager.UI.Services;
 /// display changes or shell z-order resets, which is why "always on top" stops working after a
 /// few hours. The guard follows the window's Topmost property and reasserts the band when the
 /// window is shown, after a session unlock and after a display change, plus a watchdog while it
-/// is pinned: one style check every 2 s, and only when WS_EX_TOPMOST is really gone does it call
-/// SetWindowPos. A window that still has the style is never pushed above other topmost windows
-/// or above our own dialogs, so the common case stays a no-op.
+/// is pinned: one style check every 2 s.
+///
+/// Two different failures are corrected:
+///   - the style itself was lost: reapply the band immediately;
+///   - a foreign topmost window was created later and sits above a window that still keeps the
+///     style. The widget stayed covered until it was hidden and shown again, which read as
+///     "the widget lost always-on-top hours later". The guard now reasserts the head of the
+///     topmost band in that case, but never over its own windows (dialogs, the tray tip, the
+///     main window): those are excluded so they can stay in front while they are open.
 /// </summary>
 public sealed class TopmostGuard
 {
@@ -29,6 +35,14 @@ public sealed class TopmostGuard
     private static readonly IntPtr HwndTopmost = new IntPtr(-1);
     private static readonly TimeSpan WatchdogInterval = TimeSpan.FromSeconds(2);
 
+    /// <summary>
+    /// How long to wait before judging a foreign-cover reassertion. A window that belongs on
+    /// top for a moment (a notification, a tray menu, a capture overlay) must not pull the
+    /// pinned window over itself; only a cover that survives this long is treated as stuck.
+    /// Ten seconds keeps every short-lived overlay out of the way.
+    /// </summary>
+    private static readonly TimeSpan ForeignCoverGrace = TimeSpan.FromSeconds(10);
+
     // GetWindowLongW instead of GetWindowLongPtrW: WS_EX_TOPMOST lives in the low 32 bits and
     // this entry point exists on both x86 and x64.
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
@@ -40,6 +54,7 @@ public sealed class TopmostGuard
     private readonly Window _window;
     private readonly DispatcherTimer _watchdog;
     private readonly DependencyPropertyDescriptor? _topmostDescriptor;
+    private readonly ForeignCoverPolicy _coverPolicy = new(ForeignCoverGrace);
     private bool _detached;
 
     public TopmostGuard(Window window)
@@ -66,8 +81,11 @@ public sealed class TopmostGuard
     }
 
     /// <summary>
-    /// Reasserts the topmost band only when the window actually lost it. A window that still has
-    /// WS_EX_TOPMOST is left alone, so this never climbs over other topmost windows or dialogs.
+    /// Keeps the window at the head of the topmost band. The band is reapplied when the style was
+    /// lost, and also when a foreign topmost window has been covering it for longer than
+    /// <see cref="ForeignCoverGrace"/>, which is the real-world "lost always-on-top hours later"
+    /// case. A transient overlay (a notification, a capture tool) is ignored because it clears
+    /// inside the grace period, and our own topmost windows are never climbed over.
     /// </summary>
     public void Ensure(string reason = "watchdog")
     {
@@ -77,14 +95,20 @@ public sealed class TopmostGuard
         if (hwnd == IntPtr.Zero) return;
 
         var lostBand = (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) == 0;
-        if (lostBand)
+        var foreignCover = !lostBand && TopmostTrace.IsCoveredByForeignTopmost(hwnd);
+        var reasserted = _coverPolicy.ShouldReassert(lostBand, foreignCover, DateTime.UtcNow);
+
+        if (reasserted)
         {
-            SetWindowPos(hwnd, HwndTopmost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            Reassert(hwnd);
         }
 
         // Temporary diagnostic for the pinned-widget report; no-op unless CM_TOPMOST_TRACE is set.
-        TopmostTrace.Check(_window, hwnd, reason, lostBand);
+        TopmostTrace.Check(_window, hwnd, reason, reasserted);
     }
+
+    private static void Reassert(IntPtr hwnd) =>
+        SetWindowPos(hwnd, HwndTopmost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
     /// <summary>
     /// Releases the window subscriptions. The guard detaches itself when the window closes, so

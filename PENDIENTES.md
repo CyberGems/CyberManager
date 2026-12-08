@@ -4,13 +4,16 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
 
 ## Issues conocidos
 
-- **El widget pierde el top-most con el pin activado:** el pin queda encendido, pero el widget sigue cayendo detrás de otras ventanas en sesiones largas. Reportado el 2026-12-05. `Services/TopmostGuard.cs` reafirma al mostrarse, al desbloquear la sesión y al cambiar de pantalla, con watchdog de 2 s, y solo si falta `WS_EX_TOPMOST` (nunca reordena una ventana que aún lo tiene).
+- **El widget pierde el top-most con el pin activado:** el pin queda encendido, pero el widget sigue cayendo detrás de otras ventanas en sesiones largas. Reportado el 2026-12-05. `Services/TopmostGuard.cs` reafirma al mostrarse, al desbloquear la sesión y al cambiar de pantalla, con watchdog de 2 s.
 
-  El 2026-12-05 se descartó que las coberturas transitorias sean el fallo. La traza registró cinco episodios de Sleekshot (0.9.1, WinUI 3, Microsoft Store): es la app de captura que atenúa la pantalla al pulsar `PrtSc` y anota sobre la selección, así que su superposición a pantalla completa cubriendo el widget es esperada. Los cinco quedaron como `behind-topmost` con `reasserted=false` y volvieron a `top` al cerrarse la captura, siempre seguidos de un PNG abierto en CyberViewer. También se validó la traza con una ventana topmost ajena de prueba: se clasificó como `behind-topmost` y, retirada, el siguiente chequeo registró `top`. Cubrir el widget durante una captura, una notificación o un popup de otra app de la suite es esperado.
+  El 2026-12-05 se descartó que las coberturas transitorias sean el fallo. La traza registró cinco episodios de Sleekshot (0.9.1, WinUI 3, Microsoft Store): es la app de captura que atenúa la pantalla al pulsar `PrtSc` y anota sobre la selección, así que su superposición a pantalla completa cubriendo el widget es esperada. Los cinco quedaron como `behind-topmost` con `reasserted=false` y volvieron a `top` al cerrarse la captura, siempre seguidos de un PNG abierto en CyberViewer. Cubrir el widget durante una captura, una notificación o un popup de otra app de la suite es esperado.
 
-  Política del pin: garantiza permanecer en la banda topmost, no quedar por encima de cualquier otra topmost. El guard solo llama a `SetWindowPos` cuando falta `WS_EX_TOPMOST`; nunca reordena una ventana que aún conserva el estilo, para no tapar overlays de captura o grabación, notificaciones, PiP, diálogos propios ni popups de la suite. No se añaden listas negras por proceso.
+  El 2026-12-07 se reprodujo el fallo real con una ventana topmost ajena creada después del widget: queda encima, el widget conserva `WS_EX_TOPMOST` (`state=behind-topmost`, `reasserted=false`) y solo recupera la cabeza de la banda al ocultarlo y mostrarlo. Ese es el caso que se lee como "perdió el top-most horas después". La traza de 155 eventos no registró ni un `behind-normal`: nunca se perdió el estilo.
 
-  Queda abierto únicamente el caso `behind-normal` con pérdida real de `WS_EX_TOPMOST` y `reasserted=true`, típico de desbloqueo o cambio de pantalla en sesiones largas: la traza sigue armada con `CM_TOPMOST_TRACE=1` a la espera de reproducirlo. Si aparece, se corrigen los disparadores o la latencia del guard, no la política de apilado.
+  Política actual: el guard reafirma la cabeza de la banda en dos casos, (1) falta `WS_EX_TOPMOST`, y (2) una topmost **de otro proceso** lleva más de 10 s cubriendo al widget (`ForeignCoverPolicy`, con ventana de gracia para no reaccionar a overlays transitorios, que se van antes). Las ventanas propias (diálogos, aviso de bandeja, ventana principal) se excluyen y nunca se escalan. Un cover que persiste no provoca un `SetWindowPos` en cada tick: tras reafirmar, el contador se reinicia.
+
+  Queda pendiente validarlo en una sesión larga real con `CM_TOPMOST_TRACE=1`; el caso que aún no se ha reproducido es `behind-normal` (pérdida real de `WS_EX_TOPMOST` más allá del watchdog de 2 s).
+
 
 ## Mejoras pendientes
 

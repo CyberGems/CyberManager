@@ -55,6 +55,27 @@ internal static class TopmostTrace
         }
     }
 
+    /// <summary>
+    /// True when a topmost window from another process covers the guarded window. Our own
+    /// topmost surfaces (dialogs, the tray tip, the main window) are excluded so the guard can
+    /// leave them in front, and a window that merely lost the style is handled separately.
+    /// </summary>
+    internal static bool IsCoveredByForeignTopmost(IntPtr hwnd)
+    {
+        try
+        {
+            var above = FindCoveringWindow(hwnd, out var aboveProcessId);
+            return above != IntPtr.Zero
+                && HasTopmostStyle(above)
+                && aboveProcessId != Environment.ProcessId;
+        }
+        catch
+        {
+            // Never make a z-order decision on a failed probe.
+            return false;
+        }
+    }
+
     private static IntPtr FindCoveringWindow(IntPtr hwnd, out int processId)
     {
         processId = 0;
