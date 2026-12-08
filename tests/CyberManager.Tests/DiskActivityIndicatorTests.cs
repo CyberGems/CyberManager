@@ -8,6 +8,9 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+// Reads Strings.T from its tooltip assertions, so it joins the shared collection to stay off
+// the classes that switch the active language.
+[Collection("StringsSequential")]
 public class DiskActivityIndicatorTests
 {
     [Fact]

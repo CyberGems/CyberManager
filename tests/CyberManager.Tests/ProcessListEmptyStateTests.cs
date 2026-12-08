@@ -4,6 +4,9 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+// Compares resolved empty-state text through Strings.T, so it joins the shared collection to
+// stay off the classes that switch the active language.
+[Collection("StringsSequential")]
 public class ProcessListEmptyStateTests
 {
     [Fact]

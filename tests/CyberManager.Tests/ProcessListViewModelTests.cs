@@ -6,6 +6,9 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+// Writes Strings.Current for its localization cases, so it must not run beside the classes
+// that read Strings.T; the shared collection is what serializes them.
+[Collection("StringsSequential")]
 public class ProcessListViewModelTests
 {
     private static readonly string[] ExpectedNamesAscending =
