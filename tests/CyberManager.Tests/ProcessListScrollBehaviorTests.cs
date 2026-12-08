@@ -93,11 +93,45 @@ public class ProcessListScrollBehaviorTests
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         }
         RaiseWheel(native);
-        await Task.Delay(200);
+        // The smooth scroll animates, so a fixed wait can sample mid-flight and compare a
+        // partially animated offset with the native one. Wait for both to come to rest.
+        await WaitUntil(() => IsAtRest(native) && IsAtRest(smooth));
 
         Assert.True(native.Viewer.VerticalOffset > 0);
         Assert.Equal(native.Viewer.VerticalOffset, smooth.Viewer.VerticalOffset, 2);
     });
+
+    /// <summary>
+    /// True when the viewer stopped moving: two consecutive samples on separate dispatcher
+    /// passes report the same offset. Animation and wheel scrolling both settle this way.
+    /// </summary>
+    private static bool IsAtRest(ScrollFixture fixture)
+    {
+        var current = fixture.Viewer.VerticalOffset;
+        var previous = fixture.LastOffset;
+        fixture.LastOffset = current;
+
+        // The first sample only establishes a baseline; NaN comparisons are always false, so
+        // this cannot rely on the threshold alone.
+        if (double.IsNaN(previous)) return false;
+
+        return Math.Abs(current - previous) <= 0.01;
+    }
+
+    private static async Task WaitUntil(Func<bool> condition, int timeoutMs = 3000)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (clock.ElapsedMilliseconds > timeoutMs)
+            {
+                throw new TimeoutException($"scroll did not settle within {timeoutMs} ms");
+            }
+
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            await Task.Delay(20);
+        }
+    }
 
     [Fact]
     public Task ThumbOffsetCommandCancelsChevronMotionAndRemainsPrecise() => OnDispatcher(async () =>
@@ -141,6 +175,9 @@ public class ProcessListScrollBehaviorTests
         internal DataGrid Grid { get; }
         internal ScrollViewer Viewer { get; }
         internal ScrollBar Bar { get; }
+
+        /// <summary>Previous offset sample, used to tell when the viewer stopped moving.</summary>
+        internal double LastOffset { get; set; } = double.NaN;
 
         internal ScrollFixture(double rowHeight, bool smooth = true)
         {

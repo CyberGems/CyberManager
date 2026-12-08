@@ -865,11 +865,11 @@ public partial class MainWindow : Window
             widget.ApplyAlwaysOnTop(onTop);
             ThrottledSaveSettings();
         };
-        widget.CompactModeChanged += compact =>
+        widget.CompactModeChanged += (compact, monitorName) =>
         {
             if (_isClosed) return;
 
-            App.Settings.WidgetCompactMode = compact;
+            App.Settings.SetWidgetCompactMode(monitorName, compact);
             ThrottledSaveSettings();
         };
         widget.PositionChanged += (left, top) =>

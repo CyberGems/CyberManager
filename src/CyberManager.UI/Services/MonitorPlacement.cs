@@ -40,6 +40,20 @@ public static class MonitorPlacement
         public uint Flags;
     }
 
+    // MONITORINFOEXW. The Unicode CharSet is what sizes szDevice as 32 wide characters (64
+    // bytes); without it cbSize is 32 bytes short and GetMonitorInfoW rejects the struct.
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct MonitorInfoEx
+    {
+        public int Size;
+        public NativeRect Monitor;
+        public NativeRect Work;
+        public uint Flags;
+
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string DeviceName;
+    }
+
     private delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdc, ref NativeRect rect, IntPtr data);
 
     [DllImport("user32.dll")]
@@ -50,6 +64,9 @@ public static class MonitorPlacement
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MonitorInfo monitorInfo);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetMonitorInfoW")]
+    private static extern bool GetMonitorInfoEx(IntPtr hMonitor, ref MonitorInfoEx monitorInfo);
 
     [DllImport("user32.dll")]
     private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc callback, IntPtr data);
@@ -95,6 +112,48 @@ public static class MonitorPlacement
         }
 
         return PrimaryWorkArea;
+    }
+
+    /// <summary>
+    /// Device name of the monitor the window currently sits on, such as <c>\\.\DISPLAY2</c>.
+    /// This is the stable key for per-monitor preferences: the handle is not stable across
+    /// sessions, but the device name is. Returns null when the handle or the name is unavailable.
+    /// </summary>
+    public static string? GetMonitorName(Window window)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        if (hwnd == IntPtr.Zero) return null;
+
+        return TryGetMonitorName(MonitorFromWindow(hwnd, MonitorDefaultToNearest));
+    }
+
+    /// <summary>
+    /// Device name of the monitor nearest an arbitrary point, in device-independent units. Used
+    /// when a saved position is restored before the window has an HWND.
+    /// </summary>
+    public static string? GetMonitorNameForPoint(Visual? reference, double left, double top)
+    {
+        var devicePoint = ToDevice(reference, left, top);
+        var monitor = MonitorFromPoint(
+            new NativePoint
+            {
+                X = (int)Math.Round(devicePoint.X),
+                Y = (int)Math.Round(devicePoint.Y)
+            },
+            MonitorDefaultToNearest);
+
+        return TryGetMonitorName(monitor);
+    }
+
+    private static string? TryGetMonitorName(IntPtr monitor)
+    {
+        if (monitor == IntPtr.Zero) return null;
+
+        var monitorInfo = new MonitorInfoEx { Size = Marshal.SizeOf<MonitorInfoEx>() };
+        if (!GetMonitorInfoEx(monitor, ref monitorInfo)) return null;
+
+        var name = monitorInfo.DeviceName;
+        return string.IsNullOrWhiteSpace(name) ? null : name;
     }
 
     /// <summary>

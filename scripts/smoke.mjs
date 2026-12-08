@@ -275,7 +275,25 @@ if (APP === 'CyberManager') {
     console.error('SMOKE FAIL CyberManager - the widget compact mode is not persisted or cannot resize');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager widget More menu and compact layout');
+  // The layout is remembered per display, and a double click on the widget body flips it.
+  // Losing the monitor key would silently collapse every display back to one shared choice.
+  const placementCs = path.resolve('src/CyberManager.UI/Services/MonitorPlacement.cs');
+  const settingsCs = path.resolve('src/CyberManager.Common/Settings/AppSettings.cs');
+  const placementSource = fs.readFileSync(placementCs, 'utf8');
+  const settingsSource = fs.readFileSync(settingsCs, 'utf8');
+  if (!placementSource.includes('MONITORINFOEXW') || !placementSource.includes('GetMonitorInfoEx')) {
+    console.error('SMOKE FAIL CyberManager - MonitorPlacement lost the monitor device name lookup');
+    process.exit(1);
+  }
+  if (!settingsSource.includes('WidgetCompactByMonitor') || !settingsSource.includes('ResolveWidgetCompactMode')) {
+    console.error('SMOKE FAIL CyberManager - the widget layout is no longer stored per display');
+    process.exit(1);
+  }
+  if (!widgetCsSource.includes('e.ClickCount == 2') || !widgetCsSource.includes('ToggleCompactMode()')) {
+    console.error('SMOKE FAIL CyberManager - a double click no longer switches the widget layout');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager widget per-display layout and double click');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

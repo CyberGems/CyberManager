@@ -225,7 +225,81 @@ public class AppSettingsTests
         Assert.False(settings.WidgetVisible);
         Assert.True(settings.WidgetAlwaysOnTop);
         Assert.False(settings.WidgetCompactMode);
+        Assert.Empty(settings.WidgetCompactByMonitor);
         Assert.False(settings.WidgetBoundsSaved);
+    }
+
+    [Fact]
+    public void WidgetCompactMode_UsesTheChoiceMadeOnThatDisplay()
+    {
+        var settings = new AppSettings();
+
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true);
+
+        Assert.True(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY2"));
+        // A display the user never configured follows the last global choice.
+        Assert.True(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY1"));
+        Assert.True(settings.WidgetCompactMode);
+    }
+
+    [Fact]
+    public void WidgetCompactMode_KeepsEachDisplayIndependent()
+    {
+        var settings = new AppSettings();
+
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY1", compact: false);
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true);
+
+        Assert.False(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY1"));
+        Assert.True(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY2"));
+    }
+
+    [Fact]
+    public void WidgetCompactMode_UnknownOrMissingDisplayFallsBackToTheGlobalValue()
+    {
+        var settings = new AppSettings { WidgetCompactMode = true };
+
+        Assert.True(settings.ResolveWidgetCompactMode(null));
+        Assert.True(settings.ResolveWidgetCompactMode(""));
+        Assert.True(settings.ResolveWidgetCompactMode("   "));
+        Assert.True(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY9"));
+    }
+
+    [Fact]
+    public void WidgetCompactMode_AnEmptyNameStillUpdatesTheGlobalValue()
+    {
+        var settings = new AppSettings();
+
+        settings.SetWidgetCompactMode(monitorName: null, compact: true);
+
+        Assert.True(settings.WidgetCompactMode);
+        Assert.Empty(settings.WidgetCompactByMonitor);
+    }
+
+    [Fact]
+    public void WidgetCompactMode_SurvivesAJsonRoundTrip()
+    {
+        // The map is persisted with the rest of the settings, so a plain serializer pass must
+        // restore every per-display choice instead of dropping the dictionary.
+        var settings = new AppSettings();
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(settings);
+        var restored = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(json)!;
+
+        Assert.True(restored.ResolveWidgetCompactMode(@"\\.\DISPLAY2"));
+    }
+
+    [Fact]
+    public void WidgetCompactMode_ResetClearsThePerDisplayMap()
+    {
+        var settings = new AppSettings();
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true);
+
+        settings.ResetToDefaults();
+
+        Assert.Empty(settings.WidgetCompactByMonitor);
+        Assert.False(settings.WidgetCompactMode);
     }
 
     [Fact]

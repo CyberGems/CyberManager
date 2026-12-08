@@ -77,6 +77,12 @@ public sealed class AppSettings
     public bool WidgetAlwaysOnTop { get; set; } = true;
     /// <summary>Shows the widget's compact layout: two usage rings instead of the sparklines.</summary>
     public bool WidgetCompactMode { get; set; }
+    /// <summary>
+    /// Layout the user picked on each display, keyed by the monitor device name. The widget is
+    /// moved between screens often, and a small secondary display usually wants the compact
+    /// rings while the main one keeps the sparklines.
+    /// </summary>
+    public Dictionary<string, bool> WidgetCompactByMonitor { get; set; } = new(StringComparer.Ordinal);
     public bool WidgetBoundsSaved { get; set; }
     public double WidgetLeft { get; set; }
     public double WidgetTop { get; set; }
@@ -259,6 +265,7 @@ public sealed class AppSettings
         CompactWindowTop = NormalizeCoordinate(CompactWindowTop);
         WidgetLeft = NormalizeCoordinate(WidgetLeft);
         WidgetTop = NormalizeCoordinate(WidgetTop);
+        WidgetCompactByMonitor ??= new(StringComparer.Ordinal);
         SearchText ??= "";
         SortColumn = NormalizeSortColumn(SortColumn);
         RecentSearches = NormalizeSearchHistory(RecentSearches);
@@ -314,6 +321,7 @@ public sealed class AppSettings
         WidgetVisible = defaults.WidgetVisible;
         WidgetAlwaysOnTop = defaults.WidgetAlwaysOnTop;
         WidgetCompactMode = defaults.WidgetCompactMode;
+        WidgetCompactByMonitor = new(StringComparer.Ordinal);
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;
@@ -321,6 +329,30 @@ public sealed class AppSettings
 
     public bool IsConfirmationSuppressed(string key) =>
         !string.IsNullOrWhiteSpace(key) && SuppressedConfirmations.Contains(key);
+
+    /// <summary>
+    /// Layout the widget should use on a display: the one the user picked there, or the global
+    /// choice for a display that was never configured. A blank or unknown monitor name falls back
+    /// to the global value, so the widget still opens with a sane layout when the name is missing.
+    /// </summary>
+    public bool ResolveWidgetCompactMode(string? monitorName) =>
+        !string.IsNullOrWhiteSpace(monitorName)
+        && WidgetCompactByMonitor.TryGetValue(monitorName, out var compact)
+            ? compact
+            : WidgetCompactMode;
+
+    /// <summary>
+    /// Records the layout chosen on a display. The global value is updated too, so the next
+    /// widget on an unknown display starts from the most recent choice.
+    /// </summary>
+    public void SetWidgetCompactMode(string? monitorName, bool compact)
+    {
+        WidgetCompactMode = compact;
+        if (!string.IsNullOrWhiteSpace(monitorName))
+        {
+            WidgetCompactByMonitor[monitorName] = compact;
+        }
+    }
 
     public void SetConfirmationSuppressed(string key, bool suppressed)
     {

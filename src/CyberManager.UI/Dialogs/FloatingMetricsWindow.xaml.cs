@@ -52,6 +52,9 @@ public partial class FloatingMetricsWindow : Window
     private bool _positionApplied;
     private bool _hasMetricSample;
     private bool _compactMode;
+
+    /// <summary>Display the widget currently sits on, used to look up and store its layout.</summary>
+    private string? _monitorName;
     private double _cpuPercent;
     private double _cpuUserPercent;
     private double _cpuKernelPercent;
@@ -71,8 +74,11 @@ public partial class FloatingMetricsWindow : Window
     /// <summary>Raised when the user toggles always-on-top, from the pin or the context menu.</summary>
     public event Action<bool>? AlwaysOnTopChanged;
 
-    /// <summary>Raised when the user switches the compact layout, so the host can persist it.</summary>
-    public event Action<bool>? CompactModeChanged;
+    /// <summary>
+    /// Raised when the user switches the compact layout, with the monitor the choice was made on.
+    /// The host persists it per display.
+    /// </summary>
+    public event Action<bool, string?>? CompactModeChanged;
 
     /// <summary>Raised when the widget is moved, with its new screen position.</summary>
     public event Action<double, double>? PositionChanged;
@@ -299,14 +305,25 @@ public partial class FloatingMetricsWindow : Window
         if (_positionApplied) return;
         _positionApplied = true;
 
+        // The layout follows the display the widget actually lands on, so a saved position on a
+        // small secondary screen opens compact even though the last session ended elsewhere.
+        var destinationName = App.Settings.WidgetBoundsSaved
+            ? MonitorPlacement.GetMonitorNameForPoint(this, App.Settings.WidgetLeft, App.Settings.WidgetTop)
+            : null;
+
         if (App.Settings.WidgetBoundsSaved)
         {
             MoveOnScreen(App.Settings.WidgetLeft, App.Settings.WidgetTop);
-            return;
+        }
+        else
+        {
+            var area = MonitorPlacement.PrimaryWorkArea;
+            MoveOnScreen(area.Right - Width - DefaultEdgeMargin, area.Bottom - DefaultEdgeMargin - 160);
+            destinationName = MonitorPlacement.GetMonitorName(this);
         }
 
-        var area = MonitorPlacement.PrimaryWorkArea;
-        MoveOnScreen(area.Right - Width - DefaultEdgeMargin, area.Bottom - DefaultEdgeMargin - 160);
+        _monitorName = destinationName ?? MonitorPlacement.GetMonitorName(this);
+        SetCompactMode(App.Settings.ResolveWidgetCompactMode(_monitorName));
     }
 
     /// <summary>
@@ -359,6 +376,24 @@ public partial class FloatingMetricsWindow : Window
         if (_positionApplied && e.HeightChanged) MoveOnScreen(Left, Top);
     }
 
+    private void Window_LocationChanged(object sender, EventArgs e) => PositionChanged?.Invoke(Left, Top);
+
+    /// <summary>
+    /// Adopts the layout configured for the display the widget now sits on. Called when the drag
+    /// ends, not from LocationChanged: that event fires on every mouse move, and resizing the
+    /// card mid-drag would fight the pointer.
+    /// </summary>
+    private void SyncLayoutToCurrentMonitor()
+    {
+        if (!_positionApplied) return;
+
+        var name = MonitorPlacement.GetMonitorName(this);
+        if (name is null || string.Equals(name, _monitorName, StringComparison.Ordinal)) return;
+
+        _monitorName = name;
+        SetCompactMode(App.Settings.ResolveWidgetCompactMode(name));
+    }
+
     private void UpdatePinToolTip()
     {
         var state = PinButton.IsChecked == true ? Strings.T("WidgetPinned") : Strings.T("WidgetUnpinned");
@@ -379,6 +414,20 @@ public partial class FloatingMetricsWindow : Window
     {
         if (e.ButtonState != MouseButtonState.Pressed) return;
 
+        // Pressing a header button (more, pin, close, disk LED) must activate it instead of
+        // starting a window drag: the drag loop swallows the click.
+        if (IsInsideButton(e.OriginalSource as DependencyObject)) return;
+
+        // A double click on the body switches the layout, like CyberWall's widget. Checking
+        // ClickCount here (not a separate MouseDoubleClick handler) keeps the second press from
+        // also entering the drag loop.
+        if (e.ClickCount == 2)
+        {
+            ToggleCompactMode();
+            e.Handled = true;
+            return;
+        }
+
         try
         {
             DragMove();
@@ -387,6 +436,20 @@ public partial class FloatingMetricsWindow : Window
         {
             // DragMove throws when the button was released between the event and the call.
         }
+
+        // The drag is over, so the widget is where the user left it: adopt that display's layout.
+        SyncLayoutToCurrentMonitor();
+    }
+
+    private static bool IsInsideButton(DependencyObject? source)
+    {
+        while (source != null)
+        {
+            if (source is System.Windows.Controls.Primitives.ButtonBase) return true;
+            source = VisualTreeHelper.GetParent(source);
+        }
+
+        return false;
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
@@ -412,9 +475,20 @@ public partial class FloatingMetricsWindow : Window
     private void WidgetCompactItem_Click(object sender, RoutedEventArgs e)
     {
         // The row itself is the source of truth here: WPF already flipped its check state.
-        var compact = WidgetCompactItem.IsChecked == true;
+        SetCompactModeFromUser(WidgetCompactItem.IsChecked == true);
+    }
+
+    /// <summary>Flips the layout; a double click on the widget body lands here.</summary>
+    private void ToggleCompactMode() => SetCompactModeFromUser(!_compactMode);
+
+    /// <summary>
+    /// Applies a layout the user picked and records it for the display it was picked on. Both
+    /// entry points (the More row and the double click) go through here so they cannot drift.
+    /// </summary>
+    private void SetCompactModeFromUser(bool compact)
+    {
         SetCompactMode(compact);
-        CompactModeChanged?.Invoke(compact);
+        CompactModeChanged?.Invoke(compact, MonitorPlacement.GetMonitorName(this) ?? _monitorName);
     }
 
     private void PinButton_Click(object sender, RoutedEventArgs e) =>
@@ -441,6 +515,4 @@ public partial class FloatingMetricsWindow : Window
 
     private void WidgetExitItem_Click(object sender, RoutedEventArgs e) =>
         MenuActionRequested?.Invoke(WidgetMenuAction.Exit);
-
-    private void Window_LocationChanged(object sender, EventArgs e) => PositionChanged?.Invoke(Left, Top);
 }
