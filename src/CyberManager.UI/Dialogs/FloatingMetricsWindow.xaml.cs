@@ -34,13 +34,24 @@ public partial class FloatingMetricsWindow : Window
     /// <summary>Gap kept from the work area edge when the widget is placed for the first time.</summary>
     private const double DefaultEdgeMargin = 24;
 
+    /// <summary>Width of the sparkline layout. The XAML declares the same value.</summary>
+    private const double ExpandedWidth = 330;
+
+    /// <summary>Width of the ring layout: the two rings and the header buttons, nothing else.</summary>
+    private const double CompactWidth = 244;
+
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
 
     private readonly MetricToolTipContent _cpuTip;
     private readonly MetricToolTipContent _ramTip;
+    // The compact layout shows its own cards: a ToolTip can belong to one element at a time,
+    // so sharing the expanded rows' tips between layouts would steal them back and forth.
+    private readonly MetricToolTipContent _cpuRingTip;
+    private readonly MetricToolTipContent _ramRingTip;
     private bool _positionApplied;
     private bool _hasMetricSample;
+    private bool _compactMode;
     private double _cpuPercent;
     private double _cpuUserPercent;
     private double _cpuKernelPercent;
@@ -60,6 +71,9 @@ public partial class FloatingMetricsWindow : Window
     /// <summary>Raised when the user toggles always-on-top, from the pin or the context menu.</summary>
     public event Action<bool>? AlwaysOnTopChanged;
 
+    /// <summary>Raised when the user switches the compact layout, so the host can persist it.</summary>
+    public event Action<bool>? CompactModeChanged;
+
     /// <summary>Raised when the widget is moved, with its new screen position.</summary>
     public event Action<double, double>? PositionChanged;
 
@@ -72,7 +86,11 @@ public partial class FloatingMetricsWindow : Window
         _topmostGuard = new TopmostGuard(this);
         CpuRow.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         RamRow.ToolTip = MetricToolTipContent.Create(out _ramTip);
+        CpuRingColumn.ToolTip = MetricToolTipContent.Create(out _cpuRingTip);
+        RamRingColumn.ToolTip = MetricToolTipContent.Create(out _ramRingTip);
         CyberManagerWindowChrome.Apply(this, 12);
+        _compactMode = App.Settings.WidgetCompactMode;
+        ApplyCompactLayout();
         ApplyLocalization();
         ApplyAlwaysOnTop(App.Settings.WidgetAlwaysOnTop);
         Loaded += (_, _) => ApplyInitialPosition();
@@ -87,23 +105,99 @@ public partial class FloatingMetricsWindow : Window
         };
     }
 
+    /// <summary>True while the widget shows the rings instead of the sparklines.</summary>
+    public bool IsCompactMode => _compactMode;
+
+    /// <summary>
+    /// Switches between the sparkline layout and the compact ring layout, and keeps the
+    /// compact row in the context menu in step with it.
+    /// </summary>
+    public void SetCompactMode(bool compact)
+    {
+        if (_compactMode == compact && WidgetCompactItem.IsChecked == compact) return;
+
+        _compactMode = compact;
+        ApplyCompactLayout();
+
+        // The window uses SizeToContent, so the new layout's height only applies after a pass.
+        UpdateLayout();
+        if (_positionApplied) MoveOnScreen(Left, Top);
+    }
+
+    private void ApplyCompactLayout()
+    {
+        ExpandedPanel.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
+        CompactPanel.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
+        WidgetCompactItem.IsChecked = _compactMode;
+
+        // The rings need far less room than a sparkline row, so the whole widget narrows with
+        // the layout instead of leaving empty card on both sides.
+        ResizeWidth(_compactMode ? CompactWidth : ExpandedWidth);
+
+        if (_hasMetricSample)
+        {
+            UpdateRingValues();
+            UpdateMetricToolTips();
+        }
+    }
+
+    /// <summary>
+    /// Changes the window width while <see cref="Window.SizeToContent"/> is <c>Height</c>.
+    /// With a WindowChrome attached, WPF keeps the HWND at its measured width in that mode and
+    /// ignores a later <see cref="Window.Width"/>; switching to manual sizing for the update
+    /// applies the new width, and restoring the height-only mode keeps the card hugging its
+    /// content vertically as before.
+    /// </summary>
+    private void ResizeWidth(double width)
+    {
+        if (Math.Abs(Width - width) < 0.5) return;
+
+        SizeToContent = SizeToContent.Manual;
+        Width = width;
+        UpdateLayout();
+        SizeToContent = SizeToContent.Height;
+    }
+
+    /// <summary>
+    /// Pushes the current percentages into the rings and their centred labels. Called from the
+    /// sample path only while the compact layout is on screen; switching back to compact
+    /// refreshes the rings from the last sample so they are never stale.
+    /// </summary>
+    private void UpdateRingValues()
+    {
+        CpuRing.Percent = _cpuPercent;
+        CpuRingValueText.Text = $"{_cpuPercent:F1}%";
+        RamRing.Percent = _ramPercent;
+        RamRingValueText.Text = $"{_ramPercent:F1}%";
+        UpdateMetricValueColors();
+    }
+
     public void ApplyLocalization()
     {
         DiskActivityLed.RefreshLocalization();
         CpuLabel.Text = Strings.T("Cpu");
         RamLabel.Text = Strings.T("Ram");
+        CpuRingLabel.Text = Strings.T("Cpu");
+        RamRingLabel.Text = Strings.T("Ram");
         CloseButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CloseWidget"), KeyboardShortcuts.Close);
         AutomationProperties.SetName(CloseButton, Strings.T("CloseWidget"));
+        MoreButton.ToolTip = Strings.T("MoreOptions");
+        AutomationProperties.SetName(MoreButton, Strings.T("MoreOptions"));
         UpdatePinAutomationName();
         UpdatePinToolTip();
 
         WidgetPinItem.Header = Strings.T("AlwaysOnTop");
+        WidgetCompactItem.Header = Strings.T("CompactMode");
         WidgetShowItem.Header = Strings.T("ShowMainWindow");
         WidgetShowItem.InputGestureText = App.Settings.GlobalHotkey;
         WidgetSysInfoItem.Header = $"{Strings.T("SystemInformation")}...";
         WidgetSettingsItem.Header = $"{Strings.T("Settings")}...";
         WidgetAboutItem.Header = Strings.T("AboutCyberManager");
         WidgetExitItem.Header = Strings.T("Exit");
+
+        // The menu belongs to the window so a right click anywhere on the widget still opens
+        // it. The More button opens that same instance manually; assigning it to the button as
+        // well would reparent it and break the window's right-click route.
 
         if (_hasMetricSample)
         {
@@ -154,6 +248,8 @@ public partial class FloatingMetricsWindow : Window
         RamValueText.Text = $"{ramPercent:F1}%";
         RamSparkline.UpdateHistory(ramHistory, null, sample, sampleInterval);
 
+        if (_compactMode) UpdateRingValues();
+
         UpdateMetricToolTips();
     }
 
@@ -163,8 +259,12 @@ public partial class FloatingMetricsWindow : Window
     /// </summary>
     private void UpdateMetricValueColors()
     {
-        CpuValueText.Foreground = UsageHeat.Solid(_cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback));
-        RamValueText.Foreground = UsageHeat.Solid(_ramPercent, UsageHeat.FromResource("RamColor", RamFallback));
+        var cpuBrush = UsageHeat.Solid(_cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback));
+        var ramBrush = UsageHeat.Solid(_ramPercent, UsageHeat.FromResource("RamColor", RamFallback));
+        CpuValueText.Foreground = cpuBrush;
+        RamValueText.Foreground = ramBrush;
+        CpuRingValueText.Foreground = cpuBrush;
+        RamRingValueText.Foreground = ramBrush;
     }
 
     /// <summary>
@@ -175,21 +275,19 @@ public partial class FloatingMetricsWindow : Window
     {
         var cpuModel = string.IsNullOrWhiteSpace(_cpuModelName) ? Strings.T("Unknown") : _cpuModelName;
         var historyHint = Strings.T("HistorySamples", _historySampleCount);
+        var cpuValue = $"{_cpuPercent:F1}%";
+        var cpuBrush = UsageHeat.Solid(_cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback));
+        var cpuDetail = $"{Strings.T("CpuModel")}: {cpuModel}\n{Strings.T("CpuUserLabel")}: {_cpuUserPercent:F1}%\n{Strings.T("CpuKernelLabel")}: {_cpuKernelPercent:F1}%";
 
-        _cpuTip.SetContent(
-            Strings.T("Cpu"),
-            $"{_cpuPercent:F1}%",
-            UsageHeat.Solid(_cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback)),
-            $"{Strings.T("CpuModel")}: {cpuModel}\n{Strings.T("CpuUserLabel")}: {_cpuUserPercent:F1}%\n{Strings.T("CpuKernelLabel")}: {_cpuKernelPercent:F1}%",
-            historyHint);
+        _cpuTip.SetContent(Strings.T("Cpu"), cpuValue, cpuBrush, cpuDetail, historyHint);
+        _cpuRingTip.SetContent(Strings.T("Cpu"), cpuValue, cpuBrush, cpuDetail);
 
         var ramBaseColor = UsageHeat.FromResource("RamColor", RamFallback);
-        _ramTip.SetContent(
-            Strings.T("TotalRamLabel"),
-            $"{_totalRamGb:F1} GB",
-            UsageHeat.Solid(0, ramBaseColor),
-            $"{Strings.T("InUseMemory")}: {_usedRamGb:F1} GB ({_ramPercent:F1}%)\n{Strings.T("AvailableMemory")}: {_availableRamGb:F1} GB",
-            historyHint);
+        var ramValue = $"{_totalRamGb:F1} GB";
+        var ramDetail = $"{Strings.T("InUseMemory")}: {_usedRamGb:F1} GB ({_ramPercent:F1}%)\n{Strings.T("AvailableMemory")}: {_availableRamGb:F1} GB";
+
+        _ramTip.SetContent(Strings.T("TotalRamLabel"), ramValue, UsageHeat.Solid(0, ramBaseColor), ramDetail, historyHint);
+        _ramRingTip.SetContent(Strings.T("TotalRamLabel"), ramValue, UsageHeat.Solid(0, ramBaseColor), ramDetail);
     }
 
     /// <summary>
@@ -292,6 +390,32 @@ public partial class FloatingMetricsWindow : Window
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
+
+    private void MoreButton_Click(object sender, RoutedEventArgs e) =>
+        MenuButtonToggle.Toggle(MoreButton, WidgetMenu);
+
+    private void WidgetMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        MenuButtonToggle.MarkOpened(WidgetMenu);
+
+        // MenuGlassEffect needs the popup HWND, which only exists once the menu is open, so
+        // the widget applies the same acrylic surface the other app menus use.
+        if (PresentationSource.FromVisual(WidgetMenu) is HwndSource source && source.Handle != IntPtr.Zero)
+        {
+            MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+        }
+    }
+
+    private void WidgetMenu_Closed(object sender, RoutedEventArgs e) =>
+        MenuButtonToggle.TrackDismissal(WidgetMenu);
+
+    private void WidgetCompactItem_Click(object sender, RoutedEventArgs e)
+    {
+        // The row itself is the source of truth here: WPF already flipped its check state.
+        var compact = WidgetCompactItem.IsChecked == true;
+        SetCompactMode(compact);
+        CompactModeChanged?.Invoke(compact);
+    }
 
     private void PinButton_Click(object sender, RoutedEventArgs e) =>
         AlwaysOnTopChanged?.Invoke(PinButton.IsChecked == true);

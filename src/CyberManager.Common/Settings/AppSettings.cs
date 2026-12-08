@@ -75,6 +75,8 @@ public sealed class AppSettings
     public string WidgetHotkey { get; set; } = "Alt+Shift+F1";
     public bool WidgetVisible { get; set; }
     public bool WidgetAlwaysOnTop { get; set; } = true;
+    /// <summary>Shows the widget's compact layout: two usage rings instead of the sparklines.</summary>
+    public bool WidgetCompactMode { get; set; }
     public bool WidgetBoundsSaved { get; set; }
     public double WidgetLeft { get; set; }
     public double WidgetTop { get; set; }
@@ -311,6 +313,7 @@ public sealed class AppSettings
         WidgetHotkey = defaults.WidgetHotkey;
         WidgetVisible = defaults.WidgetVisible;
         WidgetAlwaysOnTop = defaults.WidgetAlwaysOnTop;
+        WidgetCompactMode = defaults.WidgetCompactMode;
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;

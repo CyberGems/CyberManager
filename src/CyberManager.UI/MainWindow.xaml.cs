@@ -865,6 +865,13 @@ public partial class MainWindow : Window
             widget.ApplyAlwaysOnTop(onTop);
             ThrottledSaveSettings();
         };
+        widget.CompactModeChanged += compact =>
+        {
+            if (_isClosed) return;
+
+            App.Settings.WidgetCompactMode = compact;
+            ThrottledSaveSettings();
+        };
         widget.PositionChanged += (left, top) =>
         {
             if (_isClosed) return;
@@ -2285,6 +2292,7 @@ public partial class MainWindow : Window
         if (_metricsWidget is { } widget)
         {
             widget.ApplyAlwaysOnTop(App.Settings.WidgetAlwaysOnTop);
+            widget.SetCompactMode(App.Settings.WidgetCompactMode);
             if (widget.IsVisible != App.Settings.WidgetVisible)
             {
                 SetMetricsWidgetVisible(App.Settings.WidgetVisible);

@@ -154,6 +154,7 @@ public class AppSettingsTests
             WidgetHotkey = "Ctrl+Shift+W",
             WidgetVisible = true,
             WidgetAlwaysOnTop = false,
+            WidgetCompactMode = true,
             WidgetBoundsSaved = true,
             WidgetLeft = 400,
             WidgetTop = 300,
@@ -187,6 +188,7 @@ public class AppSettingsTests
         Assert.Equal("Alt+Shift+F1", settings.WidgetHotkey);
         Assert.False(settings.WidgetVisible);
         Assert.True(settings.WidgetAlwaysOnTop);
+        Assert.False(settings.WidgetCompactMode);
         Assert.False(settings.WidgetBoundsSaved);
         Assert.Equal(0, settings.WidgetLeft);
         Assert.Equal(0, settings.WidgetTop);
@@ -222,6 +224,7 @@ public class AppSettingsTests
         Assert.Equal("Alt+Shift+F1", settings.WidgetHotkey);
         Assert.False(settings.WidgetVisible);
         Assert.True(settings.WidgetAlwaysOnTop);
+        Assert.False(settings.WidgetCompactMode);
         Assert.False(settings.WidgetBoundsSaved);
     }
 

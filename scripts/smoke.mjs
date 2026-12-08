@@ -249,6 +249,33 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager tray widget switch row');
+
+  // The floating widget exposes the same command surface as its right-click menu through a
+  // visible More button, and its compact layout swaps the sparklines for usage rings. Losing
+  // either half leaves a widget that only works through an undiscoverable right click, or a
+  // menu row that toggles nothing.
+  const widgetXaml = path.resolve('src/CyberManager.UI/Dialogs/FloatingMetricsWindow.xaml');
+  const widgetCs = path.resolve('src/CyberManager.UI/Dialogs/FloatingMetricsWindow.xaml.cs');
+  const ringCs = path.resolve('src/CyberManager.UI/Controls/UsageRingControl.cs');
+  if (!fs.existsSync(widgetXaml) || !fs.existsSync(widgetCs) || !fs.existsSync(ringCs)) {
+    console.error('SMOKE FAIL CyberManager - missing floating widget or usage ring files');
+    process.exit(1);
+  }
+  const widgetXamlSource = fs.readFileSync(widgetXaml, 'utf8');
+  const widgetCsSource = fs.readFileSync(widgetCs, 'utf8');
+  if (!widgetXamlSource.includes('x:Name="MoreButton"') || !widgetCsSource.includes('MenuButtonToggle.Toggle(MoreButton, WidgetMenu)')) {
+    console.error('SMOKE FAIL CyberManager - the widget lost its More button or its menu toggle');
+    process.exit(1);
+  }
+  if (!widgetXamlSource.includes('x:Name="WidgetCompactItem"') || !widgetXamlSource.includes('x:Name="CpuRing"')) {
+    console.error('SMOKE FAIL CyberManager - the widget lost the compact row or its usage ring');
+    process.exit(1);
+  }
+  if (!widgetCsSource.includes('WidgetCompactMode') || !widgetCsSource.includes('SizeToContent.Manual')) {
+    console.error('SMOKE FAIL CyberManager - the widget compact mode is not persisted or cannot resize');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager widget More menu and compact layout');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
