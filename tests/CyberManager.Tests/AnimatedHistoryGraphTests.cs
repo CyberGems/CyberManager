@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -16,6 +17,9 @@ public class AnimatedHistoryGraphTests
     {
         using var fixture = new GraphFixture(large);
         var probe = fixture.Probe;
+        // A wide interval keeps the animation observably running even when a loaded machine
+        // delays the test thread; fixed sleeps raced the 500 ms default.
+        probe.Interval = TimeSpan.FromSeconds(2);
         probe.Update(new float[] { 10, 20, 30, 40 }, new object());
         await FlushRender();
         Assert.False(probe.Graph.IsAnimating);
@@ -23,24 +27,23 @@ public class AnimatedHistoryGraphTests
         await FlushRender();
         Assert.Equal(10f, probe.Outgoing);
         var initialOffset = probe.Offset;
+        Assert.True(initialOffset > 0.02, "a consecutive sample starts the history off its home position");
         var renderCount = probe.RenderCount;
         var geometryCount = probe.GeometryCount;
         var initialPixels = Pixels(probe.Graph);
 
-        await Task.Delay(150);
-
         if (SystemParameters.ClientAreaAnimation)
         {
-            Assert.True(probe.Graph.IsAnimating);
-            Assert.InRange(probe.Offset, 0.01, initialOffset - 0.01);
+            // Wait for the observable fact, not for a wall-clock guess: the offset must be
+            // moving toward zero while the graph is still animating.
+            await WaitUntil(() => probe.Graph.IsAnimating && probe.Offset < initialOffset - 0.01);
             Assert.False(initialPixels.SequenceEqual(Pixels(probe.Graph)));
         }
         Assert.Equal(renderCount, probe.RenderCount);
         Assert.Equal(geometryCount, probe.GeometryCount);
         Assert.Equal(new float[] { 20, 30, 40, 50 }, probe.Values);
 
-        await Task.Delay(450);
-        Assert.False(probe.Graph.IsAnimating);
+        await WaitUntil(() => !probe.Graph.IsAnimating);
         Assert.Equal(0, probe.Offset);
     });
 
@@ -135,11 +138,19 @@ public class AnimatedHistoryGraphTests
     {
         using var fixture = new GraphFixture(large);
         var probe = fixture.Probe;
+        // A wide interval keeps the previous slide running when the next sample arrives, which
+        // is the situation under test. A 500 ms interval lost that guarantee on a loaded box.
+        probe.Interval = TimeSpan.FromSeconds(2);
         probe.Update(new float[] { 10, 20, 30, 40 }, new object());
         await FlushRender();
         probe.Update(new float[] { 20, 30, 40, 50 }, new object());
         await FlushRender();
-        await Task.Delay(80);
+        if (SystemParameters.ClientAreaAnimation)
+        {
+            // One frame of progress, waited for instead of slept, so the slide has started.
+            var started = probe.Offset;
+            await WaitUntil(() => probe.Graph.IsAnimating && probe.Offset < started);
+        }
         probe.Update(new float[] { 30, 40, 50, 60 }, new object());
         await FlushRender();
 
@@ -156,6 +167,19 @@ public class AnimatedHistoryGraphTests
         return pixels;
     }
 
+    private static async Task WaitUntil(Func<bool> condition, int timeoutMs = 5000)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (clock.ElapsedMilliseconds > timeoutMs)
+            {
+                throw new TimeoutException($"condition was not met within {timeoutMs} ms");
+            }
+            await FlushRender();
+        }
+    }
+
     private interface IGraphProbe
     {
         AnimatedHistoryGraph Graph { get; }
@@ -165,6 +189,7 @@ public class AnimatedHistoryGraphTests
         float[]? Values { get; }
         int RenderCount { get; }
         int GeometryCount { get; }
+        TimeSpan Interval { get; set; }
         void Update(float[] values, object sample);
     }
 
@@ -176,7 +201,8 @@ public class AnimatedHistoryGraphTests
         public IReadOnlyList<float> Prefix => PrimaryPrefix;
         public int RenderCount { get; private set; }
         public int GeometryCount => GeometryBuildCount;
-        public void Update(float[] values, object sample) => UpdateHistory(values, null, sample, TimeSpan.FromMilliseconds(500));
+        public TimeSpan Interval { get; set; } = TimeSpan.FromMilliseconds(500);
+        public void Update(float[] values, object sample) => UpdateHistory(values, null, sample, Interval);
         protected override void OnRender(DrawingContext context) { RenderCount++; base.OnRender(context); }
     }
 
@@ -189,10 +215,11 @@ public class AnimatedHistoryGraphTests
         public float[]? Values => PrimaryValues;
         public int RenderCount { get; private set; }
         public int GeometryCount => GeometryBuildCount;
+        public TimeSpan Interval { get; set; } = TimeSpan.FromMilliseconds(500);
         public void Update(float[] values, object sample)
         {
             CurrentValue = values[^1];
-            UpdateHistory(values, null, sample, TimeSpan.FromMilliseconds(500));
+            UpdateHistory(values, null, sample, Interval);
         }
         protected override void OnRender(DrawingContext context) { RenderCount++; base.OnRender(context); }
     }
