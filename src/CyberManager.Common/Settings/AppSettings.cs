@@ -83,6 +83,12 @@ public sealed class AppSettings
     /// rings while the main one keeps the sparklines.
     /// </summary>
     public Dictionary<string, bool> WidgetCompactByMonitor { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>
+    /// Fallback for displays that were never configured, keyed by resolution (<c>1920x1080</c>).
+    /// Two identical screens then share a layout instead of both starting from the global value.
+    /// A device-name entry always wins, so the same pair can still be set to different layouts.
+    /// </summary>
+    public Dictionary<string, bool> WidgetCompactByScreenSize { get; set; } = new(StringComparer.Ordinal);
     public bool WidgetBoundsSaved { get; set; }
     public double WidgetLeft { get; set; }
     public double WidgetTop { get; set; }
@@ -266,6 +272,7 @@ public sealed class AppSettings
         WidgetLeft = NormalizeCoordinate(WidgetLeft);
         WidgetTop = NormalizeCoordinate(WidgetTop);
         WidgetCompactByMonitor ??= new(StringComparer.Ordinal);
+        WidgetCompactByScreenSize ??= new(StringComparer.Ordinal);
         SearchText ??= "";
         SortColumn = NormalizeSortColumn(SortColumn);
         RecentSearches = NormalizeSearchHistory(RecentSearches);
@@ -322,6 +329,7 @@ public sealed class AppSettings
         WidgetAlwaysOnTop = defaults.WidgetAlwaysOnTop;
         WidgetCompactMode = defaults.WidgetCompactMode;
         WidgetCompactByMonitor = new(StringComparer.Ordinal);
+        WidgetCompactByScreenSize = new(StringComparer.Ordinal);
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;
@@ -331,26 +339,45 @@ public sealed class AppSettings
         !string.IsNullOrWhiteSpace(key) && SuppressedConfirmations.Contains(key);
 
     /// <summary>
-    /// Layout the widget should use on a display: the one the user picked there, or the global
-    /// choice for a display that was never configured. A blank or unknown monitor name falls back
-    /// to the global value, so the widget still opens with a sane layout when the name is missing.
+    /// Layout the widget should use on a display. The device-name entry wins, because it is the
+    /// most specific. A display that was never configured falls back to the layout picked on any
+    /// screen with the same resolution, so two identical monitors do not need configuring twice.
+    /// A missing name or size falls back to the global choice, which keeps the widget usable
+    /// when the monitor information is unavailable.
     /// </summary>
-    public bool ResolveWidgetCompactMode(string? monitorName) =>
-        !string.IsNullOrWhiteSpace(monitorName)
-        && WidgetCompactByMonitor.TryGetValue(monitorName, out var compact)
-            ? compact
-            : WidgetCompactMode;
+    public bool ResolveWidgetCompactMode(string? monitorName, string? screenSize = null)
+    {
+        if (!string.IsNullOrWhiteSpace(monitorName)
+            && WidgetCompactByMonitor.TryGetValue(monitorName, out var byName))
+        {
+            return byName;
+        }
+
+        if (!string.IsNullOrWhiteSpace(screenSize)
+            && WidgetCompactByScreenSize.TryGetValue(screenSize, out var bySize))
+        {
+            return bySize;
+        }
+
+        return WidgetCompactMode;
+    }
 
     /// <summary>
-    /// Records the layout chosen on a display. The global value is updated too, so the next
-    /// widget on an unknown display starts from the most recent choice.
+    /// Records the layout chosen on a display, keyed by its device name and also by its
+    /// resolution so a screen of the same size inherits it. The global value is updated too,
+    /// so a widget on an unknown display starts from the most recent choice.
     /// </summary>
-    public void SetWidgetCompactMode(string? monitorName, bool compact)
+    public void SetWidgetCompactMode(string? monitorName, bool compact, string? screenSize = null)
     {
         WidgetCompactMode = compact;
         if (!string.IsNullOrWhiteSpace(monitorName))
         {
             WidgetCompactByMonitor[monitorName] = compact;
+        }
+
+        if (!string.IsNullOrWhiteSpace(screenSize))
+        {
+            WidgetCompactByScreenSize[screenSize] = compact;
         }
     }
 

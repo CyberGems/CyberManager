@@ -294,12 +294,66 @@ public class AppSettingsTests
     public void WidgetCompactMode_ResetClearsThePerDisplayMap()
     {
         var settings = new AppSettings();
-        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true);
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true, screenSize: "2560x1440");
 
         settings.ResetToDefaults();
 
         Assert.Empty(settings.WidgetCompactByMonitor);
+        Assert.Empty(settings.WidgetCompactByScreenSize);
         Assert.False(settings.WidgetCompactMode);
+    }
+
+    [Fact]
+    public void WidgetCompactMode_TwoIdenticalScreensShareTheLayoutTheyWereGiven()
+    {
+        // The point of the size fallback: configuring one 1920x1080 screen teaches the second
+        // one, which was never named explicitly. The global value is reset afterwards so the
+        // size lookup, not the global fallback, is what the assertions prove.
+        var settings = new AppSettings();
+
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true, screenSize: "1920x1080");
+        settings.WidgetCompactMode = false;
+
+        Assert.True(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY3", "1920x1080"));
+        Assert.False(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY3", "2560x1440"));
+    }
+
+    [Fact]
+    public void WidgetCompactMode_ADeviceNameAlwaysBeatsASharedSize()
+    {
+        // Two identical monitors can still differ: the specific choice must win over the size.
+        var settings = new AppSettings();
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true, screenSize: "1920x1080");
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY1", compact: false, screenSize: "1920x1080");
+
+        Assert.True(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY2", "1920x1080"));
+        Assert.False(settings.ResolveWidgetCompactMode(@"\\.\DISPLAY1", "1920x1080"));
+    }
+
+    [Fact]
+    public void WidgetCompactMode_SizeOnlyIsUsedWhenNoNameIsKnown()
+    {
+        var settings = new AppSettings();
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true, screenSize: "1920x1080");
+        settings.WidgetCompactMode = false;
+
+        // A missing device name still resolves through the size, so a widget placed before its
+        // HWND exists does not lose the layout.
+        Assert.True(settings.ResolveWidgetCompactMode(null, "1920x1080"));
+        Assert.False(settings.ResolveWidgetCompactMode(null, "1024x768"));
+    }
+
+    [Fact]
+    public void WidgetCompactMode_SizeKeysSurviveAJsonRoundTrip()
+    {
+        var settings = new AppSettings();
+        settings.SetWidgetCompactMode(@"\\.\DISPLAY2", compact: true, screenSize: "1920x1080");
+
+        var json = System.Text.Json.JsonSerializer.Serialize(settings);
+        var restored = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(json)!;
+
+        Assert.True(restored.ResolveWidgetCompactMode(@"\\.\DISPLAY3", "1920x1080"));
+        Assert.Equal("1920x1080", Assert.Single(restored.WidgetCompactByScreenSize).Key);
     }
 
     [Fact]

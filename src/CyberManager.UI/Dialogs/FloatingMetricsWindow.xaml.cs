@@ -55,6 +55,9 @@ public partial class FloatingMetricsWindow : Window
 
     /// <summary>Display the widget currently sits on, used to look up and store its layout.</summary>
     private string? _monitorName;
+
+    /// <summary>Resolution of that display, the fallback key for per-size layouts.</summary>
+    private string? _monitorSize;
     private double _cpuPercent;
     private double _cpuUserPercent;
     private double _cpuKernelPercent;
@@ -75,10 +78,10 @@ public partial class FloatingMetricsWindow : Window
     public event Action<bool>? AlwaysOnTopChanged;
 
     /// <summary>
-    /// Raised when the user switches the compact layout, with the monitor the choice was made on.
-    /// The host persists it per display.
+    /// Raised when the user switches the compact layout, with the monitor the choice was made on
+    /// and its resolution. The host persists both keys.
     /// </summary>
-    public event Action<bool, string?>? CompactModeChanged;
+    public event Action<bool, string?, string?>? CompactModeChanged;
 
     /// <summary>Raised when the widget is moved, with its new screen position.</summary>
     public event Action<double, double>? PositionChanged;
@@ -129,6 +132,16 @@ public partial class FloatingMetricsWindow : Window
         UpdateLayout();
         if (_positionApplied) MoveOnScreen(Left, Top);
     }
+
+    /// <summary>
+    /// Fades the layout that just appeared, so a double click confirms itself even when the
+    /// pointer hides the size change. Skipped to a plain opaque appearance when the user asked
+    /// Windows to reduce motion.
+    /// </summary>
+    private void FlashLayoutChange() =>
+        LayoutChangeFlash.Play(
+            _compactMode ? CompactPanel : ExpandedPanel,
+            SystemParameters.ClientAreaAnimation);
 
     private void ApplyCompactLayout()
     {
@@ -307,23 +320,27 @@ public partial class FloatingMetricsWindow : Window
 
         // The layout follows the display the widget actually lands on, so a saved position on a
         // small secondary screen opens compact even though the last session ended elsewhere.
-        var destinationName = App.Settings.WidgetBoundsSaved
-            ? MonitorPlacement.GetMonitorNameForPoint(this, App.Settings.WidgetLeft, App.Settings.WidgetTop)
-            : null;
+        var hasSavedPosition = App.Settings.WidgetBoundsSaved;
+        string? destinationName = null;
+        string? destinationSize = null;
 
-        if (App.Settings.WidgetBoundsSaved)
+        if (hasSavedPosition)
         {
             MoveOnScreen(App.Settings.WidgetLeft, App.Settings.WidgetTop);
+            destinationName = MonitorPlacement.GetMonitorNameForPoint(this, Left, Top) ?? MonitorPlacement.GetMonitorName(this);
+            destinationSize = MonitorPlacement.GetMonitorSizeForPoint(this, Left, Top) ?? MonitorPlacement.GetMonitorSize(this);
         }
         else
         {
             var area = MonitorPlacement.PrimaryWorkArea;
             MoveOnScreen(area.Right - Width - DefaultEdgeMargin, area.Bottom - DefaultEdgeMargin - 160);
             destinationName = MonitorPlacement.GetMonitorName(this);
+            destinationSize = MonitorPlacement.GetMonitorSize(this);
         }
 
-        _monitorName = destinationName ?? MonitorPlacement.GetMonitorName(this);
-        SetCompactMode(App.Settings.ResolveWidgetCompactMode(_monitorName));
+        _monitorName = destinationName;
+        _monitorSize = destinationSize;
+        SetCompactMode(App.Settings.ResolveWidgetCompactMode(_monitorName, _monitorSize));
     }
 
     /// <summary>
@@ -391,7 +408,8 @@ public partial class FloatingMetricsWindow : Window
         if (name is null || string.Equals(name, _monitorName, StringComparison.Ordinal)) return;
 
         _monitorName = name;
-        SetCompactMode(App.Settings.ResolveWidgetCompactMode(name));
+        _monitorSize = MonitorPlacement.GetMonitorSize(this);
+        SetCompactMode(App.Settings.ResolveWidgetCompactMode(_monitorName, _monitorSize));
     }
 
     private void UpdatePinToolTip()
@@ -488,7 +506,11 @@ public partial class FloatingMetricsWindow : Window
     private void SetCompactModeFromUser(bool compact)
     {
         SetCompactMode(compact);
-        CompactModeChanged?.Invoke(compact, MonitorPlacement.GetMonitorName(this) ?? _monitorName);
+        FlashLayoutChange();
+        CompactModeChanged?.Invoke(
+            compact,
+            MonitorPlacement.GetMonitorName(this) ?? _monitorName,
+            MonitorPlacement.GetMonitorSize(this) ?? _monitorSize);
     }
 
     private void PinButton_Click(object sender, RoutedEventArgs e) =>

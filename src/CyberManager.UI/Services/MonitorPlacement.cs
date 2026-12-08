@@ -145,6 +145,46 @@ public static class MonitorPlacement
         return TryGetMonitorName(monitor);
     }
 
+    /// <summary>
+    /// Resolution of the monitor the window sits on, in physical pixels as <c>1920x1080</c>. Used
+    /// as a fallback key so two identical displays can share a layout without being configured
+    /// separately. Physical pixels, not DIPs, so the key does not move with the scaling setting.
+    /// </summary>
+    public static string? GetMonitorSize(Window window)
+    {
+        var hwnd = new WindowInteropHelper(window).Handle;
+        if (hwnd == IntPtr.Zero) return null;
+
+        return TryGetMonitorSize(MonitorFromWindow(hwnd, MonitorDefaultToNearest));
+    }
+
+    /// <summary>Resolution of the monitor nearest a point, in device-independent units.</summary>
+    public static string? GetMonitorSizeForPoint(Visual? reference, double left, double top)
+    {
+        var devicePoint = ToDevice(reference, left, top);
+        var monitor = MonitorFromPoint(
+            new NativePoint
+            {
+                X = (int)Math.Round(devicePoint.X),
+                Y = (int)Math.Round(devicePoint.Y)
+            },
+            MonitorDefaultToNearest);
+
+        return TryGetMonitorSize(monitor);
+    }
+
+    private static string? TryGetMonitorSize(IntPtr monitor)
+    {
+        if (monitor == IntPtr.Zero) return null;
+
+        var monitorInfo = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref monitorInfo)) return null;
+
+        var width = monitorInfo.Monitor.Right - monitorInfo.Monitor.Left;
+        var height = monitorInfo.Monitor.Bottom - monitorInfo.Monitor.Top;
+        return width > 0 && height > 0 ? $"{width}x{height}" : null;
+    }
+
     private static string? TryGetMonitorName(IntPtr monitor)
     {
         if (monitor == IntPtr.Zero) return null;

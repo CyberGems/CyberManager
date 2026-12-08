@@ -289,6 +289,27 @@ if (APP === 'CyberManager') {
     console.error('SMOKE FAIL CyberManager - the widget layout is no longer stored per display');
     process.exit(1);
   }
+  // A screen size fallback lets two identical monitors share a layout, and the fade confirms
+  // a layout change without the user hunting for the size difference.
+  const flashCs = path.resolve('src/CyberManager.UI/Controls/LayoutChangeFlash.cs');
+  if (!settingsSource.includes('WidgetCompactByScreenSize')) {
+    console.error('SMOKE FAIL CyberManager - the widget layout lost its screen-size fallback');
+    process.exit(1);
+  }
+  if (!fs.existsSync(flashCs)) {
+    console.error('SMOKE FAIL CyberManager - the layout change fade is missing');
+    process.exit(1);
+  }
+  const flashSource = fs.readFileSync(flashCs, 'utf8');
+  if (!flashSource.includes('CreateFade')) {
+    console.error('SMOKE FAIL CyberManager - the layout change fade lost its animation definition');
+    process.exit(1);
+  }
+  // The caller is what decides whether motion is allowed, so the preference is checked there.
+  if (!widgetCsSource.includes('SystemParameters.ClientAreaAnimation')) {
+    console.error('SMOKE FAIL CyberManager - the layout change fade no longer respects motion settings');
+    process.exit(1);
+  }
   if (!widgetCsSource.includes('e.ClickCount == 2') || !widgetCsSource.includes('ToggleCompactMode()')) {
     console.error('SMOKE FAIL CyberManager - a double click no longer switches the widget layout');
     process.exit(1);
