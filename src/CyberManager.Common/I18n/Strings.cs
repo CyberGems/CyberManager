@@ -21,20 +21,66 @@ public static class Strings
 
     private static Lang _current = Languages.Default;
 
+    // A per-execution-context override. The application switches the interface language through
+    // Current, which stays process-wide so background threads keep reading the language the user
+    // picked. Tests use UseLanguage instead: their override lives on the test's own context, so
+    // two classes can assert different languages in parallel without seeing each other's change.
+    private static readonly AsyncLocal<Lang?> Scoped = new();
+
     /// <summary>
     /// Active interface language. An unknown value is ignored, so the active
-    /// language is always one the app ships.
+    /// language is always one the app ships. A scoped <see cref="UseLanguage"/>
+    /// override, when present, wins.
     /// </summary>
     public static Lang Current
     {
-        get => _current;
+        get => Scoped.Value ?? _current;
         set
         {
             if (value is not null && Languages.Find(value.Code) is not null)
             {
                 _current = value;
+                Scoped.Value = null;
             }
         }
+    }
+
+    /// <summary>
+    /// Pins the interface language for the current execution context until the returned scope is
+    /// disposed. Unlike the <see cref="Current"/> setter this never touches the process-wide
+    /// value, so parallel readers of <see cref="T"/> keep their own language.
+    /// </summary>
+    public static IDisposable UseLanguage(Lang language)
+    {
+        if (language is null || Languages.Find(language.Code) is null)
+        {
+            return EmptyLanguageScope.Instance;
+        }
+
+        var previous = Scoped.Value;
+        Scoped.Value = language;
+        return new LanguageScope(previous);
+    }
+
+    private sealed class LanguageScope : IDisposable
+    {
+        private readonly Lang? _previous;
+        private bool _disposed;
+
+        public LanguageScope(Lang? previous) => _previous = previous;
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            Scoped.Value = _previous;
+        }
+    }
+
+    private sealed class EmptyLanguageScope : IDisposable
+    {
+        public static readonly EmptyLanguageScope Instance = new();
+        public void Dispose() { }
     }
 
     /// <summary>Every key defined in the reference catalog, for completeness tests.</summary>

@@ -5,8 +5,6 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
-// Shares Strings.Current with StringsTests, so both classes run serialized.
-[Collection("StringsSequential")]
 public class ProcessSummaryTextTests
 {
     private static ProcessInfo CreateProcess()
@@ -34,7 +32,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_DifferentFriendlyName_HeaderIncludesFriendlyThenImageName()
     {
-        Strings.Current = Lang.English;
+        using var _ = Strings.UseLanguage(Lang.English);
         var metadata = new ProcessMetadata("Google Chrome", "Google LLC", "Chrome", "1.0.0", "chrome.exe");
 
         var header = Header(ProcessSummaryText.Build(CreateProcess(), metadata));
@@ -45,7 +43,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_SameFriendlyName_HeaderDoesNotDuplicateName()
     {
-        Strings.Current = Lang.English;
+        using var _ = Strings.UseLanguage(Lang.English);
         var metadata = new ProcessMetadata("chrome.exe", "", "", "", "");
 
         var header = Header(ProcessSummaryText.Build(CreateProcess(), metadata));
@@ -56,7 +54,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_EmptyFriendlyName_HeaderUsesImageName()
     {
-        Strings.Current = Lang.English;
+        using var _ = Strings.UseLanguage(Lang.English);
         var metadata = new ProcessMetadata("", "", "", "", "");
 
         var header = Header(ProcessSummaryText.Build(CreateProcess(), metadata));
@@ -67,7 +65,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_ZeroPid_HeaderOmitsPidSegment()
     {
-        Strings.Current = Lang.English;
+        using var _ = Strings.UseLanguage(Lang.English);
         var process = CreateProcess();
         process.Pid = 0;
 
@@ -79,7 +77,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_Spanish_HeaderAndLabelsAreSpanish()
     {
-        Strings.Current = Lang.Spanish;
+        using var _ = Strings.UseLanguage(Lang.Spanish);
         var metadata = new ProcessMetadata("Google Chrome", "", "", "", "");
 
         var summary = ProcessSummaryText.Build(CreateProcess(), metadata);
@@ -95,7 +93,7 @@ public class ProcessSummaryTextTests
     [Fact]
     public void Build_ContainsExpectedRows()
     {
-        Strings.Current = Lang.English;
+        using var _ = Strings.UseLanguage(Lang.English);
         var metadata = new ProcessMetadata("Google Chrome", "Google LLC", "Chrome", "1.0.0", "chrome.exe");
 
         var summary = ProcessSummaryText.Build(CreateProcess(), metadata);

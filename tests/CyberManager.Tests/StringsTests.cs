@@ -4,8 +4,6 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
-// Shares Strings.Current with ProcessSummaryTextTests, so both classes run serialized.
-[Collection("StringsSequential")]
 public class StringsTests
 {
     private static readonly Regex Placeholder = new(@"\{\d+(?::[^}]*)?\}", RegexOptions.Compiled);
@@ -83,17 +81,11 @@ public class StringsTests
     [Fact]
     public void T_WithArgs_FormatsTheActiveCatalogValue()
     {
-        var previous = Strings.Current;
-        try
+        using (Strings.UseLanguage(Languages.German))
         {
-            Strings.Current = Languages.German;
             Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture,
                     Strings.Get("ProcessesCount", Languages.German)!, 42),
                 Strings.T("ProcessesCount", 42));
-        }
-        finally
-        {
-            Strings.Current = previous;
         }
     }
 

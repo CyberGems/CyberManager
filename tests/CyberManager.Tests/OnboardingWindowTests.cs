@@ -7,6 +7,8 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+// Selecting a language card switches Strings.Current process-wide, exactly as the app does,
+// so this test must stay outside the parallel set.
 [Collection("StringsSequential")]
 public class OnboardingWindowTests
 {

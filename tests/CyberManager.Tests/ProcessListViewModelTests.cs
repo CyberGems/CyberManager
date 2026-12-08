@@ -6,9 +6,6 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
-// Writes Strings.Current for its localization cases, so it must not run beside the classes
-// that read Strings.T; the shared collection is what serializes them.
-[Collection("StringsSequential")]
 public class ProcessListViewModelTests
 {
     private static readonly string[] ExpectedNamesAscending =
@@ -427,81 +424,71 @@ public class ProcessListViewModelTests
     [Fact]
     public void StatusFormatted_LocalizesCorrectly_InSpanishAndEnglish()
     {
-        var originalLang = Strings.Current;
-        try
+        using var _ = Strings.UseLanguage(Lang.Spanish);
+        var proc = new ProcessInfo { Status = "Exited" };
+
+        Assert.Equal("Finalizado", proc.StatusFormatted);
+
+        using (Strings.UseLanguage(Lang.English))
         {
-            var proc = new ProcessInfo { Status = "Exited" };
-
-            Strings.Current = Lang.Spanish;
-            Assert.Equal("Finalizado", proc.StatusFormatted);
-
-            Strings.Current = Lang.English;
             Assert.Equal("Exited", proc.StatusFormatted);
-
-            proc.Status = "Running";
-            Strings.Current = Lang.Spanish;
-            Assert.Equal("En ejecución", proc.StatusFormatted);
-            Strings.Current = Lang.English;
-            Assert.Equal("Running", proc.StatusFormatted);
-
-            proc.Status = "Suspended";
-            Strings.Current = Lang.Spanish;
-            Assert.Equal("Suspendido", proc.StatusFormatted);
-            Strings.Current = Lang.English;
-            Assert.Equal("Suspended", proc.StatusFormatted);
         }
-        finally
+
+        proc.Status = "Running";
+        Assert.Equal("En ejecución", proc.StatusFormatted);
+
+        using (Strings.UseLanguage(Lang.English))
         {
-            Strings.Current = originalLang;
+            Assert.Equal("Running", proc.StatusFormatted);
+        }
+
+        proc.Status = "Suspended";
+        Assert.Equal("Suspendido", proc.StatusFormatted);
+
+        using (Strings.UseLanguage(Lang.English))
+        {
+            Assert.Equal("Suspended", proc.StatusFormatted);
         }
     }
 
     [Fact]
     public void SortByStatus_AscendingAndDescending_OrdersCorrectly()
     {
-        var originalLang = Strings.Current;
-        try
+        using var _ = Strings.UseLanguage(Lang.English);
+        var processes = new[]
         {
-            Strings.Current = Lang.English;
-            var processes = new[]
-            {
-                new ProcessInfo { Pid = 10, Name = "AppA.exe", Status = "Running" },
-                new ProcessInfo { Pid = 20, Name = "AppB.exe", Status = "Exited" },
-                new ProcessInfo { Pid = 30, Name = "AppC.exe", Status = "Suspended" }
-            };
+            new ProcessInfo { Pid = 10, Name = "AppA.exe", Status = "Running" },
+            new ProcessInfo { Pid = 20, Name = "AppB.exe", Status = "Exited" },
+            new ProcessInfo { Pid = 30, Name = "AppC.exe", Status = "Suspended" }
+        };
 
-            var queryAsc = new ProcessListQuery(
-                Search: "",
-                ShowIdleProcess: true,
-                GroupProcesses: false,
-                DimSuspended: false,
-                SortColumn: "Status",
-                SortDirection: ListSortDirection.Ascending,
-                ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        var queryAsc = new ProcessListQuery(
+            Search: "",
+            ShowIdleProcess: true,
+            GroupProcesses: false,
+            DimSuspended: false,
+            SortColumn: "Status",
+            SortDirection: ListSortDirection.Ascending,
+            ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
-            var resultAsc = ProcessListViewModel.Build(processes, queryAsc);
-            Assert.Equal("Exited", resultAsc[0].Status);
-            Assert.Equal("Running", resultAsc[1].Status);
-            Assert.Equal("Suspended", resultAsc[2].Status);
+        var resultAsc = ProcessListViewModel.Build(processes, queryAsc);
+        Assert.Equal("Exited", resultAsc[0].Status);
+        Assert.Equal("Running", resultAsc[1].Status);
+        Assert.Equal("Suspended", resultAsc[2].Status);
 
-            var queryDesc = new ProcessListQuery(
-                Search: "",
-                ShowIdleProcess: true,
-                GroupProcesses: false,
-                DimSuspended: false,
-                SortColumn: "Status",
-                SortDirection: ListSortDirection.Descending,
-                ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        var queryDesc = new ProcessListQuery(
+            Search: "",
+            ShowIdleProcess: true,
+            GroupProcesses: false,
+            DimSuspended: false,
+            SortColumn: "Status",
+            SortDirection: ListSortDirection.Descending,
+            ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
-            var resultDesc = ProcessListViewModel.Build(processes, queryDesc);
-            Assert.Equal("Suspended", resultDesc[0].Status);
-            Assert.Equal("Running", resultDesc[1].Status);
-            Assert.Equal("Exited", resultDesc[2].Status);
-        }
-        finally
-        {
-            Strings.Current = originalLang;
-        }
+        var resultDesc = ProcessListViewModel.Build(processes, queryDesc);
+        Assert.Equal("Suspended", resultDesc[0].Status);
+        Assert.Equal("Running", resultDesc[1].Status);
+        Assert.Equal("Exited", resultDesc[2].Status);
     }
 
     [Fact]
