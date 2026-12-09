@@ -45,6 +45,26 @@ public class LayoutChangeFlashTests
     });
 
     [Fact]
+    public Task Play_WithAnimationsDisabled_CancelsAnActiveFade() => OnSta(() =>
+    {
+        var panel = new StackPanel();
+        panel.BeginAnimation(UIElement.OpacityProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(0.3, 0.3, TimeSpan.FromSeconds(10)));
+
+        LayoutChangeFlash.Play(panel, animationsEnabled: false);
+
+        Assert.False(panel.HasAnimatedProperties);
+        Assert.Equal(1, panel.Opacity);
+    });
+
+    [Fact]
+    public void Fade_ReleasesOpacityAfterCompletion()
+    {
+        Assert.Equal(System.Windows.Media.Animation.FillBehavior.Stop,
+            LayoutChangeFlash.CreateFade().FillBehavior);
+    }
+
+    [Fact]
     public Task Play_WithAnimationsEnabled_HandsOpacityToAnAnimation() => OnSta(() =>
     {
         // What the helper must guarantee is that the fade takes over the property; the values

@@ -11,10 +11,10 @@ namespace CyberManager.UI.Controls;
 internal static class LayoutChangeFlash
 {
     /// <summary>Opacity the fade starts from. Low enough to notice, high enough to read.</summary>
-    internal const double StartOpacity = 0.25;
+    internal const double StartOpacity = 0.65;
 
     /// <summary>How long the fade takes. Short enough not to delay the next click.</summary>
-    internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(220);
+    internal static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(260);
 
     /// <summary>
     /// Fades <paramref name="target"/> in. With animations disabled the panel is simply made
@@ -23,6 +23,9 @@ internal static class LayoutChangeFlash
     internal static void Play(FrameworkElement target, bool animationsEnabled)
     {
         ArgumentNullException.ThrowIfNull(target);
+
+        target.BeginAnimation(UIElement.OpacityProperty, null);
+        target.Opacity = 1;
 
         if (!animationsEnabled)
         {
@@ -39,6 +42,7 @@ internal static class LayoutChangeFlash
         From = StartOpacity,
         To = 1,
         Duration = new Duration(Duration),
-        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        FillBehavior = FillBehavior.Stop
     };
 }

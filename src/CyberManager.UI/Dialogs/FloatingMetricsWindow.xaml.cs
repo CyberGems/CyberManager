@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using CyberManager.Common.I18n;
 using CyberManager.Core.Engine;
 using CyberManager.UI.Controls;
@@ -52,6 +53,8 @@ public partial class FloatingMetricsWindow : Window
     private bool _positionApplied;
     private bool _hasMetricSample;
     private bool _compactMode;
+    private bool _layoutTransitionActive;
+    private int _layoutTransitionVersion;
 
     /// <summary>Display the widget currently sits on, used to look up and store its layout.</summary>
     private string? _monitorName;
@@ -104,6 +107,7 @@ public partial class FloatingMetricsWindow : Window
         ApplyAlwaysOnTop(App.Settings.WidgetAlwaysOnTop);
         Loaded += (_, _) => ApplyInitialPosition();
         IsVisibleChanged += Window_IsVisibleChanged;
+        Closed += (_, _) => StopLayoutTransition();
         PreviewKeyDown += (_, e) =>
         {
             if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.D4 || e.Key == Key.NumPad4))
@@ -125,25 +129,104 @@ public partial class FloatingMetricsWindow : Window
     {
         if (_compactMode == compact && WidgetCompactItem.IsChecked == compact) return;
 
+        var animate = IsVisible && _positionApplied && SystemParameters.ClientAreaAnimation;
+        var previousWidth = ActualWidth;
+        var previousHeight = ActualHeight;
+        var previousLeft = Left;
+        var previousTop = Top;
+        StopLayoutTransition(preserveCurrentBounds: animate);
         _compactMode = compact;
-        ApplyCompactLayout();
+        ApplyCompactLayout(resizeWindow: !animate);
 
-        // The window uses SizeToContent, so the new layout's height only applies after a pass.
-        UpdateLayout();
-        if (_positionApplied) MoveOnScreen(Left, Top);
+        if (animate)
+        {
+            AnimateLayoutChange(previousWidth, previousHeight, previousLeft, previousTop);
+        }
+        else
+        {
+            UpdateLayout();
+            if (_positionApplied) MoveOnScreen(Left, Top);
+        }
     }
 
     /// <summary>
-    /// Fades the layout that just appeared, so a double click confirms itself even when the
-    /// pointer hides the size change. Skipped to a plain opaque appearance when the user asked
-    /// Windows to reduce motion.
+    /// Resizes the opaque card and reveals the new readings on the same easing curve. Measure
+    /// the destination first so translated text and DPI determine the height, not a constant.
     /// </summary>
-    private void FlashLayoutChange() =>
+    private void AnimateLayoutChange(double width, double height, double left, double top)
+    {
+        var targetWidth = _compactMode ? CompactWidth : ExpandedWidth;
+        // Measure the card without resizing the HWND. Applying the destination to the window
+        // before starting the animation makes its children jump there and then back again.
+        WidgetCard.Measure(new Size(targetWidth, double.PositiveInfinity));
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var targetHeight = Math.Ceiling(WidgetCard.DesiredSize.Height * dpi.DpiScaleY) / dpi.DpiScaleY;
+        var area = MonitorPlacement.GetNearestWorkArea(this);
+        var targetLeft = Math.Clamp(left, area.Left, Math.Max(area.Left, area.Right - targetWidth));
+        var targetTop = Math.Clamp(top, area.Top, Math.Max(area.Top, area.Bottom - targetHeight));
+        _layoutTransitionActive = true;
+        var version = ++_layoutTransitionVersion;
+
+        DoubleAnimation Motion(double from, double to) => new(from, to, LayoutChangeFlash.Duration)
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.HoldEnd
+        };
+
+        var heightAnimation = Motion(height, targetHeight);
+        heightAnimation.Completed += (_, _) =>
+        {
+            if (version != _layoutTransitionVersion) return;
+            StopLayoutTransition();
+            UpdateLayout();
+            MoveOnScreen(Left, Top);
+        };
+        BeginAnimation(WidthProperty, Motion(width, targetWidth));
+        BeginAnimation(LeftProperty, Motion(left, targetLeft));
+        BeginAnimation(TopProperty, Motion(top, targetTop));
+        BeginAnimation(HeightProperty, heightAnimation);
+        // Install clocks first, then their base values: changing the base width first would
+        // synchronously resize the native window before the first animation frame.
+        Width = targetWidth;
+        Height = targetHeight;
+        Left = targetLeft;
+        Top = targetTop;
         LayoutChangeFlash.Play(
             _compactMode ? CompactPanel : ExpandedPanel,
-            SystemParameters.ClientAreaAnimation);
+            animationsEnabled: true);
+    }
 
-    private void ApplyCompactLayout()
+    private void StopLayoutTransition(bool preserveCurrentBounds = false)
+    {
+        ++_layoutTransitionVersion;
+        if (preserveCurrentBounds)
+        {
+            var width = ActualWidth;
+            var height = ActualHeight;
+            var left = Left;
+            var top = Top;
+            _layoutTransitionActive = true;
+            SizeToContent = SizeToContent.Manual;
+            Width = width;
+            Height = height;
+            Left = left;
+            Top = top;
+        }
+        BeginAnimation(WidthProperty, null);
+        BeginAnimation(HeightProperty, null);
+        BeginAnimation(LeftProperty, null);
+        BeginAnimation(TopProperty, null);
+        LayoutChangeFlash.Play(ExpandedPanel, animationsEnabled: false);
+        LayoutChangeFlash.Play(CompactPanel, animationsEnabled: false);
+        if (!preserveCurrentBounds)
+        {
+            // Keep resize callbacks suspended until every clock has released its property.
+            SizeToContent = SizeToContent.Height;
+            _layoutTransitionActive = false;
+        }
+    }
+
+    private void ApplyCompactLayout(bool resizeWindow = true)
     {
         ExpandedPanel.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
         CompactPanel.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
@@ -151,7 +234,7 @@ public partial class FloatingMetricsWindow : Window
 
         // The rings need far less room than a sparkline row, so the whole widget narrows with
         // the layout instead of leaving empty card on both sides.
-        ResizeWidth(_compactMode ? CompactWidth : ExpandedWidth);
+        if (resizeWindow) ResizeWidth(_compactMode ? CompactWidth : ExpandedWidth);
 
         if (_hasMetricSample)
         {
@@ -367,6 +450,7 @@ public partial class FloatingMetricsWindow : Window
 
     private void Window_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
+        if (!IsVisible) StopLayoutTransition();
         // Coming back from a hidden period, the display layout may have changed meanwhile.
         if (IsVisible && _positionApplied) MoveOnScreen(Left, Top);
     }
@@ -390,7 +474,8 @@ public partial class FloatingMetricsWindow : Window
     {
         // SizeToContent means taller content (a longer translation, a different DPI) could push
         // the widget past the bottom edge, so re-clamp once the new size is known.
-        if (_positionApplied && e.HeightChanged) MoveOnScreen(Left, Top);
+        if (_positionApplied && !_layoutTransitionActive && (e.HeightChanged || e.WidthChanged))
+            MoveOnScreen(Left, Top);
     }
 
     private void Window_LocationChanged(object sender, EventArgs e) => PositionChanged?.Invoke(Left, Top);
@@ -448,6 +533,7 @@ public partial class FloatingMetricsWindow : Window
 
         try
         {
+            StopLayoutTransition();
             DragMove();
         }
         catch (InvalidOperationException)
@@ -506,7 +592,6 @@ public partial class FloatingMetricsWindow : Window
     private void SetCompactModeFromUser(bool compact)
     {
         SetCompactMode(compact);
-        FlashLayoutChange();
         CompactModeChanged?.Invoke(
             compact,
             MonitorPlacement.GetMonitorName(this) ?? _monitorName,

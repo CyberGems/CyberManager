@@ -141,7 +141,7 @@
         </ContextMenu>
     </Window.ContextMenu>
 
-    <Border Background="{DynamicResource CardBrush}"
+    <Border x:Name="WidgetCard" Background="{DynamicResource CardBrush}"
             BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="1"
             CornerRadius="12"
