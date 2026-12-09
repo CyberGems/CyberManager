@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -13,6 +14,8 @@ public partial class StartupView : UserControl
     private readonly StartupAppsCollector _collector = new();
     private IReadOnlyList<StartupAppInfo> _entries = Array.Empty<StartupAppInfo>();
     private bool _hasLoaded;
+    private bool _isLoading;
+    private bool _reloadPending;
 
     public StartupView()
     {
@@ -22,14 +25,52 @@ public partial class StartupView : UserControl
 
     /// <summary>
     /// Re-reads the entries when the tab becomes visible and after every change. Startup data is
-    /// static between installs, so there is no timer and no background polling.
+    /// static between installs, so there is no timer and no background polling. The collection
+    /// itself runs on a background thread: the registry reads and the per-entry version lookups
+    /// can be slow enough to freeze the tab on a loaded machine.
     /// </summary>
     public void Activate()
     {
-        _entries = _collector.Collect();
-        _hasLoaded = true;
         StatusText.Text = string.Empty;
-        Populate();
+        _ = LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_isLoading)
+        {
+            // A request landed while a read was in flight. The collector caches publishers in
+            // a plain dictionary, so two concurrent reads are not safe; one pending pass covers
+            // every request that arrived during the current one.
+            _reloadPending = true;
+            return;
+        }
+
+        _isLoading = true;
+        try
+        {
+            var showProgress = !_hasLoaded;
+            if (showProgress) StatusText.Text = Strings.T("StartupLoading");
+            var entries = await Task.Run(_collector.Collect);
+            _entries = entries;
+            _hasLoaded = true;
+            Populate();
+            if (showProgress) StatusText.Text = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Startup collection failed: {ex}");
+            StatusText.Text = Strings.T("StartupLoadFailed");
+        }
+        finally
+        {
+            _isLoading = false;
+            if (_reloadPending)
+            {
+                _reloadPending = false;
+                _ = LoadAsync();
+            }
+        }
     }
 
     public void RefreshLocalization()

@@ -274,6 +274,8 @@
   "StartupDisabled": "Desativado",
   "StartupCount": "{0} registros",
   "StartupEmpty": "Nenhum aplicativo de inicialização encontrado",
+  "StartupLoading": "Carregando os apps de inicialização…",
+  "StartupLoadFailed": "Não foi possível ler os apps de inicialização.",
   "StartupActionEnable": "Ativar",
   "StartupActionDisable": "Desativar",
   "StartupActionChange": "Alterar estado",

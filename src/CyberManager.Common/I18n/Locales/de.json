@@ -274,6 +274,8 @@
   "StartupDisabled": "Deaktiviert",
   "StartupCount": "{0} Einträge",
   "StartupEmpty": "Keine Autostart-Apps gefunden",
+  "StartupLoading": "Start-Apps werden geladen…",
+  "StartupLoadFailed": "Die Start-Apps konnten nicht gelesen werden.",
   "StartupActionEnable": "Aktivieren",
   "StartupActionDisable": "Deaktivieren",
   "StartupActionChange": "Status ändern",

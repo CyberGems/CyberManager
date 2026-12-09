@@ -274,6 +274,8 @@
   "StartupDisabled": "Disattivata",
   "StartupCount": "{0} voci",
   "StartupEmpty": "Nessuna app di avvio trovata",
+  "StartupLoading": "Caricamento delle app di avvio…",
+  "StartupLoadFailed": "Impossibile leggere le app di avvio.",
   "StartupActionEnable": "Attiva",
   "StartupActionDisable": "Disattiva",
   "StartupActionChange": "Cambia stato",

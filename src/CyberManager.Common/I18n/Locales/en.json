@@ -274,6 +274,8 @@
   "StartupDisabled": "Disabled",
   "StartupCount": "{0} entries",
   "StartupEmpty": "No startup apps found",
+  "StartupLoading": "Loading startup apps…",
+  "StartupLoadFailed": "Could not read the startup apps.",
   "StartupActionEnable": "Enable",
   "StartupActionDisable": "Disable",
   "StartupActionChange": "Change state",

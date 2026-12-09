@@ -274,6 +274,8 @@
   "StartupDisabled": "Désactivée",
   "StartupCount": "{0} entrées",
   "StartupEmpty": "Aucune application de démarrage trouvée",
+  "StartupLoading": "Chargement des applications de démarrage…",
+  "StartupLoadFailed": "Impossible de lire les applications de démarrage.",
   "StartupActionEnable": "Activer",
   "StartupActionDisable": "Désactiver",
   "StartupActionChange": "Changer l'état",

@@ -217,6 +217,16 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager onboarding & tray-pin gating');
 
+  // The startup tab must not read the registry on the UI thread: Activate hands the
+  // collection to a background task, and the synchronous form must stay gone.
+  const startupCs = path.resolve('src/CyberManager.UI/Views/StartupView.xaml.cs');
+  const startupSource = fs.existsSync(startupCs) ? fs.readFileSync(startupCs, 'utf8') : '';
+  if (!startupSource.includes('Task.Run(_collector.Collect)') || startupSource.includes('_entries = _collector.Collect();')) {
+    console.error('SMOKE FAIL CyberManager - StartupView does not collect startup apps in the background');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager startup tab background loading');
+
   // The tray widget row is an inline switch (Tag="SwitchRow"), not a plain checkable item.
   // Losing either half leaves a menu row that silently drops back to a check glyph or a row
   // marked with a tag no template trigger honours.
