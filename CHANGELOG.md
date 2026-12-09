@@ -2,7 +2,7 @@
 
 All notable changes to CyberManager are documented here.
 
-## [1.10.0] - 2026-12-04
+## [1.10.0] - 2026-12-09
 
 ### 🇺🇸 English
 
@@ -12,7 +12,30 @@ All notable changes to CyberManager are documented here.
 - Store the language by code in settings and keep reading the old numeric value, so an existing profile keeps the language it had.
 - Translate the German, French, Italian and Portuguese catalogs. They have no native reviewer on record yet, so treat their wording as unverified.
 - Ship the same six languages in the installer, each with its own custom messages, and keep the language selector visible on every run.
-- Add a localization guard (`scripts/check-i18n.ps1`) that fails on key mismatches, empty values, placeholder drift, dead keys, hardcoded XAML text and installer gaps, and replace the text-equality tests with parity and placeholder tests.
+- Add a localization guard (`scripts/check-i18n.ps1`) that fails on key mismatches, empty values, placeholder drift, duplicate or dead keys, hardcoded XAML text and installer gaps, and replace the text-equality tests with parity and placeholder tests.
+- Turn About into a main window tab instead of a dialog, reachable from the branding, the More menu, the tray and F1. Settings moves to a gear button beside the More menu.
+- Unify update notices on one persistent surface: a fixed icon button in the title bar whose tooltip names the new version, the same notice in the tray, and manual checks that report the real result, with a CyberWall-style up-to-date status in About. The automatic-notice preference is honored.
+- Add a GitHub star action to About and the Help menu.
+- Add a first-run onboarding wizard and an animated guide for pinning the widget to the tray.
+- Give the floating widget a More menu and a compact layout that replaces the sparklines with one usage ring per metric.
+- Remember the widget layout per display and toggle it on double click. Screens of the same size share one layout, and view changes fade instead of jumping.
+- Show the same widget switch in the CPU and RAM card menus and as an inline tray entry that keeps the menu open when toggled.
+- Move the widget shortcut to Alt+Shift+F1, migrated once for existing profiles and leaving customized combinations untouched.
+- Keep the pinned widget above a persistent topmost window and reassert the topmost band on show, unlock and display changes.
+- Collect startup apps on a background thread with coalesced reloads and localized loading and failure states, so the tab opens without blocking.
+- Paint the Light theme in cyan, ship accent tints, and take dialog icons, the close-option card, disk LEDs, graph chrome, status colors, row highlights and the danger button from theme brushes, so the light face stops painting dark-theme inks.
+- Raise the CPU and RAM series ink to readable levels and fix the accent row's stuck focus ring.
+- Move copy process information to Ctrl+I and retire Ctrl+Shift+C, because a local action must not adopt a two-modifier chord. The old Ctrl+I Performance gesture is dropped since Ctrl+2 already opens it.
+- Maximize only with Win+Up and restore with Win+Down, with matching title-bar hints and the Windows gesture glyphs. Alt+F4 always closes the app.
+- Quarantine unreadable settings profiles instead of failing at startup, serialize concurrent saves through one gate, migrate the legacy profile on first load and complete the factory reset.
+- Bound the synchronous collector wait with a timeout and cancellation, and read window titles through SendMessageTimeout so a hung foreign app cannot stall process enumeration.
+- Guard the process action handlers against cancellation and disposal while the window is closing.
+- Ignore infrastructure windows when resolving process titles.
+- Show the tray widget entry as an inline toggle, keep the menu open when toggling it, standardize the tooltip on the suite format and style the pin checkbox with the suite template.
+- Show only the app icon in the compact title bar, restore the hover on the branding, remove the taskbar placeholder boxes and brighten the checkbox label on hover.
+- Localize the System Information subtitle, engine failures, the priority column and the init error.
+- Publish SHA256SUMS.txt with every release, ship the winget manifests under GPL-3.0-only, and gate a release whose tag disagrees with the version in Directory.Build.props.
+- Document AI use, the per-app privacy policy, how to contribute translations and the donation options, now including Dogecoin, and refresh the bilingual screenshots.
 
 ### 🇪🇸 Español
 
@@ -22,7 +45,30 @@ All notable changes to CyberManager are documented here.
 - Guarda el idioma por código en los ajustes y sigue leyendo el valor numérico anterior, para que un perfil existente conserve el idioma que tenía.
 - Traduce los catálogos de alemán, francés, italiano y portugués. Todavía no tienen revisor nativo, así que su redacción queda sin verificar.
 - Incluye los mismos seis idiomas en el instalador, cada uno con sus mensajes propios, y mantiene visible el selector de idioma en cada ejecución.
-- Añade un guard de localización (`scripts/check-i18n.ps1`) que falla ante claves descuadradas, valores vacíos, marcadores desplazados, claves muertas, texto literal en XAML y huecos del instalador, y sustituye los tests de igualdad de texto por tests de paridad y de marcadores.
+- Añade un guard de localización (`scripts/check-i18n.ps1`) que falla ante claves descuadradas, valores vacíos, marcadores desplazados, claves duplicadas o muertas, texto literal en XAML y huecos del instalador, y sustituye los tests de igualdad de texto por tests de paridad y de marcadores.
+- Convierte Acerca de en una pestaña de la ventana principal en lugar de un diálogo, accesible desde la marca, el menú More, la bandeja y F1. Configuración pasa a un botón de engranaje junto a More.
+- Unifica los avisos de actualización en una sola superficie persistente: un botón de icono fijo en la barra de título cuyo tooltip nombra la versión nueva, el mismo aviso en la bandeja y comprobaciones manuales que informan el resultado real, con el estado "al día" al estilo CyberWall en Acerca de. La preferencia de avisos automáticos se respeta.
+- Añade una acción para dar una estrella en GitHub desde Acerca de y el menú de ayuda.
+- Añade un asistente de bienvenida en el primer arranque y una guía animada para fijar el widget en la bandeja.
+- El widget flotante estrena menú More y un modo compacto que cambia los sparklines por un anillo de uso por métrica.
+- Recuerda la disposición del widget por pantalla y la alterna con doble clic. Las pantallas del mismo tamaño comparten disposición y los cambios de vista se atenúan en vez de saltar.
+- Muestra el mismo interruptor del widget en los menús de las tarjetas de CPU y RAM y como entrada en línea en la bandeja, que no se cierra al alternarlo.
+- Mueve el atajo del widget a Alt+Shift+F1, con migración única para los perfiles existentes y sin tocar las combinaciones personalizadas.
+- Mantiene el widget fijado por encima de una ventana topmost persistente y reafirma la banda al mostrarse, desbloquearse o cambiar la pantalla.
+- Recoge las aplicaciones de inicio en segundo plano, con recargas agrupadas y estados de carga y error localizados, para que la pestaña abra sin bloquear.
+- Pinta el tema Claro en cian, añade tintes de acento y toma de los tokens del tema los iconos de diálogo, la tarjeta de opción de cierre, los LEDs de disco, el cromo de las gráficas, los colores de estado, el resaltado de fila y el botón de peligro, para que la cara clara deje de pintar tintas del tema oscuro.
+- Sube la tinta de las series de CPU y RAM a niveles legibles y corrige el anillo de foco atascado de la fila de acento.
+- Copiar la información del proceso pasa a Ctrl+I y se retira Ctrl+Shift+C, porque una acción local no debe adoptar una combinación de dos modificadores. El antiguo gesto Ctrl+I de Rendimiento desaparece porque Ctrl+2 ya lo abre.
+- Maximiza solo con Win+Arriba y restaura con Win+Abajo, con las pistas correspondientes en la barra de título y los glifos de gesto de Windows. Alt+F4 siempre cierra la app.
+- Pone en cuarentena los perfiles de ajustes ilegibles en lugar de fallar al arrancar, serializa los guardados concurrentes por una única puerta, migra el perfil heredado en la primera carga y completa el restablecimiento de fábrica.
+- Acota la espera síncrona del colector con tiempo límite y cancelación, y lee los títulos de ventana con SendMessageTimeout para que una app ajena colgada no bloquee la enumeración.
+- Protege los manejadores de acciones de proceso frente a cancelación y liberación mientras la ventana se cierra.
+- Ignora las ventanas de infraestructura al resolver el título de un proceso.
+- Muestra la entrada del widget en la bandeja como interruptor en línea, mantiene el menú abierto al alternarlo, estandariza el tooltip al formato de la suite y da al check de fijado la plantilla de la suite.
+- Muestra solo el icono de la app en la barra compacta, recupera el hover de la marca, retira los recuadros de relleno de la barra de tareas y aclara la etiqueta del check al pasar el cursor.
+- Localiza el subtítulo de Información del sistema, los fallos del motor, la columna de prioridad y el error de inicialización.
+- Publica SHA256SUMS.txt con cada release, incluye los manifiestos de winget bajo GPL-3.0-only y bloquea un release cuya etiqueta no coincida con la versión de Directory.Build.props.
+- Documenta el uso de IA, la política de privacidad por app, cómo contribuir traducciones y las opciones de donación, ahora con Dogecoin, y renueva las capturas bilingües.
 
 ## [1.9.0] - 2026-11-18
 
