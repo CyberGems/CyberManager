@@ -11,7 +11,7 @@ namespace CyberManager.Tests;
 public class UpdateFlowTests
 {
     [Fact]
-    public void PreviewFollowsTheInterfaceLanguageAndOmitsInstallerInstructions()
+    public void HighlightsFollowTheInterfaceLanguageAndOmitInstallerInstructions()
     {
         const string body = """
             ### Highlights
@@ -31,12 +31,13 @@ public class UpdateFlowTests
             - Installer instructions
             """;
 
-        Assert.Collection(ReleaseNotes.Peek(body, Lang.English),
+        Assert.Collection(ReleaseNotes.Highlights(body, Lang.English),
             item => Assert.Equal("Copy process details", item),
             item => Assert.Equal("Shortcuts", item),
             item => Assert.Equal("Theme cards", item),
-            item => Assert.Equal("New toggles", item));
-        Assert.Equal("Copiar detalles", Assert.Single(ReleaseNotes.Peek(body, Lang.Spanish)));
+            item => Assert.Equal("New toggles", item),
+            item => Assert.Equal("An extra highlight", item));
+        Assert.Equal("Copiar detalles", Assert.Single(ReleaseNotes.Highlights(body, Lang.Spanish)));
     }
 
     [Fact]
