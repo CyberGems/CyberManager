@@ -205,12 +205,17 @@ console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length
 if (APP === 'CyberManager') {
   const onboardingXaml = path.resolve('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml');
   const onboardingCs = path.resolve('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml.cs');
-  const mainWindowCs = path.resolve('src/CyberManager.UI/MainWindow.xaml.cs');
   if (!fs.existsSync(onboardingXaml) || !fs.existsSync(onboardingCs)) {
     console.error('SMOKE FAIL CyberManager - missing OnboardingWindow dialog files');
     process.exit(1);
   }
-  const mainSource = fs.readFileSync(mainWindowCs, 'utf8');
+  // MainWindow lives across several partial files; the gating check must read the whole
+  // class, not just the main file, or a legitimate move breaks the guard.
+  const mainWindowDir = path.resolve('src/CyberManager.UI');
+  const mainSource = fs.readdirSync(mainWindowDir)
+    .filter(name => /^MainWindow.*\.cs$/.test(name))
+    .map(name => fs.readFileSync(path.join(mainWindowDir, name), 'utf8'))
+    .join('\n');
   if (!mainSource.includes('OnboardingCompleted') || !mainSource.includes('ShowOnboarding') || !mainSource.includes('App.Settings.OnboardingCompleted && !App.Settings.HasSeenTrayPinTip')) {
     console.error('SMOKE FAIL CyberManager - onboarding/tray-pin gating missing in MainWindow');
     process.exit(1);
