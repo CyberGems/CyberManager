@@ -52,9 +52,13 @@ public partial class DiskActivityIndicator : UserControl
         var ready = _snapshot.Status == DiskMetricsStatus.Ready;
         var reading = ready && disk.ReadBytesPerSecond > 0;
         var writing = ready && disk.WriteBytesPerSecond > 0;
-        var color = reading && writing ? Color.FromRgb(245, 158, 11)
-            : writing ? Color.FromRgb(239, 68, 68)
-            : reading ? Color.FromRgb(16, 185, 129) : Color.FromRgb(65, 77, 94);
+        // The semantic LEDs follow the theme inks (the Light face darkens them), so
+        // they are resolved from the seeded resources on every update. The idle grey
+        // has no semantic token and reads correctly on both faces, so it stays.
+        var color = reading && writing ? SemanticColor("WarningBrush", Color.FromRgb(245, 158, 11))
+            : writing ? SemanticColor("DangerBrush", Color.FromRgb(239, 68, 68))
+            : reading ? SemanticColor("SuccessBrush", Color.FromRgb(16, 185, 129))
+            : Color.FromRgb(65, 77, 94);
         if (_paint != color)
         {
             _paint = color;
@@ -75,4 +79,7 @@ public partial class DiskActivityIndicator : UserControl
             detail);
         AutomationProperties.SetHelpText(ActivityButton, detail);
     }
+
+    private Color SemanticColor(string resourceKey, Color fallback) =>
+        TryFindResource(resourceKey) is SolidColorBrush brush ? brush.Color : fallback;
 }

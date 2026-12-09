@@ -25,6 +25,16 @@ public static class ThemeManager
         string Danger, string DangerSoft, string DangerBorder, string DangerGlow);
 
     /// <summary>
+    /// The inks the history graphs paint around their series: plot panel, border,
+    /// grid lines, meter title and value, hover line and tooltip glass. They sit
+    /// apart from the surface palette because the graphs draw them in code, where
+    /// a DynamicResource cannot reach, so each face has to answer for all of them.
+    /// </summary>
+    public record GraphChrome(
+        string PlotBackground, string PlotBorder, string Grid,
+        string MeterTitle, string MeterValue, string HoverLine, string TooltipBackground);
+
+    /// <summary>
     /// The only copy of the palette: App.xaml declares none of these keys, Apply() writes
     /// them into the application resources before the first window is created.
     /// </summary>
@@ -39,6 +49,16 @@ public static class ThemeManager
             // green, amber and red fall below 4.5:1, so the light face darkens them
             // the way its CPU and secondary series already do.
             new("#047555","#15047555","#30047555","#33047555","#B45309","#20B45309","#40B45309","#C72222","#25C72222","#50C72222","#33C72222")),
+    };
+
+    // The two dark faces share one chrome: a translucent navy panel with white inks
+    // reads correctly on both. The light face mirrors the same alphas with its dark
+    // ink (#0F172A), and keeps the tooltip glass dark because its text stays white.
+    private static readonly Dictionary<AppTheme, GraphChrome> GraphChromePalette = new()
+    {
+        [AppTheme.CyberManager] = new("#59080E1A","#3CFFFFFF","#19FFFFFF","#C8FFFFFF","#F0F0F0","#A0FFFFFF","#DC0A101C"),
+        [AppTheme.Gray] = new("#59080E1A","#3CFFFFFF","#19FFFFFF","#C8FFFFFF","#F0F0F0","#A0FFFFFF","#DC0A101C"),
+        [AppTheme.Light] = new("#140F172A","#3C0F172A","#190F172A","#C80F172A","#0F172A","#A00F172A","#DC0A101C"),
     };
 
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberManager;
@@ -89,6 +109,11 @@ public static class ThemeManager
         Set("WarningBorderBrush", p.Sem.WarningBorder);
         Set("DangerBrush", p.Sem.Danger); Set("DangerSoftBrush", p.Sem.DangerSoft);
         Set("DangerBorderBrush", p.Sem.DangerBorder); Set("DangerGlowBrush", p.Sem.DangerGlow);
+        var g = GraphChromePalette[theme];
+        Set("GraphPlotBackgroundBrush", g.PlotBackground); Set("GraphPlotBorderBrush", g.PlotBorder);
+        Set("GraphGridBrush", g.Grid); Set("GraphMeterTitleBrush", g.MeterTitle);
+        Set("GraphMeterValueBrush", g.MeterValue); Set("GraphHoverLineBrush", g.HoverLine);
+        Set("GraphTooltipBackgroundBrush", g.TooltipBackground);
         res["RamColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Ram)!;
         res["CpuColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Cpu)!;
         res["CpuSecondaryColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.CpuSecondary)!;

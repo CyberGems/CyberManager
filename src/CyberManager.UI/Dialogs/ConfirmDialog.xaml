@@ -176,9 +176,9 @@
                         <Image x:Name="AppIconImg" Width="28" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" Visibility="Collapsed"/>
                         <Viewbox Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Canvas Width="24" Height="24">
-                                <Path x:Name="TrashPath" Style="{StaticResource DialogIconStyle}" Stroke="#EF4444" Data="M 4,7 H 20 M 9,7 V 4 H 15 V 7 M 6,7 L 7,21 H 17 L 18,7 M 10,11 V 17 M 14,11 V 17"/>
-                                <Path x:Name="AlertPath" Style="{StaticResource DialogIconStyle}" Stroke="#F59E0B" Data="M 12,3 L 2,21 H 22 Z M 12,9 V 14 M 12,17 V 17.1"/>
-                                <Path x:Name="CheckPath" Style="{StaticResource DialogIconStyle}" Stroke="#10B981" Data="M 20,7 L 9,18 L 4,13"/>
+                                <Path x:Name="TrashPath" Style="{StaticResource DialogIconStyle}" Stroke="{DynamicResource DangerBrush}" Data="M 4,7 H 20 M 9,7 V 4 H 15 V 7 M 6,7 L 7,21 H 17 L 18,7 M 10,11 V 17 M 14,11 V 17"/>
+                                <Path x:Name="AlertPath" Style="{StaticResource DialogIconStyle}" Stroke="{DynamicResource WarningBrush}" Data="M 12,3 L 2,21 H 22 Z M 12,9 V 14 M 12,17 V 17.1"/>
+                                <Path x:Name="CheckPath" Style="{StaticResource DialogIconStyle}" Stroke="{DynamicResource SuccessBrush}" Data="M 20,7 L 9,18 L 4,13"/>
                                 <Path x:Name="InfoPath" Style="{StaticResource DialogIconStyle}" Stroke="{DynamicResource AccentBrush}" Data="M 12,3 A 9,9 0 1 1 12,21 A 9,9 0 1 1 12,3 M 12,11 V 16 M 12,7.5 V 7.6"/>
                             </Canvas>
                         </Viewbox>

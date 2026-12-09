@@ -199,6 +199,8 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
         FontStyles.Normal,
         FontWeights.SemiBold,
         FontStretches.Normal);
+    // Fallbacks for hosts without a seeded application resource dictionary (unit
+    // tests, designers). The live values come from the theme's Graph* brushes.
     private static readonly SolidColorBrush GraphBackgroundBrush = CreateBrush(Color.FromArgb(90, 8, 14, 26));
     private static readonly SolidColorBrush GraphBorderBrush = CreateBrush(Color.FromArgb(60, 255, 255, 255));
     private static readonly Pen GraphBorderPen = CreatePen(GraphBorderBrush, 1.0);
@@ -206,7 +208,19 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
     private static readonly Pen GridPen = CreatePen(GridBrush, 1.0);
     private static readonly SolidColorBrush MeterTitleBrush = CreateBrush(Color.FromArgb(200, 255, 255, 255));
     private static readonly SolidColorBrush MeterValueBrush = CreateBrush(Color.FromRgb(240, 240, 240));
+    private static readonly SolidColorBrush HoverLineBrush = CreateBrush(Color.FromArgb(160, 255, 255, 255));
+    // The tooltip glass stays dark on every face: its text is white, so flipping the
+    // background would need a second ink to follow it.
     private static readonly SolidColorBrush TooltipBackgroundBrush = CreateBrush(Color.FromArgb(220, 10, 16, 28));
+
+    private Brush? _chromeBorderToken;
+    private Brush _chromePlotBackground = GraphBackgroundBrush;
+    private Pen _chromeBorderPen = GraphBorderPen;
+    private Pen _chromeGridPen = GridPen;
+    private Brush _chromeMeterTitle = MeterTitleBrush;
+    private Brush _chromeMeterValue = MeterValueBrush;
+    private Pen _hoverPen = CreateHoverPen(HoverLineBrush);
+    private Brush _chromeTooltipBackground = TooltipBackgroundBrush;
 
     public LargeHistoryGraphControl()
     {
@@ -252,13 +266,14 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
         double graphTop = 8;
         double graphBottom = graphTop + graphHeight;
         EnsurePaints();
+        EnsureChrome();
 
         double max = MaxValue > 0 ? MaxValue : 100.0;
         if (ShowMeter)
         {
             // 1. Draw Left Vertical Meter Box
             var meterRect = new Rect(0, graphTop, meterWidth, graphHeight);
-            dc.DrawRoundedRectangle(GraphBackgroundBrush, GraphBorderPen, meterRect, 4, 4);
+            dc.DrawRoundedRectangle(_chromePlotBackground, _chromeBorderPen, meterRect, 4, 4);
 
             double curVal = Math.Clamp(CurrentValue, 0.0, max);
             double secVal = Math.Clamp(SecondaryCurrentValue, 0.0, curVal);
@@ -292,7 +307,7 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
                 FlowDirection.LeftToRight,
                 GraphTypeface,
                 10.5,
-                MeterTitleBrush,
+                _chromeMeterTitle,
                 VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(titleFt, new Point(meterWidth / 2.0 - titleFt.Width / 2.0, graphTop + 4));
 
@@ -303,16 +318,16 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
                 FlowDirection.LeftToRight,
                 GraphTypeface,
                 9.5,
-                MeterValueBrush,
+                _chromeMeterValue,
                 VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(valFt, new Point(meterWidth / 2.0 - valFt.Width / 2.0, graphBottom - valFt.Height - 4));
         }
 
         // 2. Draw Main Graph Box
         var graphRect = new Rect(graphLeft, graphTop, graphWidth, graphHeight);
-        dc.DrawRoundedRectangle(PlotBackground ?? GraphBackgroundBrush, GraphBorderPen, graphRect, 4, 4);
+        dc.DrawRoundedRectangle(PlotBackground ?? _chromePlotBackground, _chromeBorderPen, graphRect, 4, 4);
 
-        var gridPen = GridPen;
+        var gridPen = _chromeGridPen;
         if (PlotGridBrush is { } gridBrush)
         {
             if (_plotGridPen == null || !ReferenceEquals(_plotGridPen.Brush, gridBrush))
@@ -361,12 +376,7 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
                 if (hoverIdx >= 0 && hoverIdx < count)
                 {
                     double ptX = startX + hoverIdx * stepX;
-                    var hoverPen = new Pen(new SolidColorBrush(Color.FromArgb(160, 255, 255, 255)), 1.0)
-                    {
-                        DashStyle = DashStyles.Dot
-                    };
-                    hoverPen.Freeze();
-                    dc.DrawLine(hoverPen, new Point(ptX, graphTop), new Point(ptX, graphBottom));
+                    dc.DrawLine(_hoverPen, new Point(ptX, graphTop), new Point(ptX, graphBottom));
 
                     float val = primary[hoverIdx];
                     float secV = secondary != null && hoverIdx < secondary.Length ? secondary[hoverIdx] : 0f;
@@ -388,7 +398,7 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
                     double tipX = Math.Min(ptX + 8, graphLeft + graphWidth - HistoryOffset - tipFt.Width - 12);
                     double tipY = graphTop + 8;
                     var tipBg = new Rect(tipX - 4, tipY - 2, tipFt.Width + 8, tipFt.Height + 4);
-                    dc.DrawRoundedRectangle(TooltipBackgroundBrush, GraphBorderPen, tipBg, 4, 4);
+                    dc.DrawRoundedRectangle(_chromeTooltipBackground, _chromeBorderPen, tipBg, 4, 4);
                     dc.DrawText(tipFt, new Point(tipX, tipY));
                 }
             }
@@ -410,6 +420,33 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
         var pen = new Pen(brush, thickness);
         pen.Freeze();
         return pen;
+    }
+
+    private static Pen CreateHoverPen(Brush brush)
+    {
+        var pen = new Pen(brush, 1.0) { DashStyle = DashStyles.Dot };
+        pen.Freeze();
+        return pen;
+    }
+
+    // The chrome inks are theme resources replaced on every ThemeManager.Apply, so the
+    // border brush instance doubles as the change token: while it is the same object
+    // the cached brushes and pens are still current, and a theme switch rebuilds them.
+    private void EnsureChrome()
+    {
+        var border = TryFindResource("GraphPlotBorderBrush") as Brush ?? GraphBorderBrush;
+        if (ReferenceEquals(_chromeBorderToken, border))
+        {
+            return;
+        }
+        _chromeBorderToken = border;
+        _chromeBorderPen = CreatePen(border, 1.0);
+        _chromePlotBackground = TryFindResource("GraphPlotBackgroundBrush") as Brush ?? GraphBackgroundBrush;
+        _chromeGridPen = CreatePen(TryFindResource("GraphGridBrush") as Brush ?? GridBrush, 1.0);
+        _chromeMeterTitle = TryFindResource("GraphMeterTitleBrush") as Brush ?? MeterTitleBrush;
+        _chromeMeterValue = TryFindResource("GraphMeterValueBrush") as Brush ?? MeterValueBrush;
+        _hoverPen = CreateHoverPen(TryFindResource("GraphHoverLineBrush") as Brush ?? HoverLineBrush);
+        _chromeTooltipBackground = TryFindResource("GraphTooltipBackgroundBrush") as Brush ?? TooltipBackgroundBrush;
     }
 
     private void EnsurePaints()
