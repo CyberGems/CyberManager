@@ -45,10 +45,14 @@ jobs:
 
       - name: Run Tests
         # WPF UI code-behind is covered by UI validation, while Common and Core remain under the
-        # unit-test coverage gate. Coverlet never instruments the test assembly itself, and the
-        # threshold checks the worst module: measured 2026-12-08, Common 89.5% and Core 68.5%, so
-        # 60 gates a real regression with margin. Raise it in steps as Core gains tests.
-        run: dotnet test tests/CyberManager.Tests/CyberManager.Tests.csproj --configuration Release --no-restore -p:TreatWarningsAsErrors=true -p:CollectCoverage=true -p:CoverletOutput=TestResults/coverage/ -p:CoverletOutputFormat=cobertura -p:Threshold=60 -p:ThresholdType=line -p:Exclude="[CyberManager]*"
+        # unit-test coverage gate. Coverage comes from the Coverlet collector rather than the
+        # msbuild integration: that one rewrites the assemblies in place, and on .NET 10 the test
+        # host can exit before a rewritten module flushes its hits, which once reported Core at 0%
+        # on a docs-only change. The gate is per module and lives in scripts/check-coverage.mjs.
+        run: dotnet test tests/CyberManager.Tests/CyberManager.Tests.csproj --configuration Release --no-restore -p:TreatWarningsAsErrors=true --collect:"XPlat Code Coverage" --results-directory tests/CyberManager.Tests/TestResults/coverage
+
+      - name: Check Coverage Gate
+        run: node scripts/check-coverage.mjs
 
       - name: Upload Coverage Report
         if: always()
