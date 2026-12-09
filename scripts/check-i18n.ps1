@@ -8,7 +8,7 @@
       1. Every language in src/CyberManager.Common/I18n/Languages.cs has a
          catalog under src/CyberManager.Common/I18n/Locales and no extra catalog
          exists.
-      2. Every catalog has exactly the reference key set.
+      2. Every catalog has exactly the reference key set, and no file repeats a key.
       3. No catalog value is empty or whitespace.
       4. Placeholders ({0}, {1:F1}, ...) appear in the same order in every catalog.
       5. Every catalog key is referenced by the code or by a XAML binding, so a
@@ -17,7 +17,8 @@
          in the reference catalog, so a missing translation cannot ship as the
          raw key name the fallback returns.
       7. No XAML attribute that renders text keeps a literal value, including
-         AutomationProperties.Name and HelpText, which screen readers announce.
+         AutomationProperties.Name and HelpText, which screen readers announce;
+         code-behind assignments and AutomationProperties calls follow the same rule.
       8. CyberManager.iss declares the same languages as the registry, each with a
          [CustomMessages] block containing all five messages, and the language
          dialog is not suppressed.
@@ -198,13 +199,30 @@ function Read-Catalog {
         throw "cannot parse JSON: $($_.Exception.Message)"
     }
 
+    # ConvertFrom-Json collapses duplicate keys before this script can see them, so the
+    # raw file is parsed separately: System.Text.Json keeps every occurrence, and the
+    # second copy of a name is the duplicate.
+    $raw = [System.Text.Json.JsonDocument]::Parse($text)
+    try {
+        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        $duplicates = @()
+        foreach ($property in $raw.RootElement.EnumerateObject()) {
+            if (-not $seen.Add($property.Name)) {
+                $duplicates += $property.Name
+            }
+        }
+        if ($duplicates.Count -gt 0) {
+            throw "duplicate key '$($duplicates -join "', '")'"
+        }
+    }
+    finally {
+        $raw.Dispose()
+    }
+
     $map = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::Ordinal)
     foreach ($property in $parsed.PSObject.Properties) {
         if ($property.Value -isnot [string]) {
             throw "key '$($property.Name)' is not a string"
-        }
-        if ($map.ContainsKey($property.Name)) {
-            throw "duplicate key '$($property.Name)'"
         }
         $map[$property.Name] = $property.Value
     }
@@ -542,7 +560,7 @@ $allowedLiterals = @(
 )
 # Keys composed at runtime (for example "GitHubStar$result") are not written
 # literally anywhere, so a prefix is the only honest reference to look for.
-$literalPattern = '\b(Text|Content|Header|ToolTip|Caption|Watermark|AutomationProperties\.Name|AutomationProperties\.HelpText)="(?<value>[^"]*)"'
+$literalPattern = "\b(Text|Content|Header|ToolTip|Caption|Watermark|AutomationProperties\.Name|AutomationProperties\.HelpText)=(?<q>""|')(?<value>[^""']*)(\k<q>)"
 
 if (Test-Path -LiteralPath $srcDir) {
     $literals = @()
@@ -573,6 +591,52 @@ if (Test-Path -LiteralPath $srcDir) {
     if ($literals.Count -gt 0) {
         Write-Detail "$($literals.Count) hardcoded XAML literal(s): $(Format-Sample $literals)"
         Add-Failure 'Hardcoded XAML text' $literals.Count
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Hardcoded visible text in code-behind.
+# ---------------------------------------------------------------------------
+
+# The XAML rule applies to code-behind as well: a user-facing Text/Content/Header/
+# ToolTip/Caption/Watermark assignment, or an AutomationProperties name/help-text call,
+# that keeps a literal string ships the same words in every language. Strings.T calls
+# and interpolated values do not match these patterns.
+$codeLiteralPatterns = @(
+    '\.(?:Text|Content|Header|ToolTip|Caption|Watermark)\s*=\s*"(?<value1>[^"]*)"',
+    'AutomationProperties\.Set(?:Name|HelpText)\(\s*[^,()]+,\s*"(?<value2>[^"]*)"'
+)
+
+if (Test-Path -LiteralPath $srcDir) {
+    $codeLiterals = @()
+    $codeFiles = @(Get-ChildItem -LiteralPath $srcDir -Recurse -File -Filter '*.cs' |
+            Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' -and $_.FullName -notmatch '[\\/]Locales[\\/]' })
+    foreach ($file in $codeFiles) {
+        $text = Read-Utf8Text $file.FullName
+        foreach ($pattern in $codeLiteralPatterns) {
+            foreach ($match in [regex]::Matches($text, $pattern)) {
+                $value = if ($match.Groups['value1'].Success) { $match.Groups['value1'].Value } else { $match.Groups['value2'].Value }
+                # An empty value or a binding carries no literal text.
+                if (-not $value -or $value.StartsWith('{')) {
+                    continue
+                }
+                $allowed = $false
+                foreach ($rule in $allowedLiterals) {
+                    if ($value.Trim() -match $rule) {
+                        $allowed = $true
+                        break
+                    }
+                }
+                if (-not $allowed) {
+                    $codeLiterals += "$($file.Name): `"$value`""
+                }
+            }
+        }
+    }
+
+    if ($codeLiterals.Count -gt 0) {
+        Write-Detail "$($codeLiterals.Count) hardcoded code-behind literal(s): $(Format-Sample $codeLiterals)"
+        Add-Failure 'Hardcoded code-behind text' $codeLiterals.Count
     }
 }
 
