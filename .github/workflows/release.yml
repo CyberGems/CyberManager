@@ -36,6 +36,9 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File scripts/check-i18n.ps1
 
+      - name: Test Localization Guard
+        run: node --test scripts/check-i18n.checks.mjs
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
