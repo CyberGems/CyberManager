@@ -185,13 +185,6 @@ public partial class MainWindow
             return;
         }
 
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.I)
-        {
-            e.Handled = true;
-            NavigateToTab(MainTab.Performance);
-            return;
-        }
-
         if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.OemComma || e.Key == Key.OemPeriod))
         {
             e.Handled = true;
@@ -366,9 +359,9 @@ public partial class MainWindow
                 }
             }
         }
-        else if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.C)
+        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.I)
         {
-            // Ctrl+Shift+C copies the full process summary; plain Ctrl+C stays on the path.
+            // Ctrl+I copies the full process summary; plain Ctrl+C stays on the path.
             if (Selected != null)
             {
                 CopyProcessInfoToClipboard(Selected);

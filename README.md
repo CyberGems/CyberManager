@@ -303,14 +303,13 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Alt+F4` | Close the app, even when the X is set to minimize to the tray | Application |
 | `Ctrl+F` / `Ctrl+E` | Focus search box | Application |
 | `Ctrl+G` | Toggle process grouping | Application |
-| `Ctrl+I` | Open Performance | Application |
 | `F5` | Refresh process list | Application |
 | `Ctrl+R` | Restart selected process | Application |
 | `Ctrl+P` | Pause / resume process detection | Application |
 | `Delete` | End selected task(s) | Application |
 | `Shift+Delete` | End process tree | Application |
 | `Ctrl+C` | Copy process path | Application |
-| `Ctrl+Shift+C` | Copy selected process information (name, path, metadata, usage) | Application |
+| `Ctrl+I` | Copy selected process information (name, path, metadata, usage) | Application |
 | `Space` / `Enter` | Expand/collapse group | Application |
 | `Escape` | Clear search / focus grid | Application |
 | `Apps` / `Shift+F10` | Open context menu | Application |

@@ -303,14 +303,13 @@ node scripts/smoke.mjs
 | `Alt+F4` | Cerrar la app, incluso cuando la X está configurada para minimizar a la bandeja | Aplicación |
 | `Ctrl+F` / `Ctrl+E` | Enfocar el cuadro de búsqueda | Aplicación |
 | `Ctrl+G` | Alternar la agrupación de procesos | Aplicación |
-| `Ctrl+I` | Abrir Rendimiento | Aplicación |
 | `F5` | Actualizar la lista de procesos | Aplicación |
 | `Ctrl+R` | Reiniciar el proceso seleccionado | Aplicación |
 | `Ctrl+P` | Pausar / reanudar la detección de procesos | Aplicación |
 | `Delete` | Finalizar la tarea o tareas seleccionadas | Aplicación |
 | `Shift+Delete` | Finalizar árbol de procesos | Aplicación |
 | `Ctrl+C` | Copiar la ruta del proceso | Aplicación |
-| `Ctrl+Shift+C` | Copiar la información del proceso seleccionado (nombre, ruta, metadatos, uso) | Aplicación |
+| `Ctrl+I` | Copiar la información del proceso seleccionado (nombre, ruta, metadatos, uso) | Aplicación |
 | `Espacio` / `Intro` | Contraer/extender grupo | Aplicación |
 | `Escape` | Limpiar la búsqueda / enfocar la cuadrícula | Aplicación |
 | `Apps` / `Shift+F10` | Abrir el menú contextual | Aplicación |

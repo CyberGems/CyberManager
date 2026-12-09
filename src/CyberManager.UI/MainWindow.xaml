@@ -679,7 +679,8 @@
                                         </MenuItem.Icon>
                                     </MenuItem>
 
-                                    <MenuItem x:Name="MoreSysInfoItem" Header="{Binding [SystemInformationMenu], Source={x:Static i18n:Loc.Instance}}" InputGestureText="Ctrl+I" Style="{StaticResource ModernMenuItem}" Click="SystemInfo_Click">
+                                    <!-- No InputGestureText: System Information has no window-level chord. -->
+                                    <MenuItem x:Name="MoreSysInfoItem" Header="{Binding [SystemInformationMenu], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="SystemInfo_Click">
                                         <MenuItem.Icon>
                                             <Path Data="M 2 12 L 6 12 L 9 5 L 14 19 L 17 12 L 22 12"
                                                   Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
