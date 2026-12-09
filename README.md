@@ -151,7 +151,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 
 ### 📊 System Monitoring
 - **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings
-- **Floating Metrics Widget** — Keep CPU and RAM readings and history visible in a movable, pinnable window with detailed tooltips
+- **Floating Metrics Widget** — Keep CPU and RAM readings and history visible in a movable, pinnable window with detailed tooltips. A More menu and a compact layout with one usage ring per metric are one click away, the layout is remembered per display, and `Alt+Shift+F1` toggles it
 - **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) in both window layouts and the floating widget. Click it or press `Ctrl+4` to open disk performance
 - **Persistent Update Notices** — Available updates stay visible from either title bar or the notification-area menu
 - **Performance View**: Integrated view with 5 tabs:
@@ -168,7 +168,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Global Hotkey** — Configurable toggle shortcut (default: `Alt+Shift+M`)
 - **Always on Top** — Pin window above other applications
 - **Auto-Start** — Reliable Windows sign-in startup through scheduled task registration with a registry fallback
-- **Updates**: Optional startup checks and a floating notice with release highlights, manual downloads, and a separate restart action
+- **Updates**: Optional startup checks and a title-bar notice with release highlights, manual downloads, and a separate restart action
 - **Keyboard Navigation**: Title-bar controls and branding have shortcut badges; `Alt+M` opens More with the first item focused for arrow-key navigation
 - **First-Run Onboarding**: Language, theme and window behavior in one pass, replayable from Settings
 - **Tray Pin Tip**: Explains the pin the first time the window goes to the notification area
@@ -177,7 +177,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **3 Themes** — CyberManager (Obsidian & Soft Cyan), Gray (Charcoal & Indigo), Light (Slate & Teal)
 - **Row Font Size** — Adjustable 11–17px with live preview
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
-- **Integrated Dialogs**: Wider, more readable settings, a compact About window, and update prompts that distinguish installed and available versions
+- **Integrated Dialogs**: Wider, more readable settings, About as a main window tab, and update prompts that distinguish installed and available versions
 - **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups
 - **Factory Reset** — Restore all application preferences to their defaults
 

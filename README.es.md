@@ -151,7 +151,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 
 ### 📊 Monitorización del sistema
 - **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows
-- **Widget flotante de métricas**: mantén visibles las lecturas e historial de CPU y RAM en una ventana móvil y fijable, con tooltips detallados
+- **Widget flotante de métricas**: mantén visibles las lecturas e historial de CPU y RAM en una ventana móvil y fijable, con tooltips detallados. Un menú More y un modo compacto con un anillo de uso por métrica quedan a un clic, la disposición se recuerda por pantalla y `Alt+Shift+F1` lo muestra u oculta
 - **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en los dos modos de ventana y en el widget flotante. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
@@ -168,7 +168,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Atajo global**: atajo de alternancia configurable (predeterminado: `Alt+Shift+M`)
 - **Siempre visible**: fija la ventana sobre otras aplicaciones
 - **Inicio automático**: inicio fiable al iniciar sesión en Windows mediante registro de tarea programada, con respaldo en el registro
-- **Actualizaciones**: búsqueda opcional al iniciar y un aviso flotante con novedades, descarga manual y una acción aparte para reiniciar
+- **Actualizaciones**: búsqueda opcional al iniciar y un aviso en la barra de título con novedades, descarga manual y una acción aparte para reiniciar
 - **Navegación por teclado**: los controles de la barra de título y el branding muestran sus atajos en badges; `Alt+M` abre More con el primer elemento enfocado para navegar con las flechas
 - **Primer arranque guiado**: idioma, tema y comportamiento de la ventana en un solo paso, repetible desde Configuración
 - **Consejo del pin en la bandeja**: explica el pin la primera vez que la ventana va al área de notificación
@@ -177,7 +177,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **3 temas**: CyberManager (Obsidiana y Cyan Neón), Gris (Carbón e Índigo), Claro (Pizarra y Verde azulado)
 - **Tamaño de fuente de fila**: ajustable de 11 a 17 px con vista previa en vivo
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
-- **Diálogos integrados**: Configuración más amplia y legible, Acerca de compacto y avisos de actualización que distinguen las versiones instalada y disponible
+- **Diálogos integrados**: Configuración más amplia y legible, Acerca de como pestaña de la ventana principal y avisos de actualización que distinguen las versiones instalada y disponible
 - **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos
 - **Restablecer valores de fábrica**: restaura todas las preferencias de la aplicación a sus valores predeterminados
 
