@@ -398,7 +398,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            SetStatus($"Init error: {ex.Message}");
+            SetStatus(Strings.T("InitError", ex.Message));
         }
     }
 
@@ -3466,7 +3466,7 @@ public partial class MainWindow : Window
     {
         var issues = results
             .Where(result => !result.Succeeded || result.UsedFallback)
-            .Select(result => result.ErrorMessage)
+            .Select(LocalizeIssue)
             .Where(message => !string.IsNullOrWhiteSpace(message))
             .Distinct()
             .ToList();
@@ -3481,6 +3481,28 @@ public partial class MainWindow : Window
             Strings.T("Ok"),
             null,
             ConfirmIconType.Warning);
+    }
+
+    /// <summary>
+    /// Engine failures carry a stable error code naming a catalog key, so the user reads
+    /// the failure in the interface language. Results without a code (raw OS or .NET
+    /// exception text, which the platform already localizes when it can) fall back to the
+    /// diagnostic message the engine produced.
+    /// </summary>
+    private static string LocalizeIssue(ProcessActions.ActionResult result)
+    {
+        if (!string.IsNullOrEmpty(result.ErrorCode))
+        {
+            var direct = Strings.Get(result.ErrorCode);
+            if (direct != result.ErrorCode)
+            {
+                return string.IsNullOrEmpty(result.ErrorArg)
+                    ? direct
+                    : Strings.T(result.ErrorCode, result.ErrorArg);
+            }
+        }
+
+        return result.ErrorMessage ?? string.Empty;
     }
 
     private void CopyPath_Click(object sender, RoutedEventArgs e)

@@ -21,6 +21,9 @@
       8. CyberManager.iss declares the same languages as the registry, each with a
          [CustomMessages] block containing all five messages, and the language
          dialog is not suppressed.
+      9. Every engine error code declared in EngineErrorCodes.cs names a catalog
+         key, because the UI renders those codes instead of the engine's English
+         diagnostics.
 
     The language list is read from Languages.cs, never duplicated here, so the
     guard and the runtime cannot disagree.
@@ -414,7 +417,8 @@ foreach ($code in $catalogs.Keys) {
 
 # Keys composed at runtime (for example "GitHubStar$result") are not written
 # literally anywhere, so a prefix is the only honest reference to look for.
-$dynamicKeyPrefixes = @('GitHubStar')
+# "Priority{enum}" composes the priority column's keys the same way.
+$dynamicKeyPrefixes = @('GitHubStar', 'Priority')
 
 # ---------------------------------------------------------------------------
 # Dead keys.
@@ -480,6 +484,36 @@ if ((Test-Path -LiteralPath $srcDir) -and ($sources.Count -gt 0)) {
         Write-Detail "$($unresolved.Count) referenced key(s) are missing from the reference catalog: $(Format-Sample $unresolved)"
         Add-Failure 'Missing catalog keys' $unresolved.Count
     }
+}
+
+# ---------------------------------------------------------------------------
+# Engine error codes.
+# ---------------------------------------------------------------------------
+
+# ProcessActions returns a stable error code next to its English diagnostics and the
+# UI localizes that code, so every constant value declared in EngineErrorCodes.cs must
+# exist in the reference catalog; a code without a translation would reach the user as
+# the raw constant name.
+$engineErrorCodesPath = Join-Path $Root 'src\CyberManager.Core\Engine\EngineErrorCodes.cs'
+if (Test-Path -LiteralPath $engineErrorCodesPath) {
+    $codesText = Read-Utf8Text $engineErrorCodesPath
+    $declaredCodes = @()
+    foreach ($match in [regex]::Matches($codesText, 'const\s+string\s+\w+\s*=\s*"([A-Za-z][A-Za-z0-9_]*)"')) {
+        $declaredCodes += $match.Groups[1].Value
+    }
+    if ($declaredCodes.Count -eq 0) {
+        Write-Host "i18n:check: EngineErrorCodes.cs declares no error code; the check would be vacuous."
+        Add-Failure 'Guard coverage'
+    }
+    $missingCodes = @($declaredCodes | Where-Object { -not $reference.ContainsKey($_) } | Sort-Object -Unique)
+    if ($missingCodes.Count -gt 0) {
+        Write-Detail "$($missingCodes.Count) engine error code(s) have no catalog key: $(Format-Sample $missingCodes)"
+        Add-Failure 'Missing catalog keys' $missingCodes.Count
+    }
+}
+else {
+    Write-Host "i18n:check: EngineErrorCodes.cs not found; the engine error code check cannot run."
+    Add-Failure 'Guard coverage'
 }
 
 # ---------------------------------------------------------------------------

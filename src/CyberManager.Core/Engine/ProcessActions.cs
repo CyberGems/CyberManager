@@ -7,10 +7,15 @@ namespace CyberManager.Core.Engine;
 
 public static class ProcessActions
 {
+    // ErrorCode and ErrorArg are optional: ErrorCode names an EngineErrorCodes catalog
+    // key the UI localizes, and ErrorArg is the single value that key's {0} formats with.
+    // Failures that only carry raw OS or .NET exception text leave both null.
     public readonly record struct ActionResult(
         bool Succeeded,
         string? ErrorMessage = null,
-        bool UsedFallback = false);
+        bool UsedFallback = false,
+        string? ErrorCode = null,
+        string? ErrorArg = null);
 
     public static bool IsElevated
     {
@@ -33,7 +38,7 @@ public static class ProcessActions
 
     public static ActionResult TryKill(int pid)
     {
-        if (pid <= 0) return Failure("Invalid process ID.");
+        if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
 
         try
         {
@@ -64,7 +69,7 @@ public static class ProcessActions
 
     public static ActionResult TryKillTree(int pid)
     {
-        if (pid <= 0) return Failure("Invalid process ID.");
+        if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
 
         try
         {
@@ -79,7 +84,9 @@ public static class ProcessActions
                 ? fallback with
                 {
                     UsedFallback = true,
-                    ErrorMessage = $"Process tree termination was unavailable; only the root process was terminated. {treeException.Message}"
+                    ErrorMessage = $"Process tree termination was unavailable; only the root process was terminated. {treeException.Message}",
+                    ErrorCode = EngineErrorCodes.TreeTerminationFallback,
+                    ErrorArg = treeException.Message
                 }
                 : Failure(treeException.Message);
         }
@@ -92,17 +99,19 @@ public static class ProcessActions
 
     public static ActionResult TrySuspend(int pid)
     {
-        if (pid <= 0) return Failure("Invalid process ID.");
+        if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
         try
         {
             var h = OpenProcess(0x0800, false, pid);
-            if (h == IntPtr.Zero) return Failure(GetLastWin32ErrorMessage());
+            if (h == IntPtr.Zero) return HandleFailure();
             try
             {
                 var status = NtSuspendProcess(h);
                 return status == 0
                     ? Success()
-                    : Failure($"NtSuspendProcess failed with status {status}.");
+                    : Failure($"NtSuspendProcess failed with status {status}.",
+                        EngineErrorCodes.SuspendFailed,
+                        status.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
             finally { CloseHandle(h); }
         }
@@ -116,17 +125,19 @@ public static class ProcessActions
 
     public static ActionResult TryResume(int pid)
     {
-        if (pid <= 0) return Failure("Invalid process ID.");
+        if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
         try
         {
             var h = OpenProcess(0x0800, false, pid);
-            if (h == IntPtr.Zero) return Failure(GetLastWin32ErrorMessage());
+            if (h == IntPtr.Zero) return HandleFailure();
             try
             {
                 var status = NtResumeProcess(h);
                 return status == 0
                     ? Success()
-                    : Failure($"NtResumeProcess failed with status {status}.");
+                    : Failure($"NtResumeProcess failed with status {status}.",
+                        EngineErrorCodes.ResumeFailed,
+                        status.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
             finally { CloseHandle(h); }
         }
@@ -173,8 +184,8 @@ public static class ProcessActions
 
     public static ActionResult TryRestart(int pid, string exePath)
     {
-        if (pid <= 0) return Failure("Invalid process ID.");
-        if (string.IsNullOrWhiteSpace(exePath)) return Failure("The process executable path is unavailable.");
+        if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (string.IsNullOrWhiteSpace(exePath)) return Failure("The process executable path is unavailable.", EngineErrorCodes.ExecutablePathUnavailable);
 
         // Packaged (UWP / Microsoft Store) apps cannot be relaunched by executing their image:
         // the WindowsApps folder is ACL-protected and these apps must be activated through
@@ -183,10 +194,10 @@ public static class ProcessActions
         var isWindowsAppsPath = exePath.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase);
         if (isWindowsAppsPath || IsPackagedApp(pid))
         {
-            return Failure(PackagedAppRestartMessage);
+            return Failure(PackagedAppRestartMessage, EngineErrorCodes.PackagedAppRestartUnsupported);
         }
 
-        if (!File.Exists(exePath)) return Failure($"Executable not found: {exePath}");
+        if (!File.Exists(exePath)) return Failure($"Executable not found: {exePath}", EngineErrorCodes.ExecutableNotFound, exePath);
 
         // Launch the replacement first so a failed relaunch never leaves the user without a
         // running process. Arguments and the original working directory are not captured by
@@ -222,7 +233,7 @@ public static class ProcessActions
 
     public static ActionResult TrySetPriority(int pid, ProcessPriorityClass priority)
     {
-        if (pid <= 0) return Failure("Invalid process ID.");
+        if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
         try
         {
             // PROCESS_SET_INFORMATION = 0x0200
@@ -261,10 +272,17 @@ public static class ProcessActions
 
     private static ActionResult Failure(string message) => new(false, message);
 
-    private static string GetLastWin32ErrorMessage()
+    private static ActionResult Failure(string message, string errorCode, string? errorArg = null) =>
+        new(false, message, false, errorCode, errorArg);
+
+    // OpenProcess failures with no Win32 code left behind carry our own text and get a
+    // code; anything else is the OS message, which the platform already localizes.
+    private static ActionResult HandleFailure()
     {
         var error = Marshal.GetLastWin32Error();
-        return error == 0 ? "The process handle could not be opened." : new Win32Exception(error).Message;
+        return error == 0
+            ? Failure("The process handle could not be opened.", EngineErrorCodes.HandleNotOpened)
+            : Failure(new Win32Exception(error).Message);
     }
 
     [DllImport("ntdll.dll")] private static extern int NtSuspendProcess(IntPtr h);

@@ -10,6 +10,7 @@ public class ProcessActionsTests
     {
         var result = ProcessActions.Kill(-1);
         Assert.False(result);
+        Assert.Equal(EngineErrorCodes.InvalidProcessId, ProcessActions.TryKill(-1).ErrorCode);
     }
 
     [Fact]
@@ -38,6 +39,7 @@ public class ProcessActionsTests
     {
         var result = ProcessActions.TryRestart(-1, @"C:\Windows\System32\notepad.exe");
         Assert.False(result.Succeeded);
+        Assert.Equal(EngineErrorCodes.InvalidProcessId, result.ErrorCode);
     }
 
     [Fact]
@@ -45,6 +47,7 @@ public class ProcessActionsTests
     {
         var result = ProcessActions.TryRestart(1234, "");
         Assert.False(result.Succeeded);
+        Assert.Equal(EngineErrorCodes.ExecutablePathUnavailable, result.ErrorCode);
     }
 
     [Fact]
@@ -53,6 +56,8 @@ public class ProcessActionsTests
         var result = ProcessActions.TryRestart(1234, @"C:\does-not-exist\ghost.exe");
         Assert.False(result.Succeeded);
         Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
+        Assert.Equal(EngineErrorCodes.ExecutableNotFound, result.ErrorCode);
+        Assert.Equal(@"C:\does-not-exist\ghost.exe", result.ErrorArg);
     }
 
     [Fact]
@@ -64,6 +69,7 @@ public class ProcessActionsTests
 
         Assert.False(result.Succeeded);
         Assert.Equal(ProcessActions.PackagedAppRestartMessage, result.ErrorMessage);
+        Assert.Equal(EngineErrorCodes.PackagedAppRestartUnsupported, result.ErrorCode);
     }
 
     [Fact]

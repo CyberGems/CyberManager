@@ -216,7 +216,10 @@ public sealed class ProcessInfo : INotifyPropertyChanged
 
     public string CpuFormatted => CpuPercent.ToString("F1", CultureInfo.CurrentCulture) + "%";
 
-    public string PriorityFormatted => Priority.ToString();
+    // The grid column and the copied process info must speak the interface language,
+    // so the enum name becomes the "Priority<Key>" catalog lookup. The guard counts the
+    // composed prefix as a use of every Priority* key (dynamicKeyPrefixes).
+    public string PriorityFormatted => Strings.T($"Priority{Priority}");
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
