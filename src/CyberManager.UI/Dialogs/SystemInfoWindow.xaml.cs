@@ -100,7 +100,7 @@ public partial class SystemInfoWindow : Window, IModalAttentionWindow
         if (_timer.Interval != refreshInterval) _timer.Interval = refreshInterval;
 
         // 1. Header Subtitle
-        CpuModelSubtitle.Text = $"{snap.CpuModelName} • {snap.PhysicalCores} Cores / {snap.LogicalProcessors} Threads • {snap.TotalRamGb:F1} GB RAM";
+        CpuModelSubtitle.Text = Strings.T("SystemInfoSubtitle", snap.CpuModelName, snap.PhysicalCores, snap.LogicalProcessors, snap.TotalRamGb);
 
         // 2. Summary Tab Graphs
         SummaryCpuGraph.CurrentValue = snap.CpuTotalPercent;

@@ -460,6 +460,7 @@
   "SettingsMenu": "Configurações...",
   "Identity": "Identidade",
   "RealtimeSystemMonitor": "Monitor do sistema em tempo real",
+  "SystemInfoSubtitle": "{0} • {1} núcleos / {2} threads • {3:F1} GB de RAM",
   "KernelLabel": "Kernel",
   "MemoryGb": "Memória (GB)",
   "Logical": "Lógicos",
