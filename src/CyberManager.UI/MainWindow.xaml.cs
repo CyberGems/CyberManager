@@ -3010,7 +3010,28 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Process actions are awaited through the lifetime CTS, and quitting from the tray
+    /// cancels and disposes it mid-flight. An OperationCanceledException or an
+    /// ObjectDisposedException escaping one of the async void action handlers would crash
+    /// the app on exit, so every action body routes through this guard, which swallows
+    /// both only while the window is closing and lets anything else surface. The refresh
+    /// loops guard themselves the same way; this is the action-side counterpart.
+    /// </summary>
+    internal static async Task GuardActionAsync(Func<Task> action, bool isClosed)
+    {
+        try
+        {
+            await action();
+        }
+        catch (OperationCanceledException) when (isClosed) { }
+        catch (ObjectDisposedException) when (isClosed) { }
+    }
+
     private async void Kill_Click(object sender, RoutedEventArgs e)
+        => await GuardActionAsync(() => KillActionAsync(sender, e), _isClosed);
+
+    private async Task KillActionAsync(object sender, RoutedEventArgs e)
     {
         // The context-menu batch item is only shown for a multi-selection, so it always routes
         // through the batch path even though the click itself targets a single row.
@@ -3106,6 +3127,9 @@ public partial class MainWindow : Window
     }
 
     private async void KillTree_Click(object sender, RoutedEventArgs e)
+        => await GuardActionAsync(() => KillTreeActionAsync(sender, e), _isClosed);
+
+    private async Task KillTreeActionAsync(object sender, RoutedEventArgs e)
     {
         var s = GetActionTarget(sender);
         if (s == null || s.IsTerminating || s.Status == "Exited") return;
@@ -3121,6 +3145,9 @@ public partial class MainWindow : Window
     }
 
     private async void Suspend_Click(object sender, RoutedEventArgs e)
+        => await GuardActionAsync(() => SuspendActionAsync(sender, e), _isClosed);
+
+    private async Task SuspendActionAsync(object sender, RoutedEventArgs e)
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
@@ -3159,6 +3186,9 @@ public partial class MainWindow : Window
     }
 
     private async void Resume_Click(object sender, RoutedEventArgs e)
+        => await GuardActionAsync(() => ResumeActionAsync(sender, e), _isClosed);
+
+    private async Task ResumeActionAsync(object sender, RoutedEventArgs e)
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
@@ -3198,6 +3228,9 @@ public partial class MainWindow : Window
     }
 
     private async void Restart_Click(object sender, RoutedEventArgs e)
+        => await GuardActionAsync(() => RestartActionAsync(sender, e), _isClosed);
+
+    private async Task RestartActionAsync(object sender, RoutedEventArgs e)
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
@@ -3316,6 +3349,9 @@ public partial class MainWindow : Window
     private void PriorityIdle_Click(object sender, RoutedEventArgs e) => SetPriority(ProcessPriorityClass.Idle, sender);
 
     private async void SetPriority(ProcessPriorityClass priority, object source)
+        => await GuardActionAsync(() => SetPriorityActionAsync(priority, source), _isClosed);
+
+    private async Task SetPriorityActionAsync(ProcessPriorityClass priority, object source)
     {
         var s = GetActionTarget(source);
         if (s == null) return;
