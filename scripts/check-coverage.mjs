@@ -3,23 +3,26 @@
 // threshold on its own, so one well covered module cannot mask a drop in another.
 //
 // It also distinguishes a real regression from a measurement that produced no
-// hits at all, which is what the msbuild integration used to do at random: a
-// module at 0% while another module reports data is an instrumentation failure,
-// not a coverage result, and the message says so.
+// hits at all: a module at 0% while another module reports data is an
+// instrumentation failure, not a coverage result, and the message says so.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
 
-const THRESHOLD_PERCENT = 60;
+// Measured after moving to the collector: Common 89.5%, Core 67.6%. The gate
+// keeps a couple of points of margin; raise it again as Core gains tests.
+export const THRESHOLD_PERCENT = 65;
 
 // Modules under the gate. The WPF UI assembly is excluded on purpose: its
 // behaviour is covered by UI validation, not by unit tests.
-const GATED_MODULES = ['CyberManager.Common', 'CyberManager.Core'];
+export const GATED_MODULES = ['CyberManager.Common', 'CyberManager.Core'];
 
-const defaultRoot = 'tests/CyberManager.Tests/TestResults/coverage';
-const roots = process.argv.slice(2).length > 0 ? process.argv.slice(2) : [defaultRoot];
+const EXCLUDED_MODULES = new Set(['CyberManager']);
 
-function findNewestReport(directory) {
+const DEFAULT_ROOT = 'tests/CyberManager.Tests/TestResults/coverage';
+
+export function findNewestReport(directory) {
   let newest = null;
   let entries;
   try {
@@ -41,7 +44,7 @@ function findNewestReport(directory) {
   return newest;
 }
 
-function readPackages(reportPath) {
+export function readPackages(reportPath) {
   const xml = readFileSync(reportPath, 'utf8');
   const packages = new Map();
   for (const match of xml.matchAll(/<package\b[^>]*>/g)) {
@@ -54,62 +57,90 @@ function readPackages(reportPath) {
   return packages;
 }
 
-let report = null;
-for (const root of roots) {
-  const found = findNewestReport(resolve(root));
-  if (found && (report === null || found.modified > report.modified)) report = found;
-}
+export function evaluateCoverage(packages) {
+  const rows = [];
+  const errors = [];
 
-if (report === null) {
-  console.error(`::error::No coverage report found under ${roots.join(', ')}.`);
-  process.exit(1);
-}
-
-const packages = readPackages(report.path);
-const errors = [];
-
-console.log(`Coverage report: ${report.path}`);
-console.log('');
-console.log('| Module              | Line   | Gate   |');
-console.log('| ------------------- | ------ | ------ |');
-
-for (const module of GATED_MODULES) {
-  const rate = packages.get(module);
-  if (rate === undefined) {
-    console.log(`| ${module.padEnd(19)} | missing | ${THRESHOLD_PERCENT}% |`);
-    errors.push(`${module} is missing from the coverage report, so the gate cannot be measured.`);
-    continue;
-  }
-  const status = rate >= THRESHOLD_PERCENT ? 'pass' : 'fail';
-  console.log(`| ${module.padEnd(19)} | ${rate.toFixed(2)}% | ${THRESHOLD_PERCENT}% |`);
-  if (rate < THRESHOLD_PERCENT) {
-    errors.push(`${module} line coverage is ${rate.toFixed(2)}%, below the ${THRESHOLD_PERCENT}% gate.`);
-  }
-}
-
-const others = [...packages.entries()].filter(([name]) => !GATED_MODULES.includes(name) && name !== 'CyberManager');
-for (const [name, rate] of others) {
-  console.log(`| ${name.padEnd(19)} | ${rate.toFixed(2)}% | not gated |`);
-}
-
-// A gated module with no hits while the run produced data elsewhere means the
-// measurement failed, not that the module lost its tests.
-const measured = [...packages.values()].some((rate) => rate > 0);
-if (measured) {
   for (const module of GATED_MODULES) {
-    if (packages.get(module) === 0) {
-      errors.push(
-        `${module} reported 0% while the run collected data for another module. ` +
-        'That is an instrumentation failure, not a coverage regression: rerun the job before changing code.',
-      );
+    const rate = packages.get(module);
+    if (rate === undefined) {
+      rows.push({ module, rate: null, gated: true });
+      errors.push(`${module} is missing from the coverage report, so the gate cannot be measured.`);
+      continue;
+    }
+    rows.push({ module, rate, gated: true });
+    if (rate < THRESHOLD_PERCENT) {
+      errors.push(`${module} line coverage is ${rate.toFixed(2)}%, below the ${THRESHOLD_PERCENT}% gate.`);
     }
   }
+
+  const others = [...packages.entries()]
+    .filter(([name]) => !GATED_MODULES.includes(name) && !EXCLUDED_MODULES.has(name))
+    .map(([module, rate]) => ({ module, rate, gated: false }));
+
+  // A gated module with no hits while the run produced data elsewhere means the
+  // measurement failed, not that the module lost its tests.
+  const measured = [...packages.values()].some((rate) => rate > 0);
+  if (measured) {
+    for (const module of GATED_MODULES) {
+      if (packages.get(module) === 0) {
+        errors.push(
+          `${module} reported 0% while the run collected data for another module. ` +
+          'That is an instrumentation failure, not a coverage regression: rerun the job before changing code.',
+        );
+      }
+    }
+  }
+
+  return { rows, others, errors };
 }
 
-if (errors.length > 0) {
-  for (const error of errors) console.error(`::error::${error}`);
-  process.exit(1);
+function printReport(reportPath, result) {
+  console.log(`Coverage report: ${reportPath}`);
+  console.log('');
+  console.log('| Module              | Line    | Gate   |');
+  console.log('| ------------------- | ------- | ------ |');
+  for (const row of [...result.rows, ...result.others]) {
+    const rate = row.rate === null ? 'missing' : `${row.rate.toFixed(2)}%`;
+    const gate = row.gated ? `${THRESHOLD_PERCENT}%` : 'not gated';
+    console.log(`| ${row.module.padEnd(19)} | ${rate.padEnd(7)} | ${gate.padEnd(6)} |`);
+  }
+  console.log('');
 }
 
-console.log('');
-console.log(`Coverage gate passed: every gated module is at or above ${THRESHOLD_PERCENT}%.`);
+export function run(roots) {
+  let report = null;
+  for (const root of roots) {
+    const found = findNewestReport(resolve(root));
+    if (found && (report === null || found.modified > report.modified)) report = found;
+  }
+
+  if (report === null) {
+    console.error(`::error::No coverage report found under ${roots.join(', ')}.`);
+    return 1;
+  }
+
+  const result = evaluateCoverage(readPackages(report.path));
+  printReport(report.path, result);
+
+  if (result.errors.length > 0) {
+    for (const error of result.errors) console.error(`::error::${error}`);
+    return 1;
+  }
+
+  console.log(`Coverage gate passed: every gated module is at or above ${THRESHOLD_PERCENT}%.`);
+  return 0;
+}
+
+function invokedDirectly() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  const self = fileURLToPath(import.meta.url);
+  const normalize = (value) => (process.platform === 'win32' ? value.toLowerCase() : value);
+  return normalize(pathToFileURL(resolve(entry)).href) === normalize(pathToFileURL(self).href);
+}
+
+if (invokedDirectly()) {
+  const roots = process.argv.slice(2).length > 0 ? process.argv.slice(2) : [DEFAULT_ROOT];
+  process.exit(run(roots));
+}
