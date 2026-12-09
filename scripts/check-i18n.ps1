@@ -13,9 +13,12 @@
       4. Placeholders ({0}, {1:F1}, ...) appear in the same order in every catalog.
       5. Every catalog key is referenced by the code or by a XAML binding, so a
          rename cannot leave a key translating a feature that no longer exists.
-      6. No XAML attribute that renders text keeps a literal value, including
+      6. Every key referenced literally by the code or by a XAML binding exists
+         in the reference catalog, so a missing translation cannot ship as the
+         raw key name the fallback returns.
+      7. No XAML attribute that renders text keeps a literal value, including
          AutomationProperties.Name and HelpText, which screen readers announce.
-      7. CyberManager.iss declares the same languages as the registry, each with a
+      8. CyberManager.iss declares the same languages as the registry, each with a
          [CustomMessages] block containing all five messages, and the language
          dialog is not suppressed.
 
@@ -445,6 +448,37 @@ if (Test-Path -LiteralPath $srcDir) {
     else {
         Write-Host "i18n:check: no .cs or .xaml file under src; the dead-key check would be vacuous."
         Add-Failure 'Guard coverage'
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Missing catalog keys (code -> catalog).
+# ---------------------------------------------------------------------------
+
+# The dead-key check runs catalog -> code. This one runs the other direction:
+# every key referenced literally by a Strings.T call or a {Binding [Key]} must
+# exist in the reference catalog, because Strings.T falls back to the key
+# itself and a missing translation ships as a raw identifier to the user and
+# to screen readers. Comments are stripped first so documentation examples do
+    # not count as references. Keys composed at runtime never appear as a
+    # literal reference, so this check cannot see them; the dead-key check
+    # above already gives their prefixes an honest way to count as a use.
+if ((Test-Path -LiteralPath $srcDir) -and ($sources.Count -gt 0)) {
+    $codeCorpus = ($sources | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
+    $codeCorpus = [regex]::Replace($codeCorpus, '(?m)^\s*(///|//).*$', '')
+    $codeCorpus = [regex]::Replace($codeCorpus, '(?s)<!--.*?-->', '')
+    $referenced = @()
+    foreach ($match in [regex]::Matches($codeCorpus, 'Strings\.T\("([A-Za-z][A-Za-z0-9_]*)"')) {
+        $referenced += $match.Groups[1].Value
+    }
+    foreach ($match in [regex]::Matches($codeCorpus, '\{Binding \[([A-Za-z][A-Za-z0-9_]*)\]')) {
+        $referenced += $match.Groups[1].Value
+    }
+    $referenced = @($referenced | Sort-Object -Unique)
+    $unresolved = @($referenced | Where-Object { -not $reference.ContainsKey($_) })
+    if ($unresolved.Count -gt 0) {
+        Write-Detail "$($unresolved.Count) referenced key(s) are missing from the reference catalog: $(Format-Sample $unresolved)"
+        Add-Failure 'Missing catalog keys' $unresolved.Count
     }
 }
 

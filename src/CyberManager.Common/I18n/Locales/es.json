@@ -82,6 +82,7 @@
   "EndSelected": "Finalizar selección ({0})",
   "EndSelectedTooltip": "Finalizar los {0} procesos seleccionados",
   "EndTaskTooltip": "Finalizar tarea",
+  "EndTask": "Finalizar tarea",
   "DeleteKey": "Supr",
   "ClearSelection": "Limpiar selección",
   "SingleProcessOnly": "Disponible solo para un proceso",
@@ -471,5 +472,6 @@
   "green": "Verde",
   "amber": "Ámbar",
   "rose": "Rosa",
+  "AccentTint": "Tinte de acento",
   "AccentTintLabel": "Tinte de acento"
 }
