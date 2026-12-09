@@ -134,7 +134,7 @@
             <MenuItem x:Name="WidgetExitItem" Header="{Binding [Exit], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="WidgetExitItem_Click">
                 <MenuItem.Icon>
                     <Path Data="M 18.36 6.64 A 9 9 0 1 1 5.63 6.64 M 12 2 V 12"
-                          Stroke="#F87171" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                           Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                 </MenuItem.Icon>
             </MenuItem>

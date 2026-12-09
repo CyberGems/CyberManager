@@ -761,7 +761,7 @@
                                     <MenuItem x:Name="MoreExitItem" Header="{Binding [Exit], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="MoreExit_Click">
                                         <MenuItem.Icon>
                                             <Path Data="M 18.36 6.64 A 9 9 0 1 1 5.63 6.64 M 12 2 V 12"
-                                                  Stroke="#F87171" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                  Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                                   Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                                         </MenuItem.Icon>
                                     </MenuItem>
@@ -1011,7 +1011,7 @@
                         <Button x:Name="KillBtn" AutomationProperties.AutomationId="KillBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Kill_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
                             <Path Data="M 3,3 H 13 V 13 H 3 Z"
                                   Width="16" Height="16" Stretch="Uniform"
-                                  Fill="#E81123"/>
+                                  Fill="{DynamicResource DangerBrush}"/>
                         </Button>
                         <Button x:Name="RestartBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Restart_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Restart], Source={x:Static i18n:Loc.Instance}}">
                             <Path Data="M 12,4 A 8,8 0 1 1 4.6,12.9 M 12,4 V 1 M 12,4 H 9"
@@ -1117,7 +1117,7 @@
                                     <MenuItem x:Name="ContextKillTreeItem" Header="{Binding [KillTree], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="KillTree_Click">
                                         <MenuItem.Icon>
                                             <Path Data="M 4,4 H 9 V 9 H 4 Z M 15,15 H 20 V 20 H 15 Z M 9,6.5 H 15 M 17.5,9 V 15"
-                                                  Stroke="#F97316" StrokeThickness="1.5"
+                                                  Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.5"
                                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                                   Width="14" Height="14" Stretch="Uniform"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
@@ -1372,7 +1372,7 @@
                                                     </Border>
 
                                                     <!-- Main Window UI Badge -->
-                                                    <Border Background="#2024A6B5" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                                                    <Border Background="{DynamicResource AccentGlowBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                                                             CornerRadius="4" Padding="4,1" Margin="0,0,4,0" VerticalAlignment="Center"
                                                             ToolTip="{Binding MainWindowTitle}"
                                                             Visibility="{Binding HasWindow, Converter={StaticResource BoolToVisConverter}}">
@@ -1451,7 +1451,7 @@
                                         <DataTemplate>
                                             <Grid VerticalAlignment="Center" Margin="10,0,4,0">
                                                 <Border x:Name="UserPill" CornerRadius="4" Padding="6,1.5" HorizontalAlignment="Left"
-                                                        Background="#10FFFFFF" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                                        Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                                         ToolTip="{Binding UserName}">
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Path Data="M 12 12 A 4 4 0 1 0 12 4 A 4 4 0 1 0 12 12 Z M 5 20 A 7 7 0 0 1 19 20"
