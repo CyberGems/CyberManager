@@ -29,7 +29,21 @@ public class ProcessCollectorTests
     {
         var collector = new ProcessCollector();
         var first = collector.Collect();
-        Thread.Sleep(100);
+
+        // The percentage is a delta over wall time, so the sample pair needs the process's
+        // own CPU time to move in between. Polling that observable replaces the wall-clock
+        // sleep: a loaded runner cannot make the gap meaningless, and the deadline bounds
+        // the wait on an idle one.
+        using var current = System.Diagnostics.Process.GetCurrentProcess();
+        var cpuBefore = current.TotalProcessorTime;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 2000 &&
+               current.TotalProcessorTime - cpuBefore < TimeSpan.FromMilliseconds(5))
+        {
+            Thread.Sleep(10);
+            current.Refresh();
+        }
+
         var second = collector.Collect();
         foreach (var p in second)
         {

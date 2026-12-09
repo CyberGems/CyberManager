@@ -60,7 +60,13 @@ public class AnimatedHistoryGraphTests
         var values = new float[] { 20, 30, 40, 50 };
         probe.Update(values, sample);
         await FlushRender();
-        await Task.Delay(120);
+        if (SystemParameters.ClientAreaAnimation)
+        {
+            // Wait for the slide to be observably under way instead of sleeping a fixed
+            // 120 ms: the duplicate sample below must arrive while the animation is mid-flight.
+            var slideStart = probe.Offset;
+            await WaitUntil(() => probe.Graph.IsAnimating && probe.Offset < slideStart - 0.01);
+        }
         var offset = probe.Offset;
         var builds = probe.GeometryCount;
 
