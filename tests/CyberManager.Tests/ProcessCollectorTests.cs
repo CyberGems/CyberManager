@@ -106,4 +106,14 @@ public class ProcessCollectorTests
         var currentPid = Environment.ProcessId;
         Assert.Contains(asyncResult, p => p.Pid == currentPid);
     }
+
+    [Fact]
+    public void Collect_CancelledToken_ThrowsBeforeCollecting()
+    {
+        var collector = new ProcessCollector();
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => collector.Collect(cts.Token));
+    }
 }

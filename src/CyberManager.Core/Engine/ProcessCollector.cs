@@ -22,12 +22,27 @@ public sealed class ProcessCollector
         new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _collectGate = new(1, 1);
 
-    public IReadOnlyList<ProcessInfo> Collect()
+    /// <summary>
+    /// Upper bound on how long a synchronous Collect waits for the gate. A collection
+    /// normally finishes in milliseconds; exceeding this means the pipeline is stuck,
+    /// and the caller receives an empty snapshot plus a diagnostic line instead of an
+    /// indefinite block.
+    /// </summary>
+    private static readonly TimeSpan CollectGateTimeout = TimeSpan.FromSeconds(30);
+
+    public IReadOnlyList<ProcessInfo> Collect() => Collect(CancellationToken.None);
+
+    public IReadOnlyList<ProcessInfo> Collect(CancellationToken cancellationToken)
     {
-        _collectGate.Wait();
+        if (!_collectGate.Wait(CollectGateTimeout, cancellationToken))
+        {
+            Debug.WriteLine("Process collection timed out waiting for the gate; returning an empty snapshot.");
+            return Array.Empty<ProcessInfo>();
+        }
+
         try
         {
-            return CollectCore(CancellationToken.None);
+            return CollectCore(cancellationToken);
         }
         finally
         {
@@ -373,22 +388,24 @@ public sealed class ProcessCollector
                 && (extendedStyle & InfrastructureStyles) != InfrastructureStyles
                 && GetWindow(hWnd, GwOwner) == IntPtr.Zero)
             {
-                int len = GetWindowTextLength(hWnd);
-                if (len > 0)
+                // GetWindowText marshals the query to the owning thread, so a hung
+                // foreign application would stall the whole enumeration. SendMessageTimeout
+                // with SMTO_ABORTIFHUNG returns immediately for hung threads and caps the
+                // wait for the rest; an unreadable or over-long title (>511 characters)
+                // simply stays out of this cycle's dictionary.
+                var sb = new StringBuilder(TitleBufferSize);
+                if (SendMessageTimeout(hWnd, WmGetText, (IntPtr)TitleBufferSize, sb,
+                        SmtoAbortIfHung, TitleQueryTimeoutMs, out _) != IntPtr.Zero)
                 {
-                    var sb = new StringBuilder(len + 1);
-                    if (GetWindowText(hWnd, sb, sb.Capacity) > 0)
+                    if (GetWindowThreadProcessId(hWnd, out uint pid) == 0) return true;
+                    if (pid > 0 && (!dict.ContainsKey((int)pid)
+                        || (!isToolWindow && !regularWindowPids.Contains((int)pid))))
                     {
-                        if (GetWindowThreadProcessId(hWnd, out uint pid) == 0) return true;
-                        if (pid > 0 && (!dict.ContainsKey((int)pid)
-                            || (!isToolWindow && !regularWindowPids.Contains((int)pid))))
+                        var title = sb.ToString();
+                        if (!string.IsNullOrWhiteSpace(title))
                         {
-                            var title = sb.ToString();
-                            if (!string.IsNullOrWhiteSpace(title))
-                            {
-                                dict[(int)pid] = title;
-                                if (!isToolWindow) regularWindowPids.Add((int)pid);
-                            }
+                            dict[(int)pid] = title;
+                            if (!isToolWindow) regularWindowPids.Add((int)pid);
                         }
                     }
                 }
@@ -414,12 +431,15 @@ public sealed class ProcessCollector
     [DllImport("user32.dll")]
     private static extern IntPtr GetWindow(IntPtr hWnd, uint command);
 
+    private const uint WmGetText = 0x000D;
+    private const uint SmtoAbortIfHung = 0x0002;
+    private const int TitleBufferSize = 512;
+    private const uint TitleQueryTimeoutMs = 150;
+
     [SuppressMessage("Performance", "CA1838", Justification = "StringBuilder is required by this Win32 API.")]
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern int GetWindowTextLength(IntPtr hWnd);
+    private static extern IntPtr SendMessageTimeout(
+        IntPtr hWnd, uint msg, IntPtr wParam, StringBuilder lParam, uint flags, uint timeout, out IntPtr result);
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
