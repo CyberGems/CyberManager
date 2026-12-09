@@ -1,5 +1,10 @@
 name: Translation PR guidance
 
+# pull_request_target runs against the base branch, and the reusable workflow it
+# calls was audited on 2026-12-08: it never checks out PR code and never executes
+# check-command (the string is only rendered as guidance text in the comment it
+# posts). If that workflow ever gains a checkout or a run step, re-audit before
+# keeping issues: write here.
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
