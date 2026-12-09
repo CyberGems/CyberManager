@@ -44,8 +44,11 @@ jobs:
         run: dotnet restore CyberManager.slnx
 
       - name: Run Tests
-        # WPF UI code-behind is covered by UI validation, while Common and Core remain under the unit-test coverage gate.
-        run: dotnet test tests/CyberManager.Tests/CyberManager.Tests.csproj --configuration Release --no-restore -p:TreatWarningsAsErrors=true -p:CollectCoverage=true -p:CoverletOutput=TestResults/coverage/ -p:CoverletOutputFormat=cobertura -p:Threshold=20 -p:ThresholdType=line -p:Exclude="[CyberManager]*"
+        # WPF UI code-behind is covered by UI validation, while Common and Core remain under the
+        # unit-test coverage gate. Coverlet never instruments the test assembly itself, and the
+        # threshold checks the worst module: measured 2026-12-08, Common 89.5% and Core 68.5%, so
+        # 60 gates a real regression with margin. Raise it in steps as Core gains tests.
+        run: dotnet test tests/CyberManager.Tests/CyberManager.Tests.csproj --configuration Release --no-restore -p:TreatWarningsAsErrors=true -p:CollectCoverage=true -p:CoverletOutput=TestResults/coverage/ -p:CoverletOutputFormat=cobertura -p:Threshold=60 -p:ThresholdType=line -p:Exclude="[CyberManager]*"
 
       - name: Upload Coverage Report
         if: always()
