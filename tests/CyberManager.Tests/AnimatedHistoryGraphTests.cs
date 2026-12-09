@@ -27,7 +27,13 @@ public class AnimatedHistoryGraphTests
         await FlushRender();
         Assert.Equal(10f, probe.Outgoing);
         var initialOffset = probe.Offset;
-        Assert.True(initialOffset > 0.02, "a consecutive sample starts the history off its home position");
+        // The slide only starts while the system animates: a runner with ClientAreaAnimation
+        // off takes the FinishAnimation path and the offset stays home, so this fact is
+        // asserted where it can hold, like the progress checks below.
+        if (SystemParameters.ClientAreaAnimation)
+        {
+            Assert.True(initialOffset > 0.02, "a consecutive sample starts the history off its home position");
+        }
         var renderCount = probe.RenderCount;
         var geometryCount = probe.GeometryCount;
         var initialPixels = Pixels(probe.Graph);

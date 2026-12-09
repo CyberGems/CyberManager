@@ -152,7 +152,6 @@
   "UpdateOpenFolderFailed": "Impossible d'ouvrir le dossier de téléchargement.",
   "InstalledVersion": "Version installée {0}",
   "AvailableVersion": "Version disponible {0}",
-  "Update": "Mettre à jour",
   "UpdateTagUnrecognized": "Impossible de comparer avec l'étiquette de version {0}.",
   "OpenReleases": "Ouvrir les versions",
   "UpdateCheckFailed": "Impossible de vérifier les mises à jour. Vérifiez votre connexion.",

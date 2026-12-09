@@ -195,7 +195,8 @@ public sealed class TrayIconService : IDisposable
                          ?? Application.Current.TryFindResource("ModernMenuItem") as Style;
         Style? sepStyle = Application.Current.TryFindResource("ModernMenuSeparator") as Style;
 
-        // 1. Branding Header Item: [Logo] CyberManager v1.0.0
+        // 1. Branding Header Item: [Logo] CyberManager <current version>. Item headers are not
+        // set here: UpdateLocalization, called at the end of the build, is the single source.
         var logoImg = new Image
         {
             Source = AppIconHelper.CreateManagerImageSource(16),
@@ -208,7 +209,6 @@ public sealed class TrayIconService : IDisposable
 
         _headerMenuItem = new MenuItem
         {
-            Header = $"CyberManager {UpdateService.GetCurrentVersionLabel()}",
             FontWeight = FontWeights.Bold,
             Icon = logoImg,
             Cursor = System.Windows.Input.Cursors.Hand
@@ -222,7 +222,6 @@ public sealed class TrayIconService : IDisposable
         // check actually finds a newer version.
         _updateMenuItem = new MenuItem
         {
-            Header = Strings.T("Update"),
             Icon = CreatePathIcon("M 12 4 V 15 M 7 10 L 12 15 L 17 10 M 5 20 H 19"),
             Visibility = Visibility.Collapsed
         };
@@ -233,8 +232,6 @@ public sealed class TrayIconService : IDisposable
         // 2. Show / Hide CyberManager
         _showMenuItem = new MenuItem
         {
-            Header = Strings.T("ShowCyberManager"),
-            InputGestureText = App.Settings.GlobalHotkey,
             Icon = CreatePathIcon("M 2 4 H 22 V 18 H 2 Z M 2 8 H 22")
         };
         if (miStyle != null) _showMenuItem.Style = miStyle;
@@ -243,7 +240,6 @@ public sealed class TrayIconService : IDisposable
         // 3. System Information...
         _sysInfoMenuItem = new MenuItem
         {
-            Header = $"{Strings.T("SystemInformation")}...",
             InputGestureText = "Ctrl+I",
             Icon = CreatePathIcon("M 2 12 L 6 12 L 9 5 L 14 19 L 17 12 L 22 12")
         };
@@ -253,7 +249,6 @@ public sealed class TrayIconService : IDisposable
         // 4. Refresh Processes
         _refreshMenuItem = new MenuItem
         {
-            Header = Strings.T("RefreshProcesses"),
             InputGestureText = "F5",
             Icon = CreatePathIcon("M 4 4 V 9 H 9 M 20 20 V 15 H 15 M 20 9 A 9 9 0 0 0 5.64 5.64 L 4 9 M 4 15 A 9 9 0 0 0 18.36 18.36 L 20 15")
         };
@@ -263,10 +258,8 @@ public sealed class TrayIconService : IDisposable
         // 5. Floating Widget
         _widgetMenuItem = new MenuItem
         {
-            Header = Strings.T("FloatingWidget"),
             IsCheckable = true,
             IsChecked = _widgetChecked,
-            InputGestureText = App.Settings.WidgetHotkey,
             // The template replaces the check glyph with an inline switch (App.xaml, SwitchRow),
             // matching the CyberWall tray widget row. The row stays clickable as a normal item.
             Tag = MenuRowTags.SwitchRow,
@@ -281,7 +274,6 @@ public sealed class TrayIconService : IDisposable
         // 8b. Settings
         _settingsMenuItem = new MenuItem
         {
-            Header = $"{Strings.T("Settings")}...",
             Icon = CreatePathIcon("M 12 15 C 10.3 15 9 13.7 9 12 C 9 10.3 10.3 9 12 9 C 13.7 9 15 10.3 15 12 C 15 13.7 13.7 15 12 15 Z M 19.4 13 C 19.5 12.7 19.5 12.3 19.5 12 C 19.5 11.7 19.5 11.3 19.4 11 L 21.5 9.4 C 21.7 9.2 21.8 8.9 21.6 8.7 L 19.6 5.2 C 19.5 5 19.2 4.9 19 5 L 16.5 6 C 16 5.6 15.4 5.3 14.8 5.1 L 14.4 2.4 C 14.4 2.2 14.2 2 13.9 2 L 10.1 2 C 9.8 2 9.6 2.2 9.6 2.4 L 9.2 5.1 C 8.6 5.3 8 5.6 7.5 6 L 5 5 C 4.8 4.9 4.5 5 4.4 5.2 L 2.4 8.7 C 2.2 8.9 2.3 9.2 2.5 9.4 L 4.6 11 C 4.5 11.3 4.5 11.7 4.5 12 C 4.5 12.3 4.5 12.7 4.6 13 L 2.5 14.6 C 2.3 14.8 2.2 15.1 2.4 15.3 L 4.4 18.8 C 4.5 19 4.8 19.1 5 19 L 7.5 18 C 8 18.4 8.6 18.7 9.2 18.9 L 9.6 21.6 C 9.6 21.8 9.8 22 10.1 22 L 13.9 22 C 14.2 22 14.4 21.8 14.4 21.6 L 14.8 18.9 C 15.4 18.7 16 18.4 16.5 18 L 19 19 C 19.2 19.1 19.5 19 19.6 18.8 L 21.6 15.3 C 21.8 15.1 21.7 14.8 21.5 14.6 L 19.4 13 Z")
         };
         if (miStyle != null) _settingsMenuItem.Style = miStyle;
@@ -290,7 +282,6 @@ public sealed class TrayIconService : IDisposable
         // 9. Help Submenu (Matching CyberFeeds standard)
         _helpMenuItem = new MenuItem
         {
-            Header = Strings.T("Help"),
             Icon = CreatePathIcon("M 12 22 A 10 10 0 1 0 12 2 A 10 10 0 0 0 12 22 M 9 9 A 3 3 0 0 1 12 6 A 3 3 0 0 1 15 9 C 15 11 12 11.5 12 14 M 12 18 H 12.01")
         };
         if (miStyle != null) _helpMenuItem.Style = miStyle;
@@ -298,7 +289,6 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Help
         _subHelpItem = new MenuItem
         {
-            Header = Strings.T("Help"),
             Icon = CreatePathIcon("M 12 22 A 10 10 0 1 0 12 2 A 10 10 0 0 0 12 22 M 9 9 A 3 3 0 0 1 12 6 A 3 3 0 0 1 15 9 C 15 11 12 11.5 12 14 M 12 18 H 12.01")
         };
         if (miStyle != null) _subHelpItem.Style = miStyle;
@@ -307,7 +297,6 @@ public sealed class TrayIconService : IDisposable
         // Submenu: FAQ
         _subFaqItem = new MenuItem
         {
-            Header = Strings.T("Faq"),
             Icon = CreatePathIcon("M 21 15 A 2 2 0 0 1 19 17 H 7 L 3 21 V 5 A 2 2 0 0 1 5 3 H 19 A 2 2 0 0 1 21 5 Z")
         };
         if (miStyle != null) _subFaqItem.Style = miStyle;
@@ -316,7 +305,6 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Changelog
         _subChangelogItem = new MenuItem
         {
-            Header = Strings.T("Changelog"),
             Icon = CreatePathIcon("M 9 6 H 20 M 9 12 H 20 M 9 18 H 20 M 4 6 H 5 M 4 12 H 5 M 4 18 H 5")
         };
         if (miStyle != null) _subChangelogItem.Style = miStyle;
@@ -325,7 +313,6 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Website
         _subWebsiteItem = new MenuItem
         {
-            Header = Strings.T("Website"),
             Icon = CreatePathIcon("M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 0 0 12 2 M 2 12 H 22 M 12 2 A 15 15 0 0 0 12 22 A 15 15 0 0 0 12 2")
         };
         if (miStyle != null) _subWebsiteItem.Style = miStyle;
@@ -334,16 +321,14 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Donate
         _subDonateItem = new MenuItem
         {
-            Header = Strings.T("Donate"),
             Icon = CreatePathIcon("M 12 21.35 L 10.55 20.03 C 5.4 15.36 2 12.28 2 8.5 C 2 5.42 4.42 3 7.5 3 C 9.24 3 10.91 3.81 12 5.09 C 13.09 3.81 14.76 3 16.5 3 C 19.58 3 22 5.42 22 8.5 C 22 12.28 18.6 15.36 13.45 20.04 L 12 21.35 Z", Color.FromRgb(244, 63, 94))
         };
         if (miStyle != null) _subDonateItem.Style = miStyle;
         _subDonateItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager#%EF%B8%8F-donate");
 
-        // Submenu: About (opens the About tab, not a dialog, so no ellipsis)
+        // Submenu: About (opens the About tab, not a dialog)
         _subAboutItem = new MenuItem
         {
-            Header = Strings.T("About"),
             Icon = CreatePathIcon("M 12 22 A 10 10 0 1 0 12 2 A 10 10 0 0 0 12 22 M 12 16 V 12 M 12 8 H 12.01")
         };
         if (miStyle != null) _subAboutItem.Style = miStyle;
@@ -352,7 +337,6 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Keep visible in tray
         _subTrayPinItem = new MenuItem
         {
-            Header = Strings.T("TrayMenuPinTip"),
             Icon = CreatePathIcon("M 12 17 V 22 M 9 10.8 C 9 11.7 8.4 12.4 7.7 12.8 L 6 13.7 C 5.4 14 5 14.6 5 15.3 V 16 H 19 V 15.3 C 19 14.6 18.6 14 18 13.7 L 16.3 12.8 C 15.6 12.4 15 11.7 15 10.8 V 7 H 16 C 17.1 7 18 6.1 18 5 C 18 3.9 17.1 3 16 3 H 8 C 6.9 3 6 3.9 6 5 C 6 6.1 6.9 7 8 7 H 9 Z")
         };
         if (miStyle != null) _subTrayPinItem.Style = miStyle;
@@ -361,13 +345,12 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Check for Updates
         _subCheckUpdateItem = new MenuItem
         {
-            Header = Strings.T("CheckForUpdates"),
             Icon = CreatePathIcon("M 12 4 V 15 M 7 10 L 12 15 L 17 10 M 5 20 H 19")
         };
         if (miStyle != null) _subCheckUpdateItem.Style = miStyle;
         _subCheckUpdateItem.Click += (_, _) => _onCheckForUpdates?.Invoke();
 
-        _starItem = new MenuItem { Header = Strings.T("GitHubStar"), Icon = CreatePathIcon("M 12 3 L 14.8 8.7 L 21 9.6 L 16.5 14 L 17.6 20.2 L 12 17.3 L 6.4 20.2 L 7.5 14 L 3 9.6 L 9.2 8.7 Z") };
+        _starItem = new MenuItem { Icon = CreatePathIcon("M 12 3 L 14.8 8.7 L 21 9.6 L 16.5 14 L 17.6 20.2 L 12 17.3 L 6.4 20.2 L 7.5 14 L 3 9.6 L 9.2 8.7 Z") };
         if (miStyle != null) _starItem.Style = miStyle;
         _starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
         _helpMenuItem.Items.Add(_starItem);
@@ -387,7 +370,6 @@ public sealed class TrayIconService : IDisposable
         // 10. Exit Application
         _exitMenuItem = new MenuItem
         {
-            Header = Strings.T("Exit"),
             Foreground = new SolidColorBrush(Color.FromRgb(248, 113, 113)),
             Icon = CreatePathIcon("M 18.36 6.64 A 9 9 0 1 1 5.63 6.64 M 12 2 V 12", Color.FromRgb(248, 113, 113))
         };
@@ -408,25 +390,26 @@ public sealed class TrayIconService : IDisposable
         _contextMenu.Items.Add(_suiteMenuItem);
         _contextMenu.Items.Add(new Separator { Style = sepStyle });
         _contextMenu.Items.Add(_exitMenuItem);
+
+        // One source of labels: UpdateLocalization fills every item header here as well as on
+        // every menu open and language switch, so the build carries no second copy of the
+        // menu's vocabulary that could drift out of sync with it.
+        UpdateLocalization();
     }
 
     private static MenuItem BuildSuiteMenu(Style? menuItemStyle, Style? separatorStyle)
     {
         var suiteMenu = new MenuItem
         {
-            Header = Strings.T("MoreFromCyberGems"),
             Icon = CreatePathIcon("M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 10 3 L 8 9 L 12 21 L 16 9 L 14 3"),
-            Tag = "suite",
-            Visibility = App.Settings.ShowSuiteRecommendations ? Visibility.Visible : Visibility.Collapsed
+            Tag = "suite"
         };
-        System.Windows.Automation.AutomationProperties.SetName(suiteMenu, Strings.T("MoreFromCyberGems"));
         if (menuItemStyle != null) suiteMenu.Style = menuItemStyle;
 
         foreach (var app in SuiteCatalog.Others)
         {
             var appMenuItem = new MenuItem
             {
-                Header = CreateSuiteMenuHeader(app),
                 Icon = CreateSuiteMenuIcon(app),
                 Tag = app
             };
@@ -438,7 +421,6 @@ public sealed class TrayIconService : IDisposable
         suiteMenu.Items.Add(new Separator { Style = separatorStyle });
         var moreItem = new MenuItem
         {
-            Header = Strings.T("SuiteMoreOnline"),
             Icon = CreatePathIcon("M 5 12 H 19 M 13 6 L 19 12 L 13 18"),
             Tag = "suite-more"
         };

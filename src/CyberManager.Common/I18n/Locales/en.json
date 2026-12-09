@@ -152,7 +152,6 @@
   "UpdateOpenFolderFailed": "Could not open the download folder.",
   "InstalledVersion": "Installed version {0}",
   "AvailableVersion": "Available version {0}",
-  "Update": "Update",
   "UpdateTagUnrecognized": "Could not compare against release tag {0}.",
   "OpenReleases": "Open releases",
   "UpdateCheckFailed": "Could not check updates. Check your connection.",

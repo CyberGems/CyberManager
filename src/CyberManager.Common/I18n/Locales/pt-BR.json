@@ -152,7 +152,6 @@
   "UpdateOpenFolderFailed": "Não foi possível abrir a pasta de download.",
   "InstalledVersion": "Versão instalada {0}",
   "AvailableVersion": "Versão disponível {0}",
-  "Update": "Atualizar",
   "UpdateTagUnrecognized": "Não foi possível comparar com a tag de versão {0}.",
   "OpenReleases": "Abrir versões",
   "UpdateCheckFailed": "Não foi possível verificar atualizações. Verifique sua conexão.",
