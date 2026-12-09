@@ -436,9 +436,9 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <!-- Same notice as the full titlebar, shrunk to the compact bar's 26px controls. -->
+                    <!-- Same notice as the full titlebar, at the compact bar's 26px icon size. -->
                     <controls:UpdateAvailableButton Grid.Column="0" x:Name="UpdatePill"
-                                                    PillHeight="26"
+                                                    ButtonSize="26"
                                                     Margin="0,0,2,0"
                                                     UpdateRequested="UpdatePill_UpdateRequested"/>
                     <Border Grid.Column="3" Width="1" Height="16" Margin="5,0" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>

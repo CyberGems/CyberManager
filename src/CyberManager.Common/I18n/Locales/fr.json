@@ -129,6 +129,7 @@
   "UpToDateHeadline": "CyberManager est à jour",
   "UpToDate": "Tu es à jour avec la version {0}",
   "UpdateAvailable": "Mise à jour {0} disponible",
+  "UpdateAvailableTitleBar": "Mise à jour disponible : v{0}",
   "UpdateAvailableTitle": "Mise à jour disponible",
   "UpdateViewGitHub": "Voir sur GitHub",
   "UpdateSkipVersion": "Ignorer cette version",
