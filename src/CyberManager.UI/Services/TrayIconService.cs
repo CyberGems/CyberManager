@@ -237,10 +237,10 @@ public sealed class TrayIconService : IDisposable
         if (miStyle != null) _showMenuItem.Style = miStyle;
         _showMenuItem.Click += (_, _) => _onToggleShow?.Invoke();
 
-        // 3. System Information...
+        // 3. System Information... No gesture announced: Ctrl+I belongs to "copy process
+        // info" and System Information has no window-level chord.
         _sysInfoMenuItem = new MenuItem
         {
-            InputGestureText = "Ctrl+I",
             Icon = CreatePathIcon("M 2 12 L 6 12 L 9 5 L 14 19 L 17 12 L 22 12")
         };
         if (miStyle != null) _sysInfoMenuItem.Style = miStyle;

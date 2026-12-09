@@ -26,7 +26,9 @@ internal static class KeyboardShortcuts
     internal const string RestartProcess = "Ctrl+R";
     internal const string RunNewTask = "Ctrl+N";
     internal const string CopyPath = "Ctrl+C";
-    internal const string CopyProcessInfo = "Ctrl+Shift+C";
+    // Moved off Ctrl+Shift+C (a local action must not adopt a two-modifier chord). Takes
+    // over Ctrl+I, whose old handler opened the Performance tab that Ctrl+2 already owns.
+    internal const string CopyProcessInfo = "Ctrl+I";
     internal const string CopyProcessInfoWindow = "Ctrl+C";
     internal const string GroupByApp = "Ctrl+G";
 }
