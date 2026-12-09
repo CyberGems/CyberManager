@@ -27,6 +27,12 @@ jobs:
       - name: Validate release summary
         run: node .github/scripts/validate-release-summary.mjs
 
+      # The guard only runs here and in installer-check.yml; installer-check skips on
+      # path filters that do not match, so a tagged release must not depend on it.
+      - name: Check Localization
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/check-i18n.ps1
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -78,6 +84,21 @@ jobs:
           }
           Write-Host "Determined Version: $v"
           echo "VERSION=$v" >> $env:GITHUB_ENV
+
+      # The installer embeds the FileVersion and the winget manifests carry the tag's
+      # version, so a tag that disagrees with Directory.Build.props would ship a
+      # mismatched build. This also turns an accidental workflow_dispatch with the
+      # v1.0.0 default into a clear failure instead of a bogus draft release.
+      - name: Check version matches Directory.Build.props
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $declared = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
+          $bare = "${{ env.VERSION }}".TrimStart('v')
+          if ($declared -ne $bare) {
+            throw "Release version '${{ env.VERSION }}' does not match Directory.Build.props Version '$declared'. Bump the version in Directory.Build.props (and the changelog) before tagging or dispatching a release."
+          }
+          Write-Host "Version $bare matches Directory.Build.props."
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -151,6 +172,12 @@ jobs:
               }
 
               $resp = & curl.exe -s -S --fail -X POST -H "x-apikey: $apiKey" -F "file=@$filePath" "$url"
+              if ($LASTEXITCODE -ne 0) {
+                # The upload is informational, not a release gate: a failed curl exits
+                # non-zero without throwing in PowerShell, so check the code and report
+                # the failure through the caller's warning instead of claiming success.
+                throw "VirusTotal upload failed for $filePath (curl exit code $LASTEXITCODE)"
+              }
               Write-Host "Upload successful. Response: $resp"
             }
 

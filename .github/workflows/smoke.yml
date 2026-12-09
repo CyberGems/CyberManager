@@ -15,4 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # smoke.mjs invokes scripts/check-github-star.mjs, which runs `dotnet run` on a
+      # net10.0 scratch project; global.json pins 10.0.100, so the SDK must be explicit
+      # instead of relying on whatever the runner image happens to carry.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
       - run: node scripts/smoke.mjs
