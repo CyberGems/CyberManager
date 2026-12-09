@@ -452,6 +452,11 @@ if (Test-Path -LiteralPath $srcDir) {
         Where-Object { $_.FullName -notmatch '[\\/]Locales[\\/]' }
     if ($sources.Count -gt 0) {
         $corpus = ($sources | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
+        # Comments are not uses: strip full-line comments and XAML comment blocks so a key
+        # mentioned only in documentation does not survive the dead-key scan. The
+        # missing-key check below reuses this same corpus.
+        $corpus = [regex]::Replace($corpus, '(?m)^\s*(///|//).*$', '')
+        $corpus = [regex]::Replace($corpus, '(?s)<!--.*?-->', '')
         $dead = @($referenceKeys | Where-Object {
                 $key = $_
                 $dynamic = @($dynamicKeyPrefixes | Where-Object {
@@ -486,9 +491,9 @@ if (Test-Path -LiteralPath $srcDir) {
     # literal reference, so this check cannot see them; the dead-key check
     # above already gives their prefixes an honest way to count as a use.
 if ((Test-Path -LiteralPath $srcDir) -and ($sources.Count -gt 0)) {
-    $codeCorpus = ($sources | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "`n"
-    $codeCorpus = [regex]::Replace($codeCorpus, '(?m)^\s*(///|//).*$', '')
-    $codeCorpus = [regex]::Replace($codeCorpus, '(?s)<!--.*?-->', '')
+    # The dead-key section already built and stripped this corpus; reusing it keeps the
+    # two directions honest about what counts as a reference.
+    $codeCorpus = $corpus
     $referenced = @()
     foreach ($match in [regex]::Matches($codeCorpus, 'Strings\.T\("([A-Za-z][A-Za-z0-9_]*)"')) {
         $referenced += $match.Groups[1].Value
