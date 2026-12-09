@@ -11,6 +11,9 @@ desktop.ini
 [Bb]in/
 [Oo]bj/
 
+# WPF temporary project files generated during builds
+*_wpftmp.csproj
+
 # Publisher and test output
 [Ll]og/
 [Ll]ogs/
