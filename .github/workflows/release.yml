@@ -43,6 +43,9 @@ jobs:
       - name: Restore Dependencies
         run: dotnet restore CyberManager.slnx
 
+      - name: Test Coverage Gate Script
+        run: node --test scripts/check-coverage.checks.mjs
+
       - name: Run Tests
         # WPF UI code-behind is covered by UI validation, while Common and Core remain under the
         # unit-test coverage gate. Coverage comes from the Coverlet collector rather than the
