@@ -37,18 +37,60 @@ public static class ThemeManager
     /// <summary>
     /// The only copy of the palette: App.xaml declares none of these keys, Apply() writes
     /// them into the application resources before the first window is created.
+    /// Every value is written with its argument name: a positional list this long invites
+    /// a misalignment the compiler cannot see, and a swapped colour renders correctly in
+    /// the wrong face instead of failing.
     /// </summary>
     private static readonly Dictionary<AppTheme, Palette> Palettes = new()
     {
-        [AppTheme.CyberManager] = new("#090D14","#131A26","#1A2535","#20344A","#29394D","#42566B","#F0F6FC","#93A2B4","#24A6B5","#3324A6B5","#FFFFFF","#101824","#1B2737","#111A27","#111A27","#24A6B5","#29394D","#24A6B5","#2024A6B5","#10B981","#2010B981","#F37575","#40F37575","#BE80F9","#FA0F1623","#C40F1623","#403DB5C5","#1EFFFFFF",
-            new("#10B981","#1510B981","#3010B981","#3310B981","#F59E0B","#20F59E0B","#40F59E0B","#EF4444","#25EF4444","#50EF4444","#33EF4444")),
-        [AppTheme.Gray] = new("#121214","#1A1A1E","#222228","#282834","#2E2E38","#424250","#EDEDF0","#9E9EA8","#6366F1","#336366F1","#FFFFFF","#161619","#222229","#16161A","#16161A","#6366F1","#2E2E38","#00E5FF","#2000E5FF","#10B981","#2010B981","#F05555","#40F05555","#B166F8","#FA14141A","#C414141A","#30FFFFFF","#1EFFFFFF",
-            new("#10B981","#1510B981","#3010B981","#3310B981","#F59E0B","#20F59E0B","#40F59E0B","#EF4444","#25EF4444","#50EF4444","#33EF4444")),
-        [AppTheme.Light] = new("#F8FAFC","#FFFFFF","#F1F5F9","#D7ECEF","#E2E8F0","#CBD5E1","#0F172A","#64748B","#0D6B7B","#220D6B7B","#FFFFFF","#F8FAFC","#F1F5F9","#FFFFFF","#FFFFFF","#0D6B7B","#CBD5E1","#0E7490","#200E7490","#047555","#20047555","#C72222","#40C72222","#7C3AED","#FAF8FAFC","#D8F8FAFC","#50CBD5E1","#200F172A",
+        [AppTheme.CyberManager] = new Palette(
+            Bg: "#090D14", Card: "#131A26", CardSecondary: "#1A2535",
+            SelectionBg: "#20344A", Border: "#29394D", BorderLight: "#42566B",
+            Text: "#F0F6FC", SubText: "#93A2B4",
+            Accent: "#24A6B5", AccentGlow: "#3324A6B5", AccentFg: "#FFFFFF",
+            GridAlt: "#101824", HeaderBg: "#1B2737", SearchBg: "#111A27", InputBg: "#111A27",
+            SwitchActive: "#24A6B5", SwitchTrack: "#29394D",
+            Ram: "#24A6B5", RamFill: "#2024A6B5",
+            Cpu: "#10B981", CpuFill: "#2010B981", CpuSecondary: "#F37575", CpuSecondaryFill: "#40F37575",
+            RamSecondary: "#BE80F9",
+            TrayMenuBg: "#FA0F1623", MenuGlassBg: "#C40F1623", MenuGlassBorder: "#403DB5C5", MenuSeparator: "#1EFFFFFF",
+            Sem: new Semantic(
+                Success: "#10B981", SuccessSoft: "#1510B981", SuccessBorder: "#3010B981", SuccessGlow: "#3310B981",
+                Warning: "#F59E0B", WarningSoft: "#20F59E0B", WarningBorder: "#40F59E0B",
+                Danger: "#EF4444", DangerSoft: "#25EF4444", DangerBorder: "#50EF4444", DangerGlow: "#33EF4444")),
+        [AppTheme.Gray] = new Palette(
+            Bg: "#121214", Card: "#1A1A1E", CardSecondary: "#222228",
+            SelectionBg: "#282834", Border: "#2E2E38", BorderLight: "#424250",
+            Text: "#EDEDF0", SubText: "#9E9EA8",
+            Accent: "#6366F1", AccentGlow: "#336366F1", AccentFg: "#FFFFFF",
+            GridAlt: "#161619", HeaderBg: "#222229", SearchBg: "#16161A", InputBg: "#16161A",
+            SwitchActive: "#6366F1", SwitchTrack: "#2E2E38",
+            Ram: "#00E5FF", RamFill: "#2000E5FF",
+            Cpu: "#10B981", CpuFill: "#2010B981", CpuSecondary: "#F05555", CpuSecondaryFill: "#40F05555",
+            RamSecondary: "#B166F8",
+            TrayMenuBg: "#FA14141A", MenuGlassBg: "#C414141A", MenuGlassBorder: "#30FFFFFF", MenuSeparator: "#1EFFFFFF",
+            Sem: new Semantic(
+                Success: "#10B981", SuccessSoft: "#1510B981", SuccessBorder: "#3010B981", SuccessGlow: "#3310B981",
+                Warning: "#F59E0B", WarningSoft: "#20F59E0B", WarningBorder: "#40F59E0B",
+                Danger: "#EF4444", DangerSoft: "#25EF4444", DangerBorder: "#50EF4444", DangerGlow: "#33EF4444")),
+        [AppTheme.Light] = new Palette(
+            Bg: "#F8FAFC", Card: "#FFFFFF", CardSecondary: "#F1F5F9",
+            SelectionBg: "#D7ECEF", Border: "#E2E8F0", BorderLight: "#CBD5E1",
+            Text: "#0F172A", SubText: "#64748B",
+            Accent: "#0D6B7B", AccentGlow: "#220D6B7B", AccentFg: "#FFFFFF",
+            GridAlt: "#F8FAFC", HeaderBg: "#F1F5F9", SearchBg: "#FFFFFF", InputBg: "#FFFFFF",
+            SwitchActive: "#0D6B7B", SwitchTrack: "#CBD5E1",
+            Ram: "#0E7490", RamFill: "#200E7490",
+            Cpu: "#047555", CpuFill: "#20047555", CpuSecondary: "#C72222", CpuSecondaryFill: "#40C72222",
+            RamSecondary: "#7C3AED",
+            TrayMenuBg: "#FAF8FAFC", MenuGlassBg: "#D8F8FAFC", MenuGlassBorder: "#50CBD5E1", MenuSeparator: "#200F172A",
             // The dark faces' inks are tuned for a dark surface; on white the same
             // green, amber and red fall below 4.5:1, so the light face darkens them
             // the way its CPU and secondary series already do.
-            new("#047555","#15047555","#30047555","#33047555","#B45309","#20B45309","#40B45309","#C72222","#25C72222","#50C72222","#33C72222")),
+            Sem: new Semantic(
+                Success: "#047555", SuccessSoft: "#15047555", SuccessBorder: "#30047555", SuccessGlow: "#33047555",
+                Warning: "#B45309", WarningSoft: "#20B45309", WarningBorder: "#40B45309",
+                Danger: "#C72222", DangerSoft: "#25C72222", DangerBorder: "#50C72222", DangerGlow: "#33C72222")),
     };
 
     // The two dark faces share one chrome: a translucent navy panel with white inks
@@ -56,9 +98,18 @@ public static class ThemeManager
     // ink (#0F172A), and keeps the tooltip glass dark because its text stays white.
     private static readonly Dictionary<AppTheme, GraphChrome> GraphChromePalette = new()
     {
-        [AppTheme.CyberManager] = new("#59080E1A","#3CFFFFFF","#19FFFFFF","#C8FFFFFF","#F0F0F0","#A0FFFFFF","#DC0A101C"),
-        [AppTheme.Gray] = new("#59080E1A","#3CFFFFFF","#19FFFFFF","#C8FFFFFF","#F0F0F0","#A0FFFFFF","#DC0A101C"),
-        [AppTheme.Light] = new("#140F172A","#3C0F172A","#190F172A","#C80F172A","#0F172A","#A00F172A","#DC0A101C"),
+        [AppTheme.CyberManager] = new GraphChrome(
+            PlotBackground: "#59080E1A", PlotBorder: "#3CFFFFFF", Grid: "#19FFFFFF",
+            MeterTitle: "#C8FFFFFF", MeterValue: "#F0F0F0", HoverLine: "#A0FFFFFF",
+            TooltipBackground: "#DC0A101C"),
+        [AppTheme.Gray] = new GraphChrome(
+            PlotBackground: "#59080E1A", PlotBorder: "#3CFFFFFF", Grid: "#19FFFFFF",
+            MeterTitle: "#C8FFFFFF", MeterValue: "#F0F0F0", HoverLine: "#A0FFFFFF",
+            TooltipBackground: "#DC0A101C"),
+        [AppTheme.Light] = new GraphChrome(
+            PlotBackground: "#140F172A", PlotBorder: "#3C0F172A", Grid: "#190F172A",
+            MeterTitle: "#C80F172A", MeterValue: "#0F172A", HoverLine: "#A00F172A",
+            TooltipBackground: "#DC0A101C"),
     };
 
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberManager;
@@ -70,7 +121,7 @@ public static class ThemeManager
     /// <summary>
     /// Applies a theme and an accent tint. The tint overrides the accent
     /// positions of the palette, so one table decides the app's colour and the
-    /// Rest are left exactly as the face defines them.
+    /// rest are left exactly as the face defines them.
     /// </summary>
     public static void Apply(AppTheme theme, string? accentTint = null)
     {
