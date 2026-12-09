@@ -1,0 +1,127 @@
+using CyberManager.Common.Models;
+using CyberManager.Common.Settings;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+// The settings path overrides are process-wide statics, so these tests join a
+// collection that runs outside the parallel set, the same way StringsSequential
+// does for the language statics.
+[CollectionDefinition("SettingsFiles", DisableParallelization = true)]
+public sealed class SettingsFilesSequential;
+
+[Collection("SettingsFiles")]
+public class AppSettingsFileTests : IDisposable
+{
+    private readonly string _root;
+    private readonly string _legacyRoot;
+
+    public AppSettingsFileTests()
+    {
+        _root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "cm-settings", Guid.NewGuid().ToString("N"));
+        _legacyRoot = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "cm-settings-legacy", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+        Directory.CreateDirectory(_legacyRoot);
+        AppSettings.SettingsDirectoryOverride = _root;
+        AppSettings.LegacySettingsDirectoryOverride = _legacyRoot;
+    }
+
+    public void Dispose()
+    {
+        AppSettings.SettingsDirectoryOverride = null;
+        AppSettings.LegacySettingsDirectoryOverride = null;
+        try { Directory.Delete(_root, true); } catch (IOException) { }
+        try { Directory.Delete(_legacyRoot, true); } catch (IOException) { }
+        GC.SuppressFinalize(this);
+    }
+
+    private string SettingsFile => System.IO.Path.Combine(_root, "settings.json");
+    private string LegacyFile => System.IO.Path.Combine(_legacyRoot, "settings.json");
+
+    [Fact]
+    public void Load_CorruptProfile_QuarantinesItInsteadOfLettingTheNextSaveOverwriteIt()
+    {
+        const string garbage = "{ this is not json";
+        File.WriteAllText(SettingsFile, garbage);
+
+        var settings = AppSettings.Load();
+
+        Assert.Equal(AppTheme.CyberManager, settings.Theme);
+        Assert.False(File.Exists(SettingsFile), "the unreadable profile must not stay at the live path");
+        var quarantined = Directory.GetFiles(_root, "settings.corrupt-*.json");
+        Assert.Single(quarantined);
+        Assert.Equal(garbage, File.ReadAllText(quarantined[0]));
+    }
+
+    [Fact]
+    public void Load_CorruptLegacyProfile_QuarantinesTheLegacyFile()
+    {
+        File.WriteAllText(LegacyFile, "[]");
+
+        var settings = AppSettings.Load();
+
+        Assert.Equal(AppTheme.CyberManager, settings.Theme);
+        Assert.False(File.Exists(LegacyFile));
+        Assert.Single(Directory.GetFiles(_legacyRoot, "settings.corrupt-*.json"));
+    }
+
+    [Fact]
+    public void Load_LegacyProfile_IsCopiedToThePerUserLocationAndStaysReadableWithoutIt()
+    {
+        // AccentTint is a string property on purpose: the enums serialize as numbers,
+        // and a hand-written profile with a string enum would not parse.
+        File.WriteAllText(LegacyFile, """{"AccentTint":"rose"}""");
+
+        var settings = AppSettings.Load();
+
+        Assert.Equal("rose", settings.AccentTint);
+        Assert.True(File.Exists(SettingsFile), "the migrated copy must exist from the first load");
+        // The legacy snapshot is kept, but the per-user file is now the source of truth:
+        // removing the legacy one must not change what the next load sees.
+        Assert.True(File.Exists(LegacyFile));
+        File.Delete(LegacyFile);
+
+        var reloaded = AppSettings.Load();
+        Assert.Equal("rose", reloaded.AccentTint);
+    }
+
+    [Fact]
+    public void ResetToDefaults_RestoresThePreferencesThatWereMissingFromTheReset()
+    {
+        var settings = new AppSettings
+        {
+            AccentTint = "rose",
+            HighlightNewProcesses = false,
+            CategoryFilter = ProcessCategoryFilter.Background,
+            HiddenProcessColumns = "Pid,UserName",
+            HasSeenTrayPinTip = true
+        };
+
+        settings.ResetToDefaults();
+
+        Assert.Equal("cyan", settings.AccentTint);
+        Assert.True(settings.HighlightNewProcesses);
+        Assert.Equal(ProcessCategoryFilter.All, settings.CategoryFilter);
+        Assert.Equal("", settings.HiddenProcessColumns);
+        Assert.False(settings.HasSeenTrayPinTip);
+    }
+
+    [Fact]
+    public void ConcurrentSaves_SerializeInsteadOfFightingOverTheSameFile()
+    {
+        var settings = new AppSettings { RowFontSize = 15 };
+
+        var saves = Enumerable.Range(0, 2)
+            .Select(_ => Task.Run(() => settings.TrySave()))
+            .Concat(Enumerable.Range(0, 2).Select(_ => Task.Run(async () => await settings.SaveAsync())))
+            .ToArray();
+
+        Assert.All(saves, save => Assert.True(save.GetAwaiter().GetResult()));
+        Assert.True(File.Exists(SettingsFile));
+
+        var raw = File.ReadAllText(SettingsFile);
+        var reloaded = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(raw);
+        Assert.NotNull(reloaded);
+        Assert.Equal(15, reloaded!.RowFontSize);
+    }
+}

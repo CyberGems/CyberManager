@@ -120,14 +120,24 @@ public sealed class AppSettings
         WriteIndented = true
     };
 
-    private static string SettingsPath => System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CyberManager",
-        "settings.json");
-    private static string LegacySettingsPath => System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-        "CyberManager",
-        "settings.json");
+    /// <summary>
+    /// Test seams: when the suite points these at temporary folders, Load, Save and the
+    /// quarantine stay off the real profile. The app never sets them, and they are
+    /// internal so they cannot leak into the public settings surface.
+    /// </summary>
+    internal static string? SettingsDirectoryOverride { get; set; }
+    internal static string? LegacySettingsDirectoryOverride { get; set; }
+
+    private static string SettingsDirectory => SettingsDirectoryOverride
+        ?? System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CyberManager");
+    private static string LegacySettingsDirectory => LegacySettingsDirectoryOverride
+        ?? System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "CyberManager");
+    private static string SettingsPath => System.IO.Path.Combine(SettingsDirectory, "settings.json");
+    private static string LegacySettingsPath => System.IO.Path.Combine(LegacySettingsDirectory, "settings.json");
 
     public static AppSettings Load()
     {
@@ -144,17 +154,53 @@ public sealed class AppSettings
                     JsonOptions) ?? new();
                 ApplyOnboardingDefault(settings, rawJson);
                 settings.Normalize();
-                if (ApplyWidgetHotkeyMigration(settings))
+                // A profile still living in the legacy machine-wide location is migrated
+                // by giving the per-user location its own copy right away: from then on
+                // settings.json is the single source of truth, and losing the new file
+                // later can no longer silently resurrect the pre-migration snapshot.
+                if (ApplyWidgetHotkeyMigration(settings)
+                    || string.Equals(sourcePath, LegacySettingsPath, StringComparison.OrdinalIgnoreCase))
+                {
                     settings.Save();
+                }
                 return settings;
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"Unable to load settings: {ex}");
+            QuarantineUnreadableProfile();
         }
 
         return new AppSettings();
+    }
+
+    /// <summary>
+    /// A profile the runtime cannot parse would be overwritten by the next save with no
+    /// trace left. Move it aside first, best effort, so the bytes can still be inspected
+    /// or recovered by hand.
+    /// </summary>
+    private static void QuarantineUnreadableProfile()
+    {
+        try
+        {
+            var sourcePath = File.Exists(SettingsPath) ? SettingsPath : LegacySettingsPath;
+            if (!File.Exists(sourcePath))
+            {
+                return;
+            }
+
+            var directory = System.IO.Path.GetDirectoryName(sourcePath)!;
+            var quarantinePath = System.IO.Path.Combine(
+                directory,
+                $"settings.corrupt-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+            File.Move(sourcePath, quarantinePath);
+            Debug.WriteLine($"Quarantined the unreadable settings profile as {quarantinePath}");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Unable to quarantine the settings profile: {ex}");
+        }
     }
 
     /// <summary>Widget shortcut that older releases shipped as the default.</summary>
@@ -178,17 +224,31 @@ public sealed class AppSettings
         TrySave();
     }
 
+    // The save timer, the exit path and the widget can all persist at once, and two
+    // writers interleaving Normalize with serialization or fighting over the same
+    // File.Replace can lose the profile. One gate serializes every write; it is static
+    // so it also covers separate instances in the same process.
+    private static readonly SemaphoreSlim SaveGate = new(1, 1);
+
     public bool TrySave()
     {
         try
         {
-            Normalize();
-            var directory = System.IO.Path.GetDirectoryName(SettingsPath)!;
-            Directory.CreateDirectory(directory);
-            var temporaryPath = CreateTemporaryPath(directory);
-            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(this, JsonOptions), Encoding.UTF8);
-            ReplaceAtomically(temporaryPath);
-            return true;
+            SaveGate.Wait();
+            try
+            {
+                Normalize();
+                var directory = System.IO.Path.GetDirectoryName(SettingsPath)!;
+                Directory.CreateDirectory(directory);
+                var temporaryPath = CreateTemporaryPath(directory);
+                File.WriteAllText(temporaryPath, JsonSerializer.Serialize(this, JsonOptions), Encoding.UTF8);
+                ReplaceAtomically(temporaryPath);
+                return true;
+            }
+            finally
+            {
+                SaveGate.Release();
+            }
         }
         catch (Exception ex)
         {
@@ -200,6 +260,15 @@ public sealed class AppSettings
     public async Task<bool> SaveAsync(CancellationToken cancellationToken = default)
     {
         var temporaryPath = "";
+        try
+        {
+            await SaveGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+
         try
         {
             Normalize();
@@ -225,6 +294,7 @@ public sealed class AppSettings
         }
         finally
         {
+            SaveGate.Release();
             if (!string.IsNullOrEmpty(temporaryPath))
             {
                 try { File.Delete(temporaryPath); } catch (IOException) { }
@@ -284,17 +354,22 @@ public sealed class AppSettings
 
     public void ResetToDefaults()
     {
+        // OnboardingCompleted is deliberately absent: a user restoring factory settings
+        // has already seen onboarding, and the welcome guide can replay it from Settings.
         var defaults = new AppSettings();
 
         Language = defaults.Language;
         Theme = defaults.Theme;
+        AccentTint = defaults.AccentTint;
         RefreshIntervalMs = defaults.RefreshIntervalMs;
         AlwaysOnTop = defaults.AlwaysOnTop;
         GroupProcesses = defaults.GroupProcesses;
         RowFontSize = defaults.RowFontSize;
         ShowSuspended = defaults.ShowSuspended;
+        HighlightNewProcesses = defaults.HighlightNewProcesses;
         HideSystemProcesses = defaults.HideSystemProcesses;
         HeavyProcessesOnly = defaults.HeavyProcessesOnly;
+        CategoryFilter = defaults.CategoryFilter;
         SortColumn = defaults.SortColumn;
         SortAscending = defaults.SortAscending;
         SearchText = defaults.SearchText;
@@ -311,6 +386,7 @@ public sealed class AppSettings
         GlobalHotkey = defaults.GlobalHotkey;
         ShowIdleProcess = defaults.ShowIdleProcess;
         CompactMode = defaults.CompactMode;
+        HiddenProcessColumns = defaults.HiddenProcessColumns;
         MainWindowBoundsSaved = defaults.MainWindowBoundsSaved;
         MainWindowMonitor = defaults.MainWindowMonitor;
         MainWindowLeft = defaults.MainWindowLeft;
@@ -333,6 +409,7 @@ public sealed class AppSettings
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;
+        HasSeenTrayPinTip = defaults.HasSeenTrayPinTip;
     }
 
     public bool IsConfirmationSuppressed(string key) =>
