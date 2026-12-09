@@ -27,6 +27,9 @@ jobs:
       - name: Validate release summary
         run: node .github/scripts/validate-release-summary.mjs
 
+      - name: Test Release Summary Guard
+        run: node --test .github/scripts/validate-release-summary.checks.mjs
+
       # The guard only runs here and in installer-check.yml; installer-check skips on
       # path filters that do not match, so a tagged release must not depend on it.
       - name: Check Localization
