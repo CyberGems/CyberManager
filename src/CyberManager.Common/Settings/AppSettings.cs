@@ -14,6 +14,13 @@ public sealed class AppSettings
 {
     public const string DefaultSortColumn = "CpuPercent";
     public const int MaxRecentTasks = 20;
+    public const int MaxRecentSearches = 10;
+
+    /// <summary>
+    /// The widget shortcut current releases ship as the default. The migration below and
+    /// the property default read this constant instead of rebuilding a whole profile.
+    /// </summary>
+    public const string DefaultWidgetHotkey = "Alt+Shift+F1";
 
     private static readonly string[] SortableColumns =
     {
@@ -72,7 +79,7 @@ public sealed class AppSettings
     /// </summary>
     public bool ShowSuiteRecommendations { get; set; } = true;
     public string GlobalHotkey { get; set; } = "Alt+Shift+M";
-    public string WidgetHotkey { get; set; } = "Alt+Shift+F1";
+    public string WidgetHotkey { get; set; } = DefaultWidgetHotkey;
     public bool WidgetVisible { get; set; }
     public bool WidgetAlwaysOnTop { get; set; } = true;
     /// <summary>Shows the widget's compact layout: two usage rings instead of the sparklines.</summary>
@@ -215,7 +222,7 @@ public sealed class AppSettings
         if (!string.Equals(settings.WidgetHotkey, LegacyWidgetHotkey, StringComparison.OrdinalIgnoreCase))
             return false;
 
-        settings.WidgetHotkey = new AppSettings().WidgetHotkey;
+        settings.WidgetHotkey = DefaultWidgetHotkey;
         return true;
     }
 
@@ -482,9 +489,9 @@ public sealed class AppSettings
             string.Equals(existing?.Trim(), normalized, StringComparison.OrdinalIgnoreCase));
         RecentSearches.Insert(0, normalized);
 
-        if (RecentSearches.Count > 10)
+        if (RecentSearches.Count > MaxRecentSearches)
         {
-            RecentSearches.RemoveRange(10, RecentSearches.Count - 10);
+            RecentSearches.RemoveRange(MaxRecentSearches, RecentSearches.Count - MaxRecentSearches);
         }
     }
 
@@ -538,7 +545,7 @@ public sealed class AppSettings
             }
 
             normalized.Add(trimmed);
-            if (normalized.Count == 10) break;
+            if (normalized.Count == MaxRecentSearches) break;
         }
 
         return normalized;
