@@ -365,6 +365,81 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Centered variant for the Status column: same template as the implicit
+             header style, with the label+sort-arrow group centered in the cell. -->
+        <Style x:Key="CenteredColumnHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11"/><Setter Property="Height" Value="32"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <EventSetter Event="Loaded" Handler="ColumnHeader_Loaded"/>
+            <EventSetter Event="ContextMenuOpening" Handler="ColumnHeader_ContextMenuOpening"/>
+            
+            <!-- Template copy of the implicit header style with the label+arrow group centered. -->
+<Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Border x:Name="HeaderBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <!-- Hover highlight overlay -->
+                                <Border x:Name="HoverOverlay" Background="{DynamicResource SelectionBgBrush}" Opacity="0" CornerRadius="0"/>
+                                <!-- Bottom accent line on hover -->
+                                <Border x:Name="AccentLine" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AccentBrush}" Opacity="0"/>
+                                <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                    <!-- Sort arrow indicator -->
+                                    <Path x:Name="SortArrow" Margin="4,0,0,0" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}"
+                                          Data="M 0 0 L 4 5 L 8 0 Z" Width="8" Height="5" Stretch="Uniform" Visibility="Collapsed"/>
+                                </StackPanel>
+                                <Thumb x:Name="PART_LeftHeaderGripper"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Stretch"
+                                       Width="8"
+                                       Background="Transparent"
+                                       Cursor="SizeWE"
+                                       OverridesDefaultStyle="True">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="Transparent"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                                <Thumb x:Name="PART_RightHeaderGripper"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Stretch"
+                                       Width="8"
+                                       Background="Transparent"
+                                       Cursor="SizeWE"
+                                       OverridesDefaultStyle="True">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="Transparent"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <!-- Hover keeps the label text in its idle color (white): the background
+                                     overlay plus the accent underline already convey the state, and
+                                     recoloring the text only added noise. -->
+                                <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.75"/>
+                                <Setter TargetName="AccentLine" Property="Opacity" Value="1"/>
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Ascending">
+                                <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="SortArrow" Property="Data" Value="M 0 5 L 4 0 L 8 5 Z"/>
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Descending">
+                                <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="SortArrow" Property="Data" Value="M 0 0 L 4 5 L 8 0 Z"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="{DynamicResource CardBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="MinHeight" Value="30"/>
             <!-- Rows must be focusable: this grid uses SelectionUnit=FullRow with a custom row
@@ -1345,14 +1420,7 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <!-- Centered header text: the column's content is centered,
-                                     and the header used to sit at the left edge. -->
-                                <DataGridTemplateColumn Width="92" SortMemberPath="Status">
-                                    <DataGridTemplateColumn.HeaderTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding [Status], Source={x:Static i18n:Loc.Instance}}" Width="58" TextAlignment="Center" VerticalAlignment="Center"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.HeaderTemplate>
+                                <DataGridTemplateColumn Header="{Binding [Status], Source={x:Static i18n:Loc.Instance}}" HeaderStyle="{StaticResource CenteredColumnHeaderStyle}" Width="92" SortMemberPath="Status">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid VerticalAlignment="Center" Margin="8,0,4,0">
