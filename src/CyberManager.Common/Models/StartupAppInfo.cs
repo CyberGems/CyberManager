@@ -23,4 +23,8 @@ public sealed record StartupAppInfo(
     StartupEntrySource Source,
     bool IsEnabled,
     string ApprovalCategory,
-    string ApprovalValueName);
+    string ApprovalValueName)
+{
+    /// <summary>Absolute target confirmed missing during background collection; null when present or unknown.</summary>
+    public string? MissingTargetPath { get; init; }
+}

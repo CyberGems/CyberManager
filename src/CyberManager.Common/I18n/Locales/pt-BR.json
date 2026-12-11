@@ -271,6 +271,8 @@
   "StartupSource": "Origem",
   "StartupEnabled": "Ativado",
   "StartupDisabled": "Desativado",
+  "StartupTargetMissing": "Arquivo ausente",
+  "StartupTargetMissingDetails": "O arquivo desta entrada de inicialização não existe mais: {0}",
   "StartupCount": "{0} registros",
   "StartupEmpty": "Nenhum aplicativo de inicialização encontrado",
   "StartupLoading": "Carregando os apps de inicialização…",

@@ -271,6 +271,8 @@
   "StartupSource": "Quelle",
   "StartupEnabled": "Aktiviert",
   "StartupDisabled": "Deaktiviert",
+  "StartupTargetMissing": "Datei fehlt",
+  "StartupTargetMissingDetails": "Die Datei für diesen Autostarteintrag ist nicht mehr vorhanden: {0}",
   "StartupCount": "{0} Einträge",
   "StartupEmpty": "Keine Autostart-Apps gefunden",
   "StartupLoading": "Start-Apps werden geladen…",

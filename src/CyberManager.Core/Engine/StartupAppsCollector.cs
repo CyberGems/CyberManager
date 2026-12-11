@@ -47,6 +47,7 @@ public sealed partial class StartupAppsCollector
             StartupEntrySource.StartupFolderCommon, folderApproved);
 
         return result
+            .Select(entry => entry with { MissingTargetPath = FindMissingTarget(entry.Command) })
             .OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
@@ -90,6 +91,22 @@ public sealed partial class StartupAppsCollector
 
         path = path.Trim();
         return path.Length == 0 ? null : path;
+    }
+
+    // File.Exists also returns false for denied access. Only explicit not-found errors
+    // establish that the target is missing; bare commands may resolve through PATH.
+    internal static string? FindMissingTarget(string? command, Func<string, FileAttributes>? getAttributes = null)
+    {
+        var path = ExtractExecutablePath(command);
+        if (path is null || !Path.IsPathFullyQualified(path)) return null;
+        try { _ = (getAttributes ?? File.GetAttributes)(path); }
+        catch (FileNotFoundException) { return path; }
+        catch (DirectoryNotFoundException) { return path; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.Security.SecurityException)
+        {
+            Debug.WriteLine($"Startup target availability could not be checked: {ex.Message}");
+        }
+        return null;
     }
 
     [GeneratedRegex(@"^.+?\.(?:exe|com|bat|cmd|lnk|url)(?=\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

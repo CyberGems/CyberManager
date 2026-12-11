@@ -224,12 +224,35 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="24"/>
                                         <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Image Grid.Column="0" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
                                            DataContext="{Binding IconPath, Converter={StaticResource StartupPathToIconConverter}}"
                                            Source="{Binding Source}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Center"
                                                FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <Border Grid.Column="2" Margin="0,0,10,0" Padding="5,2" CornerRadius="4"
+                                            Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}"
+                                            BorderThickness="1" ToolTip="{Binding MissingTargetDescription}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsTargetMissing}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Path Width="11" Height="11" Stretch="Uniform" Margin="0,0,4,0"
+                                                  Data="M 12,3 L 22,21 H 2 Z M 12,9 V 14 M 12,17 V 18"
+                                                  Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.7" StrokeLineJoin="Round"/>
+                                            <TextBlock Text="{Binding MissingTargetLabel}" FontSize="10.5" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource WarningBrush}"
+                                                       AutomationProperties.HelpText="{Binding MissingTargetDescription}"/>
+                                        </StackPanel>
+                                    </Border>
                                 </Grid>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
