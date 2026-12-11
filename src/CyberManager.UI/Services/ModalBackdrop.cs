@@ -25,6 +25,11 @@ public static class ModalBackdrop
         try
         {
             backdrop?.Show();
+            var surfaces = new List<Window>();
+            if (dialog.Owner is { } modalOwner) surfaces.Add(modalOwner);
+            if (backdrop is not null) surfaces.Add(backdrop);
+            using var outsideClick = new ModalOutsideClick(dialog,
+                () => ModalAttentionHelper.Trigger(dialog), suppressBeep: false, surfaces.ToArray());
             return dialog.ShowDialog();
         }
         finally

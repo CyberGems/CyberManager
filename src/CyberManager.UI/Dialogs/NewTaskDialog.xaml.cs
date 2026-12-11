@@ -19,7 +19,6 @@ public partial class NewTaskDialog : Window, IModalAttentionWindow
     private readonly AppSettings _settings;
     private readonly Action _saveSettings;
     private bool _launching;
-    private DateTime _lastAttentionTime;
 
     public NewTaskDialog(AppSettings settings, Action saveSettings)
     {
@@ -35,7 +34,7 @@ public partial class NewTaskDialog : Window, IModalAttentionWindow
         Loaded += (_, _) => CommandBox.Focus();
     }
 
-    public void TriggerAttention() => ModalAttentionHelper.Trigger(this, OuterBorder, WindowScale, WindowGlow, ref _lastAttentionTime);
+    public void TriggerAttention() => ModalAttentionHelper.Trigger(this);
 
     private void ApplyLocalization()
     {
