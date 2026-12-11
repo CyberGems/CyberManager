@@ -379,7 +379,7 @@
   "GeneralSettings": "Général et apparence",
   "ProcessViewSettings": "Liste des processus",
   "CompactMode": "Mode compact",
-  "MoreDetails": "Plus de détails",
+  "FullMode": "Mode complet",
   "CompactContextHint": "Clic droit sur un processus pour les actions",
   "PerformanceSettings": "Performances et moteur",
   "SystemSettings": "Système et intégration",

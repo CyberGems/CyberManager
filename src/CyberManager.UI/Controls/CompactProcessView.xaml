@@ -485,14 +485,14 @@
                             Click="MoreDetailsButton_Click"
                             MouseEnter="InteractiveControl_MouseEnter"
                             MouseLeave="InteractiveControl_MouseLeave"
-                            ToolTip="{Binding [MoreDetails], Source={x:Static i18n:Loc.Instance}}"
-                            AutomationProperties.Name="{Binding [MoreDetails], Source={x:Static i18n:Loc.Instance}}">
-                            <!-- Same swapped compact-window glyph as the full titlebar. -->
-                            <Path Data="M 3 5 H 21 V 19 H 3 Z M 12 11 H 19 V 17 H 12 Z"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeThickness="1.5"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                  Width="15" Height="15" Stretch="Uniform" Fill="Transparent"/>
+                            ToolTip="{Binding [FullMode], Source={x:Static i18n:Loc.Instance}}"
+                            AutomationProperties.Name="{Binding [FullMode], Source={x:Static i18n:Loc.Instance}}">
+                            <Grid Width="15" Height="15">
+                                <Rectangle RadiusX="3.5" RadiusY="3.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                           StrokeThickness="1.3" Fill="Transparent"/>
+                                <Rectangle RadiusX="1.5" RadiusY="1.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                           Opacity="0.45" Width="7.5" Height="6.5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,2"/>
+                            </Grid>
                         </Button>
                     </Border>
                     <Button Grid.Column="1" x:Name="SettingsButton"

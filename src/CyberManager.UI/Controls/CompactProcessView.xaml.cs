@@ -196,8 +196,8 @@ public partial class CompactProcessView : UserControl
         CompactCpuLabel.Text = Strings.T("Cpu");
         CompactRamLabel.Text = Strings.T("Ram");
         UpdateMetricToolTips();
-        ModeButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("MoreDetails"), KeyboardShortcuts.ToggleCompact);
-        AutomationProperties.SetName(ModeButton, Strings.T("MoreDetails"));
+        ModeButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("FullMode"), KeyboardShortcuts.ToggleCompact);
+        AutomationProperties.SetName(ModeButton, Strings.T("FullMode"));
         BrandingPanel.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("About"), KeyboardShortcuts.About);
         AutomationProperties.SetName(BrandingPanel, Strings.T("About"));
         UpdatePill.ApplyLanguage();
