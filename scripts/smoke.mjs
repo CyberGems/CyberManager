@@ -231,6 +231,18 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup tab background loading');
+  const removalSource = fs.readFileSync('src/CyberManager.Core/Engine/StartupRemovalController.cs', 'utf8');
+  if (!startupSource.includes('Strings.T("StartupRemoveConfirm", row.Name)') ||
+      !startupSource.includes('_removals.Remove(row.Entry)') ||
+      !startupSource.includes('_removals.UndoRemoval(removal.Id)') ||
+      !startupSource.includes('Strings.T("StartupUndoRemovalConfirm", removal.Name)') ||
+      !removalSource.includes('stream.Flush(flushToDisk: true)') ||
+      !removalSource.includes('StartupAppsCollector.FindMissingTarget(command)') ||
+      !removalSource.includes('StartupRemoveUndoConflict')) {
+    console.error('SMOKE FAIL CyberManager - startup removal needs confirmation, a durable backup and conflict-safe undo');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager startup removal and undo');
   // A slow asynchronous termination must not turn back into a live row after a timeout.
   if (!mainSource.includes('_terminatedProcesses.Mark(exiting)') ||
       !mainSource.includes('_terminatedProcesses.FilterSnapshot(data)') ||

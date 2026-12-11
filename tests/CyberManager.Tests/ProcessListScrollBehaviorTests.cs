@@ -145,16 +145,25 @@ public class ProcessListScrollBehaviorTests
     {
         using var fixture = new ScrollFixture(30);
         using var native = new ScrollFixture(30, smooth: false);
-        await Task.Delay(150);
+        await WaitUntil(() => fixture.Grid.IsArrangeValid && native.Grid.IsArrangeValid &&
+            fixture.Viewer.ScrollableHeight > 300.5 && native.Viewer.ScrollableHeight > 300.5);
         ScrollBar.LineDownCommand.Execute(null, fixture.Bar);
         ScrollBar.ScrollToVerticalOffsetCommand.Execute(300.5, fixture.Bar);
         ScrollBar.ScrollToVerticalOffsetCommand.Execute(300.5, native.Bar);
-        await Task.Delay(200);
+        // WPF queues native offset commands until layout; elapsed time alone does not
+        // guarantee that the command ran when other dispatcher tests load the machine.
+        await WaitUntil(() => Math.Round(fixture.Viewer.VerticalOffset, 2) == 300.5 &&
+            Math.Round(native.Viewer.VerticalOffset, 2) == 300.5);
 
         Assert.Equal(300.5, fixture.Viewer.VerticalOffset, 2);
         ScrollBar.LineUpCommand.Execute(null, fixture.Bar);
         ScrollBar.LineUpCommand.Execute(null, native.Bar);
-        await Task.Delay(200);
+        await WaitUntil(() =>
+        {
+            var fixtureAtRest = IsAtRest(fixture);
+            var nativeAtRest = IsAtRest(native);
+            return fixtureAtRest && nativeAtRest && fixture.Viewer.VerticalOffset < 300.5 && native.Viewer.VerticalOffset < 300.5;
+        });
         // At 125% DPI, layout rounding makes the panel's offset differ slightly from the
         // thumb's requested offset. Compare the next line step to WPF's native result.
         Assert.Equal(native.Viewer.VerticalOffset, fixture.Viewer.VerticalOffset, 2);

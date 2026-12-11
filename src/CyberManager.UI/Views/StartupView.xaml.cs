@@ -12,6 +12,9 @@ namespace CyberManager.UI.Views;
 public partial class StartupView : UserControl
 {
     private readonly StartupAppsCollector _collector = new();
+    private readonly StartupRemovalController _removals = new();
+    private StartupRemovalUndo? _lastRemoval;
+    private bool _isChanging;
     private IReadOnlyList<StartupAppInfo> _entries = Array.Empty<StartupAppInfo>();
     private IReadOnlyList<StartupRowViewModel> _rows = Array.Empty<StartupRowViewModel>();
     private bool _hasLoaded;
@@ -53,6 +56,7 @@ public partial class StartupView : UserControl
             var showProgress = !_hasLoaded;
             if (showProgress) StatusText.Text = Strings.T("StartupLoading");
             var entries = await Task.Run(_collector.Collect);
+            _lastRemoval = await Task.Run(_removals.GetLastRemoval);
             _entries = entries;
             _hasLoaded = true;
             Populate();
@@ -66,6 +70,7 @@ public partial class StartupView : UserControl
         finally
         {
             _isLoading = false;
+            UpdateActionButtons();
             if (_reloadPending)
             {
                 _reloadPending = false;
@@ -90,6 +95,8 @@ public partial class StartupView : UserControl
         ToggleButton.ToolTip = Strings.T("StartupSelectRow");
         UndoButton.ToolTip = Strings.T("StartupUndoTooltip");
         UndoButton.Content = Strings.T("StartupActionUndo");
+        RemoveButton.Content = Strings.T("StartupActionRemove");
+        UndoRemovalButton.Content = Strings.T("StartupUndoRemoval");
         AutomationProperties.SetName(StartupGrid, Strings.T("StartupTitle"));
 
         // Source and state labels are localized, so the rows must be rebuilt on a language change.
@@ -141,11 +148,55 @@ public partial class StartupView : UserControl
     private void UpdateActionButtons()
     {
         var row = StartupGrid.SelectedItem as StartupRowViewModel;
-        ToggleButton.IsEnabled = row is not null;
+        ToggleButton.IsEnabled = row is not null && !_isChanging && !_isLoading;
         ToggleButton.Content = row is null
             ? Strings.T("StartupActionChange")
             : Strings.T(row.Entry.IsEnabled ? "StartupActionDisable" : "StartupActionEnable");
-        UndoButton.IsEnabled = row is not null && StartupAppsController.HasUndoableChange(row.Entry);
+        UndoButton.IsEnabled = row is not null && !_isChanging && !_isLoading && StartupAppsController.HasUndoableChange(row.Entry);
+        RemoveButton.Visibility = row?.IsTargetMissing == true && StartupRemovalController.SupportsRemoval(row.Entry.Source)
+            ? Visibility.Visible : Visibility.Collapsed;
+        RemoveButton.IsEnabled = !_isChanging && !_isLoading;
+        UndoRemovalButton.Visibility = _lastRemoval is null ? Visibility.Collapsed : Visibility.Visible;
+        UndoRemovalButton.IsEnabled = !_isChanging && !_isLoading;
+        UndoRemovalButton.ToolTip = _lastRemoval is { } removal ? Strings.T("StartupUndoRemovalTooltip", removal.Name) : null;
+    }
+
+    private async void RemoveButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isChanging || _isLoading || StartupGrid.SelectedItem is not StartupRowViewModel { IsTargetMissing: true } row) return;
+        if (!ConfirmDialog.Show(Window.GetWindow(this), Strings.T("StartupActionRemove"),
+            Strings.T("StartupRemoveConfirm", row.Name), Strings.T("StartupActionRemove"), Strings.T("Cancel"), isDanger: true)) return;
+        await ChangeRemovalAsync(() => _removals.Remove(row.Entry));
+    }
+
+    private async void UndoRemovalButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isChanging || _isLoading || _lastRemoval is not { } removal) return;
+        if (!ConfirmDialog.Show(Window.GetWindow(this), Strings.T("StartupUndoRemoval"),
+            Strings.T("StartupUndoRemovalConfirm", removal.Name), Strings.T("StartupActionUndo"), Strings.T("Cancel"),
+            iconType: ConfirmIconType.Info)) return;
+        await ChangeRemovalAsync(() => _removals.UndoRemoval(removal.Id));
+    }
+
+    private async Task ChangeRemovalAsync(Func<StartupRemovalResult> change)
+    {
+        _isChanging = true;
+        StartupGrid.IsEnabled = false;
+        ToggleButton.IsEnabled = false;
+        UndoButton.IsEnabled = false;
+        UpdateActionButtons();
+        try
+        {
+            var result = await Task.Run(change);
+            await LoadAsync();
+            StatusText.Text = result.Name is { } name ? Strings.T(result.StatusKey, name) : Strings.T(result.StatusKey);
+        }
+        finally
+        {
+            _isChanging = false;
+            StartupGrid.IsEnabled = true;
+            UpdateActionButtons();
+        }
     }
 
     private void ToggleButton_Click(object sender, RoutedEventArgs e)

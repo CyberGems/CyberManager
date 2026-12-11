@@ -314,6 +314,11 @@
                            Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button x:Name="UndoRemovalButton" Margin="0,0,8,0" Visibility="Collapsed"
+                        Style="{StaticResource StartupSecondaryButton}" Click="UndoRemovalButton_Click"/>
+                <Button x:Name="RemoveButton" Margin="0,0,8,0" Visibility="Collapsed"
+                        Style="{StaticResource StartupSecondaryButton}" Foreground="{DynamicResource DangerBrush}"
+                        Click="RemoveButton_Click"/>
                 <Button x:Name="UndoButton" VerticalAlignment="Center" IsEnabled="False"
                         Style="{StaticResource StartupSecondaryButton}"
                         ToolTipService.ShowOnDisabled="True" Click="UndoButton_Click"/>
