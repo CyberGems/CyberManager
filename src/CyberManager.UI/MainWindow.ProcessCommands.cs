@@ -455,10 +455,10 @@ public partial class MainWindow
         var now = DateTime.UtcNow;
         foreach (var pid in successfulPids)
         {
-            _terminatedPids[pid] = now.AddSeconds(2);
             var exiting = _all.FirstOrDefault(p => p.Pid == pid);
             if (exiting != null)
             {
+                _terminatedProcesses.Mark(exiting);
                 var identity = new ProcessIdentity(exiting.Pid, exiting.StartTime);
                 var exitingCopy = new ProcessInfo
                 {

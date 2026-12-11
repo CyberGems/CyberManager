@@ -231,6 +231,14 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup tab background loading');
+  // A slow asynchronous termination must not turn back into a live row after a timeout.
+  if (!mainSource.includes('_terminatedProcesses.Mark(exiting)') ||
+      !mainSource.includes('_terminatedProcesses.FilterSnapshot(data)') ||
+      mainSource.includes('_terminatedPids')) {
+    console.error('SMOKE FAIL CyberManager - successful terminations must be filtered by process identity');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager pending process termination');
 
   // The tray widget row is an inline switch (Tag="SwitchRow"), not a plain checkable item.
   // Losing either half leaves a menu row that silently drops back to a check glyph or a row

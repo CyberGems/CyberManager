@@ -10,6 +10,10 @@ public class StartupAppsCollectorTests
     [InlineData("\"C:\\App\\run.exe\"", "C:\\App\\run.exe")]
     [InlineData("C:\\Windows\\notepad.exe", "C:\\Windows\\notepad.exe")]
     [InlineData("C:\\Tools\\agent.exe /background /quiet", "C:\\Tools\\agent.exe")]
+    [InlineData("C:\\Program Files\\CyberNotes\\CyberNotes.exe --hidden", "C:\\Program Files\\CyberNotes\\CyberNotes.exe")]
+    [InlineData("C:\\Program Files\\Digital Clock 5\\DigitalClock5.exe", "C:\\Program Files\\Digital Clock 5\\DigitalClock5.exe")]
+    [InlineData("C:\\Startup Links\\CyberNotes.lnk", "C:\\Startup Links\\CyberNotes.lnk")]
+    [InlineData("C:\\Program Files\\App\\APP.EXE --arg other.exe", "C:\\Program Files\\App\\APP.EXE")]
     public void ExtractExecutablePath_HandlesQuotedAndBareCommands(string command, string expected)
     {
         Assert.Equal(expected, StartupAppsCollector.ExtractExecutablePath(command));

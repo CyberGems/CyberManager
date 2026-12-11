@@ -31,6 +31,7 @@ public partial class MainWindow
 {
     private void CompactView_SearchChanged(object? sender, EventArgs e)
     {
+        CloseSearchHistoryPopup();
         _pendingSearch = CompactView.SearchText;
         App.Settings.SearchText = _pendingSearch;
         _searchDebounceTimer.Stop();
@@ -96,7 +97,7 @@ public partial class MainWindow
     // The panel is a Popup, not a ContextMenu: a menu steals keyboard focus when
     // it opens, which would swallow the typing the search box was focused for.
     // A non-focusable popup (the ComboBox dropdown pattern) stays open under the
-    // caret while the user keeps typing, and closes on Escape or an outside click.
+    // caret until typing starts, Escape is pressed or the user clicks outside.
     private void OpenSearchHistory(FrameworkElement target, FrameworkElement searchBox)
     {
         CloseSearchHistoryPopup();
@@ -358,6 +359,7 @@ public partial class MainWindow
 
     private void SearchBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
+        CloseSearchHistoryPopup();
         _pendingSearch = SearchBox.Text ?? "";
         App.Settings.SearchText = _pendingSearch;
         CompactView.SetSearchText(_pendingSearch);
