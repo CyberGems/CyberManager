@@ -142,6 +142,28 @@ public class AccentTintTests
     }
 
     /// <summary>
+    /// The deep accent behind filled selected states (the main tab pill) must
+    /// carry its white label on every tint and face: the face values are tuned
+    /// bright to read as ink, so the deep shade is what keeps the fill calm
+    /// without dropping the label below readable.
+    /// </summary>
+    [Fact]
+    public void TheDeepAccentCarriesWhiteOnEveryTintAndFace()
+    {
+        foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+        {
+            foreach (var tint in AccentTints.All)
+            {
+                var resources = new ResourceDictionary();
+                ThemeManager.FillResources(resources, theme, tint.Id);
+                var deepBrush = Assert.IsType<SolidColorBrush>(resources["AccentDeepBrush"]);
+                var ratio = Contrast((255, 255, 255), (deepBrush.Color.R, deepBrush.Color.G, deepBrush.Color.B));
+                Assert.True(ratio >= 4.5, $"{tint.Id} deep on {theme} carries white at {ratio:F2}:1");
+            }
+        }
+    }
+
+    /// <summary>
     /// Picking a swatch has to clear the ring on the previous one. The control
     /// only listened to Checked at first, so every swatch a user clicked kept
     /// its ring and the row looked like all colours were selected at once.
