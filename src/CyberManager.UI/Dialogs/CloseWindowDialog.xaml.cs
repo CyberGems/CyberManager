@@ -40,8 +40,6 @@ public partial class CloseWindowDialog : Window, IModalAttentionWindow
     /// </summary>
     public const string RememberedActionKeyPrefix = "CloseWindowChoice:";
 
-    private DateTime _lastAttentionTime = DateTime.MinValue;
-
     public CloseWindowAction ChosenAction { get; private set; } = CloseWindowAction.Cancel;
 
     /// <summary>Whether the user ticked "Remember my choice".</summary>
@@ -49,7 +47,7 @@ public partial class CloseWindowDialog : Window, IModalAttentionWindow
 
     public void TriggerAttention()
     {
-        ModalAttentionHelper.Trigger(this, OuterBorder, WindowScale, WindowGlow, ref _lastAttentionTime);
+        ModalAttentionHelper.Trigger(this);
     }
 
     public CloseWindowDialog()

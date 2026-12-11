@@ -121,6 +121,11 @@ public partial class AboutView : UserControl
         var checking = Strings.T("CheckingUpdates");
         UpdateBtn.IsEnabled = !_checkingForUpdates;
         UpdateBtn.Content = _checkingForUpdates ? checking : Strings.T("CheckUpdates");
+        var hasResult = !_checkingForUpdates && _lastUpdateCheck is not null;
+        UpdateStatusBorder.SetResourceReference(Border.BackgroundProperty, hasResult ? "CardSecondaryBrush" : "BgBrush");
+        UpdateStatusBorder.SetResourceReference(Border.BorderBrushProperty, hasResult
+            ? _lastUpdateCheck!.IsUpToDate ? "SuccessBorderBrush" : _lastUpdateCheck.IsUpdateAvailable ? "AccentBrush" : "WarningBorderBrush"
+            : "BgBrush");
         if (_checkingForUpdates)
         {
             CheckUpdateDescLbl.Text = checking;

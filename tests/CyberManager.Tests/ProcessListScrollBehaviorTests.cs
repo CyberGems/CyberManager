@@ -95,7 +95,14 @@ public class ProcessListScrollBehaviorTests
         RaiseWheel(native);
         // The smooth scroll animates, so a fixed wait can sample mid-flight and compare a
         // partially animated offset with the native one. Wait for both to come to rest.
-        await WaitUntil(() => IsAtRest(native) && IsAtRest(smooth));
+        await WaitUntil(() =>
+        {
+            // Both viewers need a baseline on the same pass. Short-circuiting
+            // delays the second baseline and can exhaust the deadline under load.
+            var nativeAtRest = IsAtRest(native);
+            var smoothAtRest = IsAtRest(smooth);
+            return nativeAtRest && smoothAtRest;
+        });
 
         Assert.True(native.Viewer.VerticalOffset > 0);
         Assert.Equal(native.Viewer.VerticalOffset, smooth.Viewer.VerticalOffset, 2);

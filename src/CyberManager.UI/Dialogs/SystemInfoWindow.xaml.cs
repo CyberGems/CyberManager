@@ -12,29 +12,8 @@ namespace CyberManager.UI.Dialogs;
 public partial class SystemInfoWindow : Window, IModalAttentionWindow
 {
     private readonly DispatcherTimer _timer = new();
-    private DateTime _lastAttentionTime = DateTime.MinValue;
 
-    public void TriggerAttention()
-    {
-        if ((DateTime.UtcNow - _lastAttentionTime).TotalMilliseconds < 250) return;
-        _lastAttentionTime = DateTime.UtcNow;
-
-        if (!SystemParameters.ClientAreaAnimation)
-        {
-            Activate();
-            return;
-        }
-
-        var animation = new System.Windows.Media.Animation.DoubleAnimation
-        {
-            From = 1,
-            To = 0.72,
-            Duration = TimeSpan.FromMilliseconds(140),
-            AutoReverse = true
-        };
-        OuterBorder.BeginAnimation(OpacityProperty, animation);
-        Activate();
-    }
+    public void TriggerAttention() => ModalAttentionHelper.Trigger(this);
 
     public SystemInfoWindow()
     {
