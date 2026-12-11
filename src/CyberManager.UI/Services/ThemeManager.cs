@@ -73,33 +73,36 @@ public static class ThemeManager
                 Success: "#10B981", SuccessSoft: "#1510B981", SuccessBorder: "#3010B981", SuccessGlow: "#3310B981",
                 Warning: "#F59E0B", WarningSoft: "#20F59E0B", WarningBorder: "#40F59E0B",
                 Danger: "#EF4444", DangerSoft: "#25EF4444", DangerBorder: "#50EF4444", DangerGlow: "#33EF4444")),
-        // Warm paper surfaces, never pure white: the light face reads as stone and
-        // ivory, with a warm near-black ink (#201A15) carrying the text. The series
-        // inks sit one step darker than the old slate face needed, because the warm
-        // surfaces are a touch darker than the white they replaced.
+        // The CyberPaste/CyberSnap light pattern, adapted token for token: a
+        // cyan-tinted paper the suite already ships there (#E0E9EB background,
+        // #EEF5F7 card, #D7E2E5 raised/selection, #1A1A1A ink, #516267 muted),
+        // never pure white. Colder than the warm ivory face it replaces, by
+        // explicit preference for that shared pattern. The series and semantic
+        // inks sit one step darker than the old slate face needed, because
+        // these surfaces are a touch darker than the white they replaced.
         [AppTheme.Light] = new Palette(
-            Bg: "#F6F1E8", Card: "#FCF8F1", CardSecondary: "#EFE7D8",
-            SelectionBg: "#E2EDE6", Border: "#E9E0CE", BorderLight: "#C4B59B",
-            Text: "#201A15", SubText: "#655C4F",
-            Accent: "#0D6B7B", AccentGlow: "#220D6B7B", AccentFg: "#FFFFFF",
-            GridAlt: "#F6F1E8", HeaderBg: "#EFE7D8", SearchBg: "#FCF8F1", InputBg: "#FCF8F1",
-            SwitchActive: "#0D6B7B", SwitchTrack: "#C4B59B",
-            Ram: "#0E7490", RamFill: "#200E7490",
-            Cpu: "#047555", CpuFill: "#20047555", CpuSecondary: "#B91C1C", CpuSecondaryFill: "#40B91C1C",
+            Bg: "#E0E9EB", Card: "#EEF5F7", CardSecondary: "#D7E2E5",
+            SelectionBg: "#D7E2E5", Border: "#CCD4D6", BorderLight: "#A6B9BF",
+            Text: "#1A1A1A", SubText: "#516267",
+            Accent: "#0B6A84", AccentGlow: "#220B6A84", AccentFg: "#FFFFFF",
+            GridAlt: "#E0E9EB", HeaderBg: "#D7E2E5", SearchBg: "#EEF5F7", InputBg: "#EEF5F7",
+            SwitchActive: "#0B6A84", SwitchTrack: "#A6B9BF",
+            Ram: "#155E75", RamFill: "#20155E75",
+            Cpu: "#065F46", CpuFill: "#20065F46", CpuSecondary: "#991B1B", CpuSecondaryFill: "#40991B1B",
             RamSecondary: "#6D28D9",
-            TrayMenuBg: "#FAF6F1E8", MenuGlassBg: "#D8F6F1E8", MenuGlassBorder: "#50C4B59B", MenuSeparator: "#20201A15",
-            // The dark faces' inks are tuned for a dark surface; on these warm
+            TrayMenuBg: "#FAE0E9EB", MenuGlassBg: "#D8E0E9EB", MenuGlassBorder: "#50A6B9BF", MenuSeparator: "#201A1A1A",
+            // The dark faces' inks are tuned for a dark surface; on these tinted
             // surfaces the same green, amber and red fall below 4.5:1, so the
             // light face darkens them the way its CPU series already does.
             Sem: new Semantic(
-                Success: "#047555", SuccessSoft: "#15047555", SuccessBorder: "#30047555", SuccessGlow: "#33047555",
+                Success: "#065F46", SuccessSoft: "#15065F46", SuccessBorder: "#30065F46", SuccessGlow: "#33065F46",
                 Warning: "#9A4406", WarningSoft: "#209A4406", WarningBorder: "#409A4406",
-                Danger: "#B91C1C", DangerSoft: "#25B91C1C", DangerBorder: "#50B91C1C", DangerGlow: "#33B91C1C")),
+                Danger: "#991B1B", DangerSoft: "#25991B1B", DangerBorder: "#50991B1B", DangerGlow: "#33991B1B")),
     };
 
     // The two dark faces share one chrome: a translucent navy panel with white inks
-    // reads correctly on both. The light face mirrors the same alphas with its warm
-    // dark ink (#201A15), and keeps the tooltip glass dark because its text stays white.
+    // reads correctly on both. The light face mirrors the same alphas with its
+    // neutral dark ink (#1A1A1A), and keeps the tooltip glass dark because its text stays white.
     private static readonly Dictionary<AppTheme, GraphChrome> GraphChromePalette = new()
     {
         [AppTheme.CyberManager] = new GraphChrome(
@@ -111,9 +114,9 @@ public static class ThemeManager
             MeterTitle: "#C8FFFFFF", MeterValue: "#F0F0F0", HoverLine: "#A0FFFFFF",
             TooltipBackground: "#DC0A101C"),
         [AppTheme.Light] = new GraphChrome(
-            PlotBackground: "#14201A15", PlotBorder: "#3C201A15", Grid: "#19201A15",
-            MeterTitle: "#C8201A15", MeterValue: "#201A15", HoverLine: "#A0201A15",
-            TooltipBackground: "#DC171310"),
+            PlotBackground: "#141A1A1A", PlotBorder: "#3C1A1A1A", Grid: "#191A1A1A",
+            MeterTitle: "#C81A1A1A", MeterValue: "#1A1A1A", HoverLine: "#A01A1A1A",
+            TooltipBackground: "#DC11181C"),
     };
 
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberManager;

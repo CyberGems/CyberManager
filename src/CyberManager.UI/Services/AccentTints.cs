@@ -34,13 +34,13 @@ public static class AccentTints
     [
         // Cyan keeps the signature hue; it is the value the old accent became
         // once it had to be readable as ink.
-        Entry("cyan",   "#31ABB9", "#09A1AE", "#07727C"),
-        Entry("teal",   "#09B19B", "#09A590", "#067466"),
-        Entry("blue",   "#539FF6", "#3D93F5", "#0B63C9"),
-        Entry("violet", "#BA83F8", "#B275F8", "#882AF4"),
-        Entry("green",  "#0AB654", "#09A74D", "#067737"),
-        Entry("amber",  "#D88D0B", "#C9830B", "#8D5C07"),
-        Entry("rose",   "#F7708B", "#F65A79", "#CE0B32"),
+        Entry("cyan",   "#31ABB9", "#09A1AE", "#066972"),
+        Entry("teal",   "#09B19B", "#09A590", "#066B5E"),
+        Entry("blue",   "#539FF6", "#3D93F5", "#0A5BB9"),
+        Entry("violet", "#BA83F8", "#B275F8", "#7C14F3"),
+        Entry("green",  "#0AB654", "#09A74D", "#066D33"),
+        Entry("amber",  "#D88D0B", "#C9830B", "#825506"),
+        Entry("rose",   "#F7708B", "#F65A79", "#BE0A2E"),
     ];
 
     private static Tint Entry(string id, string dark, string gray, string light) =>
