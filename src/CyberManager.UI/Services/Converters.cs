@@ -265,7 +265,7 @@ public sealed class HighMemoryWeightConverter : IValueConverter
 public sealed class SystemProcessIconConverter : IValueConverter
 {
     private static readonly Geometry Generic = CreateGeometry(
-        "M 7 4 H 17 V 20 H 7 Z M 9 1 V 4 M 15 1 V 4 M 9 20 V 23 M 15 20 V 23 M 1 9 H 7 M 17 9 H 23 M 1 15 H 7 M 17 15 H 23");
+        "M 4 3 H 20 V 9 H 4 Z M 4 9 H 20 V 15 H 4 Z M 4 15 H 20 V 21 H 4 Z M 7 6 H 8 M 7 12 H 8 M 7 18 H 8 M 11 6 H 17 M 11 12 H 17 M 11 18 H 17");
     private static readonly Geometry Shield = CreateGeometry(
         "M 12 2 L 20 5 V 11 C 20 16 16.8 20 12 22 C 7.2 20 4 16 4 11 V 5 Z");
     private static readonly Geometry Lightning = CreateGeometry(

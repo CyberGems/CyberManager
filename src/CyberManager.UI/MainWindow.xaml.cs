@@ -812,13 +812,19 @@ public partial class MainWindow : Window
     private void ApplyDiskMetrics(DiskTelemetrySnapshot snapshot)
     {
         _diskSnapshot = snapshot;
-        DiskActivityLed.UpdateMetrics(snapshot);
+        DiskMetricCard.UpdateMetrics(snapshot);
         CompactView.UpdateDiskMetrics(snapshot);
         PerformanceTabContent.UpdateDiskMetrics(snapshot);
         _metricsWidget?.UpdateDiskMetrics(snapshot);
     }
 
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => OpenDiskPerformance();
+
+    private void FullToolbar_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (FullMetricsPanel is null || FullActionPanel is null) return;
+        ResponsiveMetricsToolbar.Arrange(FullToolbar, FullSearchBar, FullMetricsPanel, FullActionPanel);
+    }
 
     private void OpenDiskPerformance()
     {
@@ -2718,7 +2724,7 @@ public partial class MainWindow : Window
 
             SubtitleText.Text = Strings.T("AppSubtitle");
             FullBrandingPanel.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("About"), KeyboardShortcuts.About);
-            DiskActivityLed.RefreshLocalization();
+            DiskMetricCard.RefreshLocalization();
             AutomationProperties.SetName(FullBrandingPanel, Strings.T("About"));
             SearchHint.Text = Strings.T("SearchPlaceholder");
             LoaderOverlay.RefreshLocalization();

@@ -158,6 +158,13 @@ public static class ThemeManager
         Set("HeaderBgBrush", p.HeaderBg); Set("SearchBgBrush", p.SearchBg); Set("InputBgBrush", p.InputBg);
         Set("SwitchActiveBrush", p.SwitchActive); Set("SwitchTrackBrush", p.SwitchTrack);
         Set("RamBrush", p.Ram); Set("RamFillBrush", p.RamFill);
+        var (disk, diskFill) = theme switch
+        {
+            AppTheme.CyberManager => ("#A78BFA", "#25A78BFA"),
+            AppTheme.Gray => ("#A9ABB5", "#25A9ABB5"),
+            _ => ("#70529D", "#2570529D")
+        };
+        Set("DiskBrush", disk); Set("DiskFillBrush", diskFill);
         Set("CpuBrush", p.Cpu);
         Set("CpuFillBrush", p.CpuFill); Set("CpuSecondaryBrush", p.CpuSecondary);
         Set("CpuSecondaryFillBrush", p.CpuSecondaryFill);

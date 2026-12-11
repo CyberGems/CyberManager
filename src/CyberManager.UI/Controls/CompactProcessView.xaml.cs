@@ -60,11 +60,14 @@ public partial class CompactProcessView : UserControl
     private bool _brandingPressed;
     private const double BrandingClickThreshold = 4.0;
 
-    public CompactProcessView()
+    public CompactProcessView() : this(null) { }
+
+    internal CompactProcessView(ResourceDictionary? resources)
     {
+        if (resources is not null) Resources = resources;
         InitializeComponent();
         SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton,
-            () => SearchHistoryRequested?.Invoke(CompactSearchBar, new RoutedEventArgs()),
+            () => SearchHistoryRequested?.Invoke(CompactSearchBar, EventArgs.Empty),
             () => SearchHistoryDismissRequested?.Invoke(), SearchBox.Clear);
         CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
@@ -147,7 +150,7 @@ public partial class CompactProcessView : UserControl
 
     public event EventHandler? SearchChanged;
     public event EventHandler? SearchSubmitted;
-    public event RoutedEventHandler? SearchHistoryRequested;
+    public event EventHandler? SearchHistoryRequested;
 
     /// <summary>Host claims Down from the search box (walks into the open history panel). True when handled.</summary>
     public event Func<bool>? SearchHistoryDownRequested;
@@ -179,7 +182,7 @@ public partial class CompactProcessView : UserControl
 
     public void ApplyLanguage()
     {
-        DiskActivityLed.RefreshLocalization();
+        DiskMetricChip.RefreshLocalization();
         NewTaskButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("RunNewTask"), KeyboardShortcuts.RunNewTask);
         AutomationProperties.SetName(NewTaskButton, Strings.T("RunNewTask"));
         AutomationProperties.SetAcceleratorKey(NewTaskButton, KeyboardShortcuts.RunNewTask);
@@ -265,7 +268,7 @@ public partial class CompactProcessView : UserControl
 
     public void SetStatus(string value) => StatusText.Text = value;
     public void SetStatusToolTip(string? value) => StatusText.ToolTip = value;
-    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskActivityLed.UpdateMetrics(snapshot);
+    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskMetricChip.UpdateMetrics(snapshot);
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => DiskActivityRequested?.Invoke(this, e);
 
     public void SetSystemMetrics(double cpuPercent, double ramPercent, double usedRamGb, string? cpuModelName, double totalRamGb)
