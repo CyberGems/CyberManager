@@ -104,3 +104,32 @@ public class StringsTests
         }
     }
 }
+
+/// <summary>
+/// Switching the process-wide language also repoints the formatting culture, so
+/// numbers follow the interface language instead of the Windows regional format.
+/// Sequential because it changes process-wide thread culture.
+/// </summary>
+[Collection("StringsSequential")]
+public class StringsCultureSequentialTests
+{
+    [Fact]
+    public void Current_SwitchingLanguageSwitchesTheFormattingCulture()
+    {
+        var previous = Strings.Current;
+        try
+        {
+            Strings.Current = Lang.Spanish;
+            Assert.Equal(",", System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator);
+            Assert.Equal("1,5", 1.5.ToString("F1", System.Globalization.CultureInfo.CurrentCulture));
+
+            Strings.Current = Lang.English;
+            Assert.Equal(".", System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator);
+            Assert.Equal("1.5", 1.5.ToString("F1", System.Globalization.CultureInfo.CurrentCulture));
+        }
+        finally
+        {
+            Strings.Current = previous;
+        }
+    }
+}

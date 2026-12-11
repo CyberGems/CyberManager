@@ -14,10 +14,10 @@ public class LightAccentTests
 {
     private static readonly (string Name, string Hex)[] LightSurfaces =
     {
-        ("app background", "#F8FAFC"),
-        ("card", "#FFFFFF"),
-        ("raised card", "#F1F5F9"),
-        ("selection", "#D7ECEF"),
+        ("app background", "#F6F1E8"),
+        ("card", "#FCF8F1"),
+        ("raised card", "#EFE7D8"),
+        ("selection", "#E2EDE6"),
     };
 
     private static (byte R, byte G, byte B) Parse(string hex) => (
@@ -65,6 +65,30 @@ public class LightAccentTests
         Assert.True(
             Hue(accent) is > 180 and < 200,
             $"the light accent has hue {Hue(accent):F1}, which is not cyan");
+    }
+
+    [Fact]
+    public void TheLightSurfacesAreWarmAndNeverPureWhite()
+    {
+        // The suite's light face is warm off-white paper, never pure white: every
+        // surface keeps a warm cast (red >= green >= blue) and none of them is the
+        // #FFFFFF the old slate face painted its cards with.
+        var palette = ThemeManager.Get(AppTheme.Light);
+        var surfaces = new[]
+        {
+            palette.Bg, palette.Card, palette.CardSecondary,
+            palette.Border, palette.BorderLight, palette.GridAlt, palette.HeaderBg,
+            palette.SearchBg, palette.InputBg,
+        };
+        foreach (var hex in surfaces)
+        {
+            var (r, g, b) = Parse(hex);
+            Assert.True(r >= g && g >= b, $"{hex} is not a warm surface");
+            Assert.NotEqual("#FFFFFF", hex);
+        }
+        // The selection row is a cool tint of the accent on purpose; it still
+        // stays off pure white.
+        Assert.NotEqual("#FFFFFF", palette.SelectionBg);
     }
 
     [Fact]
@@ -118,7 +142,7 @@ public class LightAccentTests
         },
         [AppTheme.Light] = new[]
         {
-            "#F8FAFC", "#FFFFFF", "#F1F5F9", "#D7ECEF", "#E2E8F0",
+            "#F6F1E8", "#FCF8F1", "#EFE7D8", "#E2EDE6", "#E9E0CE",
         },
     };
 

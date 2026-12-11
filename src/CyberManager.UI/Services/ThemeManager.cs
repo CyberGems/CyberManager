@@ -73,29 +73,33 @@ public static class ThemeManager
                 Success: "#10B981", SuccessSoft: "#1510B981", SuccessBorder: "#3010B981", SuccessGlow: "#3310B981",
                 Warning: "#F59E0B", WarningSoft: "#20F59E0B", WarningBorder: "#40F59E0B",
                 Danger: "#EF4444", DangerSoft: "#25EF4444", DangerBorder: "#50EF4444", DangerGlow: "#33EF4444")),
+        // Warm paper surfaces, never pure white: the light face reads as stone and
+        // ivory, with a warm near-black ink (#201A15) carrying the text. The series
+        // inks sit one step darker than the old slate face needed, because the warm
+        // surfaces are a touch darker than the white they replaced.
         [AppTheme.Light] = new Palette(
-            Bg: "#F8FAFC", Card: "#FFFFFF", CardSecondary: "#F1F5F9",
-            SelectionBg: "#D7ECEF", Border: "#E2E8F0", BorderLight: "#CBD5E1",
-            Text: "#0F172A", SubText: "#64748B",
+            Bg: "#F6F1E8", Card: "#FCF8F1", CardSecondary: "#EFE7D8",
+            SelectionBg: "#E2EDE6", Border: "#E9E0CE", BorderLight: "#C4B59B",
+            Text: "#201A15", SubText: "#655C4F",
             Accent: "#0D6B7B", AccentGlow: "#220D6B7B", AccentFg: "#FFFFFF",
-            GridAlt: "#F8FAFC", HeaderBg: "#F1F5F9", SearchBg: "#FFFFFF", InputBg: "#FFFFFF",
-            SwitchActive: "#0D6B7B", SwitchTrack: "#CBD5E1",
+            GridAlt: "#F6F1E8", HeaderBg: "#EFE7D8", SearchBg: "#FCF8F1", InputBg: "#FCF8F1",
+            SwitchActive: "#0D6B7B", SwitchTrack: "#C4B59B",
             Ram: "#0E7490", RamFill: "#200E7490",
-            Cpu: "#047555", CpuFill: "#20047555", CpuSecondary: "#C72222", CpuSecondaryFill: "#40C72222",
-            RamSecondary: "#7C3AED",
-            TrayMenuBg: "#FAF8FAFC", MenuGlassBg: "#D8F8FAFC", MenuGlassBorder: "#50CBD5E1", MenuSeparator: "#200F172A",
-            // The dark faces' inks are tuned for a dark surface; on white the same
-            // green, amber and red fall below 4.5:1, so the light face darkens them
-            // the way its CPU and secondary series already do.
+            Cpu: "#047555", CpuFill: "#20047555", CpuSecondary: "#B91C1C", CpuSecondaryFill: "#40B91C1C",
+            RamSecondary: "#6D28D9",
+            TrayMenuBg: "#FAF6F1E8", MenuGlassBg: "#D8F6F1E8", MenuGlassBorder: "#50C4B59B", MenuSeparator: "#20201A15",
+            // The dark faces' inks are tuned for a dark surface; on these warm
+            // surfaces the same green, amber and red fall below 4.5:1, so the
+            // light face darkens them the way its CPU series already does.
             Sem: new Semantic(
                 Success: "#047555", SuccessSoft: "#15047555", SuccessBorder: "#30047555", SuccessGlow: "#33047555",
-                Warning: "#B45309", WarningSoft: "#20B45309", WarningBorder: "#40B45309",
-                Danger: "#C72222", DangerSoft: "#25C72222", DangerBorder: "#50C72222", DangerGlow: "#33C72222")),
+                Warning: "#9A4406", WarningSoft: "#209A4406", WarningBorder: "#409A4406",
+                Danger: "#B91C1C", DangerSoft: "#25B91C1C", DangerBorder: "#50B91C1C", DangerGlow: "#33B91C1C")),
     };
 
     // The two dark faces share one chrome: a translucent navy panel with white inks
-    // reads correctly on both. The light face mirrors the same alphas with its dark
-    // ink (#0F172A), and keeps the tooltip glass dark because its text stays white.
+    // reads correctly on both. The light face mirrors the same alphas with its warm
+    // dark ink (#201A15), and keeps the tooltip glass dark because its text stays white.
     private static readonly Dictionary<AppTheme, GraphChrome> GraphChromePalette = new()
     {
         [AppTheme.CyberManager] = new GraphChrome(
@@ -107,9 +111,9 @@ public static class ThemeManager
             MeterTitle: "#C8FFFFFF", MeterValue: "#F0F0F0", HoverLine: "#A0FFFFFF",
             TooltipBackground: "#DC0A101C"),
         [AppTheme.Light] = new GraphChrome(
-            PlotBackground: "#140F172A", PlotBorder: "#3C0F172A", Grid: "#190F172A",
-            MeterTitle: "#C80F172A", MeterValue: "#0F172A", HoverLine: "#A00F172A",
-            TooltipBackground: "#DC0A101C"),
+            PlotBackground: "#14201A15", PlotBorder: "#3C201A15", Grid: "#19201A15",
+            MeterTitle: "#C8201A15", MeterValue: "#201A15", HoverLine: "#A0201A15",
+            TooltipBackground: "#DC171310"),
     };
 
     public static AppTheme CurrentTheme { get; private set; } = AppTheme.CyberManager;
