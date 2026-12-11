@@ -250,11 +250,6 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="FontSize" Value="11"/>
         </Style>
-        <Style x:Key="SearchHistoryButtonStyle" TargetType="Button" BasedOn="{StaticResource IconButton}">
-            <Setter Property="Width" Value="26"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="0"/>
-        </Style>
         <Style x:Key="SearchBarStyle" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource SearchBgBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -822,30 +817,13 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="⌕" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"/>
+                            <!-- No history button: the recent-searches panel opens on focus. -->
+                            <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" GotFocus="SearchBox_GotFocus"/>
                             <TextBlock x:Name="SearchHint" Grid.Column="1" Text="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,0,0"/>
-                            <Button x:Name="SearchHistoryButton"
-                                    Grid.Column="2"
-                                    Style="{StaticResource SearchHistoryButtonStyle}"
-                                    Click="SearchHistoryButton_Click"
-                                    ToolTip=""
-                                    AutomationProperties.Name="">
-                                <Path Data="M 12,2 A 10,10 0 1 0 22,12 A 10,10 0 0 0 12,2 M 12,6 V 12 L 16,14"
-                                      Stroke="{DynamicResource SubTextBrush}"
-                                      StrokeThickness="1.4"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      StrokeLineJoin="Round"
-                                      Width="15"
-                                      Height="15"
-                                      Stretch="Uniform"
-                                      Fill="Transparent"/>
-                            </Button>
                             <Button x:Name="ClearBtn"
-                                    Grid.Column="3"
+                                    Grid.Column="2"
                                     Content="✕"
                                     Style="{StaticResource SearchClearButtonStyle}"
                                     Click="ClearSearch_Click"

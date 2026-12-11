@@ -58,70 +58,166 @@ public partial class MainWindow
         ThrottledSaveSettings();
     }
 
-    private void SearchHistoryButton_Click(object sender, RoutedEventArgs e)
+    // The history panel opens when the search box gains focus, anchored to the
+    // whole search bar; there is no separate history button anymore.
+    private void SearchBox_GotFocus(object sender, RoutedEventArgs e) =>
+        TryOpenSearchHistory(FullSearchBar, SearchBox);
+
+    private void TryOpenSearchHistory(FrameworkElement target, FrameworkElement searchBox)
     {
-        if (sender is not FrameworkElement target) return;
+        if (DateTime.UtcNow < _searchHistorySuppressedUntilUtc) return;
+        OpenSearchHistory(target, searchBox);
+    }
 
-        var menu = new ContextMenu
-        {
-            Style = (Style)FindResource("ModernContextMenu"),
-            PlacementTarget = target,
-            Placement = PlacementMode.Bottom
-        };
+    private void SearchHistoryRequested(object sender, RoutedEventArgs e)
+    {
+        // The compact view raises this from its own search box focus; the sender
+        // is its search bar, and its box is the focus fallback.
+        if (sender is FrameworkElement target) TryOpenSearchHistory(target, CompactView.SearchBoxElement);
+        e.Handled = true;
+    }
 
-        if (App.Settings.RecentSearches.Count == 0)
-        {
-            // The placeholder itself already says there are no recent searches, so adding a
-            // "Recent searches" header above it was redundant noise.
-            menu.Items.Add(new MenuItem
-            {
-                Header = Strings.T("NoRecentSearches"),
-                IsEnabled = false,
-                Style = (Style)FindResource("SearchHistoryHeaderItem")
-            });
-        }
-        else
-        {
-            menu.Items.Add(new MenuItem
-            {
-                Header = Strings.T("RecentSearches"),
-                IsEnabled = false,
-                Style = (Style)FindResource("SearchHistoryHeaderItem")
-            });
+    // The panel is a Popup, not a ContextMenu: a menu steals keyboard focus when
+    // it opens, which would swallow the typing the search box was focused for.
+    // A non-focusable popup (the ComboBox dropdown pattern) stays open under the
+    // caret while the user keeps typing, and closes on Escape or an outside click.
+    private void OpenSearchHistory(FrameworkElement target, FrameworkElement searchBox)
+    {
+        CloseSearchHistoryPopup();
 
+        var panel = new StackPanel();
+        var buttons = new List<Button>();
+
+        var hasHistory = App.Settings.RecentSearches.Count > 0;
+        panel.Children.Add(new TextBlock
+        {
+            Text = Strings.T(hasHistory ? "RecentSearches" : "NoRecentSearches"),
+            Foreground = (Brush)FindResource("SubTextBrush"),
+            FontSize = 11,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(10, 3, 10, 3)
+        });
+
+        if (hasHistory)
+        {
             foreach (var query in App.Settings.RecentSearches)
             {
-                var item = new MenuItem
-                {
-                    Header = query,
-                    Tag = query,
-                    Icon = CreateSearchHistoryClockIcon(),
-                    Style = (Style)FindResource("SearchHistoryMenuItem")
-                };
+                var item = CreateSearchHistoryPanelItem(query, CreateSearchHistoryClockIcon(), searchBox);
+                item.Tag = query;
                 item.Click += SearchHistoryItem_Click;
-                menu.Items.Add(item);
+                _historyItemButtons.Add(item);
+                buttons.Add(item);
+                panel.Children.Add(item);
             }
         }
 
-        menu.Items.Add(new Separator
+        panel.Children.Add(new Border
         {
-            Style = (Style)FindResource("SearchHistorySeparator")
+            Height = 1,
+            Margin = new Thickness(14, 5, 14, 5),
+            Opacity = 0.45,
+            Background = (Brush)FindResource("BorderBrush")
         });
-        var clearItem = new MenuItem
-        {
-            Header = Strings.T("ClearSearchHistory"),
-            Style = (Style)FindResource("SearchHistoryMenuItem"),
-            // Nothing to clear yet: keep the action visible but inert instead of letting a
-            // tap wipe an already empty history.
-            IsEnabled = App.Settings.RecentSearches.Count > 0,
-            Icon = CreateSearchHistoryBroomIcon()
-        };
-        clearItem.Click += ClearSearchHistory_Click;
-        menu.Items.Add(clearItem);
 
-        menu.IsOpen = true;
-        e.Handled = true;
+        var clearItem = CreateSearchHistoryPanelItem(Strings.T("ClearSearchHistory"), CreateSearchHistoryBroomIcon(), searchBox);
+        clearItem.IsEnabled = hasHistory;
+        clearItem.Click += ClearSearchHistory_Click;
+        panel.Children.Add(clearItem);
+
+        var border = new Border
+        {
+            Background = (Brush)FindResource("MenuGlassBgBrush"),
+            BorderBrush = (Brush)FindResource("MenuGlassBorderBrush"),
+            BorderThickness = new Thickness(1, 1, 1, 1),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(4, 5, 4, 5),
+            Child = panel,
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, Opacity = 0.5, BlurRadius = 26, ShadowDepth = 6, Direction = 270 }
+        };
+        if (target.ActualWidth > 0) border.Width = target.ActualWidth;
+
+        var popup = new Popup
+        {
+            PlacementTarget = target,
+            Placement = PlacementMode.Bottom,
+            AllowsTransparency = true,
+            StaysOpen = false,
+            Focusable = false,
+            PopupAnimation = PopupAnimation.None,
+            Child = border
+        };
+        popup.Opened += (_, _) =>
+        {
+            if (PresentationSource.FromVisual(border) is HwndSource source && source.Handle != IntPtr.Zero)
+            {
+                MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+            }
+        };
+        popup.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_searchHistoryPopup, popup))
+            {
+                _searchHistoryPopup = null;
+                _historyItemButtons.Clear();
+            }
+        };
+
+        _searchHistoryPopup = popup;
+        _historySearchBox = searchBox;
+        popup.IsOpen = true;
     }
+
+    private Button CreateSearchHistoryPanelItem(string text, UIElement icon, FrameworkElement searchBox)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal };
+        content.Children.Add(icon);
+        content.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) });
+        var item = new Button
+        {
+            Content = content,
+            Style = (Style)FindResource("SearchHistoryPanelItemStyle"),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch
+        };
+        item.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Up)
+            {
+                e.Handled = true;
+                Keyboard.Focus(searchBox);
+            }
+        };
+        return item;
+    }
+
+    private void CloseSearchHistoryPopup()
+    {
+        if (_searchHistoryPopup is null) return;
+        _searchHistoryPopup.IsOpen = false;
+        _searchHistoryPopup = null;
+        _historyItemButtons.Clear();
+    }
+
+    private bool SearchHistoryPopupIsOpen => _searchHistoryPopup?.IsOpen == true;
+
+    private bool TryFocusFirstSearchHistoryItem()
+    {
+        if (!SearchHistoryPopupIsOpen || _historyItemButtons.Count == 0) return false;
+        Keyboard.Focus(_historyItemButtons[0]);
+        return true;
+    }
+
+    private bool TryDismissSearchHistoryPopup()
+    {
+        if (!SearchHistoryPopupIsOpen) return false;
+        CloseSearchHistoryPopup();
+        return true;
+    }
+
+    // Choosing an entry (or clearing the history) closes the panel and returns
+    // focus to the search box; suppress the auto-open that focus return would
+    // otherwise trigger right away.
+    private void SuppressSearchHistoryAutoOpen() =>
+        _searchHistorySuppressedUntilUtc = DateTime.UtcNow.AddSeconds(1);
 
     /// <summary>
     /// Builds the small clock glyph shown next to each recent search entry. Each item needs its
@@ -184,8 +280,11 @@ public partial class MainWindow
 
     private void SearchHistoryItem_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuItem { Tag: string query }) return;
+        if (sender is not Button { Tag: string query }) return;
 
+        SuppressSearchHistoryAutoOpen();
+        CloseSearchHistoryPopup();
+        if (_historySearchBox is not null) Keyboard.Focus(_historySearchBox);
         _searchHistoryTimer.Stop();
         SearchBox.Text = query;
         CompactView.SetSearchText(query);
@@ -198,6 +297,9 @@ public partial class MainWindow
 
     private void ClearSearchHistory_Click(object sender, RoutedEventArgs e)
     {
+        SuppressSearchHistoryAutoOpen();
+        CloseSearchHistoryPopup();
+        if (_historySearchBox is not null) Keyboard.Focus(_historySearchBox);
         App.Settings.ClearSearchHistory();
         ThrottledSaveSettings();
     }

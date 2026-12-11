@@ -132,6 +132,9 @@ public partial class CompactProcessView : UserControl
 
     public string SearchText => SearchBox.Text;
 
+    /// <summary>The search box as a <see cref="FrameworkElement"/> for focus placement by the host.</summary>
+    internal FrameworkElement SearchBoxElement => SearchBox;
+
     public bool IsSearchFocused => SearchBox.IsFocused;
 
     public bool IsHeavyFilterEnabled => HeavyFilterToggle.IsChecked == true;
@@ -142,6 +145,12 @@ public partial class CompactProcessView : UserControl
     public event EventHandler? SearchChanged;
     public event EventHandler? SearchSubmitted;
     public event RoutedEventHandler? SearchHistoryRequested;
+
+    /// <summary>Host claims Down from the search box (walks into the open history panel). True when handled.</summary>
+    public event Func<bool>? SearchHistoryDownRequested;
+
+    /// <summary>Host claims Escape from the search box (dismisses the open history panel). True when handled.</summary>
+    public event Func<bool>? SearchHistoryDismissRequested;
     public event EventHandler? HeavyFilterChanged;
     public event EventHandler<ProcessCategoryFilter>? CategoryFilterChanged;
     public event RoutedEventHandler? ToggleRequested;
@@ -195,7 +204,6 @@ public partial class CompactProcessView : UserControl
         SearchBox.ToolTip = Strings.T("SearchPlaceholder");
         SearchHint.Text = Strings.T("SearchPlaceholder");
         ClearSearchButton.ToolTip = Strings.T("Clear");
-        SearchHistoryButton.ToolTip = Strings.T("RecentSearches");
         HeavyFilterToggle.ToolTip = Strings.T("ShowHeavyProcesses");
         UpdateCategoryFilterToolTip();
         AutomationProperties.SetName(PinButton, Strings.T("AlwaysOnTop"));
@@ -206,7 +214,6 @@ public partial class CompactProcessView : UserControl
         AutomationProperties.SetName(CloseButton, Strings.T("Close"));
         AutomationProperties.SetName(SearchBox, Strings.T("SearchProcesses"));
         AutomationProperties.SetName(ClearSearchButton, Strings.T("Clear"));
-        AutomationProperties.SetName(SearchHistoryButton, Strings.T("RecentSearches"));
         AutomationProperties.SetName(HeavyFilterToggle, Strings.T("ShowHeavyProcesses"));
         AutomationProperties.SetName(EndTaskButton, Strings.T("Kill"));
         AutomationProperties.SetName(CompactGrid, Strings.T("Processes"));
@@ -527,8 +534,10 @@ public partial class CompactProcessView : UserControl
         SearchBox.Focus();
     }
 
-    private void SearchHistoryButton_Click(object sender, RoutedEventArgs e) =>
-        SearchHistoryRequested?.Invoke(sender, e);
+    // The panel is anchored to the whole search bar and opened by the host,
+    // which owns the history and its anti-reopen suppression.
+    private void SearchBox_GotFocus(object sender, RoutedEventArgs e) =>
+        SearchHistoryRequested?.Invoke(CompactSearchBar, e);
 
     private void HeavyFilterToggle_Changed(object sender, RoutedEventArgs e)
     {
@@ -537,6 +546,20 @@ public partial class CompactProcessView : UserControl
 
     private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // The host owns the history popup: let it claim Escape (dismiss) and
+        // Down (walk into the panel) before they fall through to the grid.
+        if (e.Key == Key.Escape && SearchHistoryDismissRequested?.Invoke() == true)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Down && SearchHistoryDownRequested?.Invoke() == true)
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key is Key.Down or Key.Enter)
         {
             if (e.Key == Key.Enter)
