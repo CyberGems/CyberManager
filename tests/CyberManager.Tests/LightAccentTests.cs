@@ -14,10 +14,10 @@ public class LightAccentTests
 {
     private static readonly (string Name, string Hex)[] LightSurfaces =
     {
-        ("app background", "#F6F1E8"),
-        ("card", "#FCF8F1"),
-        ("raised card", "#EFE7D8"),
-        ("selection", "#E2EDE6"),
+        ("app background", "#E0E9EB"),
+        ("card", "#EEF5F7"),
+        ("raised card", "#D7E2E5"),
+        ("selection", "#D7E2E5"),
     };
 
     private static (byte R, byte G, byte B) Parse(string hex) => (
@@ -68,27 +68,27 @@ public class LightAccentTests
     }
 
     [Fact]
-    public void TheLightSurfacesAreWarmAndNeverPureWhite()
+    public void TheLightSurfacesFollowTheCyberPastePatternAndNeverPureWhite()
     {
-        // The suite's light face is warm off-white paper, never pure white: every
-        // surface keeps a warm cast (red >= green >= blue) and none of them is the
-        // #FFFFFF the old slate face painted its cards with.
+        // The light face is the CyberPaste/CyberSnap cyan-tinted paper, adapted
+        // token for token: #E0E9EB background under #EEF5F7 cards, #D7E2E5 raised
+        // surfaces. Every surface keeps the cool cast (blue >= red) and none of
+        // them is the #FFFFFF the old slate face painted its cards with.
         var palette = ThemeManager.Get(AppTheme.Light);
+        Assert.Equal("#E0E9EB", palette.Bg);
+        Assert.Equal("#EEF5F7", palette.Card);
         var surfaces = new[]
         {
-            palette.Bg, palette.Card, palette.CardSecondary,
+            palette.Bg, palette.Card, palette.CardSecondary, palette.SelectionBg,
             palette.Border, palette.BorderLight, palette.GridAlt, palette.HeaderBg,
             palette.SearchBg, palette.InputBg,
         };
         foreach (var hex in surfaces)
         {
-            var (r, g, b) = Parse(hex);
-            Assert.True(r >= g && g >= b, $"{hex} is not a warm surface");
+            var (r, _, b) = Parse(hex);
+            Assert.True(b >= r, $"{hex} lost the cyan cast of the light face");
             Assert.NotEqual("#FFFFFF", hex);
         }
-        // The selection row is a cool tint of the accent on purpose; it still
-        // stays off pure white.
-        Assert.NotEqual("#FFFFFF", palette.SelectionBg);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class LightAccentTests
         },
         [AppTheme.Light] = new[]
         {
-            "#F6F1E8", "#FCF8F1", "#EFE7D8", "#E2EDE6", "#E9E0CE",
+            "#E0E9EB", "#EEF5F7", "#D7E2E5", "#D7E2E5", "#CCD4D6",
         },
     };
 

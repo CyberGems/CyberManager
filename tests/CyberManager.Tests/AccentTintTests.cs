@@ -30,7 +30,7 @@ public class AccentTintTests
 
     private static readonly string[] LightSurfaces =
     {
-        "#F6F1E8", "#FCF8F1", "#EFE7D8", "#E2EDE6",
+        "#E0E9EB", "#EEF5F7", "#D7E2E5", "#D7E2E5",
     };
 
     private static (byte R, byte G, byte B) Parse(string hex) => (
