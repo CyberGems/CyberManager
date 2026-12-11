@@ -296,7 +296,7 @@
 
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11"/><Setter Property="Height" Value="32"/>
+            <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11.5"/><Setter Property="Height" Value="32"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="Padding" Value="12,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <EventSetter Event="Loaded" Handler="ColumnHeader_Loaded"/>
@@ -369,7 +369,7 @@
              header style, with the label+sort-arrow group centered in the cell. -->
         <Style x:Key="CenteredColumnHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
             <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11"/><Setter Property="Height" Value="32"/>
+            <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="11.5"/><Setter Property="Height" Value="32"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="Padding" Value="12,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <EventSetter Event="Loaded" Handler="ColumnHeader_Loaded"/>
@@ -610,7 +610,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="CyberManager" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                         <Border Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding [WfpEngineBadge], Source={x:Static i18n:Loc.Instance}}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                            <TextBlock Text="{Binding [NtEngineBadge], Source={x:Static i18n:Loc.Instance}}" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                         </Border>
                                     </StackPanel>
                                     <TextBlock x:Name="SubtitleText" Text="{Binding [AppSubtitle], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" MaxWidth="250" TextTrimming="CharacterEllipsis"/>

@@ -5,7 +5,7 @@
   "GitHubStarOpened": "Completa l'aggiunta della stella su GitHub",
   "GitHubStarFailed": "Impossibile aprire GitHub. Riprova",
   "AppSubtitle": "Gestore attività virtualizzato",
-  "WfpEngineBadge": "MOTORE NT",
+  "NtEngineBadge": "MOTORE NT",
   "SearchPlaceholder": "Cerca processo, PID o percorso...",
   "Process": "Processo",
   "ProcessProperties": "Proprietà del processo",

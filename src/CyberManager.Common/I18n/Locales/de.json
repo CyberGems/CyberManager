@@ -5,7 +5,7 @@
   "GitHubStarOpened": "Schließe die Markierung auf GitHub ab",
   "GitHubStarFailed": "GitHub konnte nicht geöffnet werden. Erneut versuchen",
   "AppSubtitle": "Virtualisierter Task-Manager",
-  "WfpEngineBadge": "NT-ENGINE",
+  "NtEngineBadge": "NT-ENGINE",
   "SearchPlaceholder": "Prozess, PID oder Pfad suchen...",
   "Process": "Prozess",
   "ProcessProperties": "Prozesseigenschaften",
