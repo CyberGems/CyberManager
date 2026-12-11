@@ -301,6 +301,7 @@
   "StartupToggleDoneDisabled": "{0} startet nicht mehr mit Windows.",
   "StartupToggleFailed": "Der Autostart-Eintrag konnte nicht aktualisiert werden.",
   "StartupBackupNotice": "Rückgängig stellt nur Änderungen aus dieser Registerkarte wieder her.",
+  "DiskMetricSummary": "Durchschnittliche Aktivität der physischen Datenträger.\nLesen: {0}\nSchreiben: {1}",
   "StartupBackupDetailsBody": "Umfang: die letzte gespeicherte Aktivierung oder Deaktivierung eines Eintrags rückgängig machen oder hier entfernte Einträge wiederherstellen. Anwendungen und ihre Dateien werden nicht wiederhergestellt.\n\nSpeicherort: {0}\nStatusänderungen: startup-approvals-backup.log\nEntfernte Einträge: startup-removals\n\nEs gibt keine Ablauffrist in Tagen. Sicherungen bleiben nach einem Neustart von CyberManager erhalten. Überschreitet das Protokoll der Statusänderungen 256 KB, kann es auf die neuesten 500 Datensätze gekürzt werden; ältere Änderungen können dann nicht mehr verfügbar sein. Die Sicherung eines entfernten Eintrags bleibt bis zu dessen Wiederherstellung erhalten. Einträge werden einzeln wiederhergestellt, der neueste zuerst.\n\nWerden diese Sicherungen gelöscht, ist das Rückgängigmachen nicht mehr möglich. Ein neu erstellter Eintrag mit demselben Namen wird nie überschrieben.",
   "StartupBackupDetails": "Was lässt sich rückgängig machen?",
   "StartupSelectRow": "Eintrag auswählen, um seinen Status zu ändern",

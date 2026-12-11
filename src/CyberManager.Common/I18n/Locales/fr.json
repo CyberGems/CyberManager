@@ -301,6 +301,7 @@
   "StartupToggleDoneDisabled": "{0} ne démarrera plus avec Windows.",
   "StartupToggleFailed": "L'entrée de démarrage n'a pas pu être mise à jour.",
   "StartupBackupNotice": "Annuler restaure uniquement les modifications effectuées dans cet onglet.",
+  "DiskMetricSummary": "Activité moyenne des disques physiques.\nLecture : {0}\nÉcriture : {1}",
   "StartupBackupDetailsBody": "Portée : annuler la dernière activation ou désactivation enregistrée pour une entrée, ou restaurer les entrées supprimées ici. Les applications et leurs fichiers ne sont pas restaurés.\n\nEmplacement : {0}\nChangements d’état : startup-approvals-backup.log\nEntrées supprimées : startup-removals\n\nAucune expiration en jours. Les sauvegardes restent disponibles après le redémarrage de CyberManager. Lorsque le journal des changements d’état dépasse 256 Ko, il peut être réduit aux 500 enregistrements les plus récents ; les modifications plus anciennes peuvent alors devenir indisponibles. La sauvegarde d’une entrée supprimée est conservée jusqu’à sa restauration. Les entrées sont restaurées une à une, la plus récente en premier.\n\nLa suppression de ces sauvegardes empêche l’annulation. La restauration n’écrase jamais une entrée recréée sous le même nom.",
   "StartupBackupDetails": "Que peut-on annuler ?",
   "StartupSelectRow": "Sélectionnez une entrée pour changer son état",

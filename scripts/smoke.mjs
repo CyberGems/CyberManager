@@ -232,6 +232,18 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager search history mouse handling');
+  const diskDisplay = fs.readFileSync('src/CyberManager.UI/Controls/DiskMetricDisplay.xaml.cs', 'utf8');
+  const fullLayout = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
+  const compactLayout = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml', 'utf8');
+  const widgetLayout = fs.readFileSync('src/CyberManager.UI/Dialogs/FloatingMetricsWindow.xaml', 'utf8');
+  if (!fullLayout.includes('x:Name="DiskMetricCard"') || !compactLayout.includes('x:Name="DiskMetricChip"') ||
+      !mainSource.includes('ResponsiveMetricsToolbar.Arrange') ||
+      !diskDisplay.includes('DiskMetricsCollector.SampleInterval') ||
+      !widgetLayout.includes('DiskActivityIndicator') || compactSearch.includes('new RoutedEventArgs()')) {
+    console.error('SMOKE FAIL CyberManager - disk card/chip, widget LED and compact history event must remain wired');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager disk card, compact chip and history event');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

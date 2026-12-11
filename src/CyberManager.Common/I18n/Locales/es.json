@@ -301,6 +301,7 @@
   "StartupToggleDoneDisabled": "{0} ya no se iniciará con Windows.",
   "StartupToggleFailed": "No se pudo actualizar la entrada de inicio.",
   "StartupBackupNotice": "Deshacer solo restaura cambios realizados en esta pestaña.",
+  "DiskMetricSummary": "Actividad media de los discos físicos.\nLectura: {0}\nEscritura: {1}",
   "StartupBackupDetailsBody": "Alcance: restaurar el último cambio guardado de habilitar o deshabilitar una entrada, o recuperar entradas eliminadas aquí. No restaura aplicaciones ni sus archivos.\n\nUbicación: {0}\nCambios de estado: startup-approvals-backup.log\nEntradas eliminadas: startup-removals\n\nNo hay caducidad por días y las copias se conservan al reiniciar CyberManager. Cuando el historial de cambios de estado supera 256 KB, puede reducirse a los 500 registros más recientes; los cambios anteriores pueden dejar de estar disponibles. Cada copia de una entrada eliminada se conserva hasta restaurarla. Las entradas se restauran de una en una, empezando por la más reciente.\n\nSi se borran estas copias, no se podrá deshacer. La restauración nunca sobrescribe una entrada recreada con el mismo nombre.",
   "StartupBackupDetails": "¿Qué se puede deshacer?",
   "StartupSelectRow": "Selecciona una entrada para cambiar su estado",

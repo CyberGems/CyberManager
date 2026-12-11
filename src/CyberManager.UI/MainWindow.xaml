@@ -684,7 +684,6 @@
                              right cluster, and stays hidden until a check finds a newer version. -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <controls:UpdateAvailableButton x:Name="UpdatePill" UpdateRequested="UpdatePill_UpdateRequested"/>
-                            <controls:DiskActivityIndicator x:Name="DiskActivityLed" Height="32" Click="DiskActivity_Click"/>
                         </StackPanel>
                         <Button Grid.Column="4" x:Name="FullModeToggleBtn" Width="42" Margin="4,0,0,0" Style="{StaticResource ModeToggleButton}" Click="FullModeToggle_Click" ToolTip="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}">
                             <Grid Width="15" Height="15">
@@ -846,16 +845,12 @@
                     </Grid.RowDefinitions>
 
                     <!-- Toolbar -->
-                    <Grid x:Name="FullToolbar" Grid.Row="0" Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid x:Name="FullToolbar" Grid.Row="0" Margin="0,0,0,12" SizeChanged="FullToolbar_SizeChanged">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 
                     <!-- Search Box -->
-                    <Border x:Name="FullSearchBar"
+                    <Border x:Name="FullSearchBar" MinWidth="200"
                             Style="{StaticResource SearchBarStyle}"
                             Padding="12,0"
                             Height="38">
@@ -879,8 +874,10 @@
                         </Grid>
                     </Border>
 
+                    <Grid x:Name="FullMetricsPanel" Grid.Column="1" Width="540" Margin="10,0,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <!-- CPU Sparkline Widget -->
-                    <Border Grid.Column="1" x:Name="CpuSparklineBorder" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Height="38" Margin="10,0,0,0" Cursor="Hand" MouseLeftButtonUp="SystemInfo_Click"
+                    <Border Grid.Column="0" x:Name="CpuSparklineBorder" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Height="38" Margin="0" Cursor="Hand" MouseLeftButtonUp="SystemInfo_Click"
                             ToolTipService.InitialShowDelay="120" ToolTipService.BetweenShowDelay="0" ToolTipService.ShowDuration="20000">
                         <Border.ContextMenu>
                             <ContextMenu Style="{StaticResource ModernContextMenu}" Opened="MetricsCardMenu_Opened">
@@ -908,13 +905,13 @@
                             <Grid Margin="10,3,10,3">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="CPU" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,1"/>
                                     <TextBlock x:Name="CpuSparklineText" Text="0.0%" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource CpuBrush}"/>
                                 </StackPanel>
-                                <controls:SparklineControl x:Name="CpuSparkline" Grid.Column="1" Width="100" Height="28"
+                                <controls:SparklineControl x:Name="CpuSparkline" Grid.Column="1" Height="28"
                                                           StrokeBrush="{DynamicResource CpuBrush}"
                                                           FillBrush="{DynamicResource CpuFillBrush}"
                                                           SecondaryStrokeBrush="{DynamicResource CpuSecondaryBrush}"
@@ -925,7 +922,7 @@
                     </Border>
 
                     <!-- RAM Sparkline Widget -->
-                    <Border Grid.Column="2" x:Name="RamSparklineBorder" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Height="38" Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="SystemInfo_Click"
+                    <Border Grid.Column="1" x:Name="RamSparklineBorder" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Height="38" Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="SystemInfo_Click"
                             ToolTipService.InitialShowDelay="120" ToolTipService.BetweenShowDelay="0" ToolTipService.ShowDuration="20000">
                         <Border.ContextMenu>
                             <ContextMenu Style="{StaticResource ModernContextMenu}" Opened="MetricsCardMenu_Opened">
@@ -951,13 +948,13 @@
                             <Grid Margin="10,3,10,3">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="0,0,10,0">
                                     <TextBlock Text="RAM" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,1"/>
                                     <TextBlock x:Name="RamSparklineText" Text="0.0%" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource RamBrush}"/>
                                 </StackPanel>
-                                <controls:SparklineControl x:Name="RamSparkline" Grid.Column="1" Width="100" Height="28"
+                                <controls:SparklineControl x:Name="RamSparkline" Grid.Column="1" Height="28"
                                                           StrokeBrush="{DynamicResource RamBrush}"
                                                           FillBrush="{DynamicResource RamFillBrush}"
                                                           Click="SystemInfo_Click"/>
@@ -965,8 +962,11 @@
                         </Grid>
                     </Border>
 
+                        <controls:DiskMetricDisplay x:Name="DiskMetricCard" Grid.Column="2" Margin="8,0,0,0" OpenRequested="DiskActivity_Click"/>
+                    </Grid>
+
                     <!-- Actions -->
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="8,0,0,0">
+                    <StackPanel x:Name="FullActionPanel" Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0" SizeChanged="FullToolbar_SizeChanged">
                         <Border x:Name="SelectionCountBadge"
                                 VerticalAlignment="Center"
                                 Margin="0,0,8,0"
