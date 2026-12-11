@@ -869,7 +869,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Text="⌕" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <!-- No history button: the recent-searches panel opens on focus. -->
-                            <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" GotFocus="SearchBox_GotFocus"/>
+                            <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" GotFocus="SearchBox_GotFocus" LostKeyboardFocus="SearchBox_LostKeyboardFocus"/>
                             <TextBlock x:Name="SearchHint" Grid.Column="1" Text="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,0,0"/>
                             <Button x:Name="ClearBtn"
                                     Grid.Column="2"
