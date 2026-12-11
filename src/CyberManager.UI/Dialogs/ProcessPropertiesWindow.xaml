@@ -99,8 +99,8 @@
         </Style>
 
         <Style x:Key="ModalPrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentDeepFgBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="BorderThickness" Value="0"/>

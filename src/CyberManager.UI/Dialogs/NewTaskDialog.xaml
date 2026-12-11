@@ -145,7 +145,7 @@
                             <Border Style="{StaticResource DialogKeyHintStyle}" Margin="10,0,0,0"><TextBlock Text="Esc" FontSize="10" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="RunButton" Style="{StaticResource TaskButton}" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource AccentFgBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                    <Button x:Name="RunButton" Style="{StaticResource TaskButton}" Background="{DynamicResource AccentDeepBrush}" Foreground="{DynamicResource AccentDeepFgBrush}" BorderBrush="{DynamicResource AccentDeepBrush}"
                             MinWidth="110" IsDefault="True" IsEnabled="False" Click="Run_Click" AutomationProperties.AcceleratorKey="Enter">
                         <StackPanel Orientation="Horizontal"><TextBlock x:Name="RunLabel" VerticalAlignment="Center"/>
                             <Border Style="{StaticResource DialogPrimaryKeyHintStyle}" Margin="10,0,0,0">
