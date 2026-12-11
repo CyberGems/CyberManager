@@ -593,7 +593,6 @@
                                  FontSize="11"
                                  VerticalContentAlignment="Center"
                                  AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}"
-                                 ToolTip="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"
                                  TextChanged="SearchBox_TextChanged"
                                  PreviewKeyDown="SearchBox_PreviewKeyDown"
                                  GotFocus="SearchBox_GotFocus"/>

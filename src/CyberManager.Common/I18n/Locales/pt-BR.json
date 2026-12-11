@@ -222,7 +222,6 @@
   "PriorityHigh": "Alta",
   "PriorityRealTime": "Tempo real",
   "SetPriority": "Definir prioridade",
-  "TextSize": "Tamanho do texto",
   "RowTextSize": "Tamanho do texto das linhas",
   "CollectingProcesses": "Coletando processos...",
   "InitializingNtEngine": "Inicializando o Motor NT • Calculando deltas de CPU",
