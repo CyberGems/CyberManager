@@ -1,30 +1,20 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace CyberManager.UI.Services;
 
 /// <summary>
-/// The dimmed, blurred backdrop the dialogs float on, like the modal veils in the
-/// other suite apps: the owner window goes soft and dark behind the dialog instead
-/// of competing with it at full contrast. The veil is a borderless owned window
-/// over the owner with a translucent dim and the same DWM acrylic the menus use,
-/// shown just before the modal dialog and closed when it closes.
-/// <para>
-/// The dialog always wins the race: when window animation is allowed the veil
-/// starts transparent and fades in behind the already-visible dialog (the modal
-/// loop pumps the fade timer), and the comparatively costly acrylic application
-/// is deferred to the first fade tick. Showing the veil fully dressed before the
-/// dialog made the modal feel late by a visible beat.
-/// </para>
+/// The dimmed backdrop the dialogs float on, like the modal veils in the other
+/// suite apps: the owner window goes dark behind the dialog instead of competing
+/// with it at full contrast. The veil is a borderless owned window over the owner
+/// with a translucent dim, shown just before the modal dialog and closed when it
+/// closes. It is deliberately dim-only, with no DWM acrylic: blurring the whole
+/// owner window forced a full-area DWM blur pass whose first frame stalled the
+/// dialog by a visible beat, while a plain translucent layer composites for free.
 /// </summary>
 public static class ModalBackdrop
 {
-    private static readonly TimeSpan FadeDuration = TimeSpan.FromMilliseconds(150);
-
     /// <summary>Shows the dialog over its backdrop; returns the dialog result.</summary>
     public static bool? ShowModal(Window dialog)
     {
@@ -32,62 +22,15 @@ public static class ModalBackdrop
             ? CreateBackdrop(owner)
             : null;
 
-        DispatcherTimer? fade = null;
         try
         {
-            if (backdrop is not null)
-            {
-                var animate = SystemParameters.ClientAreaAnimation;
-                if (animate) backdrop.Opacity = 0;
-                backdrop.Show();
-                if (animate)
-                {
-                    var stopwatch = Stopwatch.StartNew();
-                    var blurred = false;
-                    fade = new DispatcherTimer(DispatcherPriority.Render)
-                    {
-                        Interval = TimeSpan.FromMilliseconds(16)
-                    };
-                    fade.Tick += (_, _) =>
-                    {
-                        if (!blurred)
-                        {
-                            blurred = true;
-                            ApplyBlur(backdrop);
-                        }
-
-                        var progress = stopwatch.Elapsed / FadeDuration;
-                        if (progress >= 1)
-                        {
-                            backdrop.Opacity = 1;
-                            fade.Stop();
-                        }
-                        else
-                        {
-                            backdrop.Opacity = progress;
-                        }
-                    };
-                    fade.Start();
-                }
-                else
-                {
-                    ApplyBlur(backdrop);
-                }
-            }
-
+            backdrop?.Show();
             return dialog.ShowDialog();
         }
         finally
         {
-            fade?.Stop();
             backdrop?.Close();
         }
-    }
-
-    private static void ApplyBlur(Window backdrop)
-    {
-        var hwnd = new WindowInteropHelper(backdrop).Handle;
-        MenuGlassEffect.ApplyBlur(hwnd, ThemeManager.IsDarkTheme);
     }
 
     internal static Window CreateBackdrop(Window owner)
@@ -97,8 +40,10 @@ public static class ModalBackdrop
                 SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight)
             : new Rect(owner.Left, owner.Top, owner.Width, owner.Height);
 
-        // Dark faces take a deeper dim than the light face, whose paper is already pale.
-        var dimAlpha = ThemeManager.IsDarkTheme ? 0.42 : 0.32;
+        // Without blur the dim itself carries the veil, so it sits a step deeper
+        // than the old acrylic version did. Dark faces take more of it than the
+        // light face, whose paper is already pale.
+        var dimAlpha = ThemeManager.IsDarkTheme ? 0.52 : 0.36;
         var backdrop = new Window
         {
             Owner = owner,
