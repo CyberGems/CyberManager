@@ -129,20 +129,8 @@ public partial class MainWindow
         }
     }
 
-    // CyberWall-style toggle: the branding flips between About and the tab the user
-    // came from, so it stays the single titlebar affordance for About. Shared by the
-    // mouse click and by keyboard activation (Enter/Space on the focused panel).
-    private void ToggleAboutFromBranding()
-    {
-        if (CurrentTab == MainTab.About)
-        {
-            NavigateToTab(_previousTab);
-        }
-        else
-        {
-            NavigateToTab(MainTab.About);
-        }
-    }
+    // Shared by pointer and keyboard activation of the branding.
+    private void ToggleAboutFromBranding() => ShowAboutDialog();
 
     private void BrandingPanel_KeyDown(object sender, KeyEventArgs e)
     {

@@ -43,6 +43,12 @@ public partial class MainWindow : Window
 
     public void SelectTab(MainTab tab, string? subTab = null)
     {
+        if (tab == MainTab.About)
+        {
+            ShowAboutDialog();
+            return;
+        }
+
         CurrentTab = tab;
 
         TabProcessesBtn.IsChecked = tab == MainTab.Processes;
@@ -53,7 +59,6 @@ public partial class MainWindow : Window
         PerformanceTabContent.Visibility = tab == MainTab.Performance ? Visibility.Visible : Visibility.Collapsed;
         StartupTabContent.Visibility = tab == MainTab.Startup ? Visibility.Visible : Visibility.Collapsed;
         SettingsTabContent.Visibility = tab == MainTab.Settings ? Visibility.Visible : Visibility.Collapsed;
-        AboutTabContent.Visibility = tab == MainTab.About ? Visibility.Visible : Visibility.Collapsed;
 
         // The tab icons follow their button's Foreground through a binding, so the selected
         // color is applied by the tab style alone and needs no code here.
@@ -85,28 +90,19 @@ public partial class MainWindow : Window
         {
             SettingsTabContent.Deactivate();
         }
-
-        if (tab == MainTab.About)
-        {
-            AboutTabContent.Activate();
-        }
-        else
-        {
-            AboutTabContent.Deactivate();
-        }
     }
 
     private void NavigateToTab(MainTab tab, string? subTab = null)
     {
+        if (tab == MainTab.About)
+        {
+            ShowAboutDialog();
+            return;
+        }
+
         if (_isCompactMode)
         {
             ApplyViewMode(compact: false, restoreBounds: false);
-        }
-
-        // Remember the last regular tab so the branding can toggle back out of About.
-        if (tab != MainTab.About)
-        {
-            _previousTab = tab;
         }
 
         SelectTab(tab, subTab);
@@ -231,10 +227,6 @@ public partial class MainWindow : Window
 
     private string _sortColumn = "CpuPercent";
     private ListSortDirection _sortDirection = ListSortDirection.Descending;
-
-    // Last non-About tab the user visited. The branding toggles between About and this tab,
-    // CyberWall style, so a second branding click never traps the user on About.
-    private MainTab _previousTab = MainTab.Processes;
 
     private sealed record ProcessIdentity(int Pid, DateTime StartTime);
 
@@ -2161,8 +2153,6 @@ public partial class MainWindow : Window
 
     private void About_Click(object sender, RoutedEventArgs e)
     {
-        // About lives in its own tab now. Navigation also lifts compact mode first, so a
-        // branding click in the compact view lands in full mode with the tab open.
         NavigateToTab(MainTab.About);
     }
 
@@ -2727,7 +2717,7 @@ public partial class MainWindow : Window
             PerformanceTabContent?.RefreshLocalization();
             StartupTabContent?.RefreshLocalization();
             SettingsTabContent?.RefreshLocalization();
-            AboutTabContent?.RefreshLocalization();
+            _aboutWindow?.RefreshLocalization();
             _updateNotice?.RefreshLocalization();
 
             SubtitleText.Text = Strings.T("AppSubtitle");

@@ -177,7 +177,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **3 Themes** — CyberManager (Obsidian & Soft Cyan), Gray (Charcoal & Indigo), Light (Slate & Teal)
 - **Row Font Size** — Adjustable 11–17px with live preview
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
-- **Integrated Dialogs**: Wider, more readable settings, About as a main window tab, and update prompts that distinguish installed and available versions
+- **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions
 - **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups
 - **Factory Reset** — Restore all application preferences to their defaults
 

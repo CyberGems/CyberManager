@@ -144,7 +144,7 @@ public static class WorkAreaMaximize
     [DllImport("user32.dll", CharSet = CharSet.Auto)]
     private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
 
-    private static Rect GetWorkAreaDip(Window window)
+    internal static Rect GetWorkAreaDip(Window window)
     {
         var hwnd = new WindowInteropHelper(window).Handle;
         if (hwnd != IntPtr.Zero)
