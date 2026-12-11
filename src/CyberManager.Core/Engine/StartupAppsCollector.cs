@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using CyberManager.Common.Models;
 using Microsoft.Win32;
 
@@ -13,7 +14,7 @@ namespace CyberManager.Core.Engine;
 /// FileVersionInfo lookup per executable path. Publisher lookups are cached across refreshes
 /// because the same binary shows up under several entries.
 /// </summary>
-public sealed class StartupAppsCollector
+public sealed partial class StartupAppsCollector
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved";
@@ -62,15 +63,16 @@ public sealed class StartupAppsCollector
     }
 
     /// <summary>
-    /// Extracts the executable path from a Run command. Quoted commands are unambiguous; an
-    /// unquoted command falls back to its first token, which is the usual Windows convention.
+    /// Extracts the executable path from a Run command. Quoted commands are unambiguous;
+    /// unquoted paths retain spaces through the executable extension before any arguments.
     /// Environment variables are expanded because Run values commonly use them.
     /// </summary>
     public static string? ExtractExecutablePath(string? commandLine)
     {
         if (string.IsNullOrWhiteSpace(commandLine)) return null;
 
-        var command = commandLine.Trim();
+        var command = Environment.ExpandEnvironmentVariables(commandLine).Trim();
+        if (command.Length == 0) return null;
         string path;
 
         if (command[0] == '"')
@@ -81,13 +83,17 @@ public sealed class StartupAppsCollector
         }
         else
         {
+            var executable = UnquotedExecutable().Match(command);
             var space = command.IndexOf(' ');
-            path = space < 0 ? command : command[..space];
+            path = executable.Success ? executable.Value : space < 0 ? command : command[..space];
         }
 
-        path = Environment.ExpandEnvironmentVariables(path).Trim();
+        path = path.Trim();
         return path.Length == 0 ? null : path;
     }
+
+    [GeneratedRegex(@"^.+?\.(?:exe|com|bat|cmd|lnk|url)(?=\s|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex UnquotedExecutable();
 
     private static Dictionary<string, bool> ReadApprovalState(string category)
     {
