@@ -223,6 +223,7 @@
   "PriorityRealTime": "Echtzeit",
   "SetPriority": "Priorität festlegen",
   "TextSize": "Textgröße",
+  "RowTextSize": "Zeilentextgröße",
   "CollectingProcesses": "Prozesse werden erfasst...",
   "InitializingNtEngine": "NT-Engine wird initialisiert • CPU-Deltas werden berechnet",
   "MemoryCompressionDesc": "NT-Kernel — RAM-Komprimierung im Hintergrund",
