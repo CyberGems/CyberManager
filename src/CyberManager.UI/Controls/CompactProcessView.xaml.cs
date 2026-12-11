@@ -534,9 +534,24 @@ public partial class CompactProcessView : UserControl
         SearchBox.Focus();
     }
 
+    private DateTime _lastSearchBarMouseDownUtc = DateTime.MinValue;
+
     // The panel is anchored to the whole search bar and opened by the host,
-    // which owns the history and its anti-reopen suppression.
-    private void SearchBox_GotFocus(object sender, RoutedEventArgs e) =>
+    // which owns the history and its anti-reopen suppression. A click that
+    // focuses the box owns the opening (on MouseUp): opening from GotFocus
+    // lets that same MouseDown read as an outside click and close it instantly.
+    private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        if (DateTime.UtcNow - _lastSearchBarMouseDownUtc < TimeSpan.FromMilliseconds(500)) return;
+        SearchHistoryRequested?.Invoke(CompactSearchBar, e);
+    }
+
+    private void SearchBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
+        _lastSearchBarMouseDownUtc = DateTime.UtcNow;
+
+    // Mouse-up is where the click is fully processed; it also covers
+    // re-clicking the bar while the box already has focus (no GotFocus then).
+    private void SearchBar_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) =>
         SearchHistoryRequested?.Invoke(CompactSearchBar, e);
 
     private void HeavyFilterToggle_Changed(object sender, RoutedEventArgs e)

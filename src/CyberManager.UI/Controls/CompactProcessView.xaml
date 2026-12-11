@@ -578,6 +578,8 @@
                         Height="26"
                         Margin="0,0,6,0"
                         Padding="0"
+                        PreviewMouseLeftButtonDown="SearchBar_PreviewMouseLeftButtonDown"
+                        PreviewMouseLeftButtonUp="SearchBar_PreviewMouseLeftButtonUp"
                         Style="{DynamicResource SearchBarStyle}">
                     <Grid>
                         <!-- No history button: the panel opens when the box gains focus. -->

@@ -148,6 +148,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _searchDebounceTimer = new();
     private readonly DispatcherTimer _searchHistoryTimer = new();
     private DateTime _searchHistorySuppressedUntilUtc = DateTime.MinValue;
+    private DateTime _lastSearchBarMouseDownUtc = DateTime.MinValue;
     private System.Windows.Controls.Primitives.Popup? _searchHistoryPopup;
     private FrameworkElement? _historySearchBox;
     private readonly List<Button> _historyItemButtons = new();

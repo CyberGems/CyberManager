@@ -783,7 +783,9 @@
                     <Border x:Name="FullSearchBar"
                             Style="{StaticResource SearchBarStyle}"
                             Padding="12,0"
-                            Height="38">
+                            Height="38"
+                            PreviewMouseLeftButtonDown="SearchBar_PreviewMouseLeftButtonDown"
+                            PreviewMouseLeftButtonUp="SearchBar_PreviewMouseLeftButtonUp">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -1343,7 +1345,14 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="{Binding [Status], Source={x:Static i18n:Loc.Instance}}" Width="92" SortMemberPath="Status">
+                                <!-- Centered header text: the column's content is centered,
+                                     and the header used to sit at the left edge. -->
+                                <DataGridTemplateColumn Width="92" SortMemberPath="Status">
+                                    <DataGridTemplateColumn.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding [Status], Source={x:Static i18n:Loc.Instance}}" Width="58" TextAlignment="Center" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.HeaderTemplate>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid VerticalAlignment="Center" Margin="8,0,4,0">
