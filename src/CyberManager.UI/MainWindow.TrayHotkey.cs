@@ -173,7 +173,7 @@ public partial class MainWindow
                 Owner = this
             };
 
-            dialog.ShowDialog();
+            ModalBackdrop.ShowModal(dialog);
 
             if ((wasFirstRun || !isReplay) && !App.Settings.OnboardingCompleted)
             {

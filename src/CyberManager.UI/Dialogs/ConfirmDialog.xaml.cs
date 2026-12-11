@@ -112,7 +112,7 @@ public partial class ConfirmDialog : Window
 
         var dlg = new ConfirmDialog(title, message, okText, cancelText, iconType, isDanger, confirmationKey);
         if (owner != null) dlg.Owner = owner;
-        return dlg.ShowDialog() == true;
+        return ModalBackdrop.ShowModal(dlg) == true;
     }
 
     public static bool ShowProcess(Window? owner, string title, string message, string exePath, string okText = "", string? cancelText = null, bool isDanger = true, string? confirmationKey = null)
@@ -121,7 +121,7 @@ public partial class ConfirmDialog : Window
 
         var dlg = new ConfirmDialog(title, message, exePath, okText, cancelText, isDanger, confirmationKey);
         if (owner != null) dlg.Owner = owner;
-        return dlg.ShowDialog() == true;
+        return ModalBackdrop.ShowModal(dlg) == true;
     }
 
     private static bool ShouldSkipConfirmation(string? confirmationKey) =>
