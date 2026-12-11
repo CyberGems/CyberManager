@@ -203,6 +203,11 @@
                            FontSize="11"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center" HorizontalAlignment="Left" Cursor="Hand"
+                           Focusable="True"
+                           KeyboardNavigation.IsTabStop="True"
+                           FocusVisualStyle="{StaticResource SuiteFocusVisual}"
+                           AutomationProperties.Name="{Binding [Website], Source={x:Static i18n:Loc.Instance}}"
+                           KeyDown="AboutFooterCopyright_KeyDown"
                            MouseLeftButtonUp="AboutFooterWebsite_Click">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">

@@ -125,17 +125,30 @@ public partial class MainWindow
         var delta = e.GetPosition(this) - _brandingPressPoint;
         if (Math.Abs(delta.X) < BrandingClickThreshold && Math.Abs(delta.Y) < BrandingClickThreshold)
         {
-            // CyberWall-style toggle: the branding flips between About and the tab the user
-            // came from, so it stays the single titlebar affordance for About.
-            if (CurrentTab == MainTab.About)
-            {
-                NavigateToTab(_previousTab);
-            }
-            else
-            {
-                NavigateToTab(MainTab.About);
-            }
+            ToggleAboutFromBranding();
         }
+    }
+
+    // CyberWall-style toggle: the branding flips between About and the tab the user
+    // came from, so it stays the single titlebar affordance for About. Shared by the
+    // mouse click and by keyboard activation (Enter/Space on the focused panel).
+    private void ToggleAboutFromBranding()
+    {
+        if (CurrentTab == MainTab.About)
+        {
+            NavigateToTab(_previousTab);
+        }
+        else
+        {
+            NavigateToTab(MainTab.About);
+        }
+    }
+
+    private void BrandingPanel_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Space)) return;
+        ToggleAboutFromBranding();
+        e.Handled = true;
     }
 
     private void TitleBar_MouseMove(object sender, MouseEventArgs e)

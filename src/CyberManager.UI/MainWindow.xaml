@@ -555,7 +555,11 @@
                             Padding="6,4"
                             Margin="-6,-4,0,-4"
                             VerticalAlignment="Center"
-                            Cursor="Hand">
+                            Cursor="Hand"
+                            Focusable="True"
+                            KeyboardNavigation.IsTabStop="True"
+                            FocusVisualStyle="{StaticResource SuiteFocusVisual}"
+                            KeyDown="BrandingPanel_KeyDown">
                         <Grid>
                             <Border x:Name="FullBrandingHoverOverlay" Background="{DynamicResource HeaderBgBrush}" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -1010,9 +1014,12 @@
                                   Fill="Transparent"/>
                         </ToggleButton>
                         <Button x:Name="KillBtn" AutomationProperties.AutomationId="KillBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Kill_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
-                            <Path Data="M 3,3 H 13 V 13 H 3 Z"
-                                  Width="16" Height="16" Stretch="Uniform"
-                                  Fill="{DynamicResource DangerBrush}"/>
+                            <!-- An X in the same stroke language as the other action icons:
+                                 a filled square read as a status lamp, not as the destructive action. -->
+                            <Path Data="M 4 4 L 20 20 M 20 4 L 4 20"
+                                  Stroke="{DynamicResource DangerBrush}" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Width="15" Height="15" Stretch="Uniform" Fill="Transparent"/>
                         </Button>
                         <Button x:Name="RestartBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Restart_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Restart], Source={x:Static i18n:Loc.Instance}}">
                             <Path Data="M 12,4 A 8,8 0 1 1 4.6,12.9 M 12,4 V 1 M 12,4 H 9"

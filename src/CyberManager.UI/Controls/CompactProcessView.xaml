@@ -327,6 +327,10 @@
                         VerticalAlignment="Center"
                         IsHitTestVisible="True"
                         Cursor="Hand"
+                        Focusable="True"
+                        KeyboardNavigation.IsTabStop="True"
+                        FocusVisualStyle="{StaticResource SuiteFocusVisual}"
+                        KeyDown="BrandingPanel_KeyDown"
                         MouseEnter="InteractiveControl_MouseEnter"
                         MouseLeave="InteractiveControl_MouseLeave">
                     <Grid>
@@ -633,13 +637,16 @@
                     </Grid>
                 </Border>
 
-                <Button x:Name="NewTaskButton" Grid.Column="7" Width="28" Height="26" Margin="6,0,0,0" Padding="0"
+                <!-- Action order mirrors the full toolbar (badge, new task, pause, heavy
+                     filter, kill, restart) so muscle memory carries between modes; the
+                     category filter is compact-only and sits with the other filter. -->
+                <Button x:Name="NewTaskButton" Grid.Column="2" Width="28" Height="26" Margin="0,0,6,0" Padding="0"
                         Style="{DynamicResource CompactIconButton}" Click="NewTaskButton_Click">
                     <Path Data="M 12 4 V 20 M 4 12 H 20" Width="13" Height="13" Stretch="Uniform"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round"/>
                 </Button>
                 <ToggleButton x:Name="HeavyFilterToggle"
-                              Grid.Column="1"
+                              Grid.Column="4"
                               Width="28"
                               Height="26"
                               Margin="0,0,6,0"
@@ -659,7 +666,7 @@
                 </ToggleButton>
 
                 <Button x:Name="CategoryFilterButton"
-                        Grid.Column="2"
+                        Grid.Column="5"
                         Width="28"
                         Height="26"
                         Margin="0,0,6,0"
@@ -688,9 +695,10 @@
                 </Button>
 
                 <Button x:Name="EndTaskButton"
-                        Grid.Column="3"
+                        Grid.Column="6"
                         Width="28"
                         Height="26"
+                        Margin="0,0,6,0"
                         Padding="0"
                         Style="{DynamicResource CompactIconButton}"
                         Click="EndTaskButton_Click"
@@ -698,15 +706,19 @@
                         MouseLeave="InteractiveControl_MouseLeave"
                         ToolTip="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}"
                         AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
-                    <Path Data="M 3,3 H 13 V 13 H 3 Z"
-                          Width="11"
-                          Height="11"
+                    <!-- Same X as the full toolbar's Kill glyph: a filled square read as a
+                         status lamp, not as the destructive action. -->
+                    <Path Data="M 4 4 L 20 20 M 20 4 L 4 20"
+                          Stroke="{DynamicResource DangerBrush}" StrokeThickness="2.2"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Width="12"
+                          Height="12"
                           Stretch="Uniform"
-                          Fill="{DynamicResource DangerBrush}"/>
+                          Fill="Transparent"/>
                 </Button>
 
                 <Button x:Name="RestartButton"
-                        Grid.Column="5"
+                        Grid.Column="7"
                         Width="28"
                         Height="26"
                         Padding="0"
@@ -728,7 +740,7 @@
                 </Button>
 
                 <ToggleButton x:Name="PauseDetectionButton"
-                              Grid.Column="4"
+                              Grid.Column="3"
                               Width="28"
                               Height="26"
                               Margin="0,0,6,0"
@@ -746,9 +758,9 @@
                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </ToggleButton>
                 <Border x:Name="SelectionBadge"
-                        Grid.Column="6"
+                        Grid.Column="1"
                         VerticalAlignment="Center"
-                        Margin="6,0,0,0"
+                        Margin="0,0,6,0"
                         Padding="6,2"
                         CornerRadius="8"
                         Background="{DynamicResource CardBrush}"

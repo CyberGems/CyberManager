@@ -1,0 +1,107 @@
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+/// <summary>
+/// The compact action bar mirrors the full toolbar's action order so muscle memory
+/// carries between modes, and the icon-only surfaces carry keyboard activation and
+/// accessible names instead of relying on hover tooltips. These tests read the
+/// shipped XAML/source the way <see cref="MenuSwitchThemeTests"/> does, because the
+/// order and the names are markup contracts screenshots cannot protect in CI.
+/// </summary>
+public class ToolbarAccessibilityTests
+{
+    [Fact]
+    public void CompactToolbar_MirrorsTheFullToolbarActionOrder()
+    {
+        var full = ReadUiFile("MainWindow.xaml");
+        var fullOrder = new[]
+        {
+            "SelectionCountBadge", "NewTaskBtn", "RefreshBtn", "PauseDetectionBtn",
+            "WidgetToggleBtn", "HeavyFilterToggle", "KillBtn", "RestartBtn",
+        };
+        var fullPositions = fullOrder.Select(name => full.IndexOf($"x:Name=\"{name}\"", StringComparison.Ordinal)).ToArray();
+        Assert.True(fullPositions.All(p => p >= 0), "a full-toolbar action is missing from MainWindow.xaml");
+        Assert.True(fullPositions.SequenceEqual(fullPositions.OrderBy(p => p)),
+            "the full toolbar action order changed; update the compact mirror with it");
+
+        var compact = ReadUiFile(Path.Combine("Controls", "CompactProcessView.xaml"));
+        var expectedColumns = new[]
+        {
+            ("SelectionBadge", 1), ("NewTaskButton", 2), ("PauseDetectionButton", 3),
+            ("HeavyFilterToggle", 4), ("CategoryFilterButton", 5), ("EndTaskButton", 6), ("RestartButton", 7),
+        };
+        foreach (var (name, column) in expectedColumns)
+        {
+            Assert.Equal(column, GridColumnOf(compact, name));
+        }
+
+        // The actions both toolbars share keep the same relative order in each.
+        var sharedFull = new[] { "NewTaskBtn", "PauseDetectionBtn", "HeavyFilterToggle", "KillBtn", "RestartBtn" };
+        var sharedCompact = new[] { "NewTaskButton", "PauseDetectionButton", "HeavyFilterToggle", "EndTaskButton", "RestartButton" };
+        var compactColumns = sharedCompact.Select(name => GridColumnOf(compact, name)).ToArray();
+        Assert.True(compactColumns.SequenceEqual(compactColumns.OrderBy(c => c)),
+            "the compact toolbar no longer mirrors the full toolbar order");
+        var fullShared = sharedFull.Select(name => full.IndexOf($"x:Name=\"{name}\"", StringComparison.Ordinal)).ToArray();
+        Assert.True(fullShared.SequenceEqual(fullShared.OrderBy(p => p)));
+    }
+
+    [Fact]
+    public void AboutFooterIconButtons_EveryOneHasAnAccessibleName()
+    {
+        var source = ReadUiFile(Path.Combine("Views", "AboutView.xaml.cs"));
+        var buttons = new[]
+        {
+            "AboutFooterWebsiteBtn", "AboutFooterDocsBtn", "AboutFooterGithubBtn", "AboutFooterStarBtn",
+            "AboutFooterIssuesBtn", "AboutFooterReleasesBtn", "AboutFooterDonateBtn", "AboutFooterDiagBtn",
+        };
+        foreach (var button in buttons)
+        {
+            Assert.Contains($"AutomationProperties.SetName({button}", source);
+        }
+    }
+
+    [Fact]
+    public void BrandingPanels_AreFocusableAndKeyboardActivatable()
+    {
+        var main = ReadUiFile("MainWindow.xaml");
+        var compact = ReadUiFile(Path.Combine("Controls", "CompactProcessView.xaml"));
+        var about = ReadUiFile(Path.Combine("Views", "AboutView.xaml"));
+
+        AssertTagActivatable(main, "FullBrandingPanel");
+        AssertTagActivatable(compact, "BrandingPanel");
+        AssertTagActivatable(about, "AboutFooterCopyright");
+    }
+
+    private static void AssertTagActivatable(string xaml, string name)
+    {
+        var tag = Regex.Match(xaml, $"<(?:Border|TextBlock)\\b[^>]*x:Name=\"{name}\"[^>]*>");
+        Assert.True(tag.Success, $"{name} tag not found");
+        Assert.Contains("Focusable=\"True\"", tag.Value);
+        Assert.Contains("IsTabStop=\"True\"", tag.Value);
+        Assert.Contains("KeyDown=", tag.Value);
+    }
+
+    private static int GridColumnOf(string xaml, string name)
+    {
+        var tag = Regex.Match(xaml, $"<(?:Button|ToggleButton|Border)\\b[^>]*x:Name=\"{name}\"[^>]*>");
+        Assert.True(tag.Success, $"{name} element not found");
+        var column = Regex.Match(tag.Value, "Grid\\.Column=\"(\\d+)\"");
+        Assert.True(column.Success, $"{name} has no Grid.Column");
+        return int.Parse(column.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string ReadUiFile(string relativePath)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null)
+        {
+            var candidate = Path.Combine(directory.FullName, "src", "CyberManager.UI", relativePath);
+            if (File.Exists(candidate)) return File.ReadAllText(candidate);
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException($"Could not locate {relativePath} from the test output folder.");
+    }
+}
