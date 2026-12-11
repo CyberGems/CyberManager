@@ -39,6 +39,7 @@ public partial class MainWindow
         {
             surface.SetCurrentValue(UIElement.EffectProperty, new BlurEffect { Radius = 4 });
             surface.SetCurrentValue(UIElement.OpacityProperty, 0.55);
+            using var outsideClick = new ModalOutsideClick(dialog, dialog.Close, suppressBeep: true, this);
             dialog.ShowDialog();
         }
         finally
