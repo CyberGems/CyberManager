@@ -92,6 +92,7 @@ public partial class StartupView : UserControl
         SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
         EmptyStateText.Text = Strings.T("StartupEmpty");
         BackupNotice.Text = Strings.T("StartupBackupNotice");
+        BackupDetailsButton.Content = Strings.T("StartupBackupDetails");
         ToggleButton.ToolTip = Strings.T("StartupSelectRow");
         UndoButton.ToolTip = Strings.T("StartupUndoTooltip");
         UndoButton.Content = Strings.T("StartupActionUndo");
@@ -141,6 +142,13 @@ public partial class StartupView : UserControl
         CountText.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         EmptyStateText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateActionButtons();
+    }
+
+    private void BackupDetailsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var directory = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CyberManager");
+        ConfirmDialog.Show(Window.GetWindow(this), Strings.T("StartupBackupDetails"),
+            Strings.T("StartupBackupDetailsBody", directory), Strings.T("Ok"), null, iconType: ConfirmIconType.Info);
     }
 
     private void StartupGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActionButtons();

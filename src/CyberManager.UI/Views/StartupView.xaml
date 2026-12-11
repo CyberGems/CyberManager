@@ -310,6 +310,9 @@
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="BackupNotice" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap"/>
+                <Button x:Name="BackupDetailsButton" HorizontalAlignment="Left" Margin="0,4,0,0"
+                        Style="{StaticResource StartupSecondaryButton}" Padding="8,3" FontSize="11"
+                        Click="BackupDetailsButton_Click"/>
                 <TextBlock x:Name="StatusText" FontSize="11.5" FontWeight="SemiBold"
                            Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
             </StackPanel>
