@@ -6,9 +6,9 @@ using Xunit;
 namespace CyberManager.Tests;
 
 /// <summary>
-/// Guards the CPU and memory heat ramps used by the process list. The ramp used to be a
+/// Guards the CPU and memory heat ramps used by the process list. The ramps used to be a
 /// hard-coded amber painted at low opacity, which composites to brown over the dark card, so
-/// these tests pin it to the theme accent and keep the low buckets cool.
+/// these tests pin them to each metric's theme series colour and keep the low buckets cool.
 /// </summary>
 public class HeatmapBrushConverterTests
 {
@@ -63,11 +63,35 @@ public class HeatmapBrushConverterTests
     }
 
     [Fact]
-    public void CpuAndMemoryRamps_ShareTheSameBuckets()
+    public void CpuAndMemoryRamps_ShareTheLadderButNotTheHue()
     {
+        // Same bucket ladder (transparent, climbing alpha, shared red top) so the
+        // two columns read at the same glance, but each warms through its own
+        // series colour: CPU green, memory cyan. A hot cell then says which
+        // metric is hot, not just that something is.
         Assert.Equal(Colors.Transparent, CpuBucket(0.5).Color);
-        Assert.Equal(MemoryBucket(1000).Color, CpuBucket(10.0).Color);
+        Assert.Equal(Colors.Transparent, MemoryBucket(100).Color);
+
+        var cpuMid = CpuBucket(10.0).Color;
+        var memoryMid = MemoryBucket(1000).Color;
+        Assert.Equal(cpuMid.A, memoryMid.A);
+        Assert.True(cpuMid.G > cpuMid.R && cpuMid.G > cpuMid.B, "the CPU ramp must warm through green.");
+        Assert.True(memoryMid.B > memoryMid.G && memoryMid.G > memoryMid.R, "the memory ramp must warm through cyan.");
+
         Assert.Equal(MemoryBucket(5000).Color, CpuBucket(50.0).Color);
+    }
+
+    [Fact]
+    public void CpuRamp_KeepsLowBucketsCool()
+    {
+        var buckets = new[] { CpuBucket(3.0), CpuBucket(10.0), CpuBucket(20.0) };
+
+        for (var i = 0; i < buckets.Length; i++)
+        {
+            Assert.True(
+                buckets[i].Color.R <= buckets[i].Color.G,
+                $"Bucket {i + 1} leans warm and would read as brown over the dark card.");
+        }
     }
 
     private static SolidColorBrush MemoryBucket(long megabytes) =>

@@ -1412,6 +1412,15 @@
                                                 </Border>
                                             </Grid>
                                             <DataTemplate.Triggers>
+                                                <!-- Running is the overwhelming default, so its pill is hidden:
+                                                     repeating the same green pill on every row was pure noise, and
+                                                     the states that matter (Suspended, Exited) now stand out. -->
+                                                <DataTrigger Binding="{Binding Status}" Value="Running">
+                                                    <Setter TargetName="StatusPill" Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="">
+                                                    <Setter TargetName="StatusPill" Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="Suspended">
                                                     <Setter TargetName="StatusPill" Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
                                                     <Setter TargetName="StatusPill" Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}"/>
