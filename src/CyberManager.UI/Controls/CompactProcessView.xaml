@@ -578,8 +578,6 @@
                         Height="26"
                         Margin="0,0,6,0"
                         Padding="0"
-                        PreviewMouseLeftButtonDown="SearchBar_PreviewMouseLeftButtonDown"
-                        PreviewMouseLeftButtonUp="SearchBar_PreviewMouseLeftButtonUp"
                         Style="{DynamicResource SearchBarStyle}">
                     <Grid>
                         <!-- No history button: the panel opens when the box gains focus. -->
@@ -597,7 +595,6 @@
                                  AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}"
                                  TextChanged="SearchBox_TextChanged"
                                  PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                 GotFocus="SearchBox_GotFocus"
                                  LostKeyboardFocus="SearchBox_LostKeyboardFocus"/>
                         <TextBlock x:Name="SearchHint"
                                    Text=""
@@ -613,7 +610,6 @@
                                 Height="24"
                                 Content="✕"
                                 Style="{DynamicResource CompactIconButton}"
-                                Click="ClearSearchButton_Click"
                                 Visibility="Collapsed"
                                 ToolTip="{Binding [Clear], Source={x:Static i18n:Loc.Instance}}"
                                 AutomationProperties.Name="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}"/>

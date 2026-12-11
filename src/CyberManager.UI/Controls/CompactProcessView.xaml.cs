@@ -63,6 +63,9 @@ public partial class CompactProcessView : UserControl
     public CompactProcessView()
     {
         InitializeComponent();
+        SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton,
+            () => SearchHistoryRequested?.Invoke(CompactSearchBar, new RoutedEventArgs()),
+            () => SearchHistoryDismissRequested?.Invoke(), SearchBox.Clear);
         CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
         ApplyLanguage();
@@ -530,32 +533,6 @@ public partial class CompactProcessView : UserControl
             ? Visibility.Visible
             : Visibility.Collapsed;
     }
-
-    private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
-    {
-        SearchBox.Clear();
-        SearchBox.Focus();
-    }
-
-    private DateTime _lastSearchBarMouseDownUtc = DateTime.MinValue;
-
-    // The panel is anchored to the whole search bar and opened by the host,
-    // which owns the history and its anti-reopen suppression. A click that
-    // focuses the box owns the opening (on MouseUp): opening from GotFocus
-    // lets that same MouseDown read as an outside click and close it instantly.
-    private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
-    {
-        if (DateTime.UtcNow - _lastSearchBarMouseDownUtc < TimeSpan.FromMilliseconds(500)) return;
-        SearchHistoryRequested?.Invoke(CompactSearchBar, e);
-    }
-
-    private void SearchBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
-        _lastSearchBarMouseDownUtc = DateTime.UtcNow;
-
-    // Mouse-up is where the click is fully processed; it also covers
-    // re-clicking the bar while the box already has focus (no GotFocus then).
-    private void SearchBar_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) =>
-        SearchHistoryRequested?.Invoke(CompactSearchBar, e);
 
     private void SearchBox_LostKeyboardFocus(object sender, RoutedEventArgs e) =>
         SearchFocusLost?.Invoke(this, EventArgs.Empty);
