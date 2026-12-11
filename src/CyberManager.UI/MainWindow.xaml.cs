@@ -2393,10 +2393,6 @@ public partial class MainWindow : Window
         CategoryAppsRadio.Content = Strings.T("CategoryAppsCount", appsCount);
         CategoryBgRadio.Content = Strings.T("CategoryBgCount", bgCount);
 
-        CategoryAllRadio.ToolTip = Strings.T("CategoryAll");
-        CategoryAppsRadio.ToolTip = Strings.T("CategoryApps");
-        CategoryBgRadio.ToolTip = Strings.T("CategoryBackground");
-
         AutomationProperties.SetName(CategoryAllRadio, Strings.T("CategoryAll"));
         AutomationProperties.SetName(CategoryAppsRadio, Strings.T("CategoryApps"));
         AutomationProperties.SetName(CategoryBgRadio, Strings.T("CategoryBackground"));
@@ -2705,7 +2701,6 @@ public partial class MainWindow : Window
             GroupToggleCheck.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp);
             SystemFilterLabel.Text = Strings.T("HideSystemProcesses");
             AutomationProperties.SetName(SystemFilterCheck, Strings.T("HideSystemProcesses"));
-            FontSizeSlider.ToolTip = Strings.T("TextSize");
             RefreshBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Refresh"), KeyboardShortcuts.Refresh);
             NewTaskBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("RunNewTask"), KeyboardShortcuts.RunNewTask);
             AutomationProperties.SetName(NewTaskBtn, Strings.T("RunNewTask"));
