@@ -738,8 +738,8 @@
                                 <Setter TargetName="Border" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDeepFgBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

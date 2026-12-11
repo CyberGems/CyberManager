@@ -46,8 +46,8 @@
         <Style x:Key="OnbPrimaryBtn" TargetType="Button">
             <Setter Property="MinHeight" Value="36"/>
             <Setter Property="Padding" Value="18,0"/>
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentDeepFgBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="BorderThickness" Value="0"/>
