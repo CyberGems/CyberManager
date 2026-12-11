@@ -277,6 +277,15 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager modal About navigation and update owner');
+  const updateShell = fs.readFileSync('src/CyberManager.UI/MainWindow.Updates.cs', 'utf8');
+  if (!aboutSource.includes('dialog.Activated += (_, _) => _updateNotice?.EnsureAboveAbout()') ||
+      !aboutSource.includes('dialog.Loaded +=') ||
+      (aboutSource.match(/_updateNotice\?\.EnsureAboveAbout\(\)/g) ?? []).length !== 2 ||
+      !updateShell.includes('if (_aboutWindow is { IsVisible: true }) _updateNotice.EnsureAboveAbout()')) {
+    console.error('SMOKE FAIL CyberManager - update notices must stay usable above About in both opening orders');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager update notice and About layering');
 
   // The floating widget exposes the same command surface as its right-click menu through a
   // visible More button, and its compact layout swaps the sparklines for usage rings. Losing

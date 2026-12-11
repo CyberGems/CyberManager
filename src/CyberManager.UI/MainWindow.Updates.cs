@@ -105,6 +105,7 @@ public partial class MainWindow
         }
         RefreshUpdateNotice();
         _updateNotice.Present(MonitorPlacement.GetNearestWorkArea(this), activate);
+        if (_aboutWindow is { IsVisible: true }) _updateNotice.EnsureAboveAbout();
     }
 
     private void RefreshUpdateNotice()
