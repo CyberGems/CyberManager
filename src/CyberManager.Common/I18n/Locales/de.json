@@ -303,6 +303,7 @@
   "MemoryHistory": "Speicherverlauf",
   "Disks": "Datenträger",
   "DiskActivity": "Datenträgeraktivität",
+  "DiskLedLabel": "DISK",
   "OpenDiskPerformance": "Datenträgerleistung öffnen",
   "AllDisksCombined": "Alle Datenträger zusammen",
   "DiskNumber": "Datenträger {0}",

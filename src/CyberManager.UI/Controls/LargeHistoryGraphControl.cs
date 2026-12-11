@@ -170,11 +170,13 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
     private Pen? _primaryPen;
     private Pen? _secondaryPen;
     private Pen? _plotGridPen;
+    private TimeSpan _sampleInterval;
     internal int GeometryBuildCount => _primaryDrawing.BuildCount + _secondaryDrawing.BuildCount;
 
     public void UpdateHistory(float[] primary, float[]? secondary, object sample, TimeSpan interval)
     {
         if (IsCurrentSample(sample)) return;
+        _sampleInterval = interval;
         PrimaryValues = primary;
         SecondaryValues = secondary;
         BeginSample(sample, interval, primary, secondary, Math.Max(2, MaxSamples));
@@ -406,6 +408,62 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
 
         dc.Pop(); // history transform
         dc.Pop(); // clip
+
+        DrawAxisLabels(dc, graphLeft, graphTop, graphWidth, graphHeight, max);
+    }
+
+    // Scale ticks inside the plot's right edge (max / half / zero) plus the time
+    // window at the bottom-left, so a graph reads without hunting for its meter:
+    // the grid lines alone never said which line was 50%. Drawn last so the ink
+    // stays legible over the series fill; skipped on short plots where the labels
+    // would crowd each other.
+    private void DrawAxisLabels(DrawingContext dc, double left, double top, double width, double height, double max)
+    {
+        if (height < 54 || width < 90) return;
+        double bottom = top + height;
+        double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
+        void Tick(double value, double y)
+        {
+            var ft = new FormattedText(
+                FormatTick(value, max),
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                GraphTypeface,
+                9.5,
+                _chromeMeterTitle,
+                dpi);
+            dc.DrawText(ft, new Point(left + width - ft.Width - 6, y));
+        }
+
+        if (max > 0)
+        {
+            Tick(max, top + 4);
+            Tick(max / 2.0, top + height / 2.0 - 6);
+            Tick(0, bottom - 15);
+        }
+
+        if (_sampleInterval > TimeSpan.Zero)
+        {
+            double seconds = Math.Max(2, MaxSamples) * _sampleInterval.TotalSeconds;
+            var ft = new FormattedText(
+                $"−{seconds:0} s",
+                CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                GraphTypeface,
+                9.5,
+                _chromeMeterTitle,
+                dpi);
+            dc.DrawText(ft, new Point(left + 6, bottom - ft.Height - 4));
+        }
+    }
+
+    private string FormatTick(double value, double max)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var core = max >= 20 ? value.ToString("0", culture) : value.ToString("0.#", culture);
+        if (string.IsNullOrEmpty(UnitSuffix)) return core;
+        return UnitSuffix == "%" ? $"{core}%" : $"{core} {UnitSuffix}";
     }
 
     private static SolidColorBrush CreateBrush(Color color)

@@ -158,7 +158,7 @@
                            Foreground="{DynamicResource SubTextBrush}"
                            VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <controls:DiskActivityIndicator x:Name="DiskActivityLed" Width="22" Height="22" Margin="0,0,4,0" Click="DiskActivity_Click"/>
+                    <controls:DiskActivityIndicator x:Name="DiskActivityLed" Height="22" Margin="0,0,4,0" Click="DiskActivity_Click"/>
                     <Button x:Name="MoreButton"
                             Style="{StaticResource WidgetIconButton}"
                             Click="MoreButton_Click">

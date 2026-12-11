@@ -15,11 +15,20 @@
                 </ControlTemplate.Triggers>
             </ControlTemplate>
         </Button.Template>
-        <Grid Width="14" Height="14" IsHitTestVisible="False">
-            <Ellipse x:Name="Led" Stroke="{DynamicResource BorderLightBrush}" StrokeThickness="0.7">
-                <Ellipse.Effect><DropShadowEffect x:Name="Glow" BlurRadius="7" ShadowDepth="0" Opacity="0"/></Ellipse.Effect>
-            </Ellipse>
-            <Ellipse Width="5" Height="3" Fill="White" Opacity="0.35" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3,2,0,0"/>
-        </Grid>
+        <!-- LED plus its label: the dot alone read as an unexplained status light,
+             so the pill now says what it measures before colour says how busy it is. -->
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Grid Width="14" Height="14">
+                <Ellipse x:Name="Led" Stroke="{DynamicResource BorderLightBrush}" StrokeThickness="0.7">
+                    <Ellipse.Effect><DropShadowEffect x:Name="Glow" BlurRadius="7" ShadowDepth="0" Opacity="0"/></Ellipse.Effect>
+                </Ellipse>
+                <Ellipse Width="5" Height="3" Fill="White" Opacity="0.35" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3,2,0,0"/>
+            </Grid>
+            <TextBlock x:Name="LedLabel"
+                       FontSize="9.5" FontWeight="Bold"
+                       Foreground="{DynamicResource SubTextBrush}"
+                       VerticalAlignment="Center"
+                       Margin="5,0,1,0"/>
+        </StackPanel>
     </Button>
 </UserControl>
