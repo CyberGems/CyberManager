@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-About becomes a main window tab, the floating widget gains a compact layout, and six interface languages cover the app and installer. Settings survive unreadable profiles, a hung app can no longer stall the process list, and copy process info moves to Ctrl+I.
+About becomes a compact modal dialog, the Light theme gains a contrast-checked suite palette, search history opens on focus, Startup gains inline switches, and dialogs dim the window behind them, highlighting when the backdrop is clicked.
 <!-- changelog-summary:end -->
 
 > **New to CyberManager?** A lightweight Windows task manager with instant search, process insight, and a focused compact mode.
@@ -18,22 +18,21 @@ About becomes a main window tab, the floating widget gains a compact layout, and
 
 ### ✨ Key Features & Highlights
 
-- **About as a tab**: About opens as a main window tab from the branding, the More menu, the tray and F1, and Settings moves to a gear button beside More.
-- **Six languages, one registry**: English, Spanish, German, French, Italian and Portuguese (Brazil), each with its own JSON catalog, live switching, a six-language installer and a guard that catches missing or untranslated strings.
-- **Floating widget upgrades**: a More menu, a compact layout with one usage ring per metric, per-display layout memory, double-click switching and the new Alt+Shift+F1 shortcut.
-- **Settings that survive**: unreadable profiles are quarantined instead of breaking startup, concurrent saves are serialized, the legacy profile migrates on first load and the factory reset completes.
-- **A process list that cannot be stalled**: the collector wait is bounded with a timeout and cancellation, window titles are read with SendMessageTimeout, and closing the window no longer races the action handlers.
-- **Light theme from real tokens**: dialog icons, the close-option card, disk LEDs, graph chrome, status colors and the danger button no longer paint dark-theme inks.
-- **Shortcuts that follow the suite rules**: Ctrl+I copies process information, Win+Up maximizes, Win+Down restores and Alt+F4 always closes.
-- **Help on first run**: an onboarding wizard and an animated guide for pinning the widget to the tray.
-- **Verifiable downloads**: SHA256SUMS.txt ships with every release, and the winget manifests carry the GPL-3.0-only license.
+- **About as a modal dialog**: About leaves the tab strip for a compact modal dialog with refined dismissal, footer order and update feedback, reachable from the branding, the More menu, the tray and F1.
+- **Light theme, rebuilt**: the suite's cyan-tinted light palette with contrast-checked inks, a selection color distinct from hover, and deep-accent fills with white text on the selected tab pill and filled dialog buttons.
+- **Search history on focus**: the history panel opens when the search box receives focus, keeps keyboard focus while typing and closes on focus loss; the clock button is gone.
+- **Startup at a glance**: per-row app icons, inline enable/disable switches with the existing confirmation flow, and a header search filter.
+- **Dialogs with a backdrop**: modal dialogs dim the owner window behind a lightweight veil, and a blocking dialog highlights itself when its backdrop is clicked.
+- **Graphs and heatmaps**: the disk LED becomes a labeled DISK pill, history graphs gain scale ticks and a time window, and CPU and memory heatmaps warm through their own series colors.
+- **Status and Path columns**: the Status content and header are centered as one group, the full path shows on hover anywhere over its cell, and Priority widens so "Above Normal" is never clipped.
+- **Quieter motion and access**: decorative hover scaling is gone, code animations follow the system animation setting, the footer slider is labeled as row text size, Compact mirrors the Full toolbar order, and icon-only controls carry accessible names.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Acerca de pasa a ser una pestaña de la ventana principal, el widget flotante estrena modo compacto y memoria de disposición por pantalla, y seis idiomas cubren la app y el instalador. Los ajustes sobreviven a perfiles ilegibles, una app colgada ya no puede bloquear la lista de procesos y copiar la información del proceso pasa a Ctrl+I.
+Acerca de pasa a ser un diálogo modal, el tema Claro estrena una paleta de la suite con contraste verificado, el historial abre al enfocar, Inicio suma interruptores y los diálogos atenúan la ventana detrás, resaltándose al hacer clic en el fondo.
 
 > **¿Nuevo en CyberManager?** Un administrador de tareas Windows ligero, con búsqueda instantánea, detalle de procesos y un modo compacto enfocado.
 
@@ -41,15 +40,14 @@ Acerca de pasa a ser una pestaña de la ventana principal, el widget flotante es
 
 ### ✨ Novedades destacadas
 
-- **Acerca de como pestaña**: Acerca de abre como pestaña de la ventana principal desde la marca, el menú More, la bandeja y F1, y Configuración pasa a un botón de engranaje junto a More.
-- **Seis idiomas, un registro**: inglés, español, alemán, francés, italiano y portugués (Brasil), cada uno con su catálogo JSON, cambio en vivo, instalador en seis idiomas y un guard que detecta claves ausentes o sin traducir.
-- **Mejoras del widget flotante**: menú More, modo compacto con un anillo de uso por métrica, memoria de disposición por pantalla, alternancia con doble clic y el nuevo atajo Alt+Shift+F1.
-- **Ajustes que sobreviven**: los perfiles ilegibles se ponen en cuarentena en vez de romper el arranque, los guardados concurrentes se serializan, el perfil heredado se migra en la primera carga y el restablecimiento de fábrica se completa.
-- **Una lista de procesos que no se bloquea**: la espera del colector tiene tiempo límite y cancelación, los títulos de ventana se leen con SendMessageTimeout y cerrar la ventana ya no compite con los manejadores de acciones.
-- **Tema Claro con tokens reales**: los iconos de diálogo, la tarjeta de opción de cierre, los LEDs de disco, el cromo de las gráficas, los colores de estado y el botón de peligro dejan de pintar tintas del tema oscuro.
-- **Atajos según las reglas de la suite**: Ctrl+I copia la información del proceso, Win+Arriba maximiza, Win+Abajo restaura y Alt+F4 siempre cierra.
-- **Ayuda en el primer arranque**: un asistente de bienvenida y una guía animada para fijar el widget en la bandeja.
-- **Descargas verificables**: SHA256SUMS.txt acompaña a cada release y los manifiestos de winget llevan la licencia GPL-3.0-only.
+- **Acerca de como diálogo modal**: Acerca de deja la barra de pestañas por un diálogo modal compacto con cierre, orden del pie y comentarios de actualización refinados, accesible desde la marca, el menú More, la bandeja y F1.
+- **Tema Claro, reconstruido**: la paleta clara con tintes cian de la suite, con tintas de contraste verificado, un color de selección distinto del hover y rellenos de acento profundo con texto blanco en la pestaña seleccionada y los botones rellenos de los diálogos.
+- **Historial de búsqueda al enfocar**: el panel de historial abre cuando el campo de búsqueda recibe el foco, mantiene el foco del teclado al escribir y se cierra al perderlo; el botón de reloj desaparece.
+- **Inicio de un vistazo**: iconos de app por fila, interruptores en línea de activación y desactivación con el flujo de confirmación existente y un filtro de búsqueda en el encabezado.
+- **Diálogos con fondo atenuado**: los diálogos modales atenúan la ventana propietaria con un velo ligero, y un diálogo bloqueante se resalta al hacer clic en su fondo.
+- **Gráficas y mapas de calor**: el LED de disco pasa a pastilla etiquetada DISCO, las gráficas de historial suman marcas de escala y ventana de tiempo, y los mapas de calor de CPU y memoria se calientan con sus propios colores de serie.
+- **Columnas Estado y Ruta**: el contenido y el encabezado de Estado quedan centrados como un solo grupo, la ruta completa se muestra al pasar el ratón por cualquier parte de su celda y Prioridad se ensancha para que «Above Normal» nunca se recorte.
+- **Movimiento más sereno y accesible**: desaparece la escala decorativa al pasar el ratón, las animaciones de código siguen el ajuste de animación del sistema, el control del pie se etiqueta como tamaño del texto de filas, Compacto espeja el orden de la barra Completa y cada control de solo icono lleva un nombre accesible.
 
 ### ℹ️ Antes de instalar
 
