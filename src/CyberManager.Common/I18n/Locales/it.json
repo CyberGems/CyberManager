@@ -297,6 +297,8 @@
   "StartupSourceRegistryMachine32": "Registro, 32 bit (tutti gli utenti)",
   "StartupSourceFolderUser": "Cartella di avvio (utente corrente)",
   "StartupSourceFolderCommon": "Cartella di avvio (tutti gli utenti)",
+  "StartupSearch": "Cerca app all'avvio",
+  "StartupSearchPlaceholder": "Cerca per nome, editore o origine...",
   "SystemInformation": "Informazioni di sistema",
   "Summary": "Riepilogo",
   "CpuHistory": "Cronologia CPU",
