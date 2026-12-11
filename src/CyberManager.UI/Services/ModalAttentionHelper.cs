@@ -17,6 +17,31 @@ public static class ModalAttentionHelper
         var now = DateTime.UtcNow;
         if ((now - lastAttentionTime).TotalMilliseconds < 250) return;
         lastAttentionTime = now;
+
+        // Reduced motion: no scale/glow animation, but keep an instant cue (accent
+        // border + glow flash, reverted by a timer) so the click still reads.
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            try
+            {
+                var accentBrush = window.TryFindResource("AccentBrush") as SolidColorBrush;
+                if (accentBrush is null) return;
+                outerBorder.BorderBrush = new SolidColorBrush(accentBrush.Color);
+                windowGlow.Color = accentBrush.Color;
+                windowGlow.Opacity = 0.85;
+                var revert = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(380) };
+                revert.Tick += (_, _) =>
+                {
+                    revert.Stop();
+                    outerBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+                    windowGlow.Opacity = 0;
+                };
+                revert.Start();
+            }
+            catch { }
+            return;
+        }
+
         try
         {
             var scaleAnim = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(300), FillBehavior = FillBehavior.Stop };

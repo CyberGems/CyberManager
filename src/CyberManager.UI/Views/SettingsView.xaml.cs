@@ -329,15 +329,31 @@ public partial class SettingsView : UserControl
     private void ShowToast(string message)
     {
         ToastText.Text = message;
-        var anim = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200));
-        ToastText.BeginAnimation(OpacityProperty, anim);
+        var animate = SystemParameters.ClientAreaAnimation;
+        if (animate)
+        {
+            var anim = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200));
+            ToastText.BeginAnimation(OpacityProperty, anim);
+        }
+        else
+        {
+            ToastText.BeginAnimation(OpacityProperty, null);
+            ToastText.Opacity = 1;
+        }
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
-            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(400));
-            ToastText.BeginAnimation(OpacityProperty, fadeOut);
+            if (animate)
+            {
+                var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(400));
+                ToastText.BeginAnimation(OpacityProperty, fadeOut);
+            }
+            else
+            {
+                ToastText.Opacity = 0;
+            }
         };
         timer.Start();
     }
