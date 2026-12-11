@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using CyberManager.Common.I18n;
@@ -27,9 +28,23 @@ public partial class ProcessPropertiesWindow : Window
         InitializeComponent();
         Icon = AppIconHelper.CreateManagerImageSource(64) as System.Windows.Media.ImageSource;
         CyberManagerWindowChrome.Apply(this, 12);
+        AttachProcessIcon();
 
         RefreshLocalization();
         PopulateValues();
+    }
+
+    // The header shows the process's own exe icon (loading async through the shared
+    // cache) over the generic info glyph, which stays as the fallback while the
+    // icon loads or when the process has none.
+    private void AttachProcessIcon()
+    {
+        if (string.IsNullOrWhiteSpace(_process.ExePath)) return;
+        if (FindResource("ProcessIconConverter") is not PathToIconConverter converter) return;
+        if (converter.Convert(_process.ExePath, typeof(System.Windows.Media.ImageSource), null, CultureInfo.InvariantCulture) is not System.ComponentModel.INotifyPropertyChanged iconSource) return;
+
+        ProcessIconImage.DataContext = iconSource;
+        ProcessIconImage.SetBinding(Image.SourceProperty, new Binding("Source"));
     }
 
     private void RefreshLocalization()

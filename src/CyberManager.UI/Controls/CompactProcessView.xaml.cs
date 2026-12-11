@@ -151,6 +151,9 @@ public partial class CompactProcessView : UserControl
 
     /// <summary>Host claims Escape from the search box (dismisses the open history panel). True when handled.</summary>
     public event Func<bool>? SearchHistoryDismissRequested;
+
+    /// <summary>The compact search box lost keyboard focus; the host closes its history panel if focus left the box and panel.</summary>
+    public event EventHandler? SearchFocusLost;
     public event EventHandler? HeavyFilterChanged;
     public event EventHandler<ProcessCategoryFilter>? CategoryFilterChanged;
     public event RoutedEventHandler? ToggleRequested;
@@ -553,6 +556,9 @@ public partial class CompactProcessView : UserControl
     // re-clicking the bar while the box already has focus (no GotFocus then).
     private void SearchBar_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) =>
         SearchHistoryRequested?.Invoke(CompactSearchBar, e);
+
+    private void SearchBox_LostKeyboardFocus(object sender, RoutedEventArgs e) =>
+        SearchFocusLost?.Invoke(this, EventArgs.Empty);
 
     private void HeavyFilterToggle_Changed(object sender, RoutedEventArgs e)
     {

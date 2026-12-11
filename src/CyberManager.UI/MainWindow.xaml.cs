@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -278,6 +279,7 @@ public partial class MainWindow : Window
         CompactView.SearchHistoryRequested += SearchHistoryRequested;
         CompactView.SearchHistoryDownRequested += TryFocusFirstSearchHistoryItem;
         CompactView.SearchHistoryDismissRequested += TryDismissSearchHistoryPopup;
+        CompactView.SearchFocusLost += CompactView_SearchFocusLost;
         CompactView.ClearSelectionRequested += ClearSelectionBtn_Click;
         CompactView.HeavyFilterChanged += CompactView_HeavyFilterChanged;
         CompactView.CategoryFilterChanged += CompactView_CategoryFilterChanged;
@@ -559,6 +561,10 @@ public partial class MainWindow : Window
 
     private void ApplyViewMode(bool compact, bool restoreBounds)
     {
+        // The panel is anchored to the outgoing mode's search bar; never let it
+        // float into the other layout.
+        CloseSearchHistoryPopup();
+
         if (!restoreBounds && _isCompactMode != compact)
         {
             SaveCurrentWindowBounds();
@@ -1154,6 +1160,14 @@ public partial class MainWindow : Window
         var visible = _metricsWidget?.IsVisible == true;
         CpuMenuWidgetItem.IsChecked = visible;
         RamMenuWidgetItem.IsChecked = visible;
+
+        // Same acrylic surface as the More menu; without the blur the glass
+        // background read as plain translucency over the cards behind it.
+        if (sender is ContextMenu menu &&
+            PresentationSource.FromVisual(menu) is HwndSource source && source.Handle != IntPtr.Zero)
+        {
+            MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+        }
     }
 
     private void SystemInfoBorder_KeyDown(object sender, KeyEventArgs e)
@@ -1745,7 +1759,31 @@ public partial class MainWindow : Window
         ProcContextMenu.PlacementTarget = realizedRow;
         ProcContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         ProcContextMenu.DataContext = process;
+        ContextTargetHeader.Icon = CreateProcessIconImage(process.ExePath);
         UpdateContextMenuAvailability(process);
+    }
+
+    /// <summary>
+    /// Process icon for the context menu header. Built in code because a MenuItem's
+    /// Icon subtree does not inherit the menu's DataContext (the popup is a separate
+    /// visual tree), so the XAML binding on the declared icon never resolved.
+    /// </summary>
+    private Image? CreateProcessIconImage(string exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath)) return null;
+        if (FindResource("PathToIconConverter") is not PathToIconConverter converter) return null;
+        if (converter.Convert(exePath, typeof(ImageSource), null, CultureInfo.InvariantCulture) is not INotifyPropertyChanged iconSource) return null;
+
+        var image = new Image
+        {
+            Width = 20,
+            Height = 20,
+            Stretch = Stretch.Uniform,
+            DataContext = iconSource
+        };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        image.SetBinding(Image.SourceProperty, new Binding("Source"));
+        return image;
     }
 
     /// <summary>

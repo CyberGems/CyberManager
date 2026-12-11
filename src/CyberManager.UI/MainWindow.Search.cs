@@ -229,6 +229,35 @@ public partial class MainWindow
         return true;
     }
 
+    private void SearchBox_LostKeyboardFocus(object sender, RoutedEventArgs e) =>
+        CloseSearchHistoryIfFocusLeft();
+
+    private void CompactView_SearchFocusLost(object? sender, EventArgs e) =>
+        CloseSearchHistoryIfFocusLeft();
+
+    // The panel follows the search box: when keyboard focus moves anywhere else
+    // (another control, the other window mode, another app) it closes instead
+    // of floating over whatever is on screen. Deferred one turn so a focus
+    // move into the panel's own items (Down navigation) is not mistaken for
+    // leaving, and a focus that already came back is respected.
+    private void CloseSearchHistoryIfFocusLeft()
+    {
+        if (!SearchHistoryPopupIsOpen) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+        {
+            if (!SearchHistoryPopupIsOpen) return;
+            var focused = Keyboard.FocusedElement;
+            if (focused is FrameworkElement element &&
+                (ReferenceEquals(element, _historySearchBox) || _historyItemButtons.Contains(element)))
+            {
+                return;
+            }
+
+            if (_historySearchBox?.IsKeyboardFocusWithin == true) return;
+            CloseSearchHistoryPopup();
+        });
+    }
+
     // Choosing an entry (or clearing the history) closes the panel and returns
     // focus to the search box; suppress the auto-open that focus return would
     // otherwise trigger right away.

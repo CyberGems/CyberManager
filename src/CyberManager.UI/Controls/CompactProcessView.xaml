@@ -597,7 +597,8 @@
                                  AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}"
                                  TextChanged="SearchBox_TextChanged"
                                  PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                 GotFocus="SearchBox_GotFocus"/>
+                                 GotFocus="SearchBox_GotFocus"
+                                 LostKeyboardFocus="SearchBox_LostKeyboardFocus"/>
                         <TextBlock x:Name="SearchHint"
                                    Text=""
                                    Foreground="{DynamicResource SubTextBrush}"
