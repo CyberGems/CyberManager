@@ -18,8 +18,11 @@ AppSupportURL={#AppURL}
 AppUpdatesURL={#AppURL}
 AppComments={#AppDescription}
 DefaultDirName={autopf}\{#AppName}
-DefaultGroupName={#AppName}
-AllowNoIcons=yes
+; One shortcut at the root of Programs, with no folder around it, so the app is
+; found by name in Windows Search without an extra click. The program group page
+; stays disabled: if a future edit reintroduces {group}, the folder comes back
+; silently and the entry ends up duplicated.
+DisableProgramGroupPage=yes
 OutputDir=.
 OutputBaseFilename=CyberManager-Setup-{#AppVersion}
 SetupIconFile=.\src\CyberManager.UI\Assets\CyberManager.ico
@@ -90,10 +93,19 @@ Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:Option
 [Files]
 Source: ".\publish-win64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+; Builds up to 1.10.0 created a CyberManager folder holding the app link and an
+; uninstall link. The folder name is ours, so it goes whole; leaving it behind
+; duplicates the entry after the upgrade and keeps a dead uninstall link around.
+Type: filesandordirs; Name: "{commonprograms}\{#AppName}"
+Type: filesandordirs; Name: "{userprograms}\{#AppName}"
+
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\Assets\CyberManager.ico"
-Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon; IconFilename: "{app}\Assets\CyberManager.ico"
+; A single entry at the root of Programs, named exactly the product name. No
+; uninstall link: removal lives in Settings > Apps. The icon comes from the
+; executable, which already embeds it, so it cannot drift from the build.
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Registry]
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: string; ValueName: "{app}\{#AppExeName}"; ValueData: "~ RUNASADMIN HIGHDPIAWARE"; Flags: uninsdeletevalue
@@ -104,6 +116,12 @@ Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; F
 
 [UninstallRun]
 Filename: "schtasks"; Parameters: "delete /tn ""CyberManager"" /f"; RunOnceId: "CyberManagerScheduledTaskRemoval"; Flags: runhidden
+
+[UninstallDelete]
+; Removes a folder left by an older build that was uninstalled before this
+; layout existed, or by a version whose own uninstaller did not know about it.
+Type: filesandordirs; Name: "{commonprograms}\{#AppName}"
+Type: filesandordirs; Name: "{userprograms}\{#AppName}"
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
