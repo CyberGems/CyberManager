@@ -20,17 +20,6 @@
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="12,8"/>
         </Style>
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="Padding" Value="10,7"/>
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
-                <Border x:Name="ItemFrame" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
-                <ControlTemplate.Triggers>
-                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource SelectionBgBrush}"/></Trigger>
-                    <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Trigger>
-                </ControlTemplate.Triggers>
-            </ControlTemplate></Setter.Value></Setter>
-        </Style>
     </UserControl.Resources>
     <ScrollViewer x:Name="DiskScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <Grid MinHeight="420" Height="{Binding ViewportHeight, ElementName=DiskScroll}">
@@ -42,28 +31,9 @@
                 <TextBlock x:Name="ActiveValue" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource CpuBrush}" Margin="12,0,0,0"/>
             </StackPanel>
             <ComboBox x:Name="DiskSelector" Grid.Column="1" MinWidth="230" MaxWidth="340" Height="34"
-                      SelectedValuePath="Id" SelectionChanged="DiskSelector_SelectionChanged"
-                      Foreground="{DynamicResource TextBrush}" FontSize="12">
+                      Style="{DynamicResource ModernComboBox}"
+                      SelectedValuePath="Id" SelectionChanged="DiskSelector_SelectionChanged">
                 <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
-                <ComboBox.Template><ControlTemplate TargetType="ComboBox">
-                    <Grid>
-                        <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-                            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-                                <Border Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8"/>
-                            </ControlTemplate></ToggleButton.Template>
-                        </ToggleButton>
-                        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                                          IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0,30,0"/>
-                        <Path Data="M 0 0 L 4 4 L 8 0 Z" Fill="{DynamicResource SubTextBrush}" Width="8" Height="4" Stretch="Fill"
-                              HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False"/>
-                        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-                            <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8"
-                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Padding="4" Margin="0,4,0,0">
-                                <ScrollViewer MaxHeight="280"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
-                            </Border>
-                        </Popup>
-                    </Grid>
-                </ControlTemplate></ComboBox.Template>
             </ComboBox>
         </Grid>
         <TextBlock x:Name="ScopeHint" Grid.Row="1" Style="{StaticResource MetricLabel}" TextWrapping="Wrap" Margin="0,6,0,10"/>

@@ -66,82 +66,7 @@
             </Setter>
         </Style>
 
-        <!-- Modern ComboBox -->
-        <ControlTemplate x:Key="ModernComboBoxToggle" TargetType="ToggleButton">
-            <Border x:Name="TemplateRoot" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="28"/>
-                    </Grid.ColumnDefinitions>
-                    <Path x:Name="Arrow" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource SubTextBrush}" Data="M 0 0 L 4 4 L 8 0 Z"/>
-                </Grid>
-            </Border>
-            <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="TemplateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                </Trigger>
-                <Trigger Property="IsChecked" Value="True">
-                    <Setter TargetName="TemplateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                </Trigger>
-            </ControlTemplate.Triggers>
-        </ControlTemplate>
-
-        <Style x:Key="ModernComboBox" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Padding" Value="10,4"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton Name="ToggleButton" Template="{StaticResource ModernComboBoxToggle}" Focusable="false" IsChecked="{Binding Path=IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
-                            <ContentPresenter Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="10,3,28,3" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                            <Popup Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                <Grid Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <Border x:Name="DropDownBorder" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Margin="0,4,0,4">
-                                        <Border.Effect>
-                                            <DropShadowEffect Color="Black" Opacity="0.4" BlurRadius="12" ShadowDepth="4"/>
-                                        </Border.Effect>
-                                        <ScrollViewer Margin="4,6" SnapsToDevicePixels="True">
-                                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                        </ScrollViewer>
-                                    </Border>
-                                </Grid>
-                            </Popup>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ComboBoxItem">
-            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}" Margin="0,1">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        <!-- ComboBoxes use the shared ModernComboBox styles from App.xaml. -->
 
         <!-- Toggle switches use the suite-wide SuiteToggleSwitch style from App.xaml. -->
 
@@ -208,7 +133,7 @@
                                 <TextBlock x:Name="LanguageDescLbl" Text="{Binding [LanguageDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                             <!-- Items come from the Languages registry in code, never a hardcoded list. -->
-                            <ComboBox x:Name="LangComboBox" Grid.Column="1" Height="34" Style="{StaticResource ModernComboBox}" SelectionChanged="LangComboBox_SelectionChanged"/>
+                            <ComboBox x:Name="LangComboBox" Grid.Column="1" Height="34" Style="{DynamicResource ModernComboBox}" SelectionChanged="LangComboBox_SelectionChanged"/>
                         </Grid>
 
                         <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
@@ -393,7 +318,7 @@
                                 <TextBlock x:Name="RefreshRateTitleLbl" Text="{Binding [RefreshIntervalTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="RefreshRateDescLbl" Text="{Binding [RefreshIntervalDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <ComboBox x:Name="RefreshIntervalComboBox" Grid.Column="2" Height="34" AutomationProperties.Name="{Binding [OnboardingRefreshRateLabel], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernComboBox}" SelectionChanged="RefreshIntervalComboBox_SelectionChanged">
+                            <ComboBox x:Name="RefreshIntervalComboBox" Grid.Column="2" Height="34" AutomationProperties.Name="{Binding [OnboardingRefreshRateLabel], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ModernComboBox}" SelectionChanged="RefreshIntervalComboBox_SelectionChanged">
                                 <ComboBoxItem Content="{Binding [RefreshFast], Source={x:Static i18n:Loc.Instance}}"/>
                                 <ComboBoxItem Content="{Binding [RefreshNormal], Source={x:Static i18n:Loc.Instance}}"/>
                                 <ComboBoxItem Content="{Binding [RefreshSlow], Source={x:Static i18n:Loc.Instance}}"/>
