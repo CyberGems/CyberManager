@@ -216,6 +216,19 @@ public partial class MainWindow
 
     private void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // The history popup is open: Escape dismisses it, Down walks into it.
+        if (e.Key == Key.Escape && TryDismissSearchHistoryPopup())
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Down && TryFocusFirstSearchHistoryItem())
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Enter)
         {
             CommitSearchHistory(SearchBox.Text);

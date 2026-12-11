@@ -147,6 +147,10 @@ public partial class MainWindow : Window
     private int _diskRefreshInFlight;
     private readonly DispatcherTimer _searchDebounceTimer = new();
     private readonly DispatcherTimer _searchHistoryTimer = new();
+    private DateTime _searchHistorySuppressedUntilUtc = DateTime.MinValue;
+    private System.Windows.Controls.Primitives.Popup? _searchHistoryPopup;
+    private FrameworkElement? _historySearchBox;
+    private readonly List<Button> _historyItemButtons = new();
     private readonly DispatcherTimer _settingsSaveTimer = new();
     private readonly CancellationTokenSource _lifetimeCts = new();
     private readonly SemaphoreSlim _processActionGate = new(1, 1);
@@ -270,7 +274,9 @@ public partial class MainWindow : Window
         CompactView.DragRequested += CompactView_DragRequested;
         CompactView.SearchChanged += CompactView_SearchChanged;
         CompactView.SearchSubmitted += CompactView_SearchSubmitted;
-        CompactView.SearchHistoryRequested += SearchHistoryButton_Click;
+        CompactView.SearchHistoryRequested += SearchHistoryRequested;
+        CompactView.SearchHistoryDownRequested += TryFocusFirstSearchHistoryItem;
+        CompactView.SearchHistoryDismissRequested += TryDismissSearchHistoryPopup;
         CompactView.ClearSelectionRequested += ClearSelectionBtn_Click;
         CompactView.HeavyFilterChanged += CompactView_HeavyFilterChanged;
         CompactView.CategoryFilterChanged += CompactView_CategoryFilterChanged;
