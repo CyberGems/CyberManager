@@ -2,6 +2,44 @@
 
 All notable changes to CyberManager are documented here.
 
+## [1.11.0] - 2026-12-11
+
+### 🇺🇸 English
+
+- Rebuild the Light theme on the suite's cyan-tinted light palette, with contrast-checked inks, a selection color distinct from hover, and deep-accent fills with white text for the selected tab pill and filled dialog primary buttons.
+- Format numbers and dates with the selected interface language instead of the Windows regional culture.
+- Open the search history panel when the search box receives focus, keep keyboard focus while typing, and close it on focus loss or mode switch; retire the history clock button.
+- Show the full process path on hover anywhere over the Path cell, center the Status column content and header as one group, and widen Priority so "Above Normal" is never clipped.
+- Add per-row icons, inline enable/disable switches with the existing confirmation flow, and a header search filter to Startup apps.
+- Turn About into a compact modal dialog with refined dismissal, footer order and update feedback, and highlight a blocking dialog when its backdrop is clicked.
+- Dim the owner window behind modal dialogs with a lightweight veil, sequenced so dialogs win the backdrop race.
+- Label the disk LED as a DISK pill, draw scale ticks and the time window on the history graphs, and unify the Disk graph chrome.
+- Warm the CPU and memory heatmaps through their own series colors, raise the column headers to 11.5px, and remove tooltips that only repeat visible text.
+- Mirror the Full toolbar order in Compact mode, name every icon-only control for accessibility, and end tasks with a red X glyph.
+- Strengthen the suite switch focus ring, share one ComboBox style app-wide, drop decorative hover scale motion (code animations now follow the system animation setting), and label the footer slider as the row text size.
+- Show every release highlight in the update notice, and place the installer shortcut at the root of the Start Menu Programs folder.
+- Enlarge the do-not-ask-again check in confirmation dialogs and reword it as "Do not ask again" in every language.
+- Show process icons in the context menu header and Properties, and blur the metrics card menus with the suite acrylic.
+- Refresh the bilingual README and website screenshots from the real build, full-bleed.
+
+### 🇪🇸 Español
+
+- Reconstruye el tema Claro sobre la paleta clara con tintes cian de la suite, con tintas de contraste verificado, un color de selección distinto del hover y rellenos de acento profundo con texto blanco para la pestaña seleccionada y los botones primarios de los diálogos.
+- Formatea los números y las fechas con el idioma de interfaz seleccionado en lugar de la configuración regional de Windows.
+- Abre el panel de historial de búsqueda al recibir el foco el campo de búsqueda, mantiene el foco del teclado al escribir y se cierra al perder el foco o cambiar de modo; retira el botón de reloj del historial.
+- Muestra la ruta completa del proceso al pasar el ratón por cualquier parte de la celda de Ruta, centra el contenido y el encabezado de la columna Estado como un solo grupo y ensancha Prioridad para que «Above Normal» nunca se recorte.
+- Añade iconos por fila, interruptores en línea de activación y desactivación con el flujo de confirmación existente y un filtro de búsqueda en el encabezado a las aplicaciones de inicio.
+- Convierte Acerca de en un diálogo modal compacto con cierre, orden del pie y comentarios de actualización refinados, y resalta un diálogo bloqueante al hacer clic en su fondo.
+- Atenúa la ventana propietaria tras los diálogos modales con un velo ligero, secuenciado para que los diálogos ganen la carrera del fondo.
+- Etiqueta el LED de disco como pastilla DISCO, dibuja marcas de escala y la ventana de tiempo en las gráficas de historial y unifica el cromo de la gráfica de discos.
+- Calienta los mapas de calor de CPU y memoria con sus propios colores de serie, sube el encabezado de las columnas a 11,5 px y retira los tooltips que solo repiten el texto visible.
+- Espeja el orden de la barra Completa en el modo Compacto, nombra cada control de solo icono para accesibilidad y finaliza tareas con un glifo de X roja.
+- Refuerza el anillo de foco del interruptor de la suite, comparte un único estilo de ComboBox en toda la app, retira el movimiento de escala decorativo al pasar el ratón (las animaciones de código siguen ahora el ajuste de animación del sistema) y etiqueta el control del pie como tamaño del texto de filas.
+- Muestra cada novedad destacada de la versión en el aviso de actualización y sitúa el acceso directo del instalador en la raíz de la carpeta Programas del menú Inicio.
+- Agranda el check de no volver a preguntar en los diálogos de confirmación y lo reformula como «No preguntar más» en todos los idiomas.
+- Muestra los iconos del proceso en el encabezado del menú contextual y en Propiedades, y difumina los menús de las tarjetas de métricas con el acrílico de la suite.
+- Renueva las capturas bilingües del README y del sitio web desde el build real, a marco completo.
+
 ## [1.10.0] - 2026-12-09
 
 ### 🇺🇸 English
