@@ -135,6 +135,23 @@ public sealed class AppSettings
     internal static string? SettingsDirectoryOverride { get; set; }
     internal static string? LegacySettingsDirectoryOverride { get; set; }
 
+    /// <summary>
+    /// Debug-only capture seam (see SUITE-CAPTURES): a debug build launched with
+    /// <c>CYBERMANAGER_SETTINGS_DIR</c> set reads and writes that folder instead of the
+    /// user's profile, so a capture can seed language, theme and window size without
+    /// touching the real settings.json. Release builds ignore the variable, which keeps
+    /// the shipped binary's settings surface unchanged.
+    /// </summary>
+#if DEBUG
+    public static void ApplyCaptureDirectoryFromEnvironment()
+    {
+        var captureDirectory = Environment.GetEnvironmentVariable("CYBERMANAGER_SETTINGS_DIR");
+        if (string.IsNullOrWhiteSpace(captureDirectory)) return;
+        SettingsDirectoryOverride = System.IO.Path.GetFullPath(captureDirectory);
+        LegacySettingsDirectoryOverride = SettingsDirectoryOverride;
+    }
+#endif
+
     private static string SettingsDirectory => SettingsDirectoryOverride
         ?? System.IO.Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
