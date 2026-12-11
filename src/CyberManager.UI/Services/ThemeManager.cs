@@ -75,14 +75,17 @@ public static class ThemeManager
                 Danger: "#EF4444", DangerSoft: "#25EF4444", DangerBorder: "#50EF4444", DangerGlow: "#33EF4444")),
         // The CyberPaste/CyberSnap light pattern, adapted token for token: a
         // cyan-tinted paper the suite already ships there (#E0E9EB background,
-        // #EEF5F7 card, #D7E2E5 raised/selection, #1A1A1A ink, #516267 muted),
+        // #EEF5F7 card, #D7E2E5 raised, #1A1A1A ink, #516267 muted),
         // never pure white. Colder than the warm ivory face it replaces, by
-        // explicit preference for that shared pattern. The series and semantic
-        // inks sit one step darker than the old slate face needed, because
-        // these surfaces are a touch darker than the white they replaced.
+        // explicit preference for that shared pattern. Selection is the one
+        // deliberate deviation: a saturated cyan tint (#C0E3EC), because sharing
+        // the raised/hover tone made the selected row indistinguishable at a
+        // glance. The series and semantic inks sit one step darker than the old
+        // slate face needed, because these surfaces are a touch darker than the
+        // white they replaced.
         [AppTheme.Light] = new Palette(
             Bg: "#E0E9EB", Card: "#EEF5F7", CardSecondary: "#D7E2E5",
-            SelectionBg: "#D7E2E5", Border: "#CCD4D6", BorderLight: "#A6B9BF",
+            SelectionBg: "#C0E3EC", Border: "#CCD4D6", BorderLight: "#A6B9BF",
             Text: "#1A1A1A", SubText: "#516267",
             Accent: "#0B6A84", AccentGlow: "#220B6A84", AccentFg: "#FFFFFF",
             GridAlt: "#E0E9EB", HeaderBg: "#D7E2E5", SearchBg: "#EEF5F7", InputBg: "#EEF5F7",
