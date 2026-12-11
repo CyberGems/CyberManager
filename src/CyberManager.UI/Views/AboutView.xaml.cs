@@ -65,15 +65,24 @@ public partial class AboutView : UserControl
         RefreshUpdateStatus();
         AboutFooterCopyright.Text = Strings.T("Copyright");
         AboutFooterCopyright.ToolTip = Strings.T("Website");
+        // Icon-only buttons need an accessible name of their own: a tooltip is
+        // hover help for sighted pointer users, not a name a screen reader reads.
         AboutFooterWebsiteBtn.ToolTip = Strings.T("Website");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterWebsiteBtn, Strings.T("Website"));
         AboutFooterDocsBtn.ToolTip = Strings.T("OnlineDocs");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterDocsBtn, Strings.T("OnlineDocs"));
         AboutFooterGithubBtn.ToolTip = Strings.T("GitHub");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterGithubBtn, Strings.T("GitHub"));
         AboutFooterStarBtn.ToolTip = Strings.T(_gitHubStarStatusKey);
         System.Windows.Automation.AutomationProperties.SetName(AboutFooterStarBtn, Strings.T(_gitHubStarStatusKey));
         AboutFooterIssuesBtn.ToolTip = Strings.T("Issues");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterIssuesBtn, Strings.T("Issues"));
         AboutFooterReleasesBtn.ToolTip = Strings.T("OpenReleases");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterReleasesBtn, Strings.T("OpenReleases"));
         AboutFooterDonateBtn.ToolTip = Strings.T("DonateProject");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterDonateBtn, Strings.T("DonateProject"));
         AboutFooterDiagBtn.ToolTip = Strings.T("DiagnosticInfo");
+        System.Windows.Automation.AutomationProperties.SetName(AboutFooterDiagBtn, Strings.T("DiagnosticInfo"));
         SuiteSectionLbl.Text = Strings.T("MoreAppsFromCyberGems");
         SuiteMoreBtn.Content = Strings.T("SeeMore");
         SuiteMoreBtn.ToolTip = Strings.T("VisitCyberGems");
@@ -273,6 +282,15 @@ public partial class AboutView : UserControl
     {
         e.Handled = true;
         OpenUrl(WebsiteUrl);
+    }
+
+    // Keyboard parity for the clickable copyright line: Enter/Space opens the
+    // website exactly like the mouse click does.
+    private void AboutFooterCopyright_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Space)) return;
+        OpenUrl(WebsiteUrl);
+        e.Handled = true;
     }
 
     private void AboutFooterWebsiteBtn_Click(object sender, RoutedEventArgs e) => OpenUrl(WebsiteUrl);

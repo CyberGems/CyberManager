@@ -811,6 +811,15 @@ public partial class CompactProcessView : UserControl
         }
     }
 
+    // Keyboard parity with the mouse click: Enter/Space on the focused branding
+    // panel opens About exactly like a press that released without moving.
+    private void BrandingPanel_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Space)) return;
+        AboutRequested?.Invoke(this, e);
+        e.Handled = true;
+    }
+
     private void TitleBar_MouseMove(object sender, MouseEventArgs e)
     {
         if (!_brandingPressed || e.LeftButton != MouseButtonState.Pressed) return;
