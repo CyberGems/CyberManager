@@ -15,6 +15,37 @@ public sealed class SearchHistoryInputSequential;
 public class SearchHistoryInputTests
 {
     [Fact]
+    public Task CompactSearchRequestsHistoryThroughItsActualControl() => OnSta(() =>
+    {
+        var resources = new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["BoolToVisConverter"] = new BooleanToVisibilityConverter()
+        };
+        var view = new CyberManager.UI.Controls.CompactProcessView(resources);
+        var box = Assert.IsType<TextBox>(view.FindName("SearchBox"));
+        var bar = Assert.IsType<Border>(view.FindName("CompactSearchBar"));
+        var requests = 0;
+        view.SearchHistoryRequested += (sender, args) =>
+        {
+            Assert.Same(bar, sender);
+            Assert.Same(EventArgs.Empty, args);
+            requests++;
+        };
+        var window = new Window { Content = view, Width = 600, Height = 400, Left = -10000, Top = -10000,
+            Opacity = 0, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            box.Focus();
+            box.RaiseEvent(MouseEvent(Mouse.PreviewMouseUpEvent));
+            Drain();
+            Assert.True(requests > 0);
+        }
+        finally { window.Close(); }
+    });
+    [Fact]
     public Task ClearDoesNotReopenHistoryOrLeaveMouseCaptured() => OnSta(() =>
     {
         using var fixture = new Fixture();

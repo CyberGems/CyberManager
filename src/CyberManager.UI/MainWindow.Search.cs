@@ -71,12 +71,11 @@ public partial class MainWindow
         OpenSearchHistory(target, searchBox);
     }
 
-    private void SearchHistoryRequested(object sender, RoutedEventArgs e)
+    private void SearchHistoryRequested(object? sender, EventArgs e)
     {
         // The compact view raises this from its own search box focus; the sender
         // is its search bar, and its box is the focus fallback.
         if (sender is FrameworkElement target) TryOpenSearchHistory(target, CompactView.SearchBoxElement);
-        e.Handled = true;
     }
 
     // The panel is a Popup, not a ContextMenu: a menu steals keyboard focus when
