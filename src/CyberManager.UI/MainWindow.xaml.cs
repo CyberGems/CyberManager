@@ -473,7 +473,7 @@ public partial class MainWindow : Window
         try
         {
             var dlg = new CloseWindowDialog { Owner = this };
-            dlg.ShowDialog();
+            ModalBackdrop.ShowModal(dlg);
             action = dlg.ChosenAction;
         }
         finally

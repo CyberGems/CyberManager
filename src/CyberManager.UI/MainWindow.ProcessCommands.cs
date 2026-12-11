@@ -34,7 +34,7 @@ public partial class MainWindow
     private void NewTask_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new NewTaskDialog(App.Settings, ThrottledSaveSettings) { Owner = this };
-        if (dialog.ShowDialog() == true)
+        if (ModalBackdrop.ShowModal(dialog) == true)
         {
             SetStatus(Strings.T("NewTaskOpened"));
             _ = RefreshAsync(force: true, cancellationToken: _lifetimeCts.Token);
@@ -586,6 +586,6 @@ public partial class MainWindow
         if (process == null) return;
 
         var dialog = new ProcessPropertiesWindow(process) { Owner = this };
-        dialog.ShowDialog();
+        ModalBackdrop.ShowModal(dialog);
     }
 }
