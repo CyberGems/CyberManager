@@ -60,14 +60,30 @@ public partial class MainWindow
 
     // The history panel opens when the search box gains focus, anchored to the
     // whole search bar; there is no separate history button anymore.
-    private void SearchBox_GotFocus(object sender, RoutedEventArgs e) =>
+    private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
+    {
+        // A click that focuses the box owns the opening (on MouseUp, below):
+        // opening here lets that same MouseDown read as an outside click and
+        // close the panel instantly.
+        if (DateTime.UtcNow - _lastSearchBarMouseDownUtc < TimeSpan.FromMilliseconds(500)) return;
         TryOpenSearchHistory(FullSearchBar, SearchBox);
+    }
 
     private void TryOpenSearchHistory(FrameworkElement target, FrameworkElement searchBox)
     {
-        if (DateTime.UtcNow < _searchHistorySuppressedUntilUtc) return;
+        if (SearchHistoryPopupIsOpen || DateTime.UtcNow < _searchHistorySuppressedUntilUtc) return;
+        if (!searchBox.IsKeyboardFocused && !searchBox.IsKeyboardFocusWithin) return;
         OpenSearchHistory(target, searchBox);
     }
+
+    private void SearchBar_PreviewMouseLeftButtonDown(object sender, RoutedEventArgs e) =>
+        _lastSearchBarMouseDownUtc = DateTime.UtcNow;
+
+    // Mouse-up is where the click is fully processed, so opening here cannot be
+    // undone by the same click; it also covers re-clicking a bar whose box
+    // already has focus (no GotFocus fires then).
+    private void SearchBar_PreviewMouseLeftButtonUp(object sender, RoutedEventArgs e) =>
+        TryOpenSearchHistory(FullSearchBar, SearchBox);
 
     private void SearchHistoryRequested(object sender, RoutedEventArgs e)
     {
