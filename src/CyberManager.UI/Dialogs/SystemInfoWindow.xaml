@@ -156,7 +156,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock x:Name="TitleText" Text="{Binding [SystemInformation], Source={x:Static i18n:Loc.Instance}}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                 <Border Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="6,2" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding [WfpEngineBadge], Source={x:Static i18n:Loc.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{Binding [NtEngineBadge], Source={x:Static i18n:Loc.Instance}}" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock x:Name="CpuModelSubtitle" Text="{Binding [RealtimeSystemMonitor], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>

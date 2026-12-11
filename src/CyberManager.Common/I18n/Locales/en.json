@@ -5,7 +5,7 @@
   "GitHubStarOpened": "Complete your star on GitHub",
   "GitHubStarFailed": "Could not open GitHub. Retry",
   "AppSubtitle": "Virtualized task manager",
-  "WfpEngineBadge": "NT ENGINE",
+  "NtEngineBadge": "NT ENGINE",
   "SearchPlaceholder": "Search process, PID or path...",
   "Process": "Process",
   "ProcessProperties": "Process properties",
