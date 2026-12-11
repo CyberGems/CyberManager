@@ -1528,8 +1528,10 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid VerticalAlignment="Center" Margin="12,0,10,0">
-                                                <!-- Real ExePath for applications on disk -->
+                                                <!-- Real ExePath for applications on disk; the tooltip shows the
+                                                     full path when the cell truncates it. -->
                                                 <TextBlock Text="{Binding ExePath}" Foreground="{DynamicResource SubTextBrush}"
+                                                           ToolTip="{Binding ExePath}"
                                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
@@ -1542,8 +1544,10 @@
                                                     </TextBlock.Style>
                                                 </TextBlock>
 
-                                                <!-- Enriched Descriptive Subtitle for Special Kernel / System Processes with empty path -->
-                                                <Grid>
+                                                <!-- Enriched Descriptive Subtitle for Special Kernel / System Processes with empty path.
+                                                     Non-hit-testable: it overlays the whole cell and would otherwise
+                                                     swallow the hover the path tooltip needs. -->
+                                                <Grid IsHitTestVisible="False">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="18"/>
                                                         <ColumnDefinition Width="*"/>
