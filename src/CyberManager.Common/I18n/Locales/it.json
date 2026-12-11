@@ -300,7 +300,7 @@
   "StartupToggleDoneEnabled": "{0} ora si avvierà con Windows.",
   "StartupToggleDoneDisabled": "{0} non si avvierà più con Windows.",
   "StartupToggleFailed": "Impossibile aggiornare la voce di avvio.",
-  "StartupBackupNotice": "Il valore originale StartupApproved viene salvato prima di ogni modifica.",
+  "StartupBackupNotice": "Le modifiche vengono salvate in una copia di backup per poterle annullare.",
   "StartupSelectRow": "Seleziona una voce per cambiarne lo stato",
   "StartupActionUndo": "Annulla",
   "StartupUndoTooltip": "Ripristina il valore salvato prima dell'ultima modifica; non disponibile se il backup non contiene la voce",

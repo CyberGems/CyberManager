@@ -300,7 +300,7 @@
   "StartupToggleDoneEnabled": "{0} will now start with Windows.",
   "StartupToggleDoneDisabled": "{0} will no longer start with Windows.",
   "StartupToggleFailed": "The startup entry could not be updated.",
-  "StartupBackupNotice": "The original StartupApproved value is saved before every change.",
+  "StartupBackupNotice": "Changes are backed up so you can undo them.",
   "StartupSelectRow": "Select an entry to change its state",
   "StartupActionUndo": "Undo",
   "StartupUndoTooltip": "Restores the value saved before the last change; unavailable when the backup has no entry",

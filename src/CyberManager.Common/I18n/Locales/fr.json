@@ -300,7 +300,7 @@
   "StartupToggleDoneEnabled": "{0} démarrera désormais avec Windows.",
   "StartupToggleDoneDisabled": "{0} ne démarrera plus avec Windows.",
   "StartupToggleFailed": "L'entrée de démarrage n'a pas pu être mise à jour.",
-  "StartupBackupNotice": "La valeur StartupApproved d'origine est enregistrée avant chaque modification.",
+  "StartupBackupNotice": "Les modifications sont sauvegardées pour pouvoir les annuler.",
   "StartupSelectRow": "Sélectionnez une entrée pour changer son état",
   "StartupActionUndo": "Annuler",
   "StartupUndoTooltip": "Restaure la valeur enregistrée avant la dernière modification ; indisponible si la sauvegarde ne contient aucune entrée",
