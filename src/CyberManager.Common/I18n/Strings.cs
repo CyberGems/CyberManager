@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 
 namespace CyberManager.Common.I18n;
 
@@ -41,8 +43,35 @@ public static class Strings
             {
                 _current = value;
                 Scoped.Value = null;
+                ApplyCulture(value);
             }
         }
+    }
+
+    /// <summary>
+    /// Numbers and dates follow the language the user picked, not the Windows
+    /// regional format: an English interface on a Spanish system renders
+    /// "1,234.5", and the Spanish one renders "1.234,5". Every formatter in the
+    /// app reads <see cref="CultureInfo.CurrentCulture"/>, so switching the
+    /// language repoints the current thread and the default for new threads.
+    /// Scoped test overrides deliberately skip this, to stay parallel-safe.
+    /// </summary>
+    private static void ApplyCulture(Lang language)
+    {
+        CultureInfo culture;
+        try
+        {
+            culture = CultureInfo.GetCultureInfo(language.Code);
+        }
+        catch (CultureNotFoundException)
+        {
+            return;
+        }
+
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentUICulture = culture;
+        Thread.CurrentThread.CurrentCulture = culture;
+        Thread.CurrentThread.CurrentUICulture = culture;
     }
 
     /// <summary>
