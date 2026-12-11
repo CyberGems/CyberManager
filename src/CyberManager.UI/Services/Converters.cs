@@ -72,45 +72,54 @@ public sealed class RoundedClipConverter : IMultiValueConverter
 }
 
 /// <summary>
-/// Five-step heat ramp shared by the CPU and memory columns: transparent for the lowest bucket,
-/// three increasing strengths of the theme accent, then red for the top one.
+/// Five-step heat ramps for the CPU and memory columns: transparent for the lowest bucket,
+/// three increasing strengths of the metric's own series colour, then red for the top one.
 /// <para>
-/// The accent is read from the theme resources instead of being hard-coded, so the ramp follows
-/// the palette (and the RAM sparkline) in every theme. It also stays cool until the top bucket on
-/// purpose: painting a translucent warm hue over the dark card is what used to read as muddy
-/// brown, because amber at low opacity over a navy surface composites to sepia.
+/// Each ramp is read from the theme resources instead of being hard-coded, so it follows the
+/// palette (and its sparkline) in every theme: CPU warms through the CPU green, memory through
+/// the RAM cyan, so a hot row says which metric is hot without reading the header. Both ramps
+/// stay cool until the shared red top bucket on purpose: painting a translucent warm hue over
+/// the dark card is what used to read as muddy brown, because amber at low opacity over a navy
+/// surface composites to sepia.
 /// </para>
 /// </summary>
 internal static class HeatRamp
 {
     private static readonly Color TopColor = Color.FromRgb(0xEF, 0x44, 0x44);
     private static readonly double[] AccentAlphas = { 0.16, 0.32, 0.50 };
-    private static readonly Color FallbackAccent = Color.FromRgb(0x24, 0xA6, 0xB5);
+    private static readonly Color FallbackCpu = Color.FromRgb(0x10, 0xB9, 0x81);
+    private static readonly Color FallbackRam = Color.FromRgb(0x24, 0xA6, 0xB5);
     private const double TopAlpha = 0.60;
 
-    private sealed record Entry(Color Accent, SolidColorBrush[] Brushes);
+    private sealed record Entry(Color CpuAccent, Color RamAccent, SolidColorBrush[] CpuBrushes, SolidColorBrush[] RamBrushes);
 
     private static Entry? _entry;
 
-    /// <summary>Ramp for the accent of the active theme, rebuilt whenever the theme changes.</summary>
-    public static SolidColorBrush[] Current
+    /// <summary>CPU ramp for the active theme, rebuilt whenever the theme changes.</summary>
+    public static SolidColorBrush[] Cpu => Current.CpuBrushes;
+
+    /// <summary>Memory ramp for the active theme, rebuilt whenever the theme changes.</summary>
+    public static SolidColorBrush[] Memory => Current.RamBrushes;
+
+    private static Entry Current
     {
         get
         {
-            var accent = ResolveAccent();
+            var cpuAccent = ResolveAccent("CpuColor", FallbackCpu);
+            var ramAccent = ResolveAccent("RamColor", FallbackRam);
             var entry = _entry;
-            if (entry is not null && entry.Accent == accent) return entry.Brushes;
+            if (entry is not null && entry.CpuAccent == cpuAccent && entry.RamAccent == ramAccent) return entry;
 
-            // A single reference assignment keeps the accent and its ramp consistent for readers,
+            // A single reference assignment keeps both ramps consistent for readers,
             // which avoids taking a lock on a path that runs once per rendered cell.
-            var built = new Entry(accent, Build(accent));
+            var built = new Entry(cpuAccent, ramAccent, Build(cpuAccent), Build(ramAccent));
             _entry = built;
-            return built.Brushes;
+            return built;
         }
     }
 
-    private static Color ResolveAccent() =>
-        Application.Current?.TryFindResource("RamColor") is Color accent ? accent : FallbackAccent;
+    private static Color ResolveAccent(string key, Color fallback) =>
+        Application.Current?.TryFindResource(key) is Color accent ? accent : fallback;
 
     private static SolidColorBrush[] Build(Color accent) => new[]
     {
@@ -215,7 +224,7 @@ public sealed class CpuHeatmapBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        var ramp = HeatRamp.Current;
+        var ramp = HeatRamp.Cpu;
         return value is double cpu ? ramp[HeatmapThresholds.CpuBucket(cpu)] : ramp[0];
     }
 
@@ -226,7 +235,7 @@ public sealed class MemoryHeatmapBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        var ramp = HeatRamp.Current;
+        var ramp = HeatRamp.Memory;
         return value is long bytes ? ramp[HeatmapThresholds.MemoryBucket(bytes)] : ramp[0];
     }
 
