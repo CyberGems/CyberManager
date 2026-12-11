@@ -176,8 +176,8 @@ public partial class AboutView : UserControl
 
             var image = new System.Windows.Controls.Image
             {
-                Width = 20,
-                Height = 20,
+                Width = 28,
+                Height = 28,
                 Stretch = Stretch.Uniform,
                 Opacity = SuiteIdleOpacity,
                 IsHitTestVisible = false,
@@ -185,24 +185,10 @@ public partial class AboutView : UserControl
             };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
 
-            // Icon plus name: the bare tiles read as anonymous glyphs until hovered.
-            var chipContent = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-            chipContent.Children.Add(image);
-            var nameText = new System.Windows.Controls.TextBlock
-            {
-                Text = app.Name,
-                FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(8, 0, 0, 0)
-            };
-            nameText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextBrush");
-            chipContent.Children.Add(nameText);
-
             var button = new System.Windows.Controls.Button
             {
                 Style = style,
-                Content = chipContent,
+                Content = image,
                 Tag = app
             };
             System.Windows.Automation.AutomationProperties.SetName(button, app.Name);

@@ -1527,7 +1527,9 @@
                                 <DataGridTemplateColumn Header="{Binding [Path], Source={x:Static i18n:Loc.Instance}}" Width="*" SortMemberPath="ExePath">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Grid VerticalAlignment="Center" Margin="12,0,10,0">
+                                            <!-- Tooltip on the whole cell, not just the glyphs: hovering the
+                                                 empty part of the cell must also show the full path. -->
+                                            <Grid VerticalAlignment="Center" Margin="12,0,10,0" ToolTip="{Binding ExePath}">
                                                 <!-- Real ExePath for applications on disk; the tooltip shows the
                                                      full path when the cell truncates it. -->
                                                 <TextBlock Text="{Binding ExePath}" Foreground="{DynamicResource SubTextBrush}"
