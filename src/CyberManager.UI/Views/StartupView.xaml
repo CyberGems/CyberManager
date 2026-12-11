@@ -1,11 +1,33 @@
 <UserControl xmlns:i18n="clr-namespace:CyberManager.UI.Localization"  x:Class="CyberManager.UI.Views.StartupView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:CyberManager.UI.Services"
              TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
              UseLayoutRounding="True" SnapsToDevicePixels="True"
              FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif">
 
     <UserControl.Resources>
+        <conv:PathToIconConverter x:Key="StartupPathToIconConverter"/>
+
+        <!-- Same search surface as the process list's SearchBarStyle, declared here
+             because that style lives in MainWindow's resources. -->
+        <Style x:Key="StartupSearchBarStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SearchBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentGlowBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="StartupHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
@@ -155,13 +177,24 @@
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="240"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock x:Name="TitleText" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
                 <TextBlock x:Name="SubtitleText" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0"/>
             </StackPanel>
-            <TextBlock x:Name="CountText" Grid.Column="1" VerticalAlignment="Center"
+            <Border Grid.Column="1" Style="{StaticResource StartupSearchBarStyle}" Height="34" VerticalAlignment="Center" Margin="0,0,12,0" Padding="10,0">
+                <Grid>
+                    <TextBlock Text="⌕" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="SearchBox" Margin="22,0,0,0" Background="Transparent" BorderThickness="0"
+                             Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
+                             FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged"/>
+                    <TextBlock x:Name="SearchHint" Margin="22,0,0,0" Foreground="{DynamicResource SubTextBrush}" FontSize="12.5"
+                               VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+            </Border>
+            <TextBlock x:Name="CountText" Grid.Column="2" VerticalAlignment="Center"
                        FontSize="12" Foreground="{DynamicResource SubTextBrush}"/>
         </Grid>
 
@@ -184,16 +217,23 @@
                       BorderThickness="1"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <DataGrid.Columns>
-                    <DataGridTextColumn x:Name="NameColumn" Binding="{Binding Name}" Width="2*" SortMemberPath="Name">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Margin" Value="12,0"/>
-                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </DataGridTextColumn>
+                    <DataGridTemplateColumn x:Name="NameColumn" Width="2*" SortMemberPath="Name">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image Grid.Column="0" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           DataContext="{Binding IconPath, Converter={StaticResource StartupPathToIconConverter}}"
+                                           Source="{Binding Source}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Center"
+                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
 
                     <DataGridTextColumn x:Name="PublisherColumn" Binding="{Binding Publisher}" Width="2*" SortMemberPath="Publisher">
                         <DataGridTextColumn.ElementStyle>
@@ -217,10 +257,17 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
 
-                    <DataGridTemplateColumn x:Name="StatusColumn" Width="Auto" SortMemberPath="Status" MinWidth="120">
+                    <DataGridTemplateColumn x:Name="StatusColumn" Width="Auto" SortMemberPath="Status" MinWidth="150">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Status}" Style="{StaticResource StartupStatusText}"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
+                                    <CheckBox Style="{StaticResource SuiteToggleSwitch}"
+                                              IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                              AutomationProperties.Name="{Binding ToggleAutomationName}"
+                                              Click="StartupToggleSwitch_Click"
+                                              VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Status}" Style="{StaticResource StartupStatusText}" Margin="10,0,0,0"/>
+                                </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

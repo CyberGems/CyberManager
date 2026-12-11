@@ -13,6 +13,7 @@ public partial class StartupView : UserControl
 {
     private readonly StartupAppsCollector _collector = new();
     private IReadOnlyList<StartupAppInfo> _entries = Array.Empty<StartupAppInfo>();
+    private IReadOnlyList<StartupRowViewModel> _rows = Array.Empty<StartupRowViewModel>();
     private bool _hasLoaded;
     private bool _isLoading;
     private bool _reloadPending;
@@ -81,6 +82,9 @@ public partial class StartupView : UserControl
         PublisherColumn.Header = Strings.T("StartupPublisher");
         SourceColumn.Header = Strings.T("StartupSource");
         StatusColumn.Header = Strings.T("Status");
+        AutomationProperties.SetName(SearchBox, Strings.T("StartupSearch"));
+        SearchHint.Text = Strings.T("StartupSearchPlaceholder");
+        SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
         EmptyStateText.Text = Strings.T("StartupEmpty");
         BackupNotice.Text = Strings.T("StartupBackupNotice");
         ToggleButton.ToolTip = Strings.T("StartupSelectRow");
@@ -94,13 +98,35 @@ public partial class StartupView : UserControl
 
     private void Populate()
     {
-        var rows = _entries
+        _rows = _entries
             .Select(entry => new StartupRowViewModel(
                 entry,
                 string.IsNullOrWhiteSpace(entry.Publisher) ? Strings.T("Unknown") : entry.Publisher,
                 Strings.T(SourceKey(entry.Source)),
                 entry.IsEnabled ? Strings.T("StartupEnabled") : Strings.T("StartupDisabled")))
             .ToList();
+
+        ApplyFilter();
+    }
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+        ApplyFilter();
+    }
+
+    // The rows shown are the full list narrowed by the header search across the
+    // same display strings the columns show (name, publisher, source, state).
+    private void ApplyFilter()
+    {
+        var query = SearchBox.Text?.Trim() ?? string.Empty;
+        var rows = query.Length == 0
+            ? _rows
+            : _rows.Where(row =>
+                row.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                row.Publisher.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                row.Source.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                row.Status.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
 
         StartupGrid.ItemsSource = rows;
         CountText.Text = Strings.T("StartupCount", rows.Count);
@@ -124,8 +150,22 @@ public partial class StartupView : UserControl
     private void ToggleButton_Click(object sender, RoutedEventArgs e)
     {
         if (StartupGrid.SelectedItem is not StartupRowViewModel row) return;
+        ToggleEntry(row.Entry);
+    }
 
-        var entry = row.Entry;
+    // The inline switch shares the footer's confirm-then-write flow. It reverts
+    // to the entry's real state first, so a cancelled confirmation never leaves
+    // the switch showing a state Windows does not have.
+    private void StartupToggleSwitch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox toggle || toggle.DataContext is not StartupRowViewModel row) return;
+        toggle.IsChecked = row.Entry.IsEnabled;
+        StartupGrid.SelectedItem = row;
+        ToggleEntry(row.Entry);
+    }
+
+    private void ToggleEntry(StartupAppInfo entry)
+    {
         var enabling = !entry.IsEnabled;
         var action = Strings.T(enabling ? "StartupActionEnable" : "StartupActionDisable");
         var message = Strings.T(enabling ? "StartupEnableConfirm" : "StartupDisableConfirm", entry.Name);
@@ -214,9 +254,16 @@ public sealed class StartupRowViewModel
     }
 
     public StartupAppInfo Entry { get; }
+
+    /// <summary>Executable behind the entry, for the row icon; the raw command when it cannot be parsed.</summary>
+    public string IconPath => StartupAppsCollector.ExtractExecutablePath(Entry.Command) ?? Entry.Command;
+
     public string Name { get; }
     public string Publisher { get; }
     public string Source { get; }
     public string Status { get; }
     public bool IsEnabled => Entry.IsEnabled;
+
+    /// <summary>Accessible name for the inline switch: the app and the state it controls.</summary>
+    public string ToggleAutomationName => $"{Name}: {Status}";
 }

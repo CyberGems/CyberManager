@@ -297,6 +297,8 @@
   "StartupSourceRegistryMachine32": "Registrierung, 32 Bit (alle Benutzer)",
   "StartupSourceFolderUser": "Autostartordner (aktueller Benutzer)",
   "StartupSourceFolderCommon": "Autostartordner (alle Benutzer)",
+  "StartupSearch": "Autostart-Apps suchen",
+  "StartupSearchPlaceholder": "Nach Name, Herausgeber oder Quelle suchen...",
   "SystemInformation": "Systeminformationen",
   "Summary": "Übersicht",
   "CpuHistory": "CPU-Verlauf",

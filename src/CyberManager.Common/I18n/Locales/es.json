@@ -297,6 +297,8 @@
   "StartupSourceRegistryMachine32": "Registro, 32 bits (todos los usuarios)",
   "StartupSourceFolderUser": "Carpeta de inicio (usuario actual)",
   "StartupSourceFolderCommon": "Carpeta de inicio (todos los usuarios)",
+  "StartupSearch": "Buscar aplicaciones de inicio",
+  "StartupSearchPlaceholder": "Buscar por nombre, editor u origen...",
   "SystemInformation": "Información del Sistema",
   "Summary": "Resumen",
   "CpuHistory": "Historial de CPU",
