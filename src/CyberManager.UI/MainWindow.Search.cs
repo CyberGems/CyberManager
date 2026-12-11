@@ -33,6 +33,11 @@ public partial class MainWindow
     {
         CloseSearchHistoryPopup();
         _pendingSearch = CompactView.SearchText;
+        if (!string.Equals(SearchBox.Text, _pendingSearch, StringComparison.Ordinal))
+        {
+            SearchBox.Text = _pendingSearch;
+            return;
+        }
         App.Settings.SearchText = _pendingSearch;
         _searchDebounceTimer.Stop();
         _searchDebounceTimer.Start();
@@ -59,32 +64,12 @@ public partial class MainWindow
         ThrottledSaveSettings();
     }
 
-    // The history panel opens when the search box gains focus, anchored to the
-    // whole search bar; there is no separate history button anymore.
-    private void SearchBox_GotFocus(object sender, RoutedEventArgs e)
-    {
-        // A click that focuses the box owns the opening (on MouseUp, below):
-        // opening here lets that same MouseDown read as an outside click and
-        // close the panel instantly.
-        if (DateTime.UtcNow - _lastSearchBarMouseDownUtc < TimeSpan.FromMilliseconds(500)) return;
-        TryOpenSearchHistory(FullSearchBar, SearchBox);
-    }
-
     private void TryOpenSearchHistory(FrameworkElement target, FrameworkElement searchBox)
     {
         if (SearchHistoryPopupIsOpen || DateTime.UtcNow < _searchHistorySuppressedUntilUtc) return;
         if (!searchBox.IsKeyboardFocused && !searchBox.IsKeyboardFocusWithin) return;
         OpenSearchHistory(target, searchBox);
     }
-
-    private void SearchBar_PreviewMouseLeftButtonDown(object sender, RoutedEventArgs e) =>
-        _lastSearchBarMouseDownUtc = DateTime.UtcNow;
-
-    // Mouse-up is where the click is fully processed, so opening here cannot be
-    // undone by the same click; it also covers re-clicking a bar whose box
-    // already has focus (no GotFocus fires then).
-    private void SearchBar_PreviewMouseLeftButtonUp(object sender, RoutedEventArgs e) =>
-        TryOpenSearchHistory(FullSearchBar, SearchBox);
 
     private void SearchHistoryRequested(object sender, RoutedEventArgs e)
     {
@@ -158,11 +143,11 @@ public partial class MainWindow
             PlacementTarget = target,
             Placement = PlacementMode.Bottom,
             AllowsTransparency = true,
-            StaysOpen = false,
             Focusable = false,
             PopupAnimation = PopupAnimation.None,
             Child = border
         };
+        SearchHistoryInput.ConfigurePopup(popup, target, this);
         popup.Opened += (_, _) =>
         {
             if (PresentationSource.FromVisual(border) is HwndSource source && source.Handle != IntPtr.Zero)
@@ -369,13 +354,11 @@ public partial class MainWindow
         ThrottledSaveSettings();
     }
 
-    private void ClearSearch_Click(object sender, RoutedEventArgs e)
-    {
-        ClearSearchState();
-    }
-
     private void ClearSearchState()
     {
+        SuppressSearchHistoryAutoOpen();
+        CloseSearchHistoryPopup();
+        _searchHistoryTimer.Stop();
         _searchDebounceTimer.Stop();
         SearchBox.Clear();
         _searchDebounceTimer.Stop();

@@ -145,7 +145,6 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _searchDebounceTimer = new();
     private readonly DispatcherTimer _searchHistoryTimer = new();
     private DateTime _searchHistorySuppressedUntilUtc = DateTime.MinValue;
-    private DateTime _lastSearchBarMouseDownUtc = DateTime.MinValue;
     private System.Windows.Controls.Primitives.Popup? _searchHistoryPopup;
     private FrameworkElement? _historySearchBox;
     private readonly List<Button> _historyItemButtons = new();
@@ -243,6 +242,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SearchHistoryInput.Attach(FullSearchBar, SearchBox, ClearBtn,
+            () => TryOpenSearchHistory(FullSearchBar, SearchBox), CloseSearchHistoryPopup, ClearSearchState);
         // "Always on top" can silently lose the topmost band in long sessions; the same guard the
         // widget uses keeps the main window pinned without any per-call reassertions.
         _alwaysOnTopGuard = new TopmostGuard(this);

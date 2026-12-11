@@ -540,7 +540,7 @@
 
                                 <!-- Popup for Submenus -->
                                 <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right" VerticalOffset="-4" HorizontalOffset="4" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False" PopupAnimation="None">
-                                    <Border Background="{TemplateBinding Background}"
+                                    <Border Background="{DynamicResource MenuSubmenuBgBrush}"
                                             BorderBrush="{DynamicResource MenuGlassBorderBrush}"
                                             BorderThickness="1"
                                             CornerRadius="12"

@@ -162,6 +162,9 @@ public static class ThemeManager
         Set("CpuFillBrush", p.CpuFill); Set("CpuSecondaryBrush", p.CpuSecondary);
         Set("CpuSecondaryFillBrush", p.CpuSecondaryFill);
         Set("MenuGlassBgBrush", p.MenuGlassBg); Set("MenuGlassBorderBrush", p.MenuGlassBorder);
+        var submenuColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.MenuGlassBg)!;
+        submenuColor.A = byte.MaxValue;
+        res["MenuSubmenuBgBrush"] = new System.Windows.Media.SolidColorBrush(submenuColor);
         Set("TrayMenuBgBrush", p.TrayMenuBg);
         Set("MenuSeparatorBrush", p.MenuSeparator);
         Set("SuccessBrush", p.Sem.Success); Set("SuccessSoftBrush", p.Sem.SuccessSoft);

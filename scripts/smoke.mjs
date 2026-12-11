@@ -221,6 +221,17 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager onboarding & tray-pin gating');
+  const searchInput = fs.readFileSync('src/CyberManager.UI/Services/SearchHistoryInput.cs', 'utf8');
+  const compactSearch = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml.cs', 'utf8');
+  if (!mainSource.includes('SearchHistoryInput.Attach(FullSearchBar, SearchBox, ClearBtn') ||
+      !compactSearch.includes('SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton') ||
+      !mainSource.includes('SearchHistoryInput.ConfigurePopup(popup, target, this)') ||
+      !searchInput.includes('popup.StaysOpen = true') ||
+      !searchInput.includes('owner.RemoveHandler(Mouse.PreviewMouseDownEvent, outside)')) {
+    console.error('SMOKE FAIL CyberManager - search history must preserve clear and outside clicks in both modes');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager search history mouse handling');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

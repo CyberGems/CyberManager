@@ -300,7 +300,7 @@
   "StartupToggleDoneEnabled": "{0} startet jetzt mit Windows.",
   "StartupToggleDoneDisabled": "{0} startet nicht mehr mit Windows.",
   "StartupToggleFailed": "Der Autostart-Eintrag konnte nicht aktualisiert werden.",
-  "StartupBackupNotice": "Der ursprüngliche StartupApproved-Wert wird vor jeder Änderung gespeichert.",
+  "StartupBackupNotice": "Änderungen werden gesichert, damit du sie rückgängig machen kannst.",
   "StartupSelectRow": "Eintrag auswählen, um seinen Status zu ändern",
   "StartupActionUndo": "Rückgängig",
   "StartupUndoTooltip": "Stellt den vor der letzten Änderung gespeicherten Wert wieder her; nicht verfügbar, wenn die Sicherung keinen Eintrag enthält",
