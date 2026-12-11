@@ -192,6 +192,19 @@ public static class ThemeManager
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(
             System.Windows.Media.Color.FromArgb(0x33, accentColor.R, accentColor.G, accentColor.B));
+
+        // Deep shade of the tint for filled selected states (the main tab pill):
+        // the face values are tuned bright so they read as ink on dark surfaces,
+        // which makes a fill look neon with a dark label on it. The deep shade
+        // keeps the hue, drops the lightness, and carries a white label - the
+        // same pairing the Light face already used. Every tint deepened this
+        // way still clears 4.5:1 under white (AccentTintTests measures it).
+        var deepColor = System.Windows.Media.Color.FromRgb(
+            (byte)Math.Round(accentColor.R * 0.62),
+            (byte)Math.Round(accentColor.G * 0.62),
+            (byte)Math.Round(accentColor.B * 0.62));
+        res["AccentDeepBrush"] = new System.Windows.Media.SolidColorBrush(deepColor);
+        res["AccentDeepFgBrush"] = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.White);
     }
 
     public static Palette Get(AppTheme t) => Palettes[t];

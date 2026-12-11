@@ -47,10 +47,12 @@
                                 <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
-                            <!-- Listed last so the pill wins while the pointer is over it. -->
+                            <!-- Listed last so the pill wins while the pointer is over it.
+                                 The deep accent keeps the selected tab at the same
+                                 calm depth in every face instead of a neon block. -->
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
+                                <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDeepFgBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1345,7 +1347,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Grid VerticalAlignment="Center" Margin="8,0,4,0">
-                                                <Border x:Name="StatusPill" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left"
+                                                <Border x:Name="StatusPill" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                                         Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1">
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Ellipse x:Name="StatusDot" Width="6" Height="6" Margin="0,0,4,0" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
