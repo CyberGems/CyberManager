@@ -26,6 +26,11 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        // Capture builds only: see the seam's own comment. It sits before the first read
+        // so a seeded capture profile loads instead of the user's real one.
+#if DEBUG
+        AppSettings.ApplyCaptureDirectoryFromEnvironment();
+#endif
         Settings = AppSettings.Load();
         Strings.Current = Settings.Language;
         ThemeManager.Apply(Settings.Theme, Settings.AccentTint);
