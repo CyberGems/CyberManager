@@ -1522,7 +1522,7 @@
                                 </DataGridTemplateColumn>
                                 <DataGridTextColumn Header="{Binding [Threads], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding ThreadCount}" Width="70" SortMemberPath="ThreadCount"
                                                     ElementStyle="{StaticResource MainGridValueTextStyle}"/>
-                                <DataGridTextColumn Header="{Binding [Priority], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding PriorityFormatted}" Width="90" SortMemberPath="Priority"
+                                <DataGridTextColumn Header="{Binding [Priority], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding PriorityFormatted}" Width="108" SortMemberPath="Priority"
                                                     ElementStyle="{StaticResource MainGridValueTextStyle}"/>
                                 <DataGridTemplateColumn Header="{Binding [Path], Source={x:Static i18n:Loc.Instance}}" Width="*" SortMemberPath="ExePath">
                                     <DataGridTemplateColumn.CellTemplate>
