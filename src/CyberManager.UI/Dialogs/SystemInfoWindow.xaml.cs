@@ -19,6 +19,12 @@ public partial class SystemInfoWindow : Window, IModalAttentionWindow
         if ((DateTime.UtcNow - _lastAttentionTime).TotalMilliseconds < 250) return;
         _lastAttentionTime = DateTime.UtcNow;
 
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            Activate();
+            return;
+        }
+
         var animation = new System.Windows.Media.Animation.DoubleAnimation
         {
             From = 1,

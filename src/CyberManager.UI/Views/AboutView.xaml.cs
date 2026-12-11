@@ -216,6 +216,13 @@ public partial class AboutView : UserControl
 
     private static void FadeSuiteIcon(System.Windows.Controls.Image image, double to)
     {
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            image.BeginAnimation(OpacityProperty, null);
+            image.Opacity = to;
+            return;
+        }
+
         image.BeginAnimation(OpacityProperty, new DoubleAnimation
         {
             To = to,

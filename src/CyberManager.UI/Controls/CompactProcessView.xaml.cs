@@ -798,6 +798,13 @@ public partial class CompactProcessView : UserControl
             element.RenderTransform = transform;
         }
 
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            transform.ScaleX = scale;
+            transform.ScaleY = scale;
+            return;
+        }
+
         var duration = new Duration(TimeSpan.FromMilliseconds(130));
         var easing = new QuadraticEase { EasingMode = EasingMode.EaseOut };
         transform.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scale, duration)
