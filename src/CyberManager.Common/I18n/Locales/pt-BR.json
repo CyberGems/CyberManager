@@ -303,6 +303,7 @@
   "MemoryHistory": "Histórico da memória",
   "Disks": "Discos",
   "DiskActivity": "Atividade dos discos",
+  "DiskLedLabel": "DISCO",
   "OpenDiskPerformance": "Abrir desempenho dos discos",
   "AllDisksCombined": "Todos os discos combinados",
   "DiskNumber": "Disco {0}",

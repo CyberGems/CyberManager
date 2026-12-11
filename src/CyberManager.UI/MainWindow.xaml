@@ -642,7 +642,7 @@
                              right cluster, and stays hidden until a check finds a newer version. -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <controls:UpdateAvailableButton x:Name="UpdatePill" UpdateRequested="UpdatePill_UpdateRequested"/>
-                            <controls:DiskActivityIndicator x:Name="DiskActivityLed" Width="30" Height="32" Click="DiskActivity_Click"/>
+                            <controls:DiskActivityIndicator x:Name="DiskActivityLed" Height="32" Click="DiskActivity_Click"/>
                         </StackPanel>
                         <Button Grid.Column="4" x:Name="FullModeToggleBtn" Width="42" Margin="4,0,0,0" Style="{StaticResource ModeToggleButton}" Click="FullModeToggle_Click" ToolTip="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}">
                             <!-- Compact-window glyph, swapped from the widget control. -->

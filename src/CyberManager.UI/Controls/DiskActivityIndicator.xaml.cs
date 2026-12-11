@@ -41,6 +41,7 @@ public partial class DiskActivityIndicator : UserControl
 
     public void RefreshLocalization()
     {
+        LedLabel.Text = Strings.T("DiskLedLabel");
         _actionHint.Content = HotkeyToolTipContent.WithShortcut(Strings.T("OpenDiskPerformance"), KeyboardShortcuts.Disks);
         AutomationProperties.SetName(ActivityButton, Strings.T("OpenDiskPerformance"));
         UpdateVisuals();
