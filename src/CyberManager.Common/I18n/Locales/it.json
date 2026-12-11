@@ -271,6 +271,8 @@
   "StartupSource": "Origine",
   "StartupEnabled": "Attiva",
   "StartupDisabled": "Disattivata",
+  "StartupTargetMissing": "File mancante",
+  "StartupTargetMissingDetails": "Il file di questa voce di avvio non esiste più: {0}",
   "StartupCount": "{0} voci",
   "StartupEmpty": "Nessuna app di avvio trovata",
   "StartupLoading": "Caricamento delle app di avvio…",

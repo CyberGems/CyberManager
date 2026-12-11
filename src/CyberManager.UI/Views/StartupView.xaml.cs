@@ -126,7 +126,8 @@ public partial class StartupView : UserControl
                 row.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 row.Publisher.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 row.Source.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                row.Status.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+                row.Status.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                row.MissingTargetLabel.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
 
         StartupGrid.ItemsSource = rows;
         CountText.Text = Strings.T("StartupCount", rows.Count);
@@ -254,6 +255,11 @@ public sealed class StartupRowViewModel
     }
 
     public StartupAppInfo Entry { get; }
+
+    public bool IsTargetMissing => Entry.MissingTargetPath is not null;
+    public string MissingTargetLabel => IsTargetMissing ? Strings.T("StartupTargetMissing") : string.Empty;
+    public string MissingTargetDescription => IsTargetMissing
+        ? Strings.T("StartupTargetMissingDetails", Entry.MissingTargetPath!) : string.Empty;
 
     /// <summary>Executable behind the entry, for the row icon; the raw command when it cannot be parsed.</summary>
     public string IconPath => StartupAppsCollector.ExtractExecutablePath(Entry.Command) ?? Entry.Command;

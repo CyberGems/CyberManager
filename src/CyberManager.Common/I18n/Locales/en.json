@@ -271,6 +271,8 @@
   "StartupSource": "Source",
   "StartupEnabled": "Enabled",
   "StartupDisabled": "Disabled",
+  "StartupTargetMissing": "File missing",
+  "StartupTargetMissingDetails": "The file for this startup entry no longer exists: {0}",
   "StartupCount": "{0} entries",
   "StartupEmpty": "No startup apps found",
   "StartupLoading": "Loading startup apps…",

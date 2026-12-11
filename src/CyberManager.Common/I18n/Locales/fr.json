@@ -271,6 +271,8 @@
   "StartupSource": "Source",
   "StartupEnabled": "Activée",
   "StartupDisabled": "Désactivée",
+  "StartupTargetMissing": "Fichier absent",
+  "StartupTargetMissingDetails": "Le fichier de cette entrée de démarrage n’existe plus : {0}",
   "StartupCount": "{0} entrées",
   "StartupEmpty": "Aucune application de démarrage trouvée",
   "StartupLoading": "Chargement des applications de démarrage…",
