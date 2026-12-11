@@ -423,7 +423,7 @@
                                  exactly: bumping the left border from 2 to 3 on selection made the selected
                                  row desire 1px more than the viewport, the DataGrid's horizontal extent
                                  exceeded the viewport, and the horizontal ScrollBar popped in out of nowhere. -->
-                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
                             <DataTrigger Binding="{Binding IsContextTarget}" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBgBrush}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></DataTrigger>
                             <DataTrigger Binding="{Binding DimWhenSuspended}" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
@@ -1390,14 +1390,19 @@
                                                 </Border>
                                             </Grid>
                                             <DataTemplate.Triggers>
-                                                <!-- Running is the overwhelming default, so its pill is hidden:
-                                                     repeating the same green pill on every row was pure noise, and
-                                                     the states that matter (Suspended, Exited) now stand out. -->
+                                                <!-- Running is the overwhelming default, so it shows only its
+                                                     green dot: the full pill on every row was noise, but a completely
+                                                     empty column read as broken and gave no scan anchor when sorted
+                                                     by Status. Suspended and Exited keep the full pill. -->
                                                 <DataTrigger Binding="{Binding Status}" Value="Running">
-                                                    <Setter TargetName="StatusPill" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="StatusPill" Property="Background" Value="Transparent"/>
+                                                    <Setter TargetName="StatusPill" Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter TargetName="StatusText" Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="">
-                                                    <Setter TargetName="StatusPill" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="StatusPill" Property="Background" Value="Transparent"/>
+                                                    <Setter TargetName="StatusPill" Property="BorderBrush" Value="Transparent"/>
+                                                    <Setter TargetName="StatusText" Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="Suspended">
                                                     <Setter TargetName="StatusPill" Property="Background" Value="{DynamicResource WarningSoftBrush}"/>

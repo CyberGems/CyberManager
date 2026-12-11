@@ -17,7 +17,7 @@ public class LightAccentTests
         ("app background", "#E0E9EB"),
         ("card", "#EEF5F7"),
         ("raised card", "#D7E2E5"),
-        ("selection", "#D7E2E5"),
+        ("selection", "#C0E3EC"),
     };
 
     private static (byte R, byte G, byte B) Parse(string hex) => (
@@ -142,7 +142,7 @@ public class LightAccentTests
         },
         [AppTheme.Light] = new[]
         {
-            "#E0E9EB", "#EEF5F7", "#D7E2E5", "#D7E2E5", "#CCD4D6",
+            "#E0E9EB", "#EEF5F7", "#D7E2E5", "#C0E3EC", "#CCD4D6",
         },
     };
 
