@@ -154,7 +154,7 @@ public partial class MainWindow : Window
     private readonly SemaphoreSlim _processActionGate = new(1, 1);
     private readonly ProcessListViewModel _processList = new();
     private readonly HashSet<string> _expandedGroups = new(StringComparer.OrdinalIgnoreCase);
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, DateTime> _terminatedPids = new();
+    private readonly TerminatedProcessTracker _terminatedProcesses = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<ProcessIdentity, DateTime> _newProcessHighlights = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<ProcessIdentity, (ProcessInfo Info, DateTime Expires)> _exitingProcesses = new();
     private readonly HashSet<ProcessIdentity> _knownProcesses = new();
@@ -943,11 +943,6 @@ public partial class MainWindow : Window
                 }
 
                 var now = DateTime.UtcNow;
-                foreach (var kv in _terminatedPids)
-                {
-                    if (kv.Value < now) _terminatedPids.TryRemove(kv.Key, out _);
-                }
-
                 foreach (var kv in _newProcessHighlights)
                 {
                     if (kv.Value < now) _newProcessHighlights.TryRemove(kv.Key, out _);
@@ -963,7 +958,7 @@ public partial class MainWindow : Window
                 }
 
                 var data = await _collector.CollectAsync(cancellationToken);
-                var liveProcesses = data.Where(x => !_terminatedPids.ContainsKey(x.Pid)).ToList();
+                var liveProcesses = _terminatedProcesses.FilterSnapshot(data);
 
                 if (!_hasInitializedKnownProcesses)
                 {
