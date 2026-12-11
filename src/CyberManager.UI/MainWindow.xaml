@@ -587,8 +587,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <!-- The branding opens the About tab (a second click goes back, CyberWall
-                         style) while a drag still moves the window: the titlebar handlers decide
+                    <!-- The branding opens the About dialog while a drag still moves
+                         the window: the titlebar handlers decide
                          which. Hover fades in a soft pill; no active tint, the branding is not
                          a selected-state control. -->
                     <Border x:Name="FullBrandingPanel"
@@ -1672,9 +1672,6 @@
 
             <!-- Tab 4: Settings View (Preferences, Appearance, Behavior) -->
             <views:SettingsView x:Name="SettingsTabContent" Grid.Row="1" Visibility="Collapsed"/>
-
-            <!-- Tab 5: About View (Identity, Updates, Suite, Links) -->
-            <views:AboutView x:Name="AboutTabContent" Grid.Row="1" Visibility="Collapsed"/>
 
             <!-- Compact View Host -->
             <!-- Margin="0" overrides the 20/14/20/16 layout padding of the shared grid: in compact

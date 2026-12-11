@@ -13,7 +13,7 @@ using CyberManager.UI.Services;
 namespace CyberManager.UI.Views;
 
 /// <summary>
-/// About surface hosted as its own main-window tab (replaces the former About dialog).
+/// About content hosted in the modal About window.
 /// Identity and description, update checking, the sister-app row and the
 /// external-links footer all live here.
 /// </summary>
@@ -39,6 +39,10 @@ public partial class AboutView : UserControl
         InitializeComponent();
     }
 
+    public event RoutedEventHandler? CloseRequested;
+
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke(this, e);
+
     public void Activate()
     {
         LoadContent();
@@ -57,7 +61,6 @@ public partial class AboutView : UserControl
 
     public void RefreshLocalization()
     {
-        AboutTitleText.Text = $"{Strings.T("AboutSubtitle")} ᐧ CyberManager";
         var currentVerLabel = UpdateService.GetCurrentVersionLabel();
         AboutVersionText.Text = $"{Strings.T("Version")} {currentVerLabel}";
         AboutDescriptionText.Text = Strings.T("Description");
@@ -93,7 +96,7 @@ public partial class AboutView : UserControl
 
     private async void UpdateCheckButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_checkingForUpdates || OwnerWindow is not MainWindow main) return;
+        if (_checkingForUpdates || OwnerWindow?.Owner is not MainWindow main) return;
         _checkingForUpdates = true;
         RefreshUpdateStatus();
         try
@@ -120,17 +123,14 @@ public partial class AboutView : UserControl
         UpdateBtn.Content = _checkingForUpdates ? checking : Strings.T("CheckUpdates");
         if (_checkingForUpdates)
         {
-            CheckUpdateTitleLbl.Text = Strings.T("CheckUpdatesAction");
             CheckUpdateDescLbl.Text = checking;
         }
         else if (_lastUpdateCheck is { StatusKey: "UpToDate" } upToDate)
         {
-            CheckUpdateTitleLbl.Text = Strings.T("UpToDateHeadline");
-            CheckUpdateDescLbl.Text = upToDate.StatusMessage;
+            CheckUpdateDescLbl.Text = $"{Strings.T("UpToDateHeadline")}{Environment.NewLine}{upToDate.StatusMessage}";
         }
         else
         {
-            CheckUpdateTitleLbl.Text = Strings.T("CheckUpdatesAction");
             CheckUpdateDescLbl.Text = _lastUpdateCheck?.StatusMessage ?? Strings.T("CheckUpdatesDesc");
         }
     }

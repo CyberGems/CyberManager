@@ -177,7 +177,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **3 temas**: CyberManager (Obsidiana y Cyan Neón), Gris (Carbón e Índigo), Claro (Pizarra y Verde azulado)
 - **Tamaño de fuente de fila**: ajustable de 11 a 17 px con vista previa en vivo
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
-- **Diálogos integrados**: Configuración más amplia y legible, Acerca de como pestaña de la ventana principal y avisos de actualización que distinguen las versiones instalada y disponible
+- **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible
 - **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos
 - **Restablecer valores de fábrica**: restaura todas las preferencias de la aplicación a sus valores predeterminados
 

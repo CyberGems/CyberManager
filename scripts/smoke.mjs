@@ -265,6 +265,19 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager tray widget switch row');
 
+  // About must leave the current tab and compact mode intact. Both navigation routes
+  // intercept the legacy enum value before changing either state, then open one modal.
+  const shellSource = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml.cs', 'utf8');
+  const aboutSource = fs.readFileSync('src/CyberManager.UI/MainWindow.About.cs', 'utf8');
+  const aboutView = fs.readFileSync('src/CyberManager.UI/Views/AboutView.xaml.cs', 'utf8');
+  const aboutRoutes = shellSource.match(/if \(tab == MainTab\.About\)\s*\{\s*ShowAboutDialog\(\);\s*return;/g) ?? [];
+  if (aboutRoutes.length !== 2 || mainXamlSource.includes('x:Name="AboutTabContent"') ||
+      !aboutSource.includes('dialog.ShowDialog()') || !aboutView.includes('OwnerWindow?.Owner is not MainWindow main')) {
+    console.error('SMOKE FAIL CyberManager - About must open a modal and retain its main-window update owner');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager modal About navigation and update owner');
+
   // The floating widget exposes the same command surface as its right-click menu through a
   // visible More button, and its compact layout swaps the sparklines for usage rings. Losing
   // either half leaves a widget that only works through an undiscoverable right click, or a

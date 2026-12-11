@@ -318,7 +318,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Same affordance as the full titlebar branding: hover fades in a soft pill and a
-                     plain click opens the About tab (in full mode), while a drag moves the window. -->
+                     plain click opens the About dialog, while a drag moves the window. -->
                 <Border x:Name="BrandingPanel"
                         Background="Transparent"
                         CornerRadius="6"
