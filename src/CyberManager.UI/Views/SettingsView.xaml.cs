@@ -215,7 +215,6 @@ public partial class SettingsView : UserControl
         }
 
         RefreshThemeCards();
-        UpdateTintAvailability();
     }
 
     private bool _tintSwatchesBuilt;
@@ -243,7 +242,6 @@ public partial class SettingsView : UserControl
             swatch.Checked += TintSwatch_Checked;
             TintSwatchHost.Children.Add(swatch);
         }
-        UpdateTintAvailability();
     }
 
     private void TintSwatch_Checked(object sender, RoutedEventArgs e)
@@ -258,23 +256,6 @@ public partial class SettingsView : UserControl
         // immediately instead of waiting for the next theme switch.
         RefreshThemeCards();
         SaveAndNotify();
-    }
-
-    /// <summary>
-    /// Gray is a monochrome face. The row stays visible so the palette can be
-    /// seen, but it is dimmed: picking a tint there would have no effect.
-    /// </summary>
-    private void UpdateTintAvailability()
-    {
-        var available = App.Settings.Theme != AppTheme.Gray;
-        foreach (var child in TintSwatchHost.Children)
-        {
-            if (child is TintSwatchControl swatch)
-            {
-                swatch.IsEnabled = available;
-                swatch.Opacity = available ? 1.0 : 0.45;
-            }
-        }
     }
 
     private void RefreshIntervalComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -529,8 +510,6 @@ public partial class SettingsView : UserControl
         GroupByAppTitleLbl.Text = Strings.T("GroupByAppTitle");
         GroupByAppDescLbl.Text = Strings.T("GroupByAppDesc");
         HighlightSuspendedTitleLbl.Text = Strings.T("HighlightSuspendedTitle");
-        ConfirmationPreferences.LoadPreferences(App.Settings);
-
         HighlightSuspendedDescLbl.Text = Strings.T("HighlightSuspendedDesc");
         HighlightNewProcessesTitleLbl.Text = Strings.T("HighlightNewProcessesTitle");
         HighlightNewProcessesDescLbl.Text = Strings.T("HighlightNewProcessesDesc");
@@ -549,6 +528,8 @@ public partial class SettingsView : UserControl
         WelcomeGuideBtn.Content = Strings.T("SettingsWelcomeGuideBtn");
         AutomationProperties.SetName(WelcomeGuideBtn, Strings.T("SettingsWelcomeGuideBtn"));
         RefreshThemeCards();
+
+        ConfirmationPreferences.LoadPreferences(App.Settings);
 
         // Performance
         RefreshRateTitleLbl.Text = Strings.T("RefreshIntervalTitle");
@@ -625,7 +606,7 @@ public partial class SettingsView : UserControl
         AutomationProperties.SetName(card, themeName);
 
         var palette = ThemeManager.Get(theme);
-        FillPreview(preview, palette);
+        FillPreview(preview, theme, App.Settings.AccentTint);
 
         var selected = card.IsChecked == true;
         name.FontWeight = selected ? FontWeights.Bold : FontWeights.Normal;
@@ -650,8 +631,10 @@ public partial class SettingsView : UserControl
     }
 
     /// <summary>Builds the mini mockup of a theme: accent dots, one bright line, two dim lines.</summary>
-    internal static void FillPreview(Border preview, ThemeManager.Palette palette)
+    internal static void FillPreview(Border preview, AppTheme theme, string? tint)
     {
+        var palette = ThemeManager.Get(theme);
+        var (accent, _) = AccentTints.For(theme, tint);
         preview.Background = PalBrush(palette.Bg);
         var grid = new Grid { Margin = new Thickness(14, 11, 14, 11) };
 
@@ -665,7 +648,7 @@ public partial class SettingsView : UserControl
         {
             Width = 7,
             Height = 7,
-            Fill = PalBrush(palette.Accent),
+            Fill = PalBrush(accent),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top
         });
@@ -673,7 +656,7 @@ public partial class SettingsView : UserControl
         {
             Width = 7,
             Height = 7,
-            Fill = PalBrush(palette.Accent),
+            Fill = PalBrush(accent),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Bottom
         });

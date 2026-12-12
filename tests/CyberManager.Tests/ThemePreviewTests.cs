@@ -15,21 +15,29 @@ public class ThemePreviewTests
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
     [InlineData(AppTheme.Light)]
-    public Task PreviewKeepsItsPaletteWhenTheSurroundingThemeChanges(AppTheme previewTheme) => Run(() =>
+    public Task PreviewKeepsItsPaletteAndUsesTheChosenTint(AppTheme previewTheme) => Run(() =>
     {
         var preview = new Border();
         preview.SetResourceReference(Border.BackgroundProperty, "BgBrush");
         var palette = ThemeManager.Get(previewTheme);
-        SettingsView.FillPreview(preview, palette);
-        foreach (var surrounding in Enum.GetValues<AppTheme>())
+        foreach (var tint in AccentTints.All)
         {
-            ThemeManager.FillResources(preview.Resources, surrounding, AccentTints.DefaultId);
-            Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Bg),
-                Assert.IsType<SolidColorBrush>(preview.Background).Color);
-            var grid = Assert.IsType<Grid>(preview.Child);
-            var lines = Assert.IsType<StackPanel>(grid.Children[0]);
-            Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Text),
-                Assert.IsType<SolidColorBrush>(Assert.IsType<Border>(lines.Children[0]).Background).Color);
+            SettingsView.FillPreview(preview, previewTheme, tint.Id);
+            var expectedAccent = (Color)ColorConverter.ConvertFromString(AccentTints.For(previewTheme, tint.Id).Accent);
+            foreach (var surrounding in Enum.GetValues<AppTheme>())
+            {
+                ThemeManager.FillResources(preview.Resources, surrounding, AccentTints.DefaultId);
+                Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Bg),
+                    Assert.IsType<SolidColorBrush>(preview.Background).Color);
+                var grid = Assert.IsType<Grid>(preview.Child);
+                var dots = grid.Children.OfType<System.Windows.Shapes.Ellipse>().ToArray();
+                Assert.Equal(2, dots.Length);
+                foreach (var dot in dots)
+                    Assert.Equal(expectedAccent, Assert.IsType<SolidColorBrush>(dot.Fill).Color);
+                var lines = Assert.IsType<StackPanel>(grid.Children[0]);
+                Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Text),
+                    Assert.IsType<SolidColorBrush>(Assert.IsType<Border>(lines.Children[0]).Background).Color);
+            }
         }
     });
 
