@@ -12,6 +12,11 @@
 AppId={{D5032E3A-3F5C-4E0E-A0E2-34DD8225ECA3}
 AppName={#AppName}
 AppVersion={#AppVersion}
+; Without this, Setup builds the display name from the localized NameAndVersion
+; message, so the same app reads "CyberManager versión v1.10.0" on a Spanish
+; install and "CyberManager version v1.10.0" on an English one. The version has
+; its own column in Settings > Apps; the name does not need to repeat it.
+AppVerName={#AppName}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
@@ -108,6 +113,11 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Registry]
+; Uninstall key left by 1.9.0, whose AppId ended in "}}" instead of "}". Setup
+; writes the corrected key on its own; this removes the stale one so Settings >
+; Apps never shows the app twice. A literal brace in a subkey is escaped as {{,
+; so the double closing brace below is the old name, not a typo.
+Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{D5032E3A-3F5C-4E0E-A0E2-34DD8225ECA3}}_is1"; ValueType: none; Flags: deletekey
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: string; ValueName: "{app}\{#AppExeName}"; ValueData: "~ RUNASADMIN HIGHDPIAWARE"; Flags: uninsdeletevalue
 
 [Run]
