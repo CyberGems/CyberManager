@@ -30,7 +30,7 @@
     Capture language: en or es.
 
 .PARAMETER View
-    One or more of: main, main-light, performance, startup, compact. Default
+    One or more of: main, main-light, performance, startup, compact, widget. Default
     captures every view the language supports.
 
 .PARAMETER Out
@@ -42,7 +42,7 @@
 param(
     [ValidateSet('en', 'es')]
     [string]$Lang = 'en',
-    [string[]]$View = @('main', 'main-light', 'performance', 'startup', 'compact'),
+    [string[]]$View = @('main', 'main-light', 'performance', 'startup', 'compact', 'widget'),
     [string]$Out = 'test-results/shots'
 )
 
@@ -50,6 +50,8 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
 Add-Type @"
 using System;
+using System.Text;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public static class NativeCapture {
     [DllImport("user32.dll")] public static extern bool SetThreadDpiAwarenessContext(IntPtr context);
@@ -61,8 +63,35 @@ public static class NativeCapture {
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
+    [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc callback, IntPtr extra);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int count);
+    [DllImport("user32.dll")] public static extern int GetClassName(IntPtr hwnd, StringBuilder text, int count);
+    public delegate bool EnumProc(IntPtr hwnd, IntPtr extra);
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+
+    /// <summary>The process's top-level windows other than the main one, in creation order.</summary>
+    public static List<IntPtr> ExtraWindows(uint pid, IntPtr main) {
+        var found = new List<IntPtr>();
+        EnumWindows((hwnd, extra) => {
+            uint owner;
+            GetWindowThreadProcessId(hwnd, out owner);
+            if (owner != pid || hwnd == main || !IsWindowVisible(hwnd)) return true;
+            var title = new StringBuilder(256);
+            GetWindowText(hwnd, title, 256);
+            var cls = new StringBuilder(256);
+            GetClassName(hwnd, cls, 256);
+            // Skip notification-style helpers (the tray ball tip) by requiring the
+            // WPF window class and a real title equal to the app name; the widget
+            // names itself the same as the main window.
+            var text = title.ToString();
+            if (text == "CyberManager" && cls.ToString().StartsWith("HwndWrapper")) found.Add(hwnd);
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
 }
 "@
 
@@ -107,7 +136,7 @@ function Stop-Manager {
     Start-Sleep -Milliseconds 600
 }
 
-function Write-Seed([string]$directory, [int]$theme, [bool]$compact) {
+function Write-Seed([string]$directory, [int]$theme, [bool]$compact, [bool]$WidgetVisible = $false) {
     if (Test-Path $directory) { Remove-Item $directory -Recurse -Force }
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
     $settings = [ordered]@{
@@ -136,9 +165,12 @@ function Write-Seed([string]$directory, [int]$theme, [bool]$compact) {
         ShowSuiteRecommendations = $true
         GlobalHotkey = 'Alt+Shift+M'
         WidgetHotkey = 'Alt+Shift+F1'
-        WidgetVisible = $false
+        WidgetVisible = $WidgetVisible
         WidgetAlwaysOnTop = $true
         WidgetCompactMode = $false
+        WidgetBoundsSaved = $true
+        WidgetLeft = 120
+        WidgetTop = 120
         CompactMode = $compact
         MainWindowBoundsSaved = $true
         MainWindowLeft = 40
@@ -380,6 +412,26 @@ function Assert-Language($root, [switch]$Compact) {
         ("the interface is not in $Lang : the group label reads '$groupText'")
 }
 
+function Get-SampledColorCount([string]$file) {
+    # Counts distinct colors on a coarse grid: a blank capture is one color,
+    # real UI text and graphs always produce many.
+    $bitmap = New-Object System.Drawing.Bitmap($file)
+    try {
+        $colors = New-Object System.Collections.Generic.HashSet[string]
+        $stepX = [Math]::Max(1, [int]($bitmap.Width / 48))
+        $stepY = [Math]::Max(1, [int]($bitmap.Height / 32))
+        for ($x = 0; $x -lt $bitmap.Width; $x += $stepX) {
+            for ($y = 0; $y -lt $bitmap.Height; $y += $stepY) {
+                $pixel = $bitmap.GetPixel($x, $y)
+                $null = $colors.Add("$($pixel.R),$($pixel.G),$($pixel.B)")
+            }
+        }
+        return $colors.Count
+    } finally {
+        $bitmap.Dispose()
+    }
+}
+
 function Get-ThemeBackdrop([int]$theme) {
     # The window is AllowsTransparency with a Transparent background, so the
     # rounded corners come back from PrintWindow as black (or as whatever sat
@@ -548,6 +600,50 @@ if ($View -contains 'compact') {
                     ([Math]::Abs((Get-WindowSize $hwnd).Height - $expectedHeight) -le 4)) `
         ('the Compact window is {0}x{1} after resizing to the published {2}x{3}' -f (Get-WindowSize $hwnd).Width, (Get-WindowSize $hwnd).Height, $expectedWidth, $expectedHeight)
     $results += Save-View $hwnd 'compact' $Out $root
+    Stop-Manager
+    if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
+}
+
+# --- Floating widget: its own window, real capture, no drawn collage ---
+if ($View -contains 'widget') {
+    $profile = Join-Path $env:TEMP "cybermanager-capture-$Lang-widget"
+    # Open the widget before the window paints so the seeded state decides it.
+    Write-Seed $profile 0 $false -WidgetVisible $true
+    $process = Start-Manager $profile
+    $hwnd = $process.MainWindowHandle
+
+    # The widget is a second top-level window of the same process titled like the
+    # app itself; the tray ball tip is a different class and is skipped.
+    $widgetHwnd = Wait-For {
+        $windows = [NativeCapture]::ExtraWindows([uint32]$process.Id, $hwnd)
+        if ($windows.Count -gt 0) { $windows[0] }
+    } 'the floating widget window never appeared'
+    $widgetSize = Get-WindowSize $widgetHwnd
+    $widgetScale = [NativeCapture]::GetDpiForWindow($widgetHwnd) / 96.0
+    $expectedWidgetWidth = [int][Math]::Round(330 * $widgetScale)
+    Assert-Capture ([Math]::Abs($widgetSize.Width - $expectedWidgetWidth) -le 6) `
+        ('the widget is {0} wide but the expanded layout draws 330 logical pixels ({1} at this scale)' -f $widgetSize.Width, $expectedWidgetWidth)
+    Assert-Capture ($widgetSize.Height -gt 100) 'the widget window has no height; it probably never laid out'
+
+    $widgetRoot = Get-Root $widgetHwnd
+    # The expanded layout shows values beside the sparklines; the usage rings
+    # only exist in the compact layout.
+    $cpuValue = Wait-For { Find-Id $widgetRoot 'CpuValueText' } 'the widget CPU readout is missing'
+    $ramValue = Wait-For { Find-Id $widgetRoot 'RamValueText' } 'the widget RAM readout is missing'
+    Assert-Capture ($cpuValue.Current.Name -match '\d') 'the widget CPU readout is empty'
+    Assert-Capture ($ramValue.Current.Name -match '\d') 'the widget RAM readout is empty'
+
+    $file = Join-Path $Out "widget-$Lang.png"
+    Capture-Window $widgetHwnd $file | Out-Null
+    $null = Compose-Backdrop $file 0
+    $bytes = (Get-Item $file).Length
+    # A blank PrintWindow result is one flat color; a real widget shows text and
+    # sparklines. File size alone is a poor test for a small window, so count
+    # distinct colors in a sampled grid instead.
+    Assert-Capture (($bytes -gt 4000) -and ((Get-SampledColorCount $file) -gt 24)) `
+        ("the widget capture looks blank ($bytes bytes, $(Get-SampledColorCount $file) colors)")
+    $results += [ordered]@{ view = 'widget'; file = $file; width = $widgetSize.Width; height = $widgetSize.Height; bytes = $bytes }
+
     Stop-Manager
     if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
 }
