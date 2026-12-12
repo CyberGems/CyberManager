@@ -263,6 +263,14 @@ if (APP === 'CyberManager') {
       process.exit(1);
     }
   }
+  const preferencesView = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml.cs', 'utf8');
+  const preferencesLayout = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml', 'utf8');
+  if (!preferencesView.includes('ConfirmationPreferences.LoadPreferences(App.Settings)') ||
+      !preferencesView.includes('ConfirmationPreferences.PreferencesChanged += (_, _) => SaveAndNotify()') ||
+      !preferencesLayout.includes('controls:ConfirmationPreferencesControl')) {
+    console.error('SMOKE FAIL CyberManager - confirmation preferences must load and persist from Settings');
+    process.exit(1);
+  }
   const removalSource = fs.readFileSync('src/CyberManager.Core/Engine/StartupRemovalController.cs', 'utf8');
   if (!startupSource.includes('Strings.T("StartupRemoveConfirm", row.Name)') ||
       !startupSource.includes('_removals.Remove(row.Entry)') ||

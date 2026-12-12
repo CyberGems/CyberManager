@@ -45,6 +45,7 @@ public partial class SettingsView : UserControl
             await App.Settings.SaveAsync();
         };
 
+        ConfirmationPreferences.PreferencesChanged += (_, _) => SaveAndNotify();
         Loaded += (_, _) => LoadCurrentSettings();
     }
 
@@ -528,6 +529,8 @@ public partial class SettingsView : UserControl
         GroupByAppTitleLbl.Text = Strings.T("GroupByAppTitle");
         GroupByAppDescLbl.Text = Strings.T("GroupByAppDesc");
         HighlightSuspendedTitleLbl.Text = Strings.T("HighlightSuspendedTitle");
+        ConfirmationPreferences.LoadPreferences(App.Settings);
+
         HighlightSuspendedDescLbl.Text = Strings.T("HighlightSuspendedDesc");
         HighlightNewProcessesTitleLbl.Text = Strings.T("HighlightNewProcessesTitle");
         HighlightNewProcessesDescLbl.Text = Strings.T("HighlightNewProcessesDesc");
