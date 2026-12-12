@@ -42,6 +42,7 @@ public sealed class AppSettings
     public string AccentTint { get; set; } = "cyan";
     public double RefreshIntervalMs { get; set; } = 800;
     public bool AlwaysOnTop { get; set; }
+    public bool CompactAlwaysOnTop { get; set; }
     public bool GroupProcesses { get; set; } = true;
     public double RowFontSize { get; set; } = 13.0;
     public bool ShowSuspended { get; set; } = true;
@@ -387,6 +388,7 @@ public sealed class AppSettings
         AccentTint = defaults.AccentTint;
         RefreshIntervalMs = defaults.RefreshIntervalMs;
         AlwaysOnTop = defaults.AlwaysOnTop;
+        CompactAlwaysOnTop = defaults.CompactAlwaysOnTop;
         GroupProcesses = defaults.GroupProcesses;
         RowFontSize = defaults.RowFontSize;
         ShowSuspended = defaults.ShowSuspended;
@@ -434,6 +436,14 @@ public sealed class AppSettings
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;
         HasSeenTrayPinTip = defaults.HasSeenTrayPinTip;
+    }
+
+    public bool ResolveAlwaysOnTop(bool compact) => compact ? CompactAlwaysOnTop : AlwaysOnTop;
+
+    public void ToggleAlwaysOnTop(bool compact)
+    {
+        if (compact) CompactAlwaysOnTop = !CompactAlwaysOnTop;
+        else AlwaysOnTop = !AlwaysOnTop;
     }
 
     public bool IsConfirmationSuppressed(string key) =>

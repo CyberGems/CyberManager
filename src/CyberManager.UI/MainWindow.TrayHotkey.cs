@@ -136,8 +136,7 @@ public partial class MainWindow
             ApplyViewMode(App.Settings.CompactMode, restoreBounds: false);
         }
         _timer.Interval = TimeSpan.FromMilliseconds(App.Settings.RefreshIntervalMs);
-        Topmost = App.Settings.AlwaysOnTop;
-        CompactView.SetPinned(Topmost);
+        ApplyModePinState();
         SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
         SyncCategoryFilterRadio();
         UpdateCategoryChips();

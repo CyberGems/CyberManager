@@ -39,6 +39,21 @@ public class AppSettingsFileTests : IDisposable
     private string LegacyFile => System.IO.Path.Combine(_legacyRoot, "settings.json");
 
     [Fact]
+    public void PinModesPersistSeparately()
+    {
+        var settings = new AppSettings { AlwaysOnTop = false, CompactAlwaysOnTop = true };
+        settings.Save();
+        var loaded = AppSettings.Load();
+        Assert.False(loaded.ResolveAlwaysOnTop(false));
+        Assert.True(loaded.ResolveAlwaysOnTop(true));
+        loaded.ToggleAlwaysOnTop(true);
+        loaded.Save();
+        var reloaded = AppSettings.Load();
+        Assert.False(reloaded.AlwaysOnTop);
+        Assert.False(reloaded.CompactAlwaysOnTop);
+    }
+
+    [Fact]
     public void Load_CorruptProfile_QuarantinesItInsteadOfLettingTheNextSaveOverwriteIt()
     {
         const string garbage = "{ this is not json";

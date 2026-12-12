@@ -198,7 +198,7 @@ public partial class CompactProcessView : UserControl
             Strings.T("PauseDetection"),
             KeyboardShortcuts.PauseDetection);
         AutomationProperties.SetName(PauseDetectionButton, Strings.T("PauseDetection"));
-        PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("AlwaysOnTop"), KeyboardShortcuts.TogglePin);
+        PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CompactPinHint"), KeyboardShortcuts.TogglePin);
         CompactCpuLabel.Text = Strings.T("Cpu");
         CompactRamLabel.Text = Strings.T("Ram");
         UpdateMetricToolTips();
@@ -507,9 +507,8 @@ public partial class CompactProcessView : UserControl
         // read the same way: tinted plate and accent glyph when pinned, dim grey when not.
         PinButton.Tag = pinned ? "Active" : null;
         PinButton.Opacity = pinned ? 1.0 : 0.65;
-        var label = pinned ? $"{Strings.T("AlwaysOnTop")} ✓" : Strings.T("AlwaysOnTop");
-        PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(label, KeyboardShortcuts.TogglePin);
-        // The ✓ in the tooltip is invisible to assistive tech, so the name carries the state.
+        PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CompactPinHint"), KeyboardShortcuts.TogglePin);
+        // Keep the current pin state available to assistive technology.
         var state = pinned ? Strings.T("WidgetPinned") : Strings.T("WidgetUnpinned");
         AutomationProperties.SetName(PinButton, $"{Strings.T("AlwaysOnTop")} ({state})");
     }

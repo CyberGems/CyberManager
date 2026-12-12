@@ -235,6 +235,13 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager search history mouse handling');
+  if (!mainSource.includes('Topmost = App.Settings.ResolveAlwaysOnTop(_isCompactMode)') ||
+      !mainSource.includes('App.Settings.ToggleAlwaysOnTop(_isCompactMode)') ||
+      !mainSource.includes('CompactView.SetPinned(App.Settings.CompactAlwaysOnTop)') ||
+      mainSource.includes('Topmost = App.Settings.AlwaysOnTop')) {
+    console.error('SMOKE FAIL CyberManager - compact and full pin states must remain independent');
+    process.exit(1);
+  }
   const diskDisplay = fs.readFileSync('src/CyberManager.UI/Controls/DiskMetricDisplay.xaml.cs', 'utf8');
   const fullLayout = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
   const compactLayout = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml', 'utf8');
