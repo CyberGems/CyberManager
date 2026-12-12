@@ -1,21 +1,39 @@
 name: Translation PR guidance
 
-# pull_request_target runs against the base branch, and the reusable workflow it
-# calls was audited on 2026-12-08: it never checks out PR code and never executes
-# check-command (the string is only rendered as guidance text in the comment it
-# posts). If that workflow ever gains a checkout or a run step, re-audit before
-# keeping issues: write here.
+# The shared workflow only reads PR metadata and posts guidance, never PR code.
+# Forks keep a read-only token and receive the guidance in their job summary.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  issues: write
   pull-requests: read
 
 jobs:
   translation-guidance:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
     uses: CyberGems/.github/.github/workflows/translation-pr-comment.yml@main
     with:
       check-command: 'powershell -File scripts/check-i18n.ps1'
+
+  fork-guidance:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show read-only translation guidance
+        run: |
+          cat <<'GUIDANCE' >> "$GITHUB_STEP_SUMMARY"
+          ### Translation guidance / Guía de traducción
+
+          Run / Ejecuta: `powershell -File scripts/check-i18n.ps1`
+
+          Guide / Guía: https://cybergems.org/translations/
+
+          Fork pull requests receive guidance here without requesting a write token.
+          Los PR de forks reciben la guía aquí sin solicitar un token de escritura.
+          GUIDANCE
