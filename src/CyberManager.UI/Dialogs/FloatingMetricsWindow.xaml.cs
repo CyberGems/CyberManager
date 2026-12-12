@@ -565,11 +565,11 @@ public partial class FloatingMetricsWindow : Window
     {
         MenuButtonToggle.MarkOpened(WidgetMenu);
 
-        // MenuGlassEffect needs the popup HWND, which only exists once the menu is open, so
-        // the widget applies the same acrylic surface the other app menus use.
+        // The popup backdrop needs its HWND, which only exists once the menu is open, so
+        // the widget preserves the same transparent corners as the other app menus.
         if (PresentationSource.FromVisual(WidgetMenu) is HwndSource source && source.Handle != IntPtr.Zero)
         {
-            MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+            MenuGlassEffect.UseTransparentBackdrop(source.Handle);
         }
     }
 

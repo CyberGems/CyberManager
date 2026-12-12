@@ -431,7 +431,7 @@
         </Style>
 
         <Style x:Key="ModernContextMenu" TargetType="{x:Type ContextMenu}">
-            <Setter Property="Background" Value="{DynamicResource MenuGlassBgBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource MenuSubmenuBgBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource MenuGlassBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Opacity" Value="1"/>
@@ -439,23 +439,27 @@
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
-            <Setter Property="HasDropShadow" Value="True"/>
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="HorizontalOffset" Value="-16"/>
+            <Setter Property="VerticalOffset" Value="-16"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ContextMenu}">
                         <!-- TemplateBinding keeps one template for every surface: the style decides
-                             the surface (app glass or the near-opaque tray brush). -->
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{DynamicResource MenuGlassBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="4,5"
-                                SnapsToDevicePixels="True">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#000000" Opacity="0.5" BlurRadius="26" ShadowDepth="6" Direction="270"/>
-                            </Border.Effect>
-                            <StackPanel IsItemsHost="True"/>
-                        </Border>
+                             the surface (opaque app menus or the notification-area brush). -->
+                        <Grid Background="Transparent" UseLayoutRounding="True">
+                            <Border Margin="16,16,16,22" Background="{TemplateBinding Background}"
+                                    BorderBrush="{DynamicResource MenuGlassBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="4,5"
+                                    SnapsToDevicePixels="True">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#000000" Opacity="0.5" BlurRadius="26" ShadowDepth="6" Direction="270"/>
+                                </Border.Effect>
+                                <StackPanel IsItemsHost="True"/>
+                            </Border>
+                        </Grid>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -581,18 +585,20 @@
                                 <Path x:Name="SubmenuArrow" Grid.Column="3" Data="M 1 1 L 5 5 L 1 9" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="6" Height="8" Stretch="Uniform" VerticalAlignment="Center" Margin="8,0,2,0" Visibility="Collapsed"/>
 
                                 <!-- Popup for Submenus -->
-                                <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right" VerticalOffset="-4" HorizontalOffset="4" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False" PopupAnimation="None">
-                                    <Border Background="{DynamicResource MenuSubmenuBgBrush}"
-                                            BorderBrush="{DynamicResource MenuGlassBorderBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="12"
-                                            Padding="4,5"
-                                            SnapsToDevicePixels="True">
-                                        <Border.Effect>
-                                            <DropShadowEffect Color="#000000" Opacity="0.5" BlurRadius="26" ShadowDepth="6" Direction="270"/>
-                                        </Border.Effect>
-                                        <StackPanel IsItemsHost="True"/>
-                                    </Border>
+                                <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right" VerticalOffset="-20" HorizontalOffset="-12" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False" PopupAnimation="None">
+                                    <Grid Background="Transparent" UseLayoutRounding="True">
+                                        <Border Margin="16,16,16,22" Background="{DynamicResource MenuSubmenuBgBrush}"
+                                                BorderBrush="{DynamicResource MenuGlassBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="12"
+                                                Padding="4,5"
+                                                SnapsToDevicePixels="True">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#000000" Opacity="0.5" BlurRadius="26" ShadowDepth="6" Direction="270"/>
+                                            </Border.Effect>
+                                            <StackPanel IsItemsHost="True"/>
+                                        </Border>
+                                    </Grid>
                                 </Popup>
                             </Grid>
                         </Border>

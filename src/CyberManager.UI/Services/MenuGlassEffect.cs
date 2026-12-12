@@ -1,15 +1,14 @@
 using System.Runtime.InteropServices;
-using System.Windows.Interop;
 
 namespace CyberManager.UI.Services;
 
 /// <summary>
-/// Applies native Windows DWM Acrylic / BlurBehind effects to popup HWNDs such as ContextMenus.
+/// Keeps layered WPF popup corners transparent instead of filling their HWND with native acrylic.
 /// </summary>
 public static class MenuGlassEffect
 {
     private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
-    private const int DWMSBT_TRANSIENTWINDOW = 3; // Desktop Acrylic
+    private const int DWMSBT_NONE = 1;
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int val, int sz);
@@ -41,27 +40,20 @@ public static class MenuGlassEffect
 
     private enum AccentState
     {
-        ACCENT_DISABLED = 0,
-        ACCENT_ENABLE_GRADIENT = 1,
-        ACCENT_ENABLE_TRANSPARENTGRADIENT = 2,
-        ACCENT_ENABLE_BLURBEHIND = 3,
-        ACCENT_ENABLE_ACRYLICBLURBEHIND = 4,
-        ACCENT_ENABLE_HOSTBACKDROP = 5
+        ACCENT_DISABLED = 0
     }
 
-    public static void ApplyBlur(IntPtr hwnd, bool isDark = true)
+    public static void UseTransparentBackdrop(IntPtr hwnd)
     {
         if (hwnd == IntPtr.Zero) return;
 
-        // Try SetWindowCompositionAttribute (Acrylic / BlurBehind on layered WPF popups)
+        // WPF paints the themed surface and shadow. A rectangular native backdrop fills
+        // the transparent pixels outside its rounded border and causes dark corner artifacts.
         try
         {
             var policy = new AccentPolicy
             {
-                AccentState = AccentState.ACCENT_ENABLE_ACRYLICBLURBEHIND,
-                AccentFlags = 2,
-                // Soft gradient tint in ABGR format
-                GradientColor = isDark ? 0x01101724 : 0x01FFFFFF
+                AccentState = AccentState.ACCENT_DISABLED
             };
 
             int size = Marshal.SizeOf(policy);
@@ -75,15 +67,7 @@ public static class MenuGlassEffect
                     Data = buffer,
                     SizeOfData = size
                 };
-                int res = SetWindowCompositionAttribute(hwnd, ref data);
-                if (res == 0)
-                {
-                    // Fallback to standard blur behind
-                    policy.AccentState = AccentState.ACCENT_ENABLE_BLURBEHIND;
-                    policy.GradientColor = 0;
-                    Marshal.StructureToPtr(policy, buffer, false);
-                    _ = SetWindowCompositionAttribute(hwnd, ref data);
-                }
+                _ = SetWindowCompositionAttribute(hwnd, ref data);
             }
             finally
             {
@@ -95,12 +79,12 @@ public static class MenuGlassEffect
             // Ignore if composition attribute is unsupported
         }
 
-        // Also hint DWM TransientWindow backdrop where supported (Windows 11 22H2+)
+        // Explicitly clear an inherited Windows 11 backdrop as well.
         if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
         {
             try
             {
-                int backdrop = DWMSBT_TRANSIENTWINDOW;
+                int backdrop = DWMSBT_NONE;
                 _ = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdrop, sizeof(int));
             }
             catch
