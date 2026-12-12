@@ -76,10 +76,14 @@ $View = @($View | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() 
 
 $repo = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $repo 'src/CyberManager.UI/bin/Debug/net10.0-windows/CyberManager.exe'
-$MainWidth = 1420
-$MainHeight = 834
-$CompactWidth = 840
-$CompactHeight = 540
+
+# Published dimensions live in capture-views.json; scripts/check-publish-dims.mjs
+# reads the same file, so the harness and the CI gate cannot drift apart.
+$published = Get-Content (Join-Path $PSScriptRoot 'capture-views.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$MainWidth = [int]$published.main.width
+$MainHeight = [int]$published.main.height
+$CompactWidth = [int]$published.compact.width
+$CompactHeight = [int]$published.compact.height
 
 function Assert-Capture([bool]$condition, [string]$reason) {
     if (-not $condition) { throw "Capture assertion failed: $reason" }
