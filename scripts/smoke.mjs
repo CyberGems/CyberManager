@@ -257,6 +257,12 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup tab background loading');
+  for (const action of ['enable', 'disable', 'undo', 'remove', 'undo-removal']) {
+    if (!startupSource.includes(`"startup.${action}"`)) {
+      console.error(`SMOKE FAIL CyberManager - startup ${action} needs its own confirmation preference`);
+      process.exit(1);
+    }
+  }
   const removalSource = fs.readFileSync('src/CyberManager.Core/Engine/StartupRemovalController.cs', 'utf8');
   if (!startupSource.includes('Strings.T("StartupRemoveConfirm", row.Name)') ||
       !startupSource.includes('_removals.Remove(row.Entry)') ||

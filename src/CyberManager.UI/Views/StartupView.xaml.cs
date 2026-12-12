@@ -173,7 +173,7 @@ public partial class StartupView : UserControl
     {
         if (_isChanging || _isLoading || StartupGrid.SelectedItem is not StartupRowViewModel { IsTargetMissing: true } row) return;
         if (!ConfirmDialog.Show(Window.GetWindow(this), Strings.T("StartupActionRemove"),
-            Strings.T("StartupRemoveConfirm", row.Name), Strings.T("StartupActionRemove"), Strings.T("Cancel"), isDanger: true)) return;
+            Strings.T("StartupRemoveConfirm", row.Name), Strings.T("StartupActionRemove"), Strings.T("Cancel"), isDanger: true, confirmationKey: "startup.remove")) return;
         await ChangeRemovalAsync(() => _removals.Remove(row.Entry));
     }
 
@@ -182,7 +182,7 @@ public partial class StartupView : UserControl
         if (_isChanging || _isLoading || _lastRemoval is not { } removal) return;
         if (!ConfirmDialog.Show(Window.GetWindow(this), Strings.T("StartupUndoRemoval"),
             Strings.T("StartupUndoRemovalConfirm", removal.Name), Strings.T("StartupActionUndo"), Strings.T("Cancel"),
-            iconType: ConfirmIconType.Info)) return;
+            iconType: ConfirmIconType.Info, confirmationKey: "startup.undo-removal")) return;
         await ChangeRemovalAsync(() => _removals.UndoRemoval(removal.Id));
     }
 
@@ -236,7 +236,8 @@ public partial class StartupView : UserControl
             message,
             okText: action,
             cancelText: Strings.T("Cancel"),
-            iconType: ConfirmIconType.Info);
+            iconType: ConfirmIconType.Info,
+            confirmationKey: enabling ? "startup.enable" : "startup.disable");
 
         if (!confirmed) return;
 
@@ -268,7 +269,8 @@ public partial class StartupView : UserControl
             Strings.T("StartupUndoConfirm", entry.Name),
             okText: action,
             cancelText: Strings.T("Cancel"),
-            iconType: ConfirmIconType.Info);
+            iconType: ConfirmIconType.Info,
+            confirmationKey: "startup.undo");
 
         if (!confirmed) return;
 
