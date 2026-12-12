@@ -10,11 +10,24 @@ namespace CyberManager.UI.Controls;
 /// <summary>Shows the current prompt policy and only offers reactivation, never silent suppression.</summary>
 public sealed class ConfirmationPreferencesControl : StackPanel
 {
+    public static readonly DependencyProperty OnlyOmittedProperty = DependencyProperty.Register(
+        nameof(OnlyOmitted), typeof(bool), typeof(ConfirmationPreferencesControl),
+        new PropertyMetadata(false, (sender, _) => ((ConfirmationPreferencesControl)sender).ApplyFilter()));
+    private static readonly DependencyPropertyKey HasVisibleRowsPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(HasVisibleRows), typeof(bool), typeof(ConfirmationPreferencesControl), new PropertyMetadata(false));
+    public static readonly DependencyProperty HasVisibleRowsProperty = HasVisibleRowsPropertyKey.DependencyProperty;
+    private readonly List<(ConfirmationPreference Preference, Border Row)> _rows = [];
+    private AppSettings? _settings;
+
+    public bool OnlyOmitted { get => (bool)GetValue(OnlyOmittedProperty); set => SetValue(OnlyOmittedProperty, value); }
+    public bool HasVisibleRows => (bool)GetValue(HasVisibleRowsProperty);
     public event EventHandler? PreferencesChanged;
 
     public void LoadPreferences(AppSettings settings)
     {
         Children.Clear();
+        _rows.Clear();
+        _settings = settings;
         foreach (var preference in ConfirmationPreferences.All)
         {
             var row = new Grid();
@@ -41,6 +54,7 @@ public sealed class ConfirmationPreferencesControl : StackPanel
             {
                 preference.AskAgain(settings);
                 RefreshState();
+                ApplyFilter();
                 PreferencesChanged?.Invoke(this, EventArgs.Empty);
             };
             RefreshState();
@@ -50,6 +64,20 @@ public sealed class ConfirmationPreferencesControl : StackPanel
                 CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 0, 6) };
             border.SetResourceReference(Border.BackgroundProperty, "CardSecondaryBrush");
             Children.Add(border);
+            _rows.Add((preference, border));
         }
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var visible = false;
+        foreach (var (preference, row) in _rows)
+        {
+            var show = !OnlyOmitted || (_settings is not null && preference.IsSuppressed(_settings));
+            row.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            visible |= show;
+        }
+        SetValue(HasVisibleRowsPropertyKey, visible);
     }
 }

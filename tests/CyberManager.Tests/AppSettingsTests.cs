@@ -5,6 +5,25 @@ namespace CyberManager.Tests;
 
 public class AppSettingsTests
 {
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void PinModesStayIndependent(bool full, bool compact)
+    {
+        var settings = new AppSettings { AlwaysOnTop = full, CompactAlwaysOnTop = compact, WidgetAlwaysOnTop = true };
+        Assert.Equal(full, settings.ResolveAlwaysOnTop(false));
+        Assert.Equal(compact, settings.ResolveAlwaysOnTop(true));
+        settings.ToggleAlwaysOnTop(true);
+        Assert.Equal(full, settings.AlwaysOnTop);
+        Assert.Equal(!compact, settings.CompactAlwaysOnTop);
+        settings.ToggleAlwaysOnTop(false);
+        Assert.Equal(!full, settings.AlwaysOnTop);
+        Assert.Equal(!compact, settings.CompactAlwaysOnTop);
+        Assert.True(settings.WidgetAlwaysOnTop);
+    }
+
     [Fact]
     public void AppSettings_DefaultShowIdleProcess_IsFalse()
     {
@@ -138,6 +157,7 @@ public class AppSettingsTests
             Language = CyberManager.Common.I18n.Lang.English,
             Theme = AppTheme.Light,
             AlwaysOnTop = true,
+            CompactAlwaysOnTop = true,
             GroupProcesses = false,
             HideSystemProcesses = true,
             HeavyProcessesOnly = true,
@@ -170,6 +190,7 @@ public class AppSettingsTests
         Assert.Equal(new AppSettings().Language, settings.Language);
         Assert.Equal(AppTheme.CyberManager, settings.Theme);
         Assert.False(settings.AlwaysOnTop);
+        Assert.False(settings.CompactAlwaysOnTop);
         Assert.True(settings.GroupProcesses);
         Assert.False(settings.HideSystemProcesses);
         Assert.False(settings.HeavyProcessesOnly);

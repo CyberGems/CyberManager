@@ -235,6 +235,13 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager search history mouse handling');
+  if (!mainSource.includes('Topmost = App.Settings.ResolveAlwaysOnTop(_isCompactMode)') ||
+      !mainSource.includes('App.Settings.ToggleAlwaysOnTop(_isCompactMode)') ||
+      !mainSource.includes('CompactView.SetPinned(App.Settings.CompactAlwaysOnTop)') ||
+      mainSource.includes('Topmost = App.Settings.AlwaysOnTop')) {
+    console.error('SMOKE FAIL CyberManager - compact and full pin states must remain independent');
+    process.exit(1);
+  }
   const diskDisplay = fs.readFileSync('src/CyberManager.UI/Controls/DiskMetricDisplay.xaml.cs', 'utf8');
   const fullLayout = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
   const compactLayout = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml', 'utf8');
@@ -267,7 +274,9 @@ if (APP === 'CyberManager') {
   const preferencesLayout = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml', 'utf8');
   if (!preferencesView.includes('ConfirmationPreferences.LoadPreferences(App.Settings)') ||
       !preferencesView.includes('ConfirmationPreferences.PreferencesChanged += (_, _) => SaveAndNotify()') ||
-      !preferencesLayout.includes('controls:ConfirmationPreferencesControl')) {
+      !preferencesLayout.includes('controls:ConfirmationPreferencesControl') ||
+      !preferencesLayout.includes('Binding OnlyOmitted, ElementName=ConfirmationPreferences') ||
+      !preferencesLayout.includes('Binding HasVisibleRows, ElementName=ConfirmationPreferences')) {
     console.error('SMOKE FAIL CyberManager - confirmation preferences must load and persist from Settings');
     process.exit(1);
   }

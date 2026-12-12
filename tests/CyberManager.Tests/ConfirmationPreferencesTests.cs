@@ -62,9 +62,13 @@ public class ConfirmationPreferencesTests
                 control.PreferencesChanged += (_, _) => changed++;
                 control.LoadPreferences(settings);
                 Assert.Equal(ConfirmationPreferences.All.Count, control.Children.Count);
-                var rows = control.Children.Cast<Border>().Select(b => Assert.IsType<Grid>(b.Child)).ToArray();
+                var borders = control.Children.Cast<Border>().ToArray();
+                var rows = borders.Select(b => Assert.IsType<Grid>(b.Child)).ToArray();
                 var index = ConfirmationPreferences.All.ToList().FindIndex(p => p.Keys.Contains("startup.disable"));
                 var button = Assert.IsType<Button>(rows[index].Children[2]);
+                control.OnlyOmitted = true;
+                Assert.Equal(2, borders.Count(r => r.Visibility == Visibility.Visible));
+                Assert.True(control.HasVisibleRows);
                 Assert.True(button.IsEnabled);
                 button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Assert.False(button.IsEnabled);
@@ -72,6 +76,14 @@ public class ConfirmationPreferencesTests
                 Assert.True(settings.IsConfirmationSuppressed("process.kill"));
                 Assert.Equal(1, changed);
                 Assert.Single(rows.Select(r => Assert.IsType<Button>(r.Children[2])), b => b.IsEnabled);
+                Assert.Single(borders, r => r.Visibility == Visibility.Visible);
+                var remaining = Assert.IsType<Grid>(borders.Single(r => r.Visibility == Visibility.Visible).Child);
+                Assert.IsType<Button>(remaining.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.False(control.HasVisibleRows);
+                Assert.Equal(2, changed);
+                control.OnlyOmitted = false;
+                Assert.True(control.HasVisibleRows);
+                Assert.All(borders, r => Assert.Equal(Visibility.Visible, r.Visibility));
                 completion.SetResult();
             }
             catch (Exception exception) { completion.SetException(exception); }

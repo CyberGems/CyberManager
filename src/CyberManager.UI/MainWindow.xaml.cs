@@ -326,8 +326,7 @@ public partial class MainWindow : Window
             SyncSearchFromSettings();
             GroupToggleCheck.IsChecked = App.Settings.GroupProcesses;
             SystemFilterCheck.IsChecked = App.Settings.HideSystemProcesses;
-            Topmost = App.Settings.AlwaysOnTop;
-            CompactView.SetPinned(Topmost);
+            ApplyModePinState();
             SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
             SyncCategoryFilterRadio();
             UpdateCategoryChips();
@@ -565,6 +564,7 @@ public partial class MainWindow : Window
 
         _isCompactMode = compact;
         App.Settings.CompactMode = compact;
+        ApplyModePinState();
 
         if (compact)
         {
@@ -1432,11 +1432,16 @@ public partial class MainWindow : Window
     private void CompactView_ToggleRequested(object? sender, RoutedEventArgs e) =>
         ApplyViewMode(!_isCompactMode, restoreBounds: false);
 
+    private void ApplyModePinState()
+    {
+        Topmost = App.Settings.ResolveAlwaysOnTop(_isCompactMode);
+        CompactView.SetPinned(App.Settings.CompactAlwaysOnTop);
+    }
+
     private void CompactView_PinRequested(object? sender, RoutedEventArgs e)
     {
-        Topmost = !Topmost;
-        App.Settings.AlwaysOnTop = Topmost;
-        CompactView.SetPinned(Topmost);
+        App.Settings.ToggleAlwaysOnTop(_isCompactMode);
+        ApplyModePinState();
         ThrottledSaveSettings();
         _trayService.UpdateLocalization();
     }
@@ -2002,8 +2007,7 @@ public partial class MainWindow : Window
         WorkAreaMaximize.Restore(this);
         WindowState = WindowState.Normal;
         ApplyViewMode(compact: false, restoreBounds: true);
-        Topmost = App.Settings.AlwaysOnTop;
-        CompactView.SetPinned(Topmost);
+        ApplyModePinState();
         _timer.Interval = TimeSpan.FromMilliseconds(App.Settings.RefreshIntervalMs);
         ApplyStoredSorting();
 
@@ -2790,7 +2794,7 @@ public partial class MainWindow : Window
             // empty-state message (no matches, filters, or a load error) is the one left on
             // screen instead of the generic "no processes found".
             UpdateEmptyState();
-            CompactView.SetPinned(Topmost);
+            CompactView.SetPinned(App.Settings.CompactAlwaysOnTop);
             _trayService.UpdateLocalization();
             _trayPinTipWindow?.RefreshLanguage();
             UpdateCategoryChips();

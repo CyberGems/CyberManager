@@ -604,11 +604,26 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <TextBlock Text="{Binding [ConfirmationsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <Grid Margin="0,0,0,8">
+                    <TextBlock Text="{Binding [ConfirmationsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <CheckBox Style="{StaticResource SuiteToggleSwitch}" IsChecked="{Binding OnlyOmitted, ElementName=ConfirmationPreferences, Mode=TwoWay}"
+                                  AutomationProperties.Name="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
                 <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="{Binding [ConfirmationsDescription], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
                         <controls:ConfirmationPreferencesControl x:Name="ConfirmationPreferences"/>
+                        <TextBlock Text="{Binding [ConfirmationsNoOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,4,0,4">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding HasVisibleRows, ElementName=ConfirmationPreferences}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                 </Border>
                 <Grid Margin="0,0,0,16">
