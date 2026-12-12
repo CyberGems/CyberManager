@@ -15,6 +15,7 @@ namespace CyberManager.Tests;
 /// not draw outside the track) and the render itself, which is what turns a percentage into
 /// pixels and cannot be seen in a headless run otherwise.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class UsageRingControlTests
 {
     [Theory]

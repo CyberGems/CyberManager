@@ -8,10 +8,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
-[CollectionDefinition("SearchHistoryInput", DisableParallelization = true)]
-public sealed class SearchHistoryInputSequential;
-
-[Collection("SearchHistoryInput")]
+[Collection(WpfDesktopSequential.Name)]
 public class SearchHistoryInputTests
 {
     [Fact]

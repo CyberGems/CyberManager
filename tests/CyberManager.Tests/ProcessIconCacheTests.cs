@@ -10,6 +10,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+[Collection(WpfDesktopSequential.Name)]
 public class ProcessIconCacheTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);

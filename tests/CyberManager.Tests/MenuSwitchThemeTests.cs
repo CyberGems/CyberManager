@@ -13,6 +13,7 @@ namespace CyberManager.Tests;
 /// face. These tests seed the palette the way <c>ThemeManager.Apply</c> does, then apply the real
 /// template, which is what screenshots cannot protect in CI.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class MenuSwitchThemeTests
 {
     [Theory]

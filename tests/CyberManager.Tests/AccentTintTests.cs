@@ -16,6 +16,7 @@ namespace CyberManager.Tests;
 /// every face. The signature cyan failed that when the tints shipped, which is
 /// why these tests exist.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class AccentTintTests
 {
     private static readonly string[] DarkSurfaces =

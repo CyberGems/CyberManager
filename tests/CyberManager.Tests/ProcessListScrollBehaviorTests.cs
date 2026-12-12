@@ -10,6 +10,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+[Collection(WpfDesktopSequential.Name)]
 public class ProcessListScrollBehaviorTests
 {
     [Theory]
@@ -122,7 +123,8 @@ public class ProcessListScrollBehaviorTests
         // this cannot rely on the threshold alone.
         if (double.IsNaN(previous)) return false;
 
-        return Math.Abs(current - previous) <= 0.01;
+        return !ProcessListScrollBehavior.IsAnimating(fixture.Grid) && fixture.Grid.IsMeasureValid &&
+            fixture.Grid.IsArrangeValid && Math.Abs(current - previous) <= 0.01;
     }
 
     private static async Task WaitUntil(Func<bool> condition, int timeoutMs = 3000)

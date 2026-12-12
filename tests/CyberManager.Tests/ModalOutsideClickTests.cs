@@ -7,6 +7,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+[Collection(WpfDesktopSequential.Name)]
 public class ModalOutsideClickTests
 {
     [DllImport("user32.dll")]

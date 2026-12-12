@@ -14,6 +14,7 @@ namespace CyberManager.Tests;
 /// any other row keeps the check glyph with no switch. The template is what a screenshot cannot
 /// protect in CI.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class MenuTemplateTests
 {
     private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";

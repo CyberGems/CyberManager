@@ -11,6 +11,7 @@ namespace CyberManager.Tests;
 /// fade really moves opacity toward opaque, and that a user who disabled Windows animations gets
 /// a fully visible panel instead of a stuck translucent one.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class LayoutChangeFlashTests
 {
     [Fact]

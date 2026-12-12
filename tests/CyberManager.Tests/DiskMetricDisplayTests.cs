@@ -9,6 +9,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+[Collection(WpfDesktopSequential.Name)]
 public class DiskMetricDisplayTests
 {
     [Theory]

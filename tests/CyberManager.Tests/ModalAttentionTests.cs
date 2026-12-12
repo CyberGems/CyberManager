@@ -12,6 +12,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+[Collection(WpfDesktopSequential.Name)]
 public class ModalAttentionTests
 {
     [DllImport("user32.dll")]
@@ -65,26 +66,29 @@ public class ModalAttentionTests
         var highlighted = false;
         var expired = false;
         var remainedOpen = false;
-        var inspect = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-        var finish = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1200) };
-        inspect.Tick += (_, _) =>
-        {
-            inspect.Stop();
-            highlighted = AdornerLayer.GetAdornerLayer(content).GetAdorners(content)?.Length == 1;
-            remainedOpen = dialog.IsVisible;
-        };
+        var timeout = new DispatcherTimer(DispatcherPriority.ContextIdle) { Interval = TimeSpan.FromSeconds(5) };
+        timeout.Tick += (_, _) => { timeout.Stop(); dialog.Close(); };
+        var finish = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(20) };
         finish.Tick += (_, _) =>
         {
-            finish.Stop();
             expired = AdornerLayer.GetAdornerLayer(content).GetAdorners(content) is null;
+            if (!expired) return;
+            finish.Stop();
             dialog.Close();
         };
         dialog.Loaded += (_, _) =>
         {
             var hwnd = new WindowInteropHelper(owner).Handle;
             SendMessage(hwnd, 0x0020, hwnd, new IntPtr((0x0201 << 16) | 0xfffe));
-            inspect.Start();
-            finish.Start();
+            // The native observer queues its callback at Normal priority. Inspect directly
+            // after that callback, before the lower-priority expiry timer can run.
+            dialog.Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() =>
+            {
+                highlighted = AdornerLayer.GetAdornerLayer(content).GetAdorners(content)?.Length == 1;
+                remainedOpen = dialog.IsVisible;
+                finish.Start();
+                timeout.Start();
+            }));
         };
         try
         {
@@ -95,7 +99,7 @@ public class ModalAttentionTests
         }
         finally
         {
-            inspect.Stop();
+            timeout.Stop();
             finish.Stop();
             dialog.Close();
             owner.Close();

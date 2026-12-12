@@ -11,6 +11,7 @@ namespace CyberManager.Tests;
 /// Win32 lookups return well-formed keys (\\.\DISPLAYn, WxH) or decline when there is no
 /// window handle to inspect.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class MonitorPlacementTests
 {
     [Fact]
