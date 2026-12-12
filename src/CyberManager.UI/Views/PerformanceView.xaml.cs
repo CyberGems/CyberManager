@@ -134,7 +134,7 @@ public partial class PerformanceView : UserControl
         var refreshInterval = TimeSpan.FromMilliseconds(Math.Max(500, App.Settings.RefreshIntervalMs));
 
         // 1. Hardware Overview Chip
-        CpuModelSubtitle.Text = $"{snap.CpuModelName} • {snap.PhysicalCores} Cores / {snap.LogicalProcessors} Threads • {snap.TotalRamGb:F1} GB RAM";
+        PerformanceHardwareOverview.UpdateMetrics(snap);
 
         // 2. Summary Tab Graphs
         SummaryCpuGraph.CurrentValue = snap.CpuTotalPercent;

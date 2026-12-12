@@ -127,14 +127,7 @@
             </Border>
 
             <!-- Hardware Overview Chip -->
-            <Border Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6">
-                <Grid VerticalAlignment="Center">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Path Data="M 4 4 H 20 V 20 H 4 Z M 9 2 V 4 M 15 2 V 4 M 9 20 V 22 M 15 20 V 22 M 2 9 H 4 M 20 9 H 22 M 2 15 H 4 M 20 15 H 22"
-                          Stroke="{DynamicResource TextBrush}" StrokeThickness="1.4" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="CpuModelSubtitle" Grid.Column="1" Text="{Binding [CpuEngineSubtitle], Source={x:Static i18n:Loc.Instance}}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </Grid>
-            </Border>
+            <controls:HardwareOverview x:Name="PerformanceHardwareOverview" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Row 1: Dynamic Sub-Tab Content -->
