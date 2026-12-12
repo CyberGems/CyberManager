@@ -1052,6 +1052,7 @@ public partial class MainWindow : Window
             }
 
             var sysMetrics = SystemMetricsCollector.Instance.Sample(_all.Count);
+            ProcessHardwareOverview.UpdateMetrics(sysMetrics);
             var (cpuHistory, cpuKernelHistory) = SystemMetricsCollector.Instance.GetCpuHistory();
             var (ramGbHistory, ramPctHistory) = SystemMetricsCollector.Instance.GetRamHistory();
 

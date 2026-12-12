@@ -6,6 +6,21 @@ namespace CyberManager.Tests;
 public class SystemMetricsCollectorTests
 {
     [Fact]
+    public void ProcessorInformationMatchesTheNativeUnionLayout()
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic;
+        var union = typeof(SystemMetricsCollector).GetNestedType("ProcessorCoreUnion", flags)!;
+        var record = typeof(SystemMetricsCollector).GetNestedType("SYSTEM_LOGICAL_PROCESSOR_INFORMATION", flags)!;
+        Assert.Equal(16, System.Runtime.InteropServices.Marshal.SizeOf(union));
+        Assert.Equal(IntPtr.Size == 8 ? 16 : 8,
+            System.Runtime.InteropServices.Marshal.OffsetOf(record, "Union").ToInt32());
+        Assert.Equal(IntPtr.Size == 8 ? 32 : 24, System.Runtime.InteropServices.Marshal.SizeOf(record));
+        var snapshot = new SystemMetricsCollector().Sample();
+        Assert.InRange(snapshot.PhysicalCores, 1, snapshot.LogicalProcessors);
+        Assert.InRange(snapshot.Sockets, 1, snapshot.PhysicalCores);
+    }
+
+    [Fact]
     public void Sample_ReturnsValidMetrics()
     {
         var collector = new SystemMetricsCollector();

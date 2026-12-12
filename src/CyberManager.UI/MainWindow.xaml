@@ -1055,7 +1055,9 @@
                 </Grid>
 
                 <!-- Category Filter Chips -->
-                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="2,0,0,10" VerticalAlignment="Center">
+                <Grid Grid.Row="1" Margin="2,0,0,10">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <RadioButton x:Name="CategoryAllRadio" GroupName="CategoryFilterGroup"
                                  Style="{StaticResource CategoryChipRadioStyle}"
                                  IsChecked="True" Click="CategoryFilter_Click"/>
@@ -1066,6 +1068,8 @@
                                  Style="{StaticResource CategoryChipRadioStyle}"
                                  Margin="8,0,0,0" Click="CategoryFilter_Click"/>
                 </StackPanel>
+                    <controls:HardwareOverview x:Name="ProcessHardwareOverview" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
 
                 <!-- DataGrid -->
                 <Border x:Name="FullProcessListBorder" Grid.Row="2" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
