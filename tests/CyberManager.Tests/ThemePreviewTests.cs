@@ -1,0 +1,48 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using CyberManager.Common.Settings;
+using CyberManager.UI.Services;
+using CyberManager.UI.Views;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+[Collection(WpfDesktopSequential.Name)]
+public class ThemePreviewTests
+{
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task PreviewKeepsItsPaletteWhenTheSurroundingThemeChanges(AppTheme previewTheme) => Run(() =>
+    {
+        var preview = new Border();
+        preview.SetResourceReference(Border.BackgroundProperty, "BgBrush");
+        var palette = ThemeManager.Get(previewTheme);
+        SettingsView.FillPreview(preview, palette);
+        foreach (var surrounding in Enum.GetValues<AppTheme>())
+        {
+            ThemeManager.FillResources(preview.Resources, surrounding, AccentTints.DefaultId);
+            Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Bg),
+                Assert.IsType<SolidColorBrush>(preview.Background).Color);
+            var grid = Assert.IsType<Grid>(preview.Child);
+            var lines = Assert.IsType<StackPanel>(grid.Children[0]);
+            Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Text),
+                Assert.IsType<SolidColorBrush>(Assert.IsType<Border>(lines.Children[0]).Background).Color);
+        }
+    });
+
+    private static Task Run(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception exception) { completion.SetException(exception); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
+    }
+}

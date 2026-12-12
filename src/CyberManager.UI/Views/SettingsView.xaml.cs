@@ -647,8 +647,9 @@ public partial class SettingsView : UserControl
     }
 
     /// <summary>Builds the mini mockup of a theme: accent dots, one bright line, two dim lines.</summary>
-    private static void FillPreview(Border preview, ThemeManager.Palette palette)
+    internal static void FillPreview(Border preview, ThemeManager.Palette palette)
     {
+        preview.Background = PalBrush(palette.Bg);
         var grid = new Grid { Margin = new Thickness(14, 11, 14, 11) };
 
         var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
