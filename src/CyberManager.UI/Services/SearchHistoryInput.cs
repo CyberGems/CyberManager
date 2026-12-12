@@ -23,26 +23,42 @@ internal static class SearchHistoryInput
     {
         // A history panel must not capture the mouse or consume the first outside click.
         popup.StaysOpen = true;
-        MouseButtonEventHandler outside = (_, e) =>
+        PreProcessInputEventHandler outside = (_, e) =>
         {
-            if (!IsWithin(e.OriginalSource as DependencyObject, bar)) popup.IsOpen = false;
+            if (e.StagingItem.Input is MouseButtonEventArgs mouse &&
+                (mouse.RoutedEvent == Mouse.PreviewMouseDownEvent || mouse.RoutedEvent == Mouse.MouseDownEvent))
+            {
+                var source = mouse.OriginalSource as DependencyObject ?? Mouse.DirectlyOver as DependencyObject;
+                if (!IsWithin(source, bar) && !IsWithin(source, popup.Child)) popup.IsOpen = false;
+            }
         };
         EventHandler deactivate = (_, _) => popup.IsOpen = false;
+        MouseButtonEventHandler ownerOutside = (_, e) =>
+        {
+            var source = e.OriginalSource as DependencyObject;
+            if (!IsWithin(source, bar) && !IsWithin(source, popup.Child)) popup.IsOpen = false;
+        };
         popup.Opened += (_, _) =>
         {
-            owner.AddHandler(Mouse.PreviewMouseDownEvent, outside, handledEventsToo: true);
+            InputManager.Current.PreProcessInput += outside;
+            owner.AddHandler(Mouse.PreviewMouseDownEvent, ownerOutside, handledEventsToo: true);
             owner.Deactivated += deactivate;
             owner.Closed += deactivate;
+            owner.LocationChanged += deactivate;
+            owner.StateChanged += deactivate;
         };
         popup.Closed += (_, _) =>
         {
-            owner.RemoveHandler(Mouse.PreviewMouseDownEvent, outside);
+            InputManager.Current.PreProcessInput -= outside;
+            owner.RemoveHandler(Mouse.PreviewMouseDownEvent, ownerOutside);
             owner.Deactivated -= deactivate;
             owner.Closed -= deactivate;
+            owner.LocationChanged -= deactivate;
+            owner.StateChanged -= deactivate;
         };
     }
 
-    private static bool IsWithin(DependencyObject? source, DependencyObject ancestor)
+    private static bool IsWithin(DependencyObject? source, DependencyObject? ancestor)
     {
         while (source is not null)
         {
@@ -61,6 +77,7 @@ internal static class SearchHistoryInput
         private readonly Action _clearSearch;
         private DateTime _lastMouseDown = DateTime.MinValue;
         private DateTime _suppressedUntil = DateTime.MinValue;
+        private bool _suppressFocusOpen;
 
         internal State(FrameworkElement bar, TextBox box, Button clear, Action openHistory, Action closeHistory, Action clearSearch)
         {
@@ -69,7 +86,11 @@ internal static class SearchHistoryInput
             _openHistory = openHistory;
             _closeHistory = closeHistory;
             _clearSearch = clearSearch;
-            bar.PreviewMouseLeftButtonDown += (_, _) => _lastMouseDown = DateTime.UtcNow;
+            bar.PreviewMouseLeftButtonDown += (_, _) =>
+            {
+                _lastMouseDown = DateTime.UtcNow;
+                _suppressFocusOpen = false;
+            };
             bar.PreviewMouseLeftButtonUp += (_, e) =>
             {
                 // Opening a capturing Popup during the clear button's preview mouse-up
@@ -78,10 +99,20 @@ internal static class SearchHistoryInput
             };
             box.GotKeyboardFocus += (_, _) =>
             {
-                if (DateTime.UtcNow - _lastMouseDown >= TimeSpan.FromMilliseconds(500)) TryOpenHistory();
+                if (!_suppressFocusOpen && DateTime.UtcNow - _lastMouseDown >= TimeSpan.FromMilliseconds(500)) TryOpenHistory();
             };
-            box.TextChanged += (_, _) => _closeHistory();
+            box.TextChanged += (_, _) => CloseAfterEditing();
+            DataObject.AddPastingHandler(box, (_, _) => CloseAfterEditing());
+            box.ContextMenuOpening += (_, _) => CloseAfterEditing();
             clear.Click += Clear;
+        }
+
+        private void CloseAfterEditing()
+        {
+            // A context menu returns focus after Paste/TextChanged. That focus is not a
+            // request to reopen history; only a fresh press in the bar should do that.
+            _suppressFocusOpen = true;
+            _closeHistory();
         }
 
         private void TryOpenHistory()

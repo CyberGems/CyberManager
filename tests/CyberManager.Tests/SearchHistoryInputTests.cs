@@ -92,6 +92,45 @@ public class SearchHistoryInputTests
         Assert.False(fixture.Popup.IsOpen);
     });
 
+    [Fact]
+    public Task PasteAndContextMenuFocusReturnDoNotReopenHistory() => OnSta(() =>
+    {
+        using var fixture = new Fixture();
+        fixture.Box.Focus();
+        fixture.Popup.IsOpen = true;
+        var paste = new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, "pasted query"),
+            false, DataFormats.UnicodeText) { RoutedEvent = DataObject.PastingEvent };
+        fixture.Box.RaiseEvent(paste);
+        fixture.Box.Text = "pasted query";
+        fixture.Other.Focus();
+        fixture.Box.Focus();
+        Drain();
+        Assert.False(fixture.Popup.IsOpen);
+        Assert.Null(Mouse.Captured);
+        // An explicit new press in the field may request history again.
+        fixture.Box.RaiseEvent(MouseEvent(Mouse.PreviewMouseDownEvent));
+        fixture.Box.RaiseEvent(MouseEvent(Mouse.PreviewMouseUpEvent));
+        Assert.True(fixture.Popup.IsOpen);
+        fixture.Other.RaiseEvent(MouseEvent(Mouse.PreviewMouseDownEvent));
+        Assert.False(fixture.Popup.IsOpen);
+    });
+
+    [Fact]
+    public Task OutsideInputFromAnotherPopupClosesHistoryWithoutEatingTheClick() => OnSta(() =>
+    {
+        using var fixture = new Fixture();
+        fixture.Popup.IsOpen = true;
+        var outside = new Button();
+        var received = false;
+        outside.PreviewMouseDown += (_, e) => { received = true; Assert.False(e.Handled); };
+        var mouse = MouseEvent(Mouse.PreviewMouseDownEvent);
+        mouse.Source = outside;
+        InputManager.Current.ProcessInput(mouse);
+        Drain();
+        Assert.False(fixture.Popup.IsOpen);
+        Assert.True(received, "the outside control still receives its first press");
+    });
+
     private static MouseButtonEventArgs MouseEvent(RoutedEvent routedEvent) => new(Mouse.PrimaryDevice,
         Environment.TickCount, MouseButton.Left) { RoutedEvent = routedEvent };
 
