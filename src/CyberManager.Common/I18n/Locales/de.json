@@ -395,6 +395,8 @@
   "OpenSystemInfoTip": "Klicken, um Systeminformationen zu öffnen",
   "SettingsTitle": "Einstellungen",
   "ConfirmationsTitle": "Bestätigungen",
+  "ConfirmationsOnlyOmitted": "Nur übersprungene",
+  "ConfirmationsNoOmitted": "Es gibt keine übersprungenen Bestätigungen.",
   "ConfirmationsDescription": "Aktiviere mit „Nicht mehr fragen“ übersprungene Rückfragen oder die gespeicherte Auswahl beim Schließen des Fensters erneut.",
   "ConfirmationAsks": "Aktiv",
   "ConfirmationSkipped": "Übersprungen",

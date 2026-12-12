@@ -395,6 +395,8 @@
   "OpenSystemInfoTip": "Clic para abrir Información del Sistema",
   "SettingsTitle": "Configuración",
   "ConfirmationsTitle": "Confirmaciones",
+  "ConfirmationsOnlyOmitted": "Solo omitidas",
+  "ConfirmationsNoOmitted": "No hay confirmaciones omitidas.",
   "ConfirmationsDescription": "Reactiva los avisos omitidos con «No preguntar más» o la elección recordada al cerrar la ventana.",
   "ConfirmationAsks": "Activa",
   "ConfirmationSkipped": "Omitida",

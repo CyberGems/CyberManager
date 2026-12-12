@@ -267,7 +267,9 @@ if (APP === 'CyberManager') {
   const preferencesLayout = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml', 'utf8');
   if (!preferencesView.includes('ConfirmationPreferences.LoadPreferences(App.Settings)') ||
       !preferencesView.includes('ConfirmationPreferences.PreferencesChanged += (_, _) => SaveAndNotify()') ||
-      !preferencesLayout.includes('controls:ConfirmationPreferencesControl')) {
+      !preferencesLayout.includes('controls:ConfirmationPreferencesControl') ||
+      !preferencesLayout.includes('Binding OnlyOmitted, ElementName=ConfirmationPreferences') ||
+      !preferencesLayout.includes('Binding HasVisibleRows, ElementName=ConfirmationPreferences')) {
     console.error('SMOKE FAIL CyberManager - confirmation preferences must load and persist from Settings');
     process.exit(1);
   }

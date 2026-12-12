@@ -395,6 +395,8 @@
   "OpenSystemInfoTip": "Cliquez pour ouvrir les informations système",
   "SettingsTitle": "Paramètres",
   "ConfirmationsTitle": "Confirmations",
+  "ConfirmationsOnlyOmitted": "Ignorées uniquement",
+  "ConfirmationsNoOmitted": "Aucune confirmation ignorée.",
   "ConfirmationsDescription": "Réactivez les demandes ignorées avec « Ne plus demander » ou le choix mémorisé à la fermeture de la fenêtre.",
   "ConfirmationAsks": "Active",
   "ConfirmationSkipped": "Ignorée",
