@@ -19,6 +19,7 @@ public static class ProcessListScrollBehavior
 
     public static bool GetSmoothChevrons(DependencyObject element) => (bool)element.GetValue(SmoothChevronsProperty);
     public static void SetSmoothChevrons(DependencyObject element, bool value) => element.SetValue(SmoothChevronsProperty, value);
+    internal static bool IsAnimating(DataGrid grid) => grid.GetValue(StateProperty) is ChevronScrollState { IsAnimating: true };
 
     private static void OnSmoothChevronsChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
     {
@@ -41,6 +42,7 @@ public static class ProcessListScrollBehavior
         private int _direction;
         private long _startedAt;
         private TimeSpan? _lastRenderingTime;
+        internal bool IsAnimating => _viewer is not null;
 
         internal ChevronScrollState(DataGrid grid)
         {

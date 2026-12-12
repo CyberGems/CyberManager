@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Media;
@@ -44,6 +43,7 @@ public abstract class AnimatedHistoryGraph : FrameworkElement
     protected IReadOnlyList<float> SecondaryPrefix => _secondaryPrefix;
     protected double HistoryOffset => _historyTransform.X;
     internal bool IsAnimating => _animating;
+    internal TimeProvider AnimationTimeProvider { get; set; } = TimeProvider.System;
     protected bool IsCurrentSample(object sample) => ReferenceEquals(_lastSample, sample);
 
     private bool CanAnimate => IsAnimationEnabled && SystemParameters.ClientAreaAnimation && IsLoaded && IsVisible &&
@@ -68,7 +68,7 @@ public abstract class AnimatedHistoryGraph : FrameworkElement
         {
             _startOffsetSamples = startOffset;
             _durationSeconds = interval.TotalSeconds;
-            _startedAt = Stopwatch.GetTimestamp();
+            _startedAt = AnimationTimeProvider.GetTimestamp();
             _animating = true;
             _historyTransform.X = _startOffsetSamples * _stepWidth;
             OnAnimationStarted();
@@ -96,7 +96,7 @@ public abstract class AnimatedHistoryGraph : FrameworkElement
     {
         if (!_animating) return false;
         if (!CanAnimate) { FinishAnimation(); return false; }
-        var elapsed = Stopwatch.GetElapsedTime(_startedAt, now).TotalSeconds;
+        var elapsed = AnimationTimeProvider.GetElapsedTime(_startedAt, now).TotalSeconds;
         var progress = Math.Clamp(elapsed / _durationSeconds, 0, 1);
         _historyTransform.X = _startOffsetSamples * (1 - progress) * _stepWidth;
         OnAnimationFrame(elapsed, progress >= 1);
@@ -170,8 +170,11 @@ public abstract class AnimatedHistoryGraph : FrameworkElement
             };
             _timer.Tick += (_, _) =>
             {
-                var now = Stopwatch.GetTimestamp();
-                for (var index = _graphs.Count - 1; index >= 0; index--) _graphs[index].AdvanceAnimation(now);
+                for (var index = _graphs.Count - 1; index >= 0; index--)
+                {
+                    var graph = _graphs[index];
+                    graph.AdvanceAnimation(graph.AnimationTimeProvider.GetTimestamp());
+                }
             };
         }
 

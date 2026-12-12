@@ -127,31 +127,36 @@ public partial class MainWindow
 
         var border = new Border
         {
-            Background = (Brush)FindResource("MenuGlassBgBrush"),
+            Background = (Brush)FindResource("MenuSubmenuBgBrush"),
             BorderBrush = (Brush)FindResource("MenuGlassBorderBrush"),
             BorderThickness = new Thickness(1, 1, 1, 1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(4, 5, 4, 5),
+            Margin = new Thickness(16, 16, 16, 22),
             Child = panel,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, Opacity = 0.5, BlurRadius = 26, ShadowDepth = 6, Direction = 270 }
         };
         if (target.ActualWidth > 0) border.Width = target.ActualWidth;
+        var surface = new Grid { Background = Brushes.Transparent };
+        surface.Children.Add(border);
 
         var popup = new Popup
         {
             PlacementTarget = target,
             Placement = PlacementMode.Bottom,
+            HorizontalOffset = -16,
+            VerticalOffset = -16,
             AllowsTransparency = true,
             Focusable = false,
             PopupAnimation = PopupAnimation.None,
-            Child = border
+            Child = surface
         };
         SearchHistoryInput.ConfigurePopup(popup, target, this);
         popup.Opened += (_, _) =>
         {
             if (PresentationSource.FromVisual(border) is HwndSource source && source.Handle != IntPtr.Zero)
             {
-                MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+                MenuGlassEffect.UseTransparentBackdrop(source.Handle);
             }
         };
         popup.Closed += (_, _) =>

@@ -9,6 +9,7 @@ using Xunit;
 
 namespace CyberManager.Tests;
 
+[Collection(WpfDesktopSequential.Name)]
 public class UpdateNoticeLayeringTests
 {
     [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint command);

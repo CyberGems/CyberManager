@@ -114,7 +114,7 @@ public static class TextFieldContextMenu
 
             if (PresentationSource.FromVisual(menu) is HwndSource source && source.Handle != IntPtr.Zero)
             {
-                MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+                MenuGlassEffect.UseTransparentBackdrop(source.Handle);
             }
         };
 

@@ -222,6 +222,7 @@
   "PriorityHigh": "High",
   "PriorityRealTime": "Real Time",
   "SetPriority": "Set Priority",
+  "RowScale": "Scale",
   "RowTextSize": "Row text size",
   "CollectingProcesses": "Collecting processes...",
   "InitializingNtEngine": "Initializing NT Engine • Calculating CPU deltas",

@@ -9,6 +9,7 @@ namespace CyberManager.Tests;
 /// cover the owner exactly, never activate or take clicks, and stay below the
 /// dialog it belongs to (non-topmost, owned by the same owner).
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class ModalBackdropTests
 {
     [Fact]

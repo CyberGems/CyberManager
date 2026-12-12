@@ -1160,7 +1160,7 @@ public partial class MainWindow : Window
         if (sender is ContextMenu menu &&
             PresentationSource.FromVisual(menu) is HwndSource source && source.Handle != IntPtr.Zero)
         {
-            MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+            MenuGlassEffect.UseTransparentBackdrop(source.Handle);
         }
     }
 
@@ -1657,7 +1657,7 @@ public partial class MainWindow : Window
 
         if (PresentationSource.FromVisual(ProcContextMenu) is HwndSource source && source.Handle != IntPtr.Zero)
         {
-            MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+            MenuGlassEffect.UseTransparentBackdrop(source.Handle);
         }
     }
 
@@ -1667,7 +1667,7 @@ public partial class MainWindow : Window
         {
             if (popup.Child != null && PresentationSource.FromVisual(popup.Child) is HwndSource source && source.Handle != IntPtr.Zero)
             {
-                MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+                MenuGlassEffect.UseTransparentBackdrop(source.Handle);
             }
         }
     }
@@ -2044,7 +2044,7 @@ public partial class MainWindow : Window
         // background reads as plain translucency over whatever is behind the popup.
         if (PresentationSource.FromVisual(menu) is HwndSource source && source.Handle != IntPtr.Zero)
         {
-            MenuGlassEffect.ApplyBlur(source.Handle, ThemeManager.IsDarkTheme);
+            MenuGlassEffect.UseTransparentBackdrop(source.Handle);
         }
 
         // Hotkey flow only: the popup gets its keyboard focus after it has opened, so arrows can

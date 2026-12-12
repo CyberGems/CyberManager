@@ -227,7 +227,10 @@ if (APP === 'CyberManager') {
       !compactSearch.includes('SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton') ||
       !mainSource.includes('SearchHistoryInput.ConfigurePopup(popup, target, this)') ||
       !searchInput.includes('popup.StaysOpen = true') ||
-      !searchInput.includes('owner.RemoveHandler(Mouse.PreviewMouseDownEvent, outside)')) {
+      !searchInput.includes('owner.RemoveHandler(Mouse.PreviewMouseDownEvent, ownerOutside)') ||
+      !searchInput.includes('InputManager.Current.PreProcessInput -= outside') ||
+      !searchInput.includes('DataObject.AddPastingHandler(box') ||
+      !searchInput.includes('_suppressFocusOpen = true')) {
     console.error('SMOKE FAIL CyberManager - search history must preserve clear and outside clicks in both modes');
     process.exit(1);
   }
@@ -254,6 +257,12 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup tab background loading');
+  for (const action of ['enable', 'disable', 'undo', 'remove', 'undo-removal']) {
+    if (!startupSource.includes(`"startup.${action}"`)) {
+      console.error(`SMOKE FAIL CyberManager - startup ${action} needs its own confirmation preference`);
+      process.exit(1);
+    }
+  }
   const removalSource = fs.readFileSync('src/CyberManager.Core/Engine/StartupRemovalController.cs', 'utf8');
   if (!startupSource.includes('Strings.T("StartupRemoveConfirm", row.Name)') ||
       !startupSource.includes('_removals.Remove(row.Entry)') ||

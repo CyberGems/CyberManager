@@ -11,6 +11,7 @@ namespace CyberManager.Tests;
 /// parts the policy tests cannot cover. The decision rule itself lives in
 /// <see cref="ForeignCoverPolicyTests"/>.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class TopmostGuardTests
 {
     private const int GWL_EXSTYLE = -20;

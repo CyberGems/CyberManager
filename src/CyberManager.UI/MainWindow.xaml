@@ -1646,11 +1646,10 @@
                             <CheckBox x:Name="SystemFilterCheck" Style="{StaticResource SuiteToggleSwitch}" AutomationProperties.Name="{Binding [HideSystemProcesses], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center" Checked="SystemFilter_Checked" Unchecked="SystemFilter_Checked"/>
                         </StackPanel>
 
-                        <!-- Row text size slider: only the process rows rescale, so the
-                             label says so instead of promising a global zoom. -->
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock Text="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <Slider x:Name="FontSizeSlider" Minimum="11" Maximum="17" Value="13" Width="70" VerticalAlignment="Center"
+                        <!-- Only process rows rescale; the tooltip states the scope. -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0" ToolTip="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}">
+                            <TextBlock Text="{Binding [RowScale], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider x:Name="FontSizeSlider" Style="{StaticResource SuiteScaleSlider}" Minimum="11" Maximum="17" Value="13" Width="105" VerticalAlignment="Center"
                                     SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
                                     Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}"
                                     ValueChanged="FontSizeSlider_ValueChanged"/>

@@ -10,6 +10,7 @@ namespace CyberManager.Tests;
 /// what stops a second press from closing and instantly reopening it, so these tests exercise
 /// the state machine directly instead of driving real mouse input.
 /// </summary>
+[Collection(WpfDesktopSequential.Name)]
 public class MenuButtonToggleTests
 {
     [Fact]
@@ -122,7 +123,8 @@ public class MenuButtonToggleTests
 
     private static (Window Window, Button Button, ContextMenu Menu) Build()
     {
-        var menu = new ContextMenu();
+        // This test drives dismissal explicitly; native capture belongs to the integration tests.
+        var menu = new ContextMenu { StaysOpen = true };
         menu.Items.Add(new MenuItem { Header = "Item" });
         var button = new Button { Content = "More" };
         var window = new Window
@@ -132,6 +134,7 @@ public class MenuButtonToggleTests
             Width = 240,
             Height = 160,
             ShowInTaskbar = false,
+            ShowActivated = false,
             Content = button
         };
         window.Show();
