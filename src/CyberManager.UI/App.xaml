@@ -388,6 +388,48 @@
         </Style>
 
         <!-- Modern Suite Standard Context Menu (CyberFeeds/CyberViewer Glassmorphism Style) -->
+        <!-- Suite range control: rounded rail, accent fill and a circular thumb. -->
+        <Style x:Key="SuiteScaleSlider" TargetType="Slider">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" VerticalAlignment="Center" Height="18">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="6" VerticalAlignment="Center" CornerRadius="3" Background="{DynamicResource AccentBrush}"/>
+                                        </ControlTemplate></RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="18" Height="18" Cursor="Hand">
+                                        <Thumb.Template><ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="Knob" CornerRadius="9" Background="{DynamicResource AccentBrush}"
+                                                    BorderBrush="{DynamicResource CardBrush}" BorderThickness="2"/>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Knob" Property="BorderBrush" Value="{DynamicResource TextBrush}"/></Trigger>
+                                                <Trigger Property="IsDragging" Value="True"><Setter TargetName="Knob" Property="BorderBrush" Value="{DynamicResource TextBrush}"/></Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate></Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template><ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="6" VerticalAlignment="Center" CornerRadius="3" Background="{DynamicResource SwitchTrackBrush}"/>
+                                        </ControlTemplate></RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="ModernContextMenu" TargetType="{x:Type ContextMenu}">
             <Setter Property="Background" Value="{DynamicResource MenuGlassBgBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource MenuGlassBorderBrush}"/>
