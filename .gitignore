@@ -21,6 +21,9 @@ publish/
 publish-win64/
 TestResults/
 
+# Capture harness output (scripts/capture-shots.ps1)
+test-results/
+
 # Release drafts
 release_notes.md
 
