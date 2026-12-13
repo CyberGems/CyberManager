@@ -1,0 +1,380 @@
+{
+  "method": {
+    "build": "Debug maintainer review build",
+    "command": "dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj",
+    "logicalProcessors": 8,
+    "warmupSeconds": 15,
+    "sampleSecondsPerRound": 30,
+    "nominalGpuIntervalMs": 1000,
+    "foregroundThreshold": 0.95,
+    "foregroundThresholdReason": "Allows at most one 1-second focus interruption in a 30-second round; both fully background rounds remain in the raw record.",
+    "profile": "Existing normal profile; grouped processes; CPU-descending sort; default theme; no screenshot or UI interaction during sample windows.",
+    "cpuDefinition": "Process CPU time divided by elapsed wall time and logical processor count; 100% means all logical processors.",
+    "memoryDefinitions": {
+      "workingSetMiB": "Resident working set, including shared pages.",
+      "privateCommitMiB": "Private committed memory, not necessarily resident RAM."
+    },
+    "prototypeCommit": "3dae1743c747caaeeca1fc37dc4f097b98fb6cc2",
+    "aggregation": "Arithmetic mean of the three comparable round means per mode; each round records 30 one-second samples."
+  },
+  "comparableRounds": {
+    "off": {
+      "runs": 3,
+      "cpuPercent": 15.946976696596396,
+      "workingSetMiB": 244.38107638888889,
+      "privateCommitMiB": 236.90425347222222,
+      "systemCpuPercent": 79.30318089704913,
+      "cpuRange": [
+        15.778607484985722,
+        16.193822787024793
+      ]
+    },
+    "on": {
+      "runs": 3,
+      "cpuPercent": 16.415016794319968,
+      "workingSetMiB": 253.97361111111113,
+      "privateCommitMiB": 246.6439236111111,
+      "systemCpuPercent": 80.9007958165274,
+      "cpuRange": [
+        15.488451795846544,
+        17.43372906425992
+      ]
+    },
+    "deltaOnMinusOff": {
+      "cpuPercent": 0.4680400977235717,
+      "workingSetMiB": 9.59253472222224,
+      "privateCommitMiB": 9.739670138888869
+    }
+  },
+  "strictForegroundSensitivity": {
+    "off": {
+      "runs": 3,
+      "cpuPercent": 15.946976696596396,
+      "workingSetMiB": 244.38107638888889,
+      "privateCommitMiB": 236.90425347222222,
+      "systemCpuPercent": 79.30318089704913,
+      "cpuRange": [
+        15.778607484985722,
+        16.193822787024793
+      ]
+    },
+    "on": {
+      "runs": 2,
+      "cpuPercent": 16.461090430053233,
+      "workingSetMiB": 253.71139322916667,
+      "privateCommitMiB": 247.89023437499998,
+      "systemCpuPercent": 75.10908703059178,
+      "cpuRange": [
+        15.488451795846544,
+        17.43372906425992
+      ]
+    },
+    "deltaOnMinusOff": {
+      "cpuPercent": 0.5141137334568366,
+      "workingSetMiB": 9.330316840277789,
+      "privateCommitMiB": 10.985980902777754
+    }
+  },
+  "rounds": [
+    {
+      "Round": 1,
+      "GpuEnabled": false,
+      "DurationSeconds": 31.0121148,
+      "CpuPercent": 15.868499817778673,
+      "WorkingSetMiB": 246.94622395833332,
+      "PrivateCommitMiB": 234.94817708333332,
+      "SystemCpuPercent": 69.03908726348658,
+      "ProcessCount": 448,
+      "ForegroundFraction": 1,
+      "Series": "balanced"
+    },
+    {
+      "Round": 2,
+      "GpuEnabled": true,
+      "DurationSeconds": 31.0504682,
+      "CpuPercent": 15.488451795846544,
+      "WorkingSetMiB": 253.42447916666666,
+      "PrivateCommitMiB": 245.559375,
+      "SystemCpuPercent": 59.92642025950906,
+      "ProcessCount": 448,
+      "ForegroundFraction": 1,
+      "Series": "balanced"
+    },
+    {
+      "Round": 3,
+      "GpuEnabled": true,
+      "DurationSeconds": 32.0799259,
+      "CpuPercent": 17.43372906425992,
+      "WorkingSetMiB": 253.99830729166666,
+      "PrivateCommitMiB": 250.22109375,
+      "SystemCpuPercent": 90.29175380167452,
+      "ProcessCount": 456,
+      "ForegroundFraction": 1,
+      "Series": "balanced"
+    },
+    {
+      "Round": 4,
+      "GpuEnabled": false,
+      "DurationSeconds": 30.9481426,
+      "CpuPercent": 10.250107204608925,
+      "WorkingSetMiB": 241.69401041666666,
+      "PrivateCommitMiB": 233.097265625,
+      "SystemCpuPercent": 57.50015483450588,
+      "ProcessCount": 445,
+      "ForegroundFraction": 0,
+      "Series": "balanced"
+    },
+    {
+      "Round": 5,
+      "GpuEnabled": false,
+      "DurationSeconds": 31.2850514,
+      "CpuPercent": 15.778607484985722,
+      "WorkingSetMiB": 241.94166666666666,
+      "PrivateCommitMiB": 242.42096354166668,
+      "SystemCpuPercent": 84.77815595654342,
+      "ProcessCount": 444,
+      "ForegroundFraction": 1,
+      "Series": "balanced"
+    },
+    {
+      "Round": 6,
+      "GpuEnabled": true,
+      "DurationSeconds": 31.5726452,
+      "CpuPercent": 16.322869522853434,
+      "WorkingSetMiB": 254.498046875,
+      "PrivateCommitMiB": 244.15130208333332,
+      "SystemCpuPercent": 92.48421338839866,
+      "ProcessCount": 453,
+      "ForegroundFraction": 0.9666666666666667,
+      "Series": "balanced"
+    },
+    {
+      "Round": 1,
+      "GpuEnabled": false,
+      "DurationSeconds": 31.1002608,
+      "CpuPercent": 16.193822787024793,
+      "WorkingSetMiB": 244.25533854166667,
+      "PrivateCommitMiB": 233.34361979166667,
+      "SystemCpuPercent": 84.09229947111739,
+      "ProcessCount": 454,
+      "ForegroundFraction": 1,
+      "Series": "followup"
+    },
+    {
+      "Round": 2,
+      "GpuEnabled": true,
+      "DurationSeconds": 34.2028892,
+      "CpuPercent": 13.421974848526835,
+      "WorkingSetMiB": 247.691015625,
+      "PrivateCommitMiB": 241.31432291666667,
+      "SystemCpuPercent": 97.33148147854737,
+      "ProcessCount": 472,
+      "ForegroundFraction": 0,
+      "Series": "followup"
+    }
+  ],
+  "limitations": [
+    "Single machine and normal desktop workload, with substantial changing background CPU load.",
+    "These are observed A/B differences, not an isolated causal CPU estimate or statistical significance claim.",
+    "Debug UI build; no claim that absolute CPU or RAM matches a production Release build.",
+    "Sampling suspended outside visible full Processes mode or with both GPU columns hidden; no VRAM column is implemented."
+  ],
+  "nativeProbe": {
+    "build": "Release console probe of the same collector, separate from the Debug UI A/B run",
+    "initialQueryMs": 2240.6838,
+    "summary": {
+      "summary": true,
+      "ready": 19,
+      "seconds": 20,
+      "maxInstances": 641,
+      "maxActiveProcesses": 10,
+      "medianSampleMs": 4.7298,
+      "maxSampleMs": 24.5061,
+      "minIntervalMs": 698.2414,
+      "maxIntervalMs": 2320.2734,
+      "failures": {}
+    },
+    "samples": [
+      {
+        "sample": 1,
+        "status": "WarmingUp",
+        "EngineInstances": 0,
+        "matchedProcesses": 0,
+        "activeProcesses": 0,
+        "milliseconds": 2240.6838,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 2,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 22.2526,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 3,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 19.5842,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 4,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 24.5061,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 5,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 2.5378,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 6,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 2.5692,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 7,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 5.29,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 8,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 3.4207,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 9,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 3.5485,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 10,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 6.0032,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 11,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 19.9733,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 12,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 3.1995,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 13,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 6.4501,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 14,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 15.2596,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 15,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 4.7298,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 16,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 4.0404,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 17,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 8,
+        "milliseconds": 6.385,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 18,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 10,
+        "milliseconds": 3.0443,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 19,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 4.5675,
+        "error": "0x00000000"
+      },
+      {
+        "sample": 20,
+        "status": "Ready",
+        "EngineInstances": 641,
+        "matchedProcesses": 431,
+        "activeProcesses": 9,
+        "milliseconds": 2.7905,
+        "error": "0x00000000"
+      }
+    ]
+  }
+}
