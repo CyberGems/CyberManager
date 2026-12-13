@@ -1,0 +1,32 @@
+name: Shots publish dims
+
+on:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  dims:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-publish-dims.mjs
+  capture:
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/CyberManager.UI/CyberManager.UI.csproj -c Debug
+      - run: powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Lang en -View main,main-light,performance,startup,compact
+      - run: powershell -ExecutionPolicy Bypass -File scripts/capture-shots.ps1 -Lang es -View main,main-light,performance,startup,compact
+      - run: node scripts/check-publish-dims.mjs --generated test-results/shots
