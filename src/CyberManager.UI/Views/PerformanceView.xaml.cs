@@ -15,6 +15,7 @@ public partial class PerformanceView : UserControl
     {
         InitializeComponent();
         RefreshLocalization();
+        PerformanceHardwareOverview.Click += (_, _) => SelectSubTab("Summary");
 
         Loaded += (_, _) =>
         {
@@ -224,7 +225,11 @@ public partial class PerformanceView : UserControl
         TelemetryStatus.Visibility = TabDisks.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => ViewDisks.UpdateMetrics(snapshot);
+    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot)
+    {
+        ViewDisks.UpdateMetrics(snapshot);
+        PerformanceHardwareOverview.UpdateStorage(snapshot.TotalCapacityBytes);
+    }
 
     /// <summary>Compact up time: "3d 04h 12m", "4h 12m" or "12m".</summary>
     private static string FormatUptime(TimeSpan uptime) => uptime.TotalDays >= 1

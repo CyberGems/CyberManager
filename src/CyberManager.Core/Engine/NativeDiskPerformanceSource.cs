@@ -15,6 +15,7 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
     private readonly Dictionary<uint, Device> _devices = new();
     private long _nextDiscovery;
     private uint _lastError;
+    private bool _discoveryComplete;
 
     public DiskCounterSample Read()
     {
@@ -46,10 +47,35 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
             if (reading != null) readings.Add(reading);
             else warming = true;
         }
+        var capacity = TotalCapacity(_discoveryComplete, _devices.Values.Select(d => d.CapacityBytes));
         if (readings.Count > 0)
-            return new(DiskMetricsStatus.Ready, readings.OrderBy(d => uint.Parse(d.Id, CultureInfo.InvariantCulture)).ToArray());
-        return warming ? new(DiskMetricsStatus.WarmingUp, [])
-            : new(DiskMetricsStatus.Unavailable, [], _lastError == 0 ? 1167u : _lastError);
+            return new(DiskMetricsStatus.Ready, readings.OrderBy(d => uint.Parse(d.Id, CultureInfo.InvariantCulture)).ToArray(), TotalCapacityBytes: capacity);
+        return warming ? new(DiskMetricsStatus.WarmingUp, [], TotalCapacityBytes: capacity)
+            : new(DiskMetricsStatus.Unavailable, [], _lastError == 0 ? 1167u : _lastError, capacity);
+    }
+
+    internal static long? TotalCapacity(bool complete, IEnumerable<long?> capacities)
+    {
+        if (!complete) return null;
+        long total = 0;
+        foreach (var capacity in capacities)
+        {
+            if (capacity is not > 0 || total > long.MaxValue - capacity.Value) return null;
+            total += capacity.Value;
+        }
+        return total > 0 ? total : null;
+    }
+
+    private static long? ReadCapacity(SafeFileHandle handle)
+    {
+        // DISK_GEOMETRY_EX stores DiskSize after the 24-byte DISK_GEOMETRY header.
+        var buffer = Marshal.AllocHGlobal(256);
+        try
+        {
+            return ReadVolumeExtents(handle, 0x000700A0, IntPtr.Zero, 0, buffer, 256, out var returned, IntPtr.Zero)
+                && returned >= 32 && Marshal.ReadInt64(buffer, 24) is > 0 and var size ? size : null;
+        }
+        finally { Marshal.FreeHGlobal(buffer); }
     }
 
     internal static DiskCounterReading? Calculate(string id, DiskPerformance previous, DiskPerformance current,
@@ -73,10 +99,12 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
 
     private void Discover()
     {
+        _discoveryComplete = false;
         var diskClass = DiskInterfaceClass;
         var infoSet = SetupDiGetClassDevsW(ref diskClass, null, IntPtr.Zero, 0x12);
         if (infoSet == new IntPtr(-1)) { _lastError = (uint)Marshal.GetLastWin32Error(); return; }
         var present = new HashSet<uint>();
+        var interfaces = 0;
         var complete = false;
         try
         {
@@ -90,6 +118,7 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
                     else _lastError = error;
                     break;
                 }
+                interfaces++;
                 if (!SetupDiGetDeviceInterfaceDetailW(infoSet, ref data, IntPtr.Zero, 0, out var size, IntPtr.Zero) &&
                     Marshal.GetLastWin32Error() != 122)
                 { _lastError = (uint)Marshal.GetLastWin32Error(); continue; }
@@ -113,7 +142,7 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
                     else
                     {
                         existing?.Handle.Dispose();
-                        _devices[storage.Number] = new(path, handle);
+                        _devices[storage.Number] = new(path, handle) { CapacityBytes = ReadCapacity(handle) };
                     }
                 }
                 finally { Marshal.FreeHGlobal(buffer); }
@@ -129,6 +158,7 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
             foreach (var number in _devices.Keys.Where(n => !present.Contains(n)).ToArray())
             { _devices[number].Handle.Dispose(); _devices.Remove(number); }
         }
+        _discoveryComplete = complete && interfaces == present.Count;
         var volumes = DiscoverVolumes();
         foreach (var (number, device) in _devices) device.Volumes = volumes.GetValueOrDefault(number, string.Empty);
     }
@@ -185,6 +215,7 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
         internal DiskPerformance? Previous { get; set; }
         internal long Timestamp { get; set; }
         internal string Volumes { get; set; } = string.Empty;
+        internal long? CapacityBytes { get; init; }
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

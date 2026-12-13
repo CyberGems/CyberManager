@@ -812,6 +812,7 @@ public partial class MainWindow : Window
     private void ApplyDiskMetrics(DiskTelemetrySnapshot snapshot)
     {
         _diskSnapshot = snapshot;
+        ProcessHardwareOverview.UpdateStorage(snapshot.TotalCapacityBytes);
         DiskMetricCard.UpdateMetrics(snapshot);
         CompactView.UpdateDiskMetrics(snapshot);
         PerformanceTabContent.UpdateDiskMetrics(snapshot);
@@ -1133,6 +1134,7 @@ public partial class MainWindow : Window
     private void SystemInfo_Click(object sender, RoutedEventArgs e)
     {
         string? sub = null;
+        if (sender == ProcessHardwareOverview) sub = "Summary";
         if (sender == CpuSparklineBorder || sender == CpuSparkline) sub = "Cpu";
         else if (sender == RamSparklineBorder || sender == RamSparkline) sub = "Memory";
         NavigateToTab(MainTab.Performance, sub);
@@ -2798,6 +2800,9 @@ public partial class MainWindow : Window
             CompactView.SetPinned(App.Settings.CompactAlwaysOnTop);
             _trayService.UpdateLocalization();
             _trayPinTipWindow?.RefreshLanguage();
+            CategoryChipSizing.ReserveCountWidth(CategoryAllRadio, "CategoryAllCount");
+            CategoryChipSizing.ReserveCountWidth(CategoryAppsRadio, "CategoryAppsCount");
+            CategoryChipSizing.ReserveCountWidth(CategoryBgRadio, "CategoryBgCount");
             UpdateCategoryChips();
 
             if (ProcGrid.Columns.Count >= 7)

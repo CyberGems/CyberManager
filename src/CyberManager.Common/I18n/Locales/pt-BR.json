@@ -496,6 +496,8 @@
   "SettingsMenu": "Configurações...",
   "Identity": "Identidade",
   "RealtimeSystemMonitor": "Monitor do sistema em tempo real",
+  "HardwareStorageFormat": "{0} de armazenamento",
+  "HardwareStorageHint": "Capacidade total dos discos físicos detectados, não o espaço livre.",
   "SystemInfoSubtitle": "{0} • {1} núcleos / {2} threads • {3:F1} GB de RAM",
   "KernelLabel": "Kernel",
   "MemoryGb": "Memória (GB)",
