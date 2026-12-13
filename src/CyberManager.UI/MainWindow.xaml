@@ -1068,7 +1068,7 @@
                                  Style="{StaticResource CategoryChipRadioStyle}"
                                  Margin="8,0,0,0" Click="CategoryFilter_Click"/>
                 </StackPanel>
-                    <controls:HardwareOverview x:Name="ProcessHardwareOverview" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                    <controls:HardwareOverview x:Name="ProcessHardwareOverview" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Click="SystemInfo_Click"/>
                 </Grid>
 
                 <!-- DataGrid -->

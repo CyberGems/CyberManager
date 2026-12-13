@@ -3,14 +3,18 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Markup;
+using System.Windows.Automation;
 using CyberManager.Common.I18n;
 using CyberManager.Core.Engine;
 
 namespace CyberManager.UI.Controls;
 
 /// <summary>A shared, width-constrained hardware summary for the process and performance views.</summary>
-public sealed class HardwareOverview : Border
+public sealed class HardwareOverview : Button
 {
+    private SystemMetricsSnapshot? _snapshot;
+    private long? _storageBytes;
     private readonly TextBlock _summary = new()
     {
         FontSize = 11, FontWeight = FontWeights.Medium,
@@ -19,7 +23,19 @@ public sealed class HardwareOverview : Border
 
     public HardwareOverview()
     {
-        CornerRadius = new CornerRadius(8);
+        Cursor = System.Windows.Input.Cursors.Hand;
+        SetResourceReference(FocusVisualStyleProperty, "SuiteFocusVisual");
+        Template = (ControlTemplate)XamlReader.Parse("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
+              <Border x:Name="Frame" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource HeaderBgBrush}"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+            """);
         BorderThickness = new Thickness(1);
         Padding = new Thickness(10, 6, 10, 6);
         _summary.Text = Strings.T("CpuEngineSubtitle");
@@ -39,14 +55,30 @@ public sealed class HardwareOverview : Border
         grid.Children.Add(icon);
         Grid.SetColumn(_summary, 1);
         grid.Children.Add(_summary);
-        Child = grid;
+        Content = grid;
         _summary.SizeChanged += (_, _) => UpdateOverflowHelp();
     }
 
     public void UpdateMetrics(SystemMetricsSnapshot snapshot)
     {
+        _snapshot = snapshot;
+        RefreshSummary();
+    }
+
+    public void UpdateStorage(long? totalBytes)
+    {
+        if (_storageBytes == totalBytes) return;
+        _storageBytes = totalBytes;
+        RefreshSummary();
+    }
+
+    private void RefreshSummary()
+    {
+        AutomationProperties.SetName(this, Strings.T("SystemInformation"));
+        if (_snapshot is not { } snapshot) return;
         var text = Strings.T("SystemInfoSubtitle", snapshot.CpuModelName, snapshot.PhysicalCores,
             snapshot.LogicalProcessors, snapshot.TotalRamGb);
+        if (_storageBytes is > 0) text += " • " + Strings.T("HardwareStorageFormat", DiskMetricFormatting.Bytes(_storageBytes.Value));
         if (_summary.Text == text) return;
         _summary.Text = text;
         UpdateOverflowHelp();
@@ -57,6 +89,8 @@ public sealed class HardwareOverview : Border
         var text = new FormattedText(_summary.Text, CultureInfo.CurrentCulture, _summary.FlowDirection,
             new Typeface(_summary.FontFamily, _summary.FontStyle, _summary.FontWeight, _summary.FontStretch),
             _summary.FontSize, _summary.Foreground ?? Brushes.Transparent, VisualTreeHelper.GetDpi(_summary).PixelsPerDip);
-        ToolTip = text.WidthIncludingTrailingWhitespace > _summary.ActualWidth ? _summary.Text : null;
+        var overflow = text.WidthIncludingTrailingWhitespace > _summary.ActualWidth;
+        ToolTip = Strings.T("OpenSystemInfoTip") + (overflow ? "\n" + _summary.Text : string.Empty)
+            + (_storageBytes is > 0 ? "\n" + Strings.T("HardwareStorageHint") : string.Empty);
     }
 }

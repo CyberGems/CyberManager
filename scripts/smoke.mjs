@@ -254,6 +254,16 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager disk card, compact chip and history event');
+  const overview = fs.readFileSync('src/CyberManager.UI/Controls/HardwareOverview.cs', 'utf8');
+  if (!overview.includes('HardwareOverview : Button') ||
+      !fullLayout.includes('VerticalAlignment="Center" Click="SystemInfo_Click"') ||
+      !mainSource.includes('if (sender == ProcessHardwareOverview) sub = "Summary"') ||
+      !mainSource.includes('ProcessHardwareOverview.UpdateStorage(snapshot.TotalCapacityBytes)') ||
+      !mainSource.includes('CategoryChipSizing.ReserveCountWidth(CategoryBgRadio')) {
+    console.error('SMOKE FAIL CyberManager - hardware overview navigation, stable filters and cached storage must stay connected');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager interactive hardware overview and stable filters');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

@@ -6,6 +6,30 @@ namespace CyberManager.Tests;
 public class DiskMetricsCollectorTests
 {
     [Fact]
+    public void CapacityRequiresACompleteInventoryAndEveryDiskSize()
+    {
+        Assert.Equal(3_000_000_000_000, NativeDiskPerformanceSource.TotalCapacity(true, [1_000_000_000_000, 2_000_000_000_000]));
+        Assert.Null(NativeDiskPerformanceSource.TotalCapacity(false, [1_000_000_000_000]));
+        Assert.Null(NativeDiskPerformanceSource.TotalCapacity(true, [1_000_000_000_000, null]));
+        Assert.Null(NativeDiskPerformanceSource.TotalCapacity(true, []));
+        Assert.Null(NativeDiskPerformanceSource.TotalCapacity(true, [0]));
+        Assert.Null(NativeDiskPerformanceSource.TotalCapacity(true, [long.MaxValue, 1]));
+    }
+
+    [Theory]
+    [InlineData(DiskMetricsStatus.Ready)]
+    [InlineData(DiskMetricsStatus.WarmingUp)]
+    [InlineData(DiskMetricsStatus.Unavailable)]
+    public void CapacityIsIndependentOfActivityCounterAvailability(DiskMetricsStatus status)
+    {
+        using var collector = new DiskMetricsCollector(new FakeSource(
+            new(status, status == DiskMetricsStatus.Ready ? [new("0", 100, 0, 0)] : [], TotalCapacityBytes: 2_000_000_000_000),
+            new(status, [], TotalCapacityBytes: null)));
+        Assert.Equal(2_000_000_000_000, collector.Sample().TotalCapacityBytes);
+        Assert.Null(collector.Sample().TotalCapacityBytes);
+    }
+
+    [Fact]
     public void Combined_AveragesUtilizationAndWeightsLatencyByTransfers()
     {
         var combined = DiskMetrics.Combine([
