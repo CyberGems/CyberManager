@@ -1,20 +1,67 @@
 name: Translation PR guidance
 
-# pull_request_target runs against the base branch, and the reusable workflow it
-# calls was audited on 2026-12-08: it never checks out PR code and never executes
-# check-command (the string is only rendered as guidance text in the comment it
-# posts). If that workflow ever gains a checkout or a run step, re-audit before
-# keeping issues: write here.
+# The comment job only reads PR metadata and posts guidance, never PR code.
+# Forks keep a read-only token and receive the guidance in their job summary.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  issues: write
+  pull-requests: read
 
 jobs:
   translation-guidance:
-    uses: CyberGems/.github/.github/workflows/translation-pr-comment.yml@main
-    with:
-      check-command: 'powershell -File scripts/check-i18n.ps1'
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post or update translation guidance
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- cybergems-translation-guide -->';
+            const { owner, repo, number } = context.issue;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: number, per_page: 100
+            });
+            if (!files.some(file => /(locales?|localization)/i.test(file.filename) && file.filename.toLowerCase().endsWith('.json'))) return;
+
+            const body = [
+              marker,
+              '### Translation checklist / Lista de traducción',
+              '',
+              '- Keep keys and placeholders unchanged. Translate every shipped locale for interface changes.',
+              '- Conserva las claves y los marcadores de posición. Traduce todos los idiomas distribuidos al cambiar la interfaz.',
+              '- Run / Ejecuta: `powershell -File scripts/check-i18n.ps1`',
+              '',
+              'Guide / Guía: https://cybergems.org/translations/'
+            ].join('\n');
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: number, per_page: 100
+            });
+            const existing = comments.find(comment => comment.user?.type === 'Bot' && comment.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+            }
+
+  fork-guidance:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show read-only translation guidance
+        run: |
+          cat <<'GUIDANCE' >> "$GITHUB_STEP_SUMMARY"
+          ### Translation guidance / Guía de traducción
+
+          Run / Ejecuta: `powershell -File scripts/check-i18n.ps1`
+
+          Guide / Guía: https://cybergems.org/translations/
+
+          Fork pull requests receive guidance here without requesting a write token.
+          Los PR de forks reciben la guía aquí sin solicitar un token de escritura.
+          GUIDANCE

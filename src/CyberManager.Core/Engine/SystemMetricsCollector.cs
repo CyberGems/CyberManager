@@ -375,6 +375,11 @@ public sealed class SystemMetricsCollector
     {
         [FieldOffset(0)]
         public byte Flags;
+        // The native union includes ULONGLONG Reserved[2], even when only Flags is read.
+        [FieldOffset(0)]
+        public ulong Reserved0;
+        [FieldOffset(8)]
+        public ulong Reserved1;
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

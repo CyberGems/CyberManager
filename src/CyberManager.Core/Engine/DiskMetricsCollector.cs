@@ -41,6 +41,7 @@ public sealed record DiskMetrics
 
 public sealed record DiskTelemetrySnapshot
 {
+    public long? TotalCapacityBytes { get; init; }
     public DiskMetricsStatus Status { get; init; } = DiskMetricsStatus.WarmingUp;
     public uint ErrorCode { get; init; }
     public DiskMetrics Combined { get; init; } = new();
@@ -75,7 +76,8 @@ public sealed class DiskMetricsCollector : IDisposable
                 return new()
                 {
                     Status = reading.Status == DiskMetricsStatus.Ready ? DiskMetricsStatus.Unavailable : reading.Status,
-                    ErrorCode = reading.ErrorCode
+                    ErrorCode = reading.ErrorCode,
+                    TotalCapacityBytes = reading.TotalCapacityBytes
                 };
             }
 
@@ -103,6 +105,7 @@ public sealed class DiskMetricsCollector : IDisposable
             return new()
             {
                 Status = DiskMetricsStatus.Ready,
+                TotalCapacityBytes = reading.TotalCapacityBytes,
                 Disks = disks,
                 Combined = _combined.WithHistory(DiskMetrics.Combine(disks))
             };
@@ -156,7 +159,8 @@ internal sealed record DiskCounterReading(
     double? TransfersPerSecond = null, double? ResponseMilliseconds = null, double? QueueLength = null,
     long? ReadBytes = null, long? WrittenBytes = null, string? VolumeNames = null);
 
-internal sealed record DiskCounterSample(DiskMetricsStatus Status, IReadOnlyList<DiskCounterReading> Disks, uint ErrorCode = 0);
+internal sealed record DiskCounterSample(DiskMetricsStatus Status, IReadOnlyList<DiskCounterReading> Disks, uint ErrorCode = 0,
+    long? TotalCapacityBytes = null);
 
 internal interface IDiskPerformanceSource : IDisposable
 {

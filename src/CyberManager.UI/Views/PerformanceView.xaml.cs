@@ -15,6 +15,7 @@ public partial class PerformanceView : UserControl
     {
         InitializeComponent();
         RefreshLocalization();
+        PerformanceHardwareOverview.Click += (_, _) => SelectSubTab("Summary");
 
         Loaded += (_, _) =>
         {
@@ -134,7 +135,7 @@ public partial class PerformanceView : UserControl
         var refreshInterval = TimeSpan.FromMilliseconds(Math.Max(500, App.Settings.RefreshIntervalMs));
 
         // 1. Hardware Overview Chip
-        CpuModelSubtitle.Text = $"{snap.CpuModelName} • {snap.PhysicalCores} Cores / {snap.LogicalProcessors} Threads • {snap.TotalRamGb:F1} GB RAM";
+        PerformanceHardwareOverview.UpdateMetrics(snap);
 
         // 2. Summary Tab Graphs
         SummaryCpuGraph.CurrentValue = snap.CpuTotalPercent;
@@ -224,7 +225,11 @@ public partial class PerformanceView : UserControl
         TelemetryStatus.Visibility = TabDisks.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => ViewDisks.UpdateMetrics(snapshot);
+    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot)
+    {
+        ViewDisks.UpdateMetrics(snapshot);
+        PerformanceHardwareOverview.UpdateStorage(snapshot.TotalCapacityBytes);
+    }
 
     /// <summary>Compact up time: "3d 04h 12m", "4h 12m" or "12m".</summary>
     private static string FormatUptime(TimeSpan uptime) => uptime.TotalDays >= 1
