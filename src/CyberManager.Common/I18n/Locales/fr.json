@@ -14,7 +14,7 @@
   "FriendlyName": "Nom convivial",
   "ImageName": "Nom de l'image",
   "Pid": "PID",
-  "GpuPercentPrototype": "GPU % (prototype)",
+  "GpuPercent": "GPU %",
   "GpuEngine": "Moteur GPU",
   "GpuEngineDetails": "Adaptateur {0} • GPU physique {1} • Moteur {2}",
   "Cpu": "CPU",

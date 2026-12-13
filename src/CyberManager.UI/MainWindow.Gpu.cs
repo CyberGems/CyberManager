@@ -9,25 +9,42 @@ namespace CyberManager.UI;
 
 public partial class MainWindow
 {
-    private static readonly bool GpuPrototypeEnabled = Environment.GetEnvironmentVariable("CYBERMANAGER_GPU_PROTOTYPE") == "1";
+    // Retain the recorded A/B tool's explicit override; ordinary launches use the saved column preferences.
+    private static readonly bool? GpuBenchmarkOverride = Environment.GetEnvironmentVariable("CYBERMANAGER_GPU_PROTOTYPE") switch
+    { "1" => true, "0" => false, _ => null };
     private readonly DispatcherTimer _gpuTimer = new() { Interval = GpuMetricsCollector.SampleInterval };
     private GpuMetricsCollector? _gpuCollector;
     private GpuTelemetrySnapshot? _gpuSnapshot;
     private int _gpuInFlight;
 
     private static bool IsGpuColumn(DataGridColumn column) => column.SortMemberPath is "GpuPercent" or "GpuEngineFormatted";
-    private bool ShouldSampleGpu => GpuPrototypeEnabled && _isLoaded && !_isClosed && IsVisible &&
+    private bool GpuColumnsVisible => GpuPercentColumn.Visibility == Visibility.Visible || GpuEngineColumn.Visibility == Visibility.Visible;
+    private bool ShouldSampleGpu => _isLoaded && !_isClosed && IsVisible &&
         WindowState != WindowState.Minimized && CurrentTab == MainTab.Processes && !_isCompactMode && !_detectionPaused &&
-        (GpuPercentColumn.Visibility == Visibility.Visible || GpuEngineColumn.Visibility == Visibility.Visible);
+        GpuColumnsVisible;
 
-    private void InitializeGpuPrototype()
+    private void InitializeGpuSampling()
     {
-        if (!GpuPrototypeEnabled) return;
-        _gpuTimer.Tick += (_, _) => _ = RefreshGpuPrototypeAsync();
-        _gpuTimer.Start();
+        _gpuTimer.Tick += (_, _) => _ = RefreshGpuAsync();
     }
 
-    private async Task RefreshGpuPrototypeAsync()
+    private void UpdateGpuSamplingState()
+    {
+        if (!_isLoaded || _isClosed) return;
+        if (ShouldSampleGpu)
+        {
+            if (!_gpuTimer.IsEnabled) { _gpuTimer.Start(); _ = RefreshGpuAsync(); }
+        }
+        else
+        {
+            _gpuTimer.Stop();
+            _gpuSnapshot = null;
+            ApplyGpuToRows();
+            _ = RefreshGpuAsync();
+        }
+    }
+
+    private async Task RefreshGpuAsync()
     {
         if (Interlocked.Exchange(ref _gpuInFlight, 1) != 0) return;
         try
@@ -54,13 +71,18 @@ public partial class MainWindow
         }
         catch (Exception exception)
         {
-            Trace.TraceError("GPU prototype sampling failed: {0}", exception);
+            Trace.TraceError("GPU sampling failed: {0}", exception);
             _gpuSnapshot = null;
             if (!_isClosed) ApplyGpuToRows();
         }
         finally
         {
-            if (_isClosed) { _gpuCollector?.Dispose(); _gpuCollector = null; }
+            if (_isClosed || !ShouldSampleGpu)
+            {
+                var previous = _gpuCollector;
+                _gpuCollector = null;
+                if (previous is not null) await Task.Run(previous.Dispose);
+            }
             Interlocked.Exchange(ref _gpuInFlight, 0);
         }
     }
@@ -74,7 +96,7 @@ public partial class MainWindow
                 : _gpuSnapshot?.ForProcess(row);
     }
 
-    private void StopGpuPrototype()
+    private void StopGpuSampling()
     {
         _gpuTimer.Stop();
         if (Volatile.Read(ref _gpuInFlight) == 0) { _gpuCollector?.Dispose(); _gpuCollector = null; }

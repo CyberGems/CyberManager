@@ -39,6 +39,53 @@ public class AppSettingsFileTests : IDisposable
     private string LegacyFile => System.IO.Path.Combine(_legacyRoot, "settings.json");
 
     [Fact]
+    public void LegacyColumnPreferencesKeepGpuColumnsHiddenWithoutResettingOtherColumns()
+    {
+        File.WriteAllText(SettingsFile, """{"HiddenProcessColumns":"Pid,UserName","SortColumn":"WorkingSetBytes","SortAscending":true}""");
+        var settings = AppSettings.Load();
+        Assert.False(settings.ShowGpuPercentColumn);
+        Assert.False(settings.ShowGpuEngineColumn);
+        Assert.Equal("Pid,UserName", settings.HiddenProcessColumns);
+        Assert.Equal("WorkingSetBytes", settings.SortColumn);
+        Assert.True(settings.SortAscending);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void GpuColumnVisibilityPersistsIndependently(bool percent, bool engine)
+    {
+        new AppSettings { ShowGpuPercentColumn = percent, ShowGpuEngineColumn = engine,
+            HiddenProcessColumns = "Pid,UserName" }.Save();
+        var loaded = AppSettings.Load();
+        Assert.Equal(percent, loaded.ShowGpuPercentColumn);
+        Assert.Equal(engine, loaded.ShowGpuEngineColumn);
+        Assert.Equal("Pid,UserName", loaded.HiddenProcessColumns);
+        loaded.ResetToDefaults();
+        Assert.False(loaded.ShowGpuPercentColumn);
+        Assert.False(loaded.ShowGpuEngineColumn);
+    }
+
+    [Theory]
+    [InlineData("GpuPercent")]
+    [InlineData("GpuEngineFormatted")]
+    public void GpuSortingPersistsWhileColumnsAreEnabledAndResetsWhenAllAreHidden(string column)
+    {
+        var settings = new AppSettings { SortColumn = column, SortAscending = true, ShowGpuEngineColumn = true };
+        settings.Save();
+        var loaded = AppSettings.Load();
+        Assert.Equal(column, loaded.SortColumn);
+        Assert.True(loaded.SortAscending);
+        loaded.ShowGpuEngineColumn = false;
+        loaded.Save();
+        var hidden = AppSettings.Load();
+        Assert.Equal(AppSettings.DefaultSortColumn, hidden.SortColumn);
+        Assert.False(hidden.SortAscending);
+    }
+
+    [Fact]
     public void PinModesPersistSeparately()
     {
         var settings = new AppSettings { AlwaysOnTop = false, CompactAlwaysOnTop = true };

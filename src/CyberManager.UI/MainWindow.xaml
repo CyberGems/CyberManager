@@ -1477,7 +1477,7 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn x:Name="GpuPercentColumn" Header="{Binding [GpuPercentPrototype], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding GpuFormatted}" Width="160" SortMemberPath="GpuPercent" Visibility="Collapsed"
+                                <DataGridTextColumn x:Name="GpuPercentColumn" Header="{Binding [GpuPercent], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding GpuFormatted}" Width="85" SortMemberPath="GpuPercent" Visibility="Collapsed"
                                                     ElementStyle="{StaticResource MainGridValueTextStyle}"/>
                                 <DataGridTextColumn x:Name="GpuEngineColumn" Header="{Binding [GpuEngine], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding GpuEngineFormatted}" Width="120" SortMemberPath="GpuEngineFormatted" Visibility="Collapsed">
                                     <DataGridTextColumn.ElementStyle>

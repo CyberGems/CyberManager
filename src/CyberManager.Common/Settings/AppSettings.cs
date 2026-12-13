@@ -24,7 +24,8 @@ public sealed class AppSettings
 
     private static readonly string[] SortableColumns =
     {
-        "Name", "Status", "Pid", "UserName", "CpuPercent", "WorkingSetBytes", "ThreadCount", "Priority", "ExePath"
+        "Name", "Status", "Pid", "UserName", "CpuPercent", "WorkingSetBytes", "ThreadCount", "Priority", "ExePath",
+        "GpuPercent", "GpuEngineFormatted"
     };
 
     /// <summary>
@@ -107,6 +108,8 @@ public sealed class AppSettings
     /// comma-separated list so the column layout survives restarts.
     /// </summary>
     public string HiddenProcessColumns { get; set; } = "";
+    public bool ShowGpuPercentColumn { get; set; }
+    public bool ShowGpuEngineColumn { get; set; }
     public bool MainWindowBoundsSaved { get; set; }
     public string MainWindowMonitor { get; set; } = "";
     public double MainWindowLeft { get; set; }
@@ -370,6 +373,11 @@ public sealed class AppSettings
         WidgetCompactByScreenSize ??= new(StringComparer.Ordinal);
         SearchText ??= "";
         SortColumn = NormalizeSortColumn(SortColumn);
+        if (!ShowGpuPercentColumn && !ShowGpuEngineColumn && (SortColumn is "GpuPercent" or "GpuEngineFormatted"))
+        {
+            SortColumn = DefaultSortColumn;
+            SortAscending = false;
+        }
         RecentSearches = NormalizeSearchHistory(RecentSearches);
         RecentTasks = NormalizeTaskHistory(RecentTasks);
         SuppressedConfirmations ??= new(StringComparer.OrdinalIgnoreCase);
@@ -413,6 +421,8 @@ public sealed class AppSettings
         ShowIdleProcess = defaults.ShowIdleProcess;
         CompactMode = defaults.CompactMode;
         HiddenProcessColumns = defaults.HiddenProcessColumns;
+        ShowGpuPercentColumn = defaults.ShowGpuPercentColumn;
+        ShowGpuEngineColumn = defaults.ShowGpuEngineColumn;
         MainWindowBoundsSaved = defaults.MainWindowBoundsSaved;
         MainWindowMonitor = defaults.MainWindowMonitor;
         MainWindowLeft = defaults.MainWindowLeft;
