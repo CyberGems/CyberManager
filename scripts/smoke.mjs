@@ -264,6 +264,16 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager interactive hardware overview and stable filters');
+  const gpuPrototype = fs.readFileSync('src/CyberManager.UI/MainWindow.GpuPrototype.cs', 'utf8');
+  if (!gpuPrototype.includes('Environment.GetEnvironmentVariable("CYBERMANAGER_GPU_PROTOTYPE") == "1"') ||
+      !gpuPrototype.includes('Task.Run(() => collector.Sample(identities))') ||
+      !gpuPrototype.includes('Interlocked.Exchange(ref _gpuInFlight, 1)') ||
+      !gpuPrototype.includes('CurrentTab == MainTab.Processes') ||
+      !mainSource.includes('StopGpuPrototype()')) {
+    console.error('SMOKE FAIL CyberManager - GPU prototype must remain opt-in, asynchronous, bounded and stopped on close');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager opt-in GPU prototype lifecycle');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

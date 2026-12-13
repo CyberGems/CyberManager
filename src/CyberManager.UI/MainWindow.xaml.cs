@@ -293,6 +293,7 @@ public partial class MainWindow : Window
         _timer.Tick += (_, _) => _ = RefreshAsync(cancellationToken: _lifetimeCts.Token);
         _diskTimer.Interval = DiskMetricsCollector.SampleInterval;
         _diskTimer.Tick += (_, _) => _ = RefreshDiskMetricsAsync();
+        InitializeGpuPrototype();
         _searchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
         _searchDebounceTimer.Tick += (_, _) => { _searchDebounceTimer.Stop(); ApplySortingAndFilter(); };
         _searchHistoryTimer.Interval = TimeSpan.FromMilliseconds(750);
@@ -430,6 +431,7 @@ public partial class MainWindow : Window
 
             _isClosed = true;
             _timer.Stop();
+            StopGpuPrototype();
             _diskTimer.Stop();
             _searchDebounceTimer.Stop();
             _searchHistoryTimer.Stop();
@@ -540,6 +542,7 @@ public partial class MainWindow : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         _isClosed = true;
+        StopGpuPrototype();
         _timer.Stop();
         _diskTimer.Stop();
         _diskCollector.Dispose();
@@ -1048,6 +1051,8 @@ public partial class MainWindow : Window
 
                 _lastLoadError = null;
                 _hasLoadedOnce = true;
+                if (GpuPrototypeEnabled)
+                    foreach (var process in _all) process.GpuUsage = _gpuSnapshot?.ForProcess(process);
                 ApplySortingAndFilter();
                 SetListLoading(false);
             }
@@ -1210,7 +1215,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            newDirection = (sortMember is "CpuPercent" or "WorkingSetBytes" or "ThreadCount")
+            newDirection = (sortMember is "CpuPercent" or "WorkingSetBytes" or "ThreadCount" or "GpuPercent")
                 ? ListSortDirection.Descending
                 : ListSortDirection.Ascending;
         }
@@ -1218,9 +1223,12 @@ public partial class MainWindow : Window
         _sortColumn = sortMember;
         _sortDirection = newDirection;
 
-        App.Settings.SortColumn = _sortColumn;
-        App.Settings.SortAscending = _sortDirection == ListSortDirection.Ascending;
-        ThrottledSaveSettings();
+        if (sortMember is not ("GpuPercent" or "GpuEngineFormatted"))
+        {
+            App.Settings.SortColumn = _sortColumn;
+            App.Settings.SortAscending = _sortDirection == ListSortDirection.Ascending;
+            ThrottledSaveSettings();
+        }
 
         foreach (var col in ProcGrid.Columns.Concat(CompactView.ProcessGrid.Columns))
         {
@@ -2264,6 +2272,7 @@ public partial class MainWindow : Window
 
         foreach (var column in grid.Columns)
         {
+            if (IsGpuColumn(column) && !GpuPrototypeEnabled) continue;
             var headerText = column.Header?.ToString() ?? "";
             if (string.IsNullOrWhiteSpace(headerText)) continue;
 
@@ -2297,7 +2306,7 @@ public partial class MainWindow : Window
     {
         App.Settings.HiddenProcessColumns = string.Join(",",
             grid.Columns
-                .Where(column => column.Visibility != Visibility.Visible)
+                .Where(column => column.Visibility != Visibility.Visible && !IsGpuColumn(column))
                 .Select(column => column.SortMemberPath)
                 .Where(path => !string.IsNullOrWhiteSpace(path)));
         ThrottledSaveSettings();
@@ -2312,6 +2321,11 @@ public partial class MainWindow : Window
         foreach (var column in ProcGrid.Columns)
         {
             if (string.IsNullOrWhiteSpace(column.SortMemberPath)) continue;
+            if (IsGpuColumn(column))
+            {
+                column.Visibility = GpuPrototypeEnabled ? Visibility.Visible : Visibility.Collapsed;
+                continue;
+            }
             column.Visibility = hidden.Contains(column.SortMemberPath)
                 ? Visibility.Collapsed
                 : Visibility.Visible;
@@ -2814,6 +2828,8 @@ public partial class MainWindow : Window
                     ["Name"] = "Process",
                     ["Status"] = "Status",
                     ["CpuPercent"] = "Cpu",
+                    ["GpuPercent"] = "GpuPercentPrototype",
+                    ["GpuEngineFormatted"] = "GpuEngine",
                     ["Pid"] = "Pid",
                     ["UserName"] = "User",
                     ["WorkingSetBytes"] = "Memory",

@@ -1,0 +1,79 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using CyberManager.Common.Models;
+
+namespace CyberManager.Core.Engine;
+
+public enum GpuMetricsStatus { WarmingUp, Ready, Unavailable }
+public sealed record GpuProcessMeasurement(DateTime StartTime, GpuUsage Usage);
+public sealed record GpuTelemetrySnapshot(GpuMetricsStatus Status, long Timestamp,
+    IReadOnlyDictionary<int, GpuProcessMeasurement> Processes, int EngineInstances = 0, uint ErrorCode = 0)
+{
+    public GpuUsage? ForProcess(ProcessInfo process) => Status == GpuMetricsStatus.Ready &&
+        Stopwatch.GetElapsedTime(Timestamp) <= TimeSpan.FromSeconds(3) && process.Status != "Exited" &&
+        Processes.TryGetValue(process.Pid, out var value) && value.StartTime == process.StartTime ? value.Usage : null;
+}
+
+internal sealed record GpuCounterValue(string Instance, double Percent, uint Status = 0);
+internal sealed record GpuCounterFrame(GpuMetricsStatus Status, IReadOnlyList<GpuCounterValue> Values, uint ErrorCode = 0);
+internal interface IGpuCounterSource : IDisposable { GpuCounterFrame Read(); }
+
+/// <summary>One shared query. A PID must retain its start time across consecutive samples before it is attributed.</summary>
+public sealed partial class GpuMetricsCollector : IDisposable
+{
+    public static readonly TimeSpan SampleInterval = TimeSpan.FromSeconds(1);
+    private readonly IGpuCounterSource _source;
+    private bool _disposed;
+    private Dictionary<int, DateTime> _previous = new();
+    public GpuMetricsCollector() : this(new NativeGpuCounterSource()) { }
+    internal GpuMetricsCollector(IGpuCounterSource source) => _source = source;
+
+    public GpuTelemetrySnapshot Sample(IReadOnlyDictionary<int, DateTime> identities)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var frame = _source.Read();
+        var timestamp = Stopwatch.GetTimestamp();
+        var rates = new Dictionary<int, Dictionary<GpuEngineId, double>>();
+        var invalid = new HashSet<int>();
+        foreach (var counter in frame.Values)
+        {
+            if (!TryParse(counter.Instance, out var pid, out var engine) || !identities.ContainsKey(pid)) continue;
+            if (counter.Status > 1 || !double.IsFinite(counter.Percent) || counter.Percent < 0)
+            { invalid.Add(pid); continue; }
+            if (!rates.TryGetValue(pid, out var engines)) rates[pid] = engines = new();
+            engines[engine!] = engines.GetValueOrDefault(engine!) + counter.Percent;
+        }
+        var processes = new Dictionary<int, GpuProcessMeasurement>();
+        if (frame.Status == GpuMetricsStatus.Ready)
+        {
+            foreach (var (pid, start) in identities)
+            {
+                if (pid <= 0 || start == default || invalid.Contains(pid) || !_previous.TryGetValue(pid, out var previous) || previous != start) continue;
+                processes[pid] = new(start, rates.TryGetValue(pid, out var engines) ? new(engines) : GpuUsage.Idle);
+            }
+        }
+        _previous = new Dictionary<int, DateTime>(identities);
+        return new(frame.Status, timestamp, processes, frame.Values.Count, frame.ErrorCode);
+    }
+
+    internal static bool TryParse(string name, out int pid, out GpuEngineId? engine)
+    {
+        pid = 0; engine = null;
+        var match = InstancePattern().Match(name);
+        if (!match.Success || !int.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out pid) || pid <= 0 ||
+            !int.TryParse(match.Groups[3].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var physical) ||
+            !int.TryParse(match.Groups[4].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var index)) return false;
+        engine = new(match.Groups[2].Value, physical, index, match.Groups[5].Value);
+        return true;
+    }
+
+    [GeneratedRegex(@"^pid_(\d+)_luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)_phys_(\d+)_eng_(\d+)_engtype_(.+?)(?:#\d+)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex InstancePattern();
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _source.Dispose();
+    }
+}

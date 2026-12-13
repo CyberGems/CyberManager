@@ -137,6 +137,7 @@ public sealed class ProcessListViewModel
                 Status = processes.Any(process => process.Status == "Running") ? "Running" :
                          processes.All(process => process.Status == "Exited") ? "Exited" : "Suspended",
                 CpuPercent = processes.Sum(process => process.CpuPercent),
+                GpuUsage = processes.All(process => process.GpuUsage is null) ? null : GpuUsage.Combine(processes.Select(process => process.GpuUsage)),
                 WorkingSetBytes = processes.Sum(process => process.WorkingSetBytes),
                 PrivateBytes = processes.Sum(process => process.PrivateBytes),
                 ThreadCount = processes.Sum(process => process.ThreadCount),
@@ -311,6 +312,8 @@ public sealed class ProcessListViewModel
                 ? list.OrderBy(process => process.UserShortName, StringComparer.OrdinalIgnoreCase).ThenBy(SortName, NameComparer)
                 : list.OrderByDescending(process => process.UserShortName, StringComparer.OrdinalIgnoreCase).ThenBy(SortName, NameComparer),
             "CpuPercent" => ascending ? list.OrderBy(process => process.CpuPercent).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.CpuPercent).ThenBy(SortName, NameComparer),
+            "GpuPercent" => ascending ? list.OrderBy(process => process.GpuPercent ?? -1).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.GpuPercent ?? -1).ThenBy(SortName, NameComparer),
+            "GpuEngineFormatted" => ascending ? list.OrderBy(process => process.GpuEngineFormatted, NameComparer).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.GpuEngineFormatted, NameComparer).ThenBy(SortName, NameComparer),
             "WorkingSetBytes" => ascending ? list.OrderBy(process => process.WorkingSetBytes).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.WorkingSetBytes).ThenBy(SortName, NameComparer),
             "ThreadCount" => ascending ? list.OrderBy(process => process.ThreadCount).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.ThreadCount).ThenBy(SortName, NameComparer),
             "Priority" => ascending ? list.OrderBy(process => process.Priority).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.Priority).ThenBy(SortName, NameComparer),
@@ -344,6 +347,7 @@ public sealed class ProcessListViewModel
         target.UserName = source.UserName;
         target.Status = source.Status;
         target.CpuPercent = source.CpuPercent;
+        target.GpuUsage = source.GpuUsage;
         target.WorkingSetBytes = source.WorkingSetBytes;
         target.PrivateBytes = source.PrivateBytes;
         target.ThreadCount = source.ThreadCount;

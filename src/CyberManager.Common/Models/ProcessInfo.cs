@@ -16,6 +16,7 @@ public sealed class ProcessInfo : INotifyPropertyChanged
     private string _userName = "";
     private string _status = "Running";
     private double _cpuPercent;
+    private GpuUsage? _gpuUsage;
     private long _workingSetBytes;
     private long _privateBytes;
     private int _threadCount;
@@ -114,6 +115,31 @@ public sealed class ProcessInfo : INotifyPropertyChanged
             if (Set(ref _workingSetBytes, value)) OnPropertyChanged(nameof(MemoryFormatted));
         }
     }
+
+    public GpuUsage? GpuUsage
+    {
+        get => _gpuUsage;
+        set
+        {
+            var previous = _gpuUsage;
+            _gpuUsage = value;
+            if (previous?.Percent != value?.Percent)
+            {
+                OnPropertyChanged(nameof(GpuPercent));
+                OnPropertyChanged(nameof(GpuFormatted));
+            }
+            if (previous?.BusiestEngine != value?.BusiestEngine)
+            {
+                OnPropertyChanged(nameof(GpuEngineFormatted));
+                OnPropertyChanged(nameof(GpuEngineDetails));
+            }
+        }
+    }
+    public double? GpuPercent => GpuUsage?.Percent;
+    public string GpuFormatted => GpuPercent is { } value ? value.ToString("F1", CultureInfo.CurrentCulture) + "%" : "—";
+    public string GpuEngineFormatted => GpuUsage?.BusiestEngine?.Kind ?? "—";
+    public string? GpuEngineDetails => GpuUsage?.BusiestEngine is { } engine
+        ? Strings.T("GpuEngineDetails", engine.Adapter, engine.PhysicalAdapter, engine.Engine) : null;
 
     public long PrivateBytes { get => _privateBytes; set => Set(ref _privateBytes, value); }
     public int ThreadCount { get => _threadCount; set => Set(ref _threadCount, value); }
