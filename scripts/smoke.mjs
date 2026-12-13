@@ -264,6 +264,21 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager interactive hardware overview and stable filters');
+  const gpuSampling = fs.readFileSync('src/CyberManager.UI/MainWindow.Gpu.cs', 'utf8');
+  const gpuPreferences = fs.readFileSync('src/CyberManager.Common/Settings/AppSettings.cs', 'utf8');
+  if (!gpuSampling.includes('Task.Run(() => collector.Sample(identities))') ||
+      !gpuSampling.includes('Interlocked.Exchange(ref _gpuInFlight, 1)') ||
+      !gpuSampling.includes('CurrentTab == MainTab.Processes') ||
+      !gpuSampling.includes('_gpuTimer.Stop()') ||
+      !mainSource.includes('StopGpuSampling()') ||
+      !mainSource.includes('App.Settings.ShowGpuPercentColumn = column.Visibility == Visibility.Visible') ||
+      !mainSource.includes('App.Settings.ShowGpuEngineColumn = column.Visibility == Visibility.Visible') ||
+      !gpuPreferences.includes('public bool ShowGpuPercentColumn { get; set; }') ||
+      !gpuPreferences.includes('public bool ShowGpuEngineColumn { get; set; }')) {
+    console.error('SMOKE FAIL CyberManager - optional GPU columns must default off, persist independently and control background sampling');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager optional GPU column preferences and sampling lifecycle');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

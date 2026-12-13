@@ -1477,6 +1477,13 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
+                                <DataGridTextColumn x:Name="GpuPercentColumn" Header="{Binding [GpuPercent], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding GpuFormatted}" Width="85" SortMemberPath="GpuPercent" Visibility="Collapsed"
+                                                    ElementStyle="{StaticResource MainGridValueTextStyle}"/>
+                                <DataGridTextColumn x:Name="GpuEngineColumn" Header="{Binding [GpuEngine], Source={x:Static i18n:Loc.Instance}}" Binding="{Binding GpuEngineFormatted}" Width="120" SortMemberPath="GpuEngineFormatted" Visibility="Collapsed">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MainGridValueTextStyle}"><Setter Property="ToolTip" Value="{Binding GpuEngineDetails}"/></Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                                 <DataGridTemplateColumn Header="{Binding [Memory], Source={x:Static i18n:Loc.Instance}}" Width="105" SortMemberPath="WorkingSetBytes">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
