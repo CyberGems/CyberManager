@@ -7,6 +7,9 @@ namespace CyberManager.Core.Engine;
 
 public static class ProcessActions
 {
+    private static ActionResult SelfActionUnavailable() =>
+        Failure("Use Exit CyberManager to close this application.", EngineErrorCodes.SelfActionUnavailable);
+
     // ErrorCode and ErrorArg are optional: ErrorCode names an EngineErrorCodes catalog
     // key the UI localizes, and ErrorArg is the single value that key's {0} formats with.
     // Failures that only carry raw OS or .NET exception text leave both null.
@@ -38,6 +41,7 @@ public static class ProcessActions
 
     public static ActionResult TryKill(int pid)
     {
+        if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
 
         try
@@ -69,6 +73,7 @@ public static class ProcessActions
 
     public static ActionResult TryKillTree(int pid)
     {
+        if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
 
         try
@@ -99,6 +104,7 @@ public static class ProcessActions
 
     public static ActionResult TrySuspend(int pid)
     {
+        if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
         try
         {
@@ -125,6 +131,7 @@ public static class ProcessActions
 
     public static ActionResult TryResume(int pid)
     {
+        if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
         try
         {
@@ -184,6 +191,7 @@ public static class ProcessActions
 
     public static ActionResult TryRestart(int pid, string exePath)
     {
+        if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
         if (string.IsNullOrWhiteSpace(exePath)) return Failure("The process executable path is unavailable.", EngineErrorCodes.ExecutablePathUnavailable);
 

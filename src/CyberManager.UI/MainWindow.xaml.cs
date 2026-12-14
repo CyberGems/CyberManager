@@ -334,7 +334,7 @@ public partial class MainWindow : Window
             SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
             SyncCategoryFilterRadio();
             UpdateCategoryChips();
-            KillBtn.IsEnabled = Selected != null;
+            KillBtn.IsEnabled = CanEndProcessSelection(Selected);
             FontSizeSlider.Value = App.Settings.RowFontSize > 0 ? App.Settings.RowFontSize : 13;
             ProcGrid.FontSize = FontSizeSlider.Value;
             CompactView.RowFontSize = Math.Min(FontSizeSlider.Value, 13);
@@ -1330,8 +1330,8 @@ public partial class MainWindow : Window
         RestoreSelection(previousSelection);
 
         UpdateEmptyState();
-        KillBtn.IsEnabled = Selected != null;
-        CompactView.SetEndTaskEnabled(Selected != null);
+        KillBtn.IsEnabled = CanEndProcessSelection(Selected);
+        CompactView.SetEndTaskEnabled(CanEndProcessSelection(Selected));
         UpdateRestartControls(Selected);
 
         string timeStr = DateTime.Now.ToString("HH:mm:ss", CultureInfo.CurrentCulture);
@@ -1427,8 +1427,8 @@ public partial class MainWindow : Window
             _syncingSelection = false;
         }
 
-        KillBtn.IsEnabled = process != null;
-        CompactView.SetEndTaskEnabled(process != null);
+        KillBtn.IsEnabled = CanEndProcessSelection(process);
+        CompactView.SetEndTaskEnabled(CanEndProcessSelection(process));
         UpdateRestartControls(process);
         UpdateSelectionSummary(process == null
             ? Array.Empty<ProcessInfo>()
@@ -1823,6 +1823,16 @@ public partial class MainWindow : Window
 
     private void UpdateContextMenuAvailability(ProcessInfo process)
     {
+        var isSelf = ProcessCommandPolicy.IncludesCurrentProcess(process);
+        ContextExitSelfItem.Visibility = isSelf ? Visibility.Visible : Visibility.Collapsed;
+        var lifecycleVisibility = isSelf ? Visibility.Collapsed : Visibility.Visible;
+        ContextKillItem.Visibility = lifecycleVisibility;
+        ContextKillTreeItem.Visibility = lifecycleVisibility;
+        ContextRestartItem.Visibility = lifecycleVisibility;
+        ContextSuspendItem.Visibility = lifecycleVisibility;
+        ContextResumeItem.Visibility = lifecycleVisibility;
+        ContextLifecycleSeparator.Visibility = lifecycleVisibility;
+        ContextPrioritySeparator.Visibility = lifecycleVisibility;
         var isExiting = process.IsTerminating || process.Status == "Exited";
         var hasProcessTree = process.IsGroupParent && process.Children.Count > 0;
         var hasSuspendedProcesses = process.IsGroupParent
@@ -1841,7 +1851,8 @@ public partial class MainWindow : Window
         var selection = GetActiveSelection();
         var batch = selection.Count > 1;
         ContextKillSelectionItem.Visibility = batch ? Visibility.Visible : Visibility.Collapsed;
-        ContextKillSelectionItem.IsEnabled = batch;
+        ContextKillSelectionItem.IsEnabled = batch && !selection.Any(ProcessCommandPolicy.IncludesCurrentProcess);
+        ContextExitSelfItem.IsEnabled = !batch;
         if (batch)
         {
             ContextKillSelectionItem.Header = Strings.T("EndSelected", selection.Count);
@@ -2513,7 +2524,7 @@ public partial class MainWindow : Window
             }
         }
 
-        KillBtn.IsEnabled = selected != null;
+        KillBtn.IsEnabled = CanEndProcessSelection(selected);
         UpdateRestartControls(selected);
         UpdateSelectionSummary(multiple);
     }
@@ -2701,7 +2712,9 @@ public partial class MainWindow : Window
         ClearSelectionBtn.Visibility = count > 1 ? Visibility.Visible : Visibility.Collapsed;
 
         var hasSelection = count > 0;
-        KillBtn.ToolTip = count > 1
+        var includesSelf = selection.Any(ProcessCommandPolicy.IncludesCurrentProcess);
+        KillBtn.IsEnabled = hasSelection && !includesSelf;
+        KillBtn.ToolTip = includesSelf ? Strings.T("ProcessSelfActionUnavailable") : count > 1
             ? Strings.T("EndSelectedTooltip", count)
             : HotkeyToolTipContent.WithShortcut(Strings.T("EndTaskTooltip"), Strings.T("DeleteKey"));
         AutomationProperties.SetName(KillBtn, count > 1 ? Strings.T("EndSelected", count) : Strings.T("EndTask"));
@@ -2709,7 +2722,7 @@ public partial class MainWindow : Window
         // through the clear button, which does own a peer of its own.
         AutomationProperties.SetName(ClearSelectionBtn, Strings.T("SelectionCountShort", count));
 
-        CompactView.SetEndTaskEnabled(hasSelection);
+        CompactView.SetEndTaskEnabled(hasSelection && !includesSelf);
         CompactView.SetSelectionSummary(count);
     }
 

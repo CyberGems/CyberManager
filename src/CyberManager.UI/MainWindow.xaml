@@ -1144,6 +1144,11 @@
                                         </MenuItem.Header>
                                     </MenuItem>
                                     <!-- Primary Actions (Closest to mouse click) -->
+                                    <MenuItem x:Name="ContextExitSelfItem" Header="{Binding [ExitCyberManager], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="MoreExit_Click" Visibility="Collapsed">
+                                        <MenuItem.Icon>
+                                            <Path Data="M 8,1 V 8 M 4,3 A 6,6 0 1 0 12,3" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" Width="14" Height="14" Stretch="Uniform"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
                                     <MenuItem x:Name="ContextKillSelectionItem" Header="{Binding [EndSelectedHeader], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Kill_Click" Visibility="Collapsed">
                                         <MenuItem.Icon>
                                             <Path Data="M 3,3 H 8 V 8 H 3 Z M 12,3 H 17 V 8 H 12 Z M 3,12 H 8 V 17 H 3 Z M 12,12 H 17 V 17 H 12 Z"
@@ -1169,7 +1174,7 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                                         </MenuItem.Icon>
                                     </MenuItem>
-                                    <Separator Style="{StaticResource ModernMenuSeparator}"/>
+                                    <Separator x:Name="ContextLifecycleSeparator" Style="{StaticResource ModernMenuSeparator}"/>
 
                                     <!-- Lifecycle Controls -->
                                     <MenuItem x:Name="ContextRestartItem" Header="{Binding [Restart], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Restart_Click">
@@ -1197,7 +1202,7 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </MenuItem.Icon>
                                     </MenuItem>
-                                    <Separator Style="{StaticResource ModernMenuSeparator}"/>
+                                    <Separator x:Name="ContextPrioritySeparator" Style="{StaticResource ModernMenuSeparator}"/>
 
                                     <!-- Priority Submenu -->
                                     <MenuItem x:Name="ContextSetPriorityItem" Header="{Binding [SetPriority], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" SubmenuOpened="PrioritySubmenu_Opened">

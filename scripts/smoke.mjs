@@ -350,6 +350,14 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager pending process termination');
+  const selfActionSource = fs.readFileSync('src/CyberManager.Core/Engine/ProcessActions.cs', 'utf8');
+  if ((selfActionSource.match(/if \(pid == Environment\.ProcessId\) return SelfActionUnavailable\(\);/g) ?? []).length !== 5 ||
+      !mainSource.includes('ContextExitSelfItem.Visibility = isSelf ? Visibility.Visible : Visibility.Collapsed') ||
+      !mainSource.includes('!selection.Any(ProcessCommandPolicy.IncludesCurrentProcess)')) {
+    console.error('SMOKE FAIL CyberManager - own-process lifecycle actions must be guarded and expose normal app exit');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager own-process lifecycle policy');
 
   // The tray widget row is an inline switch (Tag="SwitchRow"), not a plain checkable item.
   // Losing either half leaves a menu row that silently drops back to a check glyph or a row
