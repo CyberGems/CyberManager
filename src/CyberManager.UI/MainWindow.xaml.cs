@@ -295,6 +295,7 @@ public partial class MainWindow : Window
         _diskTimer.Interval = DiskMetricsCollector.SampleInterval;
         _diskTimer.Tick += (_, _) => _ = RefreshDiskMetricsAsync();
         InitializeGpuSampling();
+        PerformanceTabContent.GpuSummaryActivityChanged += UpdateGpuSamplingState;
         _searchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
         _searchDebounceTimer.Tick += (_, _) => { _searchDebounceTimer.Stop(); ApplySortingAndFilter(); };
         _searchHistoryTimer.Interval = TimeSpan.FromMilliseconds(750);

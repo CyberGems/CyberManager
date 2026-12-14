@@ -1,0 +1,107 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using CyberManager.Common.I18n;
+using CyberManager.Common.Models;
+using CyberManager.Common.Settings;
+using CyberManager.Core.Engine;
+using CyberManager.UI;
+using CyberManager.UI.Services;
+using CyberManager.UI.Views;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+[Collection(WpfDesktopSequential.Name)]
+public class GpuSummaryViewTests
+{
+    private static readonly string[] OtherTabs = ["Cpu", "Memory", "Io", "Disks"];
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task SummaryShowsAdapterValuesAndClearsUnknownOrExpiredSamples(AppTheme theme) => OnSta(() =>
+    {
+        var view = new GpuSummaryView();
+        ThemeManager.FillResources(view.Resources, theme, AccentTints.DefaultId);
+        var rows = (ItemsControl)view.FindName("AdapterRows");
+        var status = (TextBlock)view.FindName("StatusText");
+        var engine = new GpuEngineId("0x0_0x1", 0, 2, "VideoDecode");
+        var usage = new GpuUsage(new Dictionary<GpuEngineId, double> { [engine] = 37.5 });
+        var snapshot = new GpuTelemetrySnapshot(GpuMetricsStatus.Ready, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>())
+        { Adapters = [new("0x0_0x1", 0, usage), new("0x0_0x2", 0, null)] };
+        foreach (var language in Languages.All)
+        {
+            using var scope = Strings.UseLanguage(language);
+            view.UpdateMetrics(null);
+            Assert.Equal(Strings.T("GpuWarmingUp"), status.Text);
+            Assert.Empty(rows.Items);
+            view.UpdateMetrics(null, paused: true);
+            Assert.Equal(Strings.T("GpuPaused"), status.Text);
+            Assert.Empty(rows.Items);
+            view.UpdateMetrics(snapshot with { Timestamp = Stopwatch.GetTimestamp() });
+            Assert.Equal(Visibility.Collapsed, status.Visibility);
+            Assert.Equal(2, rows.Items.Count);
+            Assert.Equal($"{37.5:F1}%", ReadRow(rows, 0, "Percent"));
+            Assert.Equal("VideoDecode", ReadRow(rows, 0, "Engine"));
+            Assert.Equal("—", ReadRow(rows, 1, "Percent"));
+            Assert.Equal(Strings.T("GpuUnavailable"), ReadRow(rows, 1, "Engine"));
+            view.Measure(new Size(700, 200));
+            view.Arrange(new Rect(0, 0, 700, 200));
+            view.UpdateLayout();
+            Assert.InRange(view.DesiredSize.Height, 1, 200);
+            view.UpdateMetrics(snapshot with { Timestamp = Stopwatch.GetTimestamp() - 4 * Stopwatch.Frequency });
+            Assert.Empty(rows.Items);
+            Assert.Equal(Strings.T("GpuUnavailable"), status.Text);
+            view.UpdateMetrics(snapshot with { Status = GpuMetricsStatus.Unavailable });
+            Assert.Empty(rows.Items);
+        }
+    });
+
+    [Fact]
+    public Task SummaryActivityFollowsActivationAndSubTabSelection() => OnSta(() =>
+    {
+        var settings = typeof(App).GetProperty(nameof(App.Settings), BindingFlags.Static | BindingFlags.Public)!;
+        var original = settings.GetValue(null);
+        settings.SetValue(null, new AppSettings());
+        try
+        {
+            var view = new PerformanceView();
+            var changes = 0;
+            view.GpuSummaryActivityChanged += () => changes++;
+            Assert.False(view.IsGpuSummaryActive);
+            view.Activate();
+            Assert.True(view.IsGpuSummaryActive);
+            foreach (var tab in OtherTabs)
+            {
+                view.SelectSubTab(tab);
+                Assert.False(view.IsGpuSummaryActive);
+                view.SelectSubTab("Summary");
+                Assert.True(view.IsGpuSummaryActive);
+            }
+            view.Deactivate();
+            Assert.False(view.IsGpuSummaryActive);
+            view.SelectSubTab("Summary");
+            Assert.False(view.IsGpuSummaryActive);
+            Assert.True(changes >= 10);
+        }
+        finally { settings.SetValue(null, original); }
+    });
+
+    private static string ReadRow(ItemsControl rows, int index, string property) =>
+        (string)rows.Items[index].GetType().GetProperty(property)!.GetValue(rows.Items[index])!;
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception exception) { completion.SetException(exception); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+}

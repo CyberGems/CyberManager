@@ -10,6 +10,8 @@ namespace CyberManager.UI.Views;
 public partial class PerformanceView : UserControl
 {
     private bool _isActive;
+    public bool IsGpuSummaryActive => _isActive && TabSummary.IsChecked == true;
+    public event Action? GpuSummaryActivityChanged;
 
     public PerformanceView()
     {
@@ -28,12 +30,15 @@ public partial class PerformanceView : UserControl
         if (_isActive) return;
         _isActive = true;
         UpdateMetrics();
+        GpuSummaryActivityChanged?.Invoke();
     }
 
     public void Deactivate()
     {
         if (!_isActive) return;
         _isActive = false;
+        GpuSummary.UpdateMetrics(null);
+        GpuSummaryActivityChanged?.Invoke();
     }
 
     public void SelectSubTab(string name)
@@ -61,6 +66,7 @@ public partial class PerformanceView : UserControl
         AutomationProperties.SetName(TabIo, Strings.T("IoHistory"));
         AutomationProperties.SetName(TabDisks, Strings.T("Disks"));
         ViewDisks.RefreshLocalization();
+        GpuSummary.RefreshLocalization();
 
         CpuHistoryTitle.Text = Strings.T("CpuHistory");
         CpuLegend.Text = Strings.T("CpuLegend");
@@ -124,6 +130,7 @@ public partial class PerformanceView : UserControl
     public void UpdateMetrics()
     {
         if (!_isActive) return;
+        GpuSummary.RefreshLocalization();
         var snap = SystemMetricsCollector.Instance.Latest;
         var (cpuTotal, cpuKernel) = SystemMetricsCollector.Instance.GetCpuHistory();
         var (_, ramPct) = SystemMetricsCollector.Instance.GetRamHistory();
@@ -223,7 +230,11 @@ public partial class PerformanceView : UserControl
         ViewIo.Visibility = TabIo.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ViewDisks.Visibility = TabDisks.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         TelemetryStatus.Visibility = TabDisks.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
+        if (!IsGpuSummaryActive) GpuSummary.UpdateMetrics(null);
+        GpuSummaryActivityChanged?.Invoke();
     }
+
+    public void UpdateGpuMetrics(GpuTelemetrySnapshot? snapshot, bool paused = false) => GpuSummary.UpdateMetrics(snapshot, paused);
 
     public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot)
     {

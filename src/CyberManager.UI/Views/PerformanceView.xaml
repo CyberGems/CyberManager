@@ -137,6 +137,7 @@
             <Grid x:Name="ViewSummary" Visibility="Visible">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="1.2*"/> <!-- Dual Graphs -->
+                    <RowDefinition Height="Auto"/> <!-- GPU summary -->
                     <RowDefinition Height="Auto"/> <!-- Stat Cards -->
                 </Grid.RowDefinitions>
 
@@ -187,8 +188,10 @@
                     </Border>
                 </Grid>
 
+                <views:GpuSummaryView x:Name="GpuSummary" Grid.Row="1" Margin="0,0,0,12"/>
+
                 <!-- Bottom 4 Stat Cards -->
-                <Grid Grid.Row="1">
+                <Grid Grid.Row="2">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
