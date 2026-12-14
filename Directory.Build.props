@@ -5,6 +5,7 @@
     <FileVersion>1.11.0.0</FileVersion>
     <Company>CyberGems</Company>
     <Product>CyberManager</Product>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
