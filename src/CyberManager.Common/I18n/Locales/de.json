@@ -15,6 +15,7 @@
   "ImageName": "Abbildname",
   "Pid": "PID",
   "Gpu": "GPU",
+  "ExitCyberManager": "CyberManager beenden",
   "GpuPaused": "Die GPU-Messung ist pausiert.",
   "GpuNumber": "GPU {0}",
   "GpuSummaryHint": "Stärkste Engine je GPU · Aktualisierung jede Sekunde, solange diese Übersicht sichtbar ist",

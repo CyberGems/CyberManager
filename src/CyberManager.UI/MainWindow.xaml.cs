@@ -2830,7 +2830,7 @@ public partial class MainWindow : Window
                 MoreWebsiteItem.Header = Strings.T("Website");
                 MoreCheckUpdatesItem.Header = Strings.T("CheckForUpdates");
                 MoreAboutItem.Header = Strings.T("About");
-                MoreExitItem.Header = Strings.T("Exit");
+                MoreExitItem.Header = Strings.T("ExitCyberManager");
             }
             MinimizeBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Minimize"), KeyboardShortcuts.Minimize);
             CloseBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Close"), KeyboardShortcuts.Close);

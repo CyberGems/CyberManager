@@ -15,6 +15,7 @@
   "ImageName": "Nombre de imagen",
   "Pid": "PID",
   "Gpu": "GPU",
+  "ExitCyberManager": "Salir de CyberManager",
   "GpuPaused": "El muestreo de GPU está en pausa.",
   "GpuNumber": "GPU {0}",
   "GpuSummaryHint": "Motor más ocupado de cada GPU · Se actualiza cada segundo mientras este resumen está visible",

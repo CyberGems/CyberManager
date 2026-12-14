@@ -15,6 +15,7 @@
   "ImageName": "Nom de l'image",
   "Pid": "PID",
   "Gpu": "GPU",
+  "ExitCyberManager": "Quitter CyberManager",
   "GpuPaused": "La mesure du GPU est en pause.",
   "GpuNumber": "GPU {0}",
   "GpuSummaryHint": "Moteur le plus sollicité de chaque GPU · Actualisation chaque seconde tant que ce résumé est visible",

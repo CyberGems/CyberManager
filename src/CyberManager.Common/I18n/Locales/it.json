@@ -15,6 +15,7 @@
   "ImageName": "Nome immagine",
   "Pid": "PID",
   "Gpu": "GPU",
+  "ExitCyberManager": "Esci da CyberManager",
   "GpuPaused": "Il campionamento GPU è in pausa.",
   "GpuNumber": "GPU {0}",
   "GpuSummaryHint": "Motore più utilizzato per ogni GPU · Aggiornamento ogni secondo mentre questo riepilogo è visibile",

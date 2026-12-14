@@ -15,6 +15,7 @@
   "ImageName": "Image name",
   "Pid": "PID",
   "Gpu": "GPU",
+  "ExitCyberManager": "Exit CyberManager",
   "GpuPaused": "GPU sampling is paused.",
   "GpuNumber": "GPU {0}",
   "GpuSummaryHint": "Busiest engine per GPU · Updated every second while this summary is visible",
