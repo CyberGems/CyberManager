@@ -3,6 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False"
              SnapsToDevicePixels="True">
+    <UserControl.Resources>
+        <Storyboard x:Key="LoaderAnimation">
+            <Storyboard RepeatBehavior="Forever">
+                <DoubleAnimation Storyboard.TargetName="LoaderPulseScale"
+                                 Storyboard.TargetProperty="ScaleX"
+                                 From="0.82" To="1.12" Duration="0:0:1.8"
+                                 AutoReverse="True"/>
+                <DoubleAnimation Storyboard.TargetName="LoaderPulseScale"
+                                 Storyboard.TargetProperty="ScaleY"
+                                 From="0.82" To="1.12" Duration="0:0:1.8"
+                                 AutoReverse="True"/>
+                <DoubleAnimation Storyboard.TargetName="LoaderPulse"
+                                 Storyboard.TargetProperty="Opacity"
+                                 From="0.5" To="0.08" Duration="0:0:1.8"
+                                 AutoReverse="True"/>
+                <DoubleAnimation Storyboard.TargetName="LoaderRingRotate"
+                                 Storyboard.TargetProperty="Angle"
+                                 From="0" To="360" Duration="0:0:2.2"/>
+            </Storyboard>
+            <Storyboard RepeatBehavior="Forever">
+                <DoubleAnimation Storyboard.TargetName="LoaderDots" Storyboard.TargetProperty="Opacity"
+                                 From="0.25" To="1"
+                                 Duration="0:0:0.8"
+                                 AutoReverse="True"/>
+            </Storyboard>
+            <Storyboard RepeatBehavior="Forever">
+                <DoubleAnimation Storyboard.TargetName="LoaderBarTrans"
+                                 Storyboard.TargetProperty="X"
+                                 From="-72" To="220" Duration="0:0:1.35"/>
+            </Storyboard>
+        </Storyboard>
+    </UserControl.Resources>
     <!-- Branded CyberGems loader. Shared by the full and the compact process list so both modes
          can never disagree about whether the list is still loading. The Viewbox only ever scales
          the mark down, which keeps it readable in a compact window without shrinking it in full
@@ -61,30 +93,6 @@
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
                     </Border>
-
-                    <Grid.Triggers>
-                        <EventTrigger RoutedEvent="Loaded">
-                            <BeginStoryboard>
-                                <Storyboard RepeatBehavior="Forever">
-                                    <DoubleAnimation Storyboard.TargetName="LoaderPulseScale"
-                                                     Storyboard.TargetProperty="ScaleX"
-                                                     From="0.82" To="1.12" Duration="0:0:1.8"
-                                                     AutoReverse="True"/>
-                                    <DoubleAnimation Storyboard.TargetName="LoaderPulseScale"
-                                                     Storyboard.TargetProperty="ScaleY"
-                                                     From="0.82" To="1.12" Duration="0:0:1.8"
-                                                     AutoReverse="True"/>
-                                    <DoubleAnimation Storyboard.TargetName="LoaderPulse"
-                                                     Storyboard.TargetProperty="Opacity"
-                                                     From="0.5" To="0.08" Duration="0:0:1.8"
-                                                     AutoReverse="True"/>
-                                    <DoubleAnimation Storyboard.TargetName="LoaderRingRotate"
-                                                     Storyboard.TargetProperty="Angle"
-                                                     From="0" To="360" Duration="0:0:2.2"/>
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                    </Grid.Triggers>
                 </Grid>
 
                 <!-- Title & status subtitle -->
@@ -102,18 +110,6 @@
                                Text=" ···"
                                FontSize="11"
                                Foreground="{DynamicResource AccentBrush}">
-                        <TextBlock.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard RepeatBehavior="Forever">
-                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                         From="0.25" To="1"
-                                                         Duration="0:0:0.8"
-                                                         AutoReverse="True"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </TextBlock.Triggers>
                     </TextBlock>
                 </StackPanel>
 
@@ -132,17 +128,6 @@
                         <Border.RenderTransform>
                             <TranslateTransform x:Name="LoaderBarTrans" X="-72"/>
                         </Border.RenderTransform>
-                        <Border.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard RepeatBehavior="Forever">
-                                        <DoubleAnimation Storyboard.TargetName="LoaderBarTrans"
-                                                         Storyboard.TargetProperty="X"
-                                                         From="-72" To="220" Duration="0:0:1.35"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </Border.Triggers>
                     </Border>
                 </Border>
             </StackPanel>

@@ -64,7 +64,11 @@ public abstract class AnimatedHistoryGraph : FrameworkElement
         _previousPrimary = primary;
         _previousSecondary = secondary;
 
-        if (consecutive && CanAnimate && interval > TimeSpan.Zero)
+        // Before the history fills, even a flat line has a growing left edge to reveal.
+        var hasMovingDetail = primary is { Length: > 0 } && primary.Length < capacity ||
+            secondary is { Length: > 0 } && secondary.Length < capacity ||
+            HasVariation(primary, _primaryPrefix) || HasVariation(secondary, _secondaryPrefix);
+        if (consecutive && hasMovingDetail && CanAnimate && interval > TimeSpan.Zero)
         {
             _startOffsetSamples = startOffset;
             _durationSeconds = interval.TotalSeconds;
@@ -143,6 +147,17 @@ public abstract class AnimatedHistoryGraph : FrameworkElement
         for (var index = 0; index < current.Length - 1; index++)
             if (current[index] != previous[index + skipped]) return false;
         return true;
+    }
+
+    private static bool HasVariation(float[]? values, IReadOnlyList<float> prefix)
+    {
+        if (values is not { Length: > 0 }) return false;
+        var first = values[0];
+        foreach (var value in values)
+            if (value != first) return true;
+        foreach (var value in prefix)
+            if (value != first) return true;
+        return false;
     }
 
     private static float[] RetainPrefix(float[] previousPrefix, float[]? previous, float[]? current,

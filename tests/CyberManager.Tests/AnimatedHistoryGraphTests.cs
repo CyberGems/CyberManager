@@ -13,6 +13,43 @@ public class AnimatedHistoryGraphTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public Task GrowingFlatHistoryStillAnimatesItsNewExtent(bool large) => OnDispatcher(async () =>
+    {
+        using var fixture = new GraphFixture(large);
+        var probe = fixture.Probe;
+        probe.Update([25, 25], new object());
+        await FlushRender();
+        probe.Update([25, 25, 25], new object());
+        await FlushRender();
+        Assert.Equal(SystemParameters.ClientAreaAnimation, probe.Graph.IsAnimating);
+        Assert.Null(probe.Outgoing);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task FlatHistoryStaysStillButAnOutgoingPeakStillSlides(bool large) => OnDispatcher(async () =>
+    {
+        using var fixture = new GraphFixture(large);
+        var probe = fixture.Probe;
+        probe.Update([25, 25, 25, 25], new object());
+        await FlushRender();
+        probe.Update([25, 25, 25, 25], new object());
+        await FlushRender();
+        Assert.False(probe.Graph.IsAnimating);
+        Assert.Equal(0, probe.Offset);
+        Assert.Equal(new float[] { 25, 25, 25, 25 }, probe.Values);
+        probe.Update([80, 25, 25, 25], new object());
+        await FlushRender();
+        probe.Update([25, 25, 25, 25], new object());
+        await FlushRender();
+        Assert.Equal(SystemParameters.ClientAreaAnimation, probe.Graph.IsAnimating);
+        Assert.Equal(80f, probe.Outgoing);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public Task AnimationMovesRetainedDrawingWithoutRebuildingGeometry(bool large) => OnDispatcher(async () =>
     {
         using var fixture = new GraphFixture(large);
