@@ -1,8 +1,10 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using CyberManager.Common.Models;
 using CyberManager.UI.ViewModels;
@@ -13,6 +15,9 @@ namespace CyberManager.Tests;
 [Collection(WpfDesktopSequential.Name)]
 public class ProcessTableAutomationTests
 {
+    [DllImport("user32.dll", EntryPoint = "SendMessageW", ExactSpelling = true)]
+    private static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
     [Fact]
     public Task ReorderingRetainsAccessibleRowsSelectionAndUpdatedCellValues() => OnSta(() =>
     {
@@ -29,6 +34,13 @@ public class ProcessTableAutomationTests
         try
         {
             window.Show(); window.UpdateLayout(); Drain();
+            // Initialize the native automation root just as a UIA client does. Creating
+            // managed peers alone does not attach them to a window on a client-free CI desktop.
+            SendMessage(new WindowInteropHelper(window).Handle, 0x003D /* WM_GETOBJECT */,
+                IntPtr.Zero, new IntPtr(-25) /* UiaRootObjectId */);
+            // Connect the grid's managed peers to that root before requesting providers.
+            var root = Assert.IsType<WindowAutomationPeer>(UIElementAutomationPeer.CreatePeerForElement(window));
+            Assert.NotEmpty(root.GetChildren());
             var peer = Assert.IsType<DataGridAutomationPeer>(UIElementAutomationPeer.CreatePeerForElement(grid));
             Assert.NotNull(peer.GetPattern(PatternInterface.Table));
             Assert.NotNull(peer.GetPattern(PatternInterface.Scroll));
