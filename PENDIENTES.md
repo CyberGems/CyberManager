@@ -17,6 +17,8 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
 
 ## Mejoras pendientes
 
+- **Pestaña Servicios, por evaluar:** estudiar una vista dedicada con búsqueda, estado, nombre, PID y descripción de los servicios de Windows. Revisar el alcance de las acciones de iniciar y detener, sus permisos y confirmaciones, y la relación con los procesos. Es una propuesta pendiente, no una función aprobada para implementar todavía.
+
 - **Pestaña Inicio, alcance restante:** las entradas de HKLM se habilitan y deshabilitan por usuario (escritura en `StartupApproved` de HKCU), igual que el Administrador de tareas. Eliminar una entrada del sistema para todos los usuarios, o borrar su clave `Run`, queda fuera de alcance a propósito.
 
 - **Rendimiento de la ventana principal:** `AllowsTransparency="True"` en `MainWindow.xaml` obliga a componer toda la ventana por el camino de ventana por capas. Medido el 2026-12-05 con un banco WPF aparte, a 1100×700 y con la misma escena (34 filas desplazándose con refresco de valores y un gráfico de 120 puntos animado), tres repeticiones por caso: el primer pase en frío de alpha pierde ~15 fps (44,5 frente a 59,8), pero descartado el calentamiento ambos modos quedan en 59,4–59,8 fps y el p95 solo sube ~6 ms; el coste sigue en CPU (32,9 % frente a 21,5 %) y, sobre todo, maximizada (35,5 frente a 49,1 fps). Con el gráfico animado no hay diferencia medible (59,6–60,0 en ambos).
