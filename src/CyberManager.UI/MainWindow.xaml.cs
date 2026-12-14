@@ -91,6 +91,7 @@ public partial class MainWindow : Window
             SettingsTabContent.Deactivate();
         }
         UpdateGpuSamplingState();
+        if (_isLoaded && tab == MainTab.Processes) _ = RefreshAsync(cancellationToken: _lifetimeCts.Token);
     }
 
     private void NavigateToTab(MainTab tab, string? subTab = null)
@@ -950,7 +951,8 @@ public partial class MainWindow : Window
             //
             // Collecting the process list is also wasted work while it is off screen, which is
             // the case when the app sits in the tray with only the floating widget visible.
-            var listOnScreen = IsVisible && WindowState != WindowState.Minimized;
+            var listOnScreen = IsVisible && WindowState != WindowState.Minimized &&
+                (_isCompactMode || CurrentTab == MainTab.Processes);
             if (force || (!_detectionPaused && listOnScreen))
             {
                 if (_all.Count == 0)

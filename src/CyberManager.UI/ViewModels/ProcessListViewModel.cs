@@ -209,19 +209,25 @@ public sealed class ProcessListViewModel
             return;
         }
 
+        // Keep row identities across sorting changes so WPF can move the existing row
+        // rather than discarding its bindings, selection and accessibility peers.
+        var retained = Items.ToDictionary(GetIdentity);
+        var desiredIds = next.Select(GetIdentity).ToHashSet();
+        for (var index = Items.Count - 1; index >= 0; index--)
+            if (!desiredIds.Contains(GetIdentity(Items[index]))) Items.RemoveAt(index);
+
         for (var index = 0; index < next.Count; index++)
         {
-            if (index < Items.Count && HasSameIdentity(Items[index], next[index]))
+            var identity = GetIdentity(next[index]);
+            if (retained.TryGetValue(identity, out var current))
             {
-                CopyProcessInfo(Items[index], next[index]);
-            }
-            else if (index < Items.Count)
-            {
-                Items[index] = next[index];
+                CopyProcessInfo(current, next[index]);
+                var previousIndex = Items.IndexOf(current);
+                if (previousIndex != index) Items.Move(previousIndex, index);
             }
             else
             {
-                Items.Add(next[index]);
+                Items.Insert(index, next[index]);
             }
         }
 
@@ -272,9 +278,6 @@ public sealed class ProcessListViewModel
             Items.RemoveAt(Items.Count - 1);
         }
     }
-
-    private static bool HasSameIdentity(ProcessInfo current, ProcessInfo next) =>
-        GetIdentity(current).Equals(GetIdentity(next));
 
     private static ProcessListIdentity GetIdentity(ProcessInfo process) =>
         process.IsGroupParent

@@ -41,6 +41,8 @@ public partial class CompactProcessView : UserControl
 
     private bool _syncingSearch;
     private bool _syncingHeavyFilter;
+    private bool _listFitQueued;
+    internal int ListFitUpdateCount { get; private set; }
     private double _cpuPercent;
     private double _ramPercent;
     private double _usedRamGb;
@@ -72,6 +74,8 @@ public partial class CompactProcessView : UserControl
         CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
         ApplyLanguage();
+        Loaded += (_, _) => QueueListFit();
+        IsVisibleChanged += (_, _) => { if (IsVisible) QueueListFit(); };
     }
 
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -87,8 +91,16 @@ public partial class CompactProcessView : UserControl
     private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         QueueListFit();
 
-    private void QueueListFit() =>
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateListFit));
+    private void QueueListFit()
+    {
+        if (!IsLoaded || !IsVisible || _listFitQueued) return;
+        _listFitQueued = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            _listFitQueued = false;
+            if (IsLoaded && IsVisible) UpdateListFit();
+        }));
+    }
 
     private void CompactGrid_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateListFit();
 
@@ -101,7 +113,8 @@ public partial class CompactProcessView : UserControl
     /// </summary>
     private void UpdateListFit()
     {
-        if (!IsLoaded) return;
+        if (!IsLoaded || !IsVisible) return;
+        ListFitUpdateCount++;
 
         int rows = CompactGrid.Items?.Count ?? 0;
         double available = CompactGrid.ActualHeight;

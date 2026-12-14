@@ -297,6 +297,13 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager summary-scoped dedicated VRAM usage');
+  const compactLayoutSource = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml.cs', 'utf8');
+  if (!mainSource.includes('(_isCompactMode || CurrentTab == MainTab.Processes)') ||
+      !compactLayoutSource.includes('if (!IsLoaded || !IsVisible || _listFitQueued) return;')) {
+    console.error('SMOKE FAIL CyberManager - hidden process views must avoid list collection and repeated compact layout work');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager process-view refresh gating and compact layout coalescing');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.
