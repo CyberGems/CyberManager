@@ -288,6 +288,15 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager visible GPU summary sampling');
+  const gpuCollector = fs.readFileSync('src/CyberManager.Core/Engine/GpuMetricsCollector.cs', 'utf8');
+  const gpuNative = fs.readFileSync('src/CyberManager.Core/Engine/NativeGpuCounterSource.cs', 'utf8');
+  if (!gpuCollector.includes('_source.ConfigureMemory(includeAdapters)') ||
+      !gpuNative.includes('if (!enabled) RemoveMemoryCounter()') ||
+      !gpuNative.includes('GPU Adapter Memory(*)') || !gpuNative.includes('PdhRemoveCounter')) {
+    console.error('SMOKE FAIL CyberManager - dedicated VRAM usage must follow summary visibility and release its native counter');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager summary-scoped dedicated VRAM usage');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

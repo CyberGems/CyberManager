@@ -31,7 +31,8 @@ for (var i = 0; i < seconds; i++)
         matchedProcesses = frame.Processes.Count, activeProcesses = frame.Processes.Values.Count(p => p.Usage.Percent > 0),
         milliseconds = elapsed, error = $"0x{frame.ErrorCode:X8}",
         adapters = includeAdapters ? frame.Adapters.Select(adapter => new { model = adapter.Hardware?.Model,
-            dedicatedVramBytes = adapter.Hardware?.DedicatedVideoMemoryBytes, software = adapter.Hardware?.IsSoftware, adapter.PhysicalAdapter }) : null }));
+            dedicatedVramBytes = adapter.Hardware?.DedicatedVideoMemoryBytes, usedVramBytes = adapter.DedicatedVideoMemoryUsedBytes,
+            software = adapter.Hardware?.IsSoftware, adapter.PhysicalAdapter }) : null }));
 }
 durations.Sort();
 Console.WriteLine(JsonSerializer.Serialize(new {
