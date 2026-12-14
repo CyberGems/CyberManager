@@ -2,7 +2,8 @@ using System.Diagnostics;
 using System.Text.Json;
 using CyberManager.Core.Engine;
 
-var seconds = args.Length == 1 ? int.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : 15;
+var seconds = args.Length > 0 ? int.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : 15;
+var includeAdapters = args.Skip(1).Contains("--adapters", StringComparer.Ordinal);
 var processes = new ProcessCollector().Collect();
 var identities = processes.Where(p => p.Pid > 0).ToDictionary(p => p.Pid, p => p.StartTime);
 using var collector = new GpuMetricsCollector();
@@ -20,7 +21,7 @@ for (var i = 0; i < seconds; i++)
     var start = Stopwatch.GetTimestamp();
     if (previous != 0) intervals.Add(Stopwatch.GetElapsedTime(previous, start).TotalMilliseconds);
     previous = start;
-    var frame = collector.Sample(identities);
+    var frame = collector.Sample(identities, includeAdapters);
     var elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     if (frame.Status == GpuMetricsStatus.Ready) { ready++; durations.Add(elapsed); }
     if (frame.Status == GpuMetricsStatus.Unavailable) failures[frame.ErrorCode] = failures.GetValueOrDefault(frame.ErrorCode) + 1;
@@ -28,7 +29,9 @@ for (var i = 0; i < seconds; i++)
     maxActiveProcesses = Math.Max(maxActiveProcesses, frame.Processes.Values.Count(p => p.Usage.Percent > 0));
     Console.WriteLine(JsonSerializer.Serialize(new { sample = i + 1, status = frame.Status.ToString(), frame.EngineInstances,
         matchedProcesses = frame.Processes.Count, activeProcesses = frame.Processes.Values.Count(p => p.Usage.Percent > 0),
-        milliseconds = elapsed, error = $"0x{frame.ErrorCode:X8}" }));
+        milliseconds = elapsed, error = $"0x{frame.ErrorCode:X8}",
+        adapters = includeAdapters ? frame.Adapters.Select(adapter => new { model = adapter.Hardware?.Model,
+            dedicatedVramBytes = adapter.Hardware?.DedicatedVideoMemoryBytes, software = adapter.Hardware?.IsSoftware, adapter.PhysicalAdapter }) : null }));
 }
 durations.Sort();
 Console.WriteLine(JsonSerializer.Serialize(new {

@@ -7,7 +7,10 @@ namespace CyberManager.Core.Engine;
 
 public enum GpuMetricsStatus { WarmingUp, Ready, Unavailable }
 public sealed record GpuProcessMeasurement(DateTime StartTime, GpuUsage Usage);
-public sealed record GpuAdapterMeasurement(string Adapter, int PhysicalAdapter, GpuUsage? Usage);
+public sealed record GpuAdapterMeasurement(string Adapter, int PhysicalAdapter, GpuUsage? Usage)
+{
+    public GpuHardwareInfo? Hardware { get; init; }
+}
 public sealed record GpuTelemetrySnapshot(GpuMetricsStatus Status, long Timestamp,
     IReadOnlyDictionary<int, GpuProcessMeasurement> Processes, int EngineInstances = 0, uint ErrorCode = 0)
 {
@@ -26,10 +29,12 @@ public sealed partial class GpuMetricsCollector : IDisposable
 {
     public static readonly TimeSpan SampleInterval = TimeSpan.FromSeconds(1);
     private readonly IGpuCounterSource _source;
+    private readonly GpuAdapterCatalog? _adapters;
     private bool _disposed;
     private Dictionary<int, DateTime> _previous = new();
-    public GpuMetricsCollector() : this(new NativeGpuCounterSource()) { }
-    internal GpuMetricsCollector(IGpuCounterSource source) => _source = source;
+    public GpuMetricsCollector() : this(new NativeGpuCounterSource(), GpuAdapterCatalog.Shared) { }
+    internal GpuMetricsCollector(IGpuCounterSource source, GpuAdapterCatalog? adapters = null)
+    { _source = source; _adapters = adapters; }
 
     public GpuTelemetrySnapshot Sample(IReadOnlyDictionary<int, DateTime> identities, bool includeAdapters = false)
     {
@@ -67,7 +72,8 @@ public sealed partial class GpuMetricsCollector : IDisposable
             Adapters = frame.Status == GpuMetricsStatus.Ready
                 ? adapterRates.OrderBy(pair => pair.Key.Adapter, StringComparer.Ordinal).ThenBy(pair => pair.Key.Physical)
                     .Select(pair => new GpuAdapterMeasurement(pair.Key.Adapter, pair.Key.Physical,
-                        invalidAdapters.Contains(pair.Key) ? null : new GpuUsage(pair.Value))).ToArray()
+                        invalidAdapters.Contains(pair.Key) ? null : new GpuUsage(pair.Value))
+                        { Hardware = _adapters?.Find(pair.Key.Adapter) }).ToArray()
                 : []
         };
     }

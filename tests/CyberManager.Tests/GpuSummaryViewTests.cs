@@ -30,7 +30,7 @@ public class GpuSummaryViewTests
         var engine = new GpuEngineId("0x0_0x1", 0, 2, "VideoDecode");
         var usage = new GpuUsage(new Dictionary<GpuEngineId, double> { [engine] = 37.5 });
         var snapshot = new GpuTelemetrySnapshot(GpuMetricsStatus.Ready, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>())
-        { Adapters = [new("0x0_0x1", 0, usage), new("0x0_0x2", 0, null)] };
+        { Adapters = [new("0x0_0x1", 0, usage) { Hardware = new(1, "CyberGems GPU", 6UL * 1024 * 1024 * 1024) }, new("0x0_0x2", 0, null)] };
         foreach (var language in Languages.All)
         {
             using var scope = Strings.UseLanguage(language);
@@ -44,6 +44,9 @@ public class GpuSummaryViewTests
             Assert.Equal(Visibility.Collapsed, status.Visibility);
             Assert.Equal(2, rows.Items.Count);
             Assert.Equal($"{37.5:F1}%", ReadRow(rows, 0, "Percent"));
+            Assert.Equal(Strings.T("GpuNumber", 0) + " · CyberGems GPU", ReadRow(rows, 0, "Label"));
+            Assert.Equal(Strings.T("GpuDedicatedVram", "6 GiB"), ReadRow(rows, 0, "Memory"));
+            Assert.Equal(Strings.T("GpuVramUnavailable"), ReadRow(rows, 1, "Memory"));
             Assert.Equal("VideoDecode", ReadRow(rows, 0, "Engine"));
             Assert.Equal("—", ReadRow(rows, 1, "Percent"));
             Assert.Equal(Strings.T("GpuUnavailable"), ReadRow(rows, 1, "Engine"));
@@ -58,6 +61,42 @@ public class GpuSummaryViewTests
             Assert.Empty(rows.Items);
         }
     });
+
+    [Fact]
+    public Task SoftwareAdaptersDoNotBecomePhysicalGpuRows() => OnSta(() =>
+    {
+        var view = new GpuSummaryView();
+        var hardware = new GpuAdapterMeasurement("0x0_0x1", 0, GpuUsage.Idle) { Hardware = new(1, "CyberGems GPU", 8UL * 1024 * 1024 * 1024) };
+        var software = new GpuAdapterMeasurement("0x0_0x2", 0, GpuUsage.Idle) { Hardware = new(2, "CyberGems Software Renderer", 0, IsSoftware: true) };
+        var snapshot = new GpuTelemetrySnapshot(GpuMetricsStatus.Ready, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>())
+        { Adapters = [software, hardware] };
+        view.UpdateMetrics(snapshot);
+        var rows = (ItemsControl)view.FindName("AdapterRows");
+        Assert.Single(rows.Items);
+        Assert.Equal(Strings.T("GpuNumber", 0) + " · CyberGems GPU", ReadRow(rows, 0, "Label"));
+        view.UpdateMetrics(snapshot with { Adapters = [software] });
+        Assert.Empty(rows.Items);
+        Assert.Equal(Visibility.Visible, ((TextBlock)view.FindName("StatusText")).Visibility);
+    });
+
+    [Fact]
+    public Task LinkedGpuNodesDoNotDuplicateLogicalAdapterVram() => OnSta(() =>
+    {
+        var view = new GpuSummaryView();
+        var info = new GpuHardwareInfo(1, "CyberGems Linked GPU", 16UL * 1024 * 1024 * 1024);
+        view.UpdateMetrics(new(GpuMetricsStatus.Ready, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>())
+        { Adapters = [new("0x0_0x1", 0, GpuUsage.Idle) { Hardware = info }, new("0x0_0x1", 1, GpuUsage.Idle) { Hardware = info }] });
+        var rows = (ItemsControl)view.FindName("AdapterRows");
+        Assert.Equal(Strings.T("GpuVramUnavailable"), ReadRow(rows, 0, "Memory"));
+        Assert.Equal(Strings.T("GpuVramUnavailable"), ReadRow(rows, 1, "Memory"));
+    });
+
+    [Theory]
+    [InlineData(0UL, "0 B")]
+    [InlineData(134217728UL, "128 MiB")]
+    [InlineData(6442450944UL, "6 GiB")]
+    public void VramCapacityKeepsBinaryUnitsAndValuesAboveFourGiB(ulong bytes, string expected) =>
+        Assert.Equal(expected, GpuSummaryView.FormatMemory(bytes));
 
     [Fact]
     public Task SummaryActivityFollowsActivationAndSubTabSelection() => OnSta(() =>

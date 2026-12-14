@@ -660,8 +660,18 @@
 
                             <RadioButton x:Name="TabStartupBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" Click="TabClick" Checked="TabClick" Tag="Startup">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <!-- Launch glyph distinguishes startup applications from the exit command. -->
-                                    <Path x:Name="TabStartupIcon" Data="M 9 15 V 10 C 12 5 16 3 21 3 C 21 8 19 12 14 15 Z M 9 10 H 5 L 3 15 H 9 M 14 15 V 21 L 19 19 V 13 M 6 18 L 3 21 M 15 7 A 2 2 0 1 0 15 11 A 2 2 0 1 0 15 7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" Fill="Transparent"/>
+                                    <!-- Opposed switches represent enabled and disabled startup entries. -->
+                                    <Path x:Name="TabStartupIcon" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center" UseLayoutRounding="True" SnapsToDevicePixels="True">
+                                        <Path.Data>
+                                            <GeometryGroup FillRule="EvenOdd">
+                                                <RectangleGeometry Rect="1,1,14,6" RadiusX="3" RadiusY="3"/>
+                                                <EllipseGeometry Center="12,4" RadiusX="2" RadiusY="2"/>
+                                                <RectangleGeometry Rect="1,9,14,6" RadiusX="3" RadiusY="3"/>
+                                                <EllipseGeometry Center="4,12" RadiusX="2" RadiusY="2"/>
+                                            </GeometryGroup>
+                                        </Path.Data>
+                                    </Path>
                                     <TextBlock x:Name="TabStartupText" Text="{Binding [NavStartup], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
