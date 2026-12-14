@@ -244,6 +244,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        WindowCompositionPrototype.Apply(this);
         SearchHistoryInput.Attach(FullSearchBar, SearchBox, ClearBtn,
             () => TryOpenSearchHistory(FullSearchBar, SearchBox), CloseSearchHistoryPopup, ClearSearchState);
         // "Always on top" can silently lose the topmost band in long sessions; the same guard the

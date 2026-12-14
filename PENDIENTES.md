@@ -27,6 +27,10 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
 
   Repetida maximizada el mismo día, en el área de trabajo del monitor principal (1536×834), con la lista real (123 procesos), una corrida por modo, cuatro repeticiones de desplazamiento y tres de gráfico, y ~12 % de CPU total de fondo (≈1 núcleo de 8), la brecha sí es estable y consistente: al desplazarse, alpha 33,3 fps de mediana (30,4–36,3, p95 50 ms) frente a 44,7 de la opaca (43,1–47,4, p95 33 ms); con el gráfico animado, 26,8 fps (26,6–27,2, p95 66,7 ms) frente a 47,4 (44,7–47,6, p95 33,4 ms). Ahí el coste de la capa aparece y coincide con el banco (35,5 frente a 49,1 fps). Decisión: no migrar todavía, pero si el uso maximizado es habitual, la migración a `WindowChrome` ya tiene una ganancia medida que justifica planear la barra de título en los tres temas.
 
+  El 2026-12-14 se añadió un prototipo opcional dentro de la app actual: `CM_OPAQUE_MAIN_WINDOW=1` desactiva la transparencia WPF solo en el HWND principal, tanto en modo completo como compacto. Reutiliza el contenido, los temas y `WindowChrome`; no cambia el modo predeterminado ni la composición de los diálogos, menús o widget. Instrucciones y método de comparación en [el documento del prototipo](docs/window-composition-prototype.es.md).
+
+  Las muestras válidas de la nueva comparación muestran una mejora de CPU en tamaño normal, con una reducción pequeña de memoria residente. El caso maximizado no permite afirmar todavía una mejora clara. La adopción por defecto queda pendiente de revisar compatibilidad visual en otras versiones de Windows y transiciones de DPI; los datos crudos permanecen en local.
+
 ## Resuelto
 
 - **Estado del pin:** el pin del widget pinta placa `AccentGlow` y cabeza rellena cuando está activo (antes solo cambiaba el color del trazo); el de la vista compacta usa la placa `Active` del estilo compartido. El tooltip del widget añade el estado (`WidgetPinned`/`WidgetUnpinned`).
