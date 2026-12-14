@@ -30,7 +30,8 @@ public class GpuSummaryViewTests
         var engine = new GpuEngineId("0x0_0x1", 0, 2, "VideoDecode");
         var usage = new GpuUsage(new Dictionary<GpuEngineId, double> { [engine] = 37.5 });
         var snapshot = new GpuTelemetrySnapshot(GpuMetricsStatus.Ready, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>())
-        { Adapters = [new("0x0_0x1", 0, usage) { Hardware = new(1, "CyberGems GPU", 6UL * 1024 * 1024 * 1024) }, new("0x0_0x2", 0, null)] };
+        { Adapters = [new("0x0_0x1", 0, usage) { Hardware = new(1, "CyberGems GPU", 6UL * 1024 * 1024 * 1024),
+            DedicatedVideoMemoryUsedBytes = 2UL * 1024 * 1024 * 1024 }, new("0x0_0x2", 0, null)] };
         foreach (var language in Languages.All)
         {
             using var scope = Strings.UseLanguage(language);
@@ -45,7 +46,7 @@ public class GpuSummaryViewTests
             Assert.Equal(2, rows.Items.Count);
             Assert.Equal($"{37.5:F1}%", ReadRow(rows, 0, "Percent"));
             Assert.Equal(Strings.T("GpuNumber", 0) + " · CyberGems GPU", ReadRow(rows, 0, "Label"));
-            Assert.Equal(Strings.T("GpuDedicatedVram", "6 GiB"), ReadRow(rows, 0, "Memory"));
+            Assert.Equal(Strings.T("GpuDedicatedVramUsage", "2 GiB", "6 GiB"), ReadRow(rows, 0, "Memory"));
             Assert.Equal(Strings.T("GpuVramUnavailable"), ReadRow(rows, 1, "Memory"));
             Assert.Equal("VideoDecode", ReadRow(rows, 0, "Engine"));
             Assert.Equal("—", ReadRow(rows, 1, "Percent"));
@@ -60,6 +61,22 @@ public class GpuSummaryViewTests
             view.UpdateMetrics(snapshot with { Status = GpuMetricsStatus.Unavailable });
             Assert.Empty(rows.Items);
         }
+    });
+
+    [Fact]
+    public Task MemoryUsageAndCapacityCanBeUnavailableIndependently() => OnSta(() =>
+    {
+        var view = new GpuSummaryView();
+        var adapter = new GpuAdapterMeasurement("0x0_0x1", 0, GpuUsage.Idle)
+        { Hardware = new(1, "CyberGems GPU", 6UL * 1024 * 1024 * 1024) };
+        var snapshot = new GpuTelemetrySnapshot(GpuMetricsStatus.Ready, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>());
+        var rows = (ItemsControl)view.FindName("AdapterRows");
+        view.UpdateMetrics(snapshot with { Adapters = [adapter] });
+        Assert.Equal(Strings.T("GpuDedicatedVramUsage", "—", "6 GiB"), ReadRow(rows, 0, "Memory"));
+        view.UpdateMetrics(snapshot with { Adapters = [adapter with { DedicatedVideoMemoryUsedBytes = 0 }] });
+        Assert.Equal(Strings.T("GpuDedicatedVramUsage", "0 B", "6 GiB"), ReadRow(rows, 0, "Memory"));
+        view.UpdateMetrics(snapshot with { Adapters = [adapter with { Hardware = null, DedicatedVideoMemoryUsedBytes = 2UL * 1024 * 1024 * 1024 }] });
+        Assert.Equal(Strings.T("GpuDedicatedVramUsage", "2 GiB", "—"), ReadRow(rows, 0, "Memory"));
     });
 
     [Fact]

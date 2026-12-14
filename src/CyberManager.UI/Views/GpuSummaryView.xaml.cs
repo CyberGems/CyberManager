@@ -41,9 +41,13 @@ public partial class GpuSummaryView : UserControl
             var label = Strings.T("GpuNumber", index);
             if (!string.IsNullOrWhiteSpace(adapter.Hardware?.Model)) label += $" · {adapter.Hardware.Model}";
             // DXGI reports memory for the logical adapter, not individual nodes of a linked adapter.
-            var memory = adapter.Hardware is not null && adapter.PhysicalAdapter == 0 &&
-                adapters.Count(other => other.Adapter == adapter.Adapter) == 1
-                ? Strings.T("GpuDedicatedVram", FormatMemory(adapter.Hardware.DedicatedVideoMemoryBytes)) : Strings.T("GpuVramUnavailable");
+            var totalKnown = adapter.Hardware is not null && adapter.PhysicalAdapter == 0 &&
+                adapters.Count(other => other.Adapter == adapter.Adapter) == 1;
+            var memory = totalKnown || adapter.DedicatedVideoMemoryUsedBytes.HasValue
+                ? Strings.T("GpuDedicatedVramUsage",
+                    adapter.DedicatedVideoMemoryUsedBytes is { } used ? FormatMemory(used) : "—",
+                    totalKnown ? FormatMemory(adapter.Hardware!.DedicatedVideoMemoryBytes) : "—")
+                : Strings.T("GpuVramUnavailable");
             return new AdapterRow(label, memory, usage is null ? "—" : $"{percent:F1}%",
                 usage is null ? Strings.T("GpuUnavailable") : engine?.Kind ?? "—",
                 engine is null ? null : Strings.T("GpuEngineDetails", engine.Adapter, engine.PhysicalAdapter, engine.Engine),
