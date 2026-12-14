@@ -17,6 +17,8 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
 
 ## Mejoras pendientes
 
+- **Pestaña Servicios, por evaluar:** estudiar una vista dedicada con búsqueda, estado, nombre, PID y descripción de los servicios de Windows. Revisar el alcance de las acciones de iniciar y detener, sus permisos y confirmaciones, y la relación con los procesos. Es una propuesta pendiente, no una función aprobada para implementar todavía.
+
 - **Pestaña Inicio, alcance restante:** las entradas de HKLM se habilitan y deshabilitan por usuario (escritura en `StartupApproved` de HKCU), igual que el Administrador de tareas. Eliminar una entrada del sistema para todos los usuarios, o borrar su clave `Run`, queda fuera de alcance a propósito.
 
 - **Rendimiento de la ventana principal:** `AllowsTransparency="True"` en `MainWindow.xaml` obliga a componer toda la ventana por el camino de ventana por capas. Medido el 2026-12-05 con un banco WPF aparte, a 1100×700 y con la misma escena (34 filas desplazándose con refresco de valores y un gráfico de 120 puntos animado), tres repeticiones por caso: el primer pase en frío de alpha pierde ~15 fps (44,5 frente a 59,8), pero descartado el calentamiento ambos modos quedan en 59,4–59,8 fps y el p95 solo sube ~6 ms; el coste sigue en CPU (32,9 % frente a 21,5 %) y, sobre todo, maximizada (35,5 frente a 49,1 fps). Con el gráfico animado no hay diferencia medible (59,6–60,0 en ambos).
@@ -24,6 +26,10 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
   La repetición dentro de la app a 1100×700 (125 procesos, build Release, detección pausada, paso fijo de 10 px por fotograma, dos corridas por modo) **salió ruidosa y no es concluyente**: alpha 36,9 fps de mediana frente a 25,2 de la opaca, con paradas de 650–800 ms en corridas opacas y carga de fondo variable. Solo permite decir que alpha no fue más lento; el trabajo de filas y el refresco de la app tapan cualquier diferencia de capa.
 
   Repetida maximizada el mismo día, en el área de trabajo del monitor principal (1536×834), con la lista real (123 procesos), una corrida por modo, cuatro repeticiones de desplazamiento y tres de gráfico, y ~12 % de CPU total de fondo (≈1 núcleo de 8), la brecha sí es estable y consistente: al desplazarse, alpha 33,3 fps de mediana (30,4–36,3, p95 50 ms) frente a 44,7 de la opaca (43,1–47,4, p95 33 ms); con el gráfico animado, 26,8 fps (26,6–27,2, p95 66,7 ms) frente a 47,4 (44,7–47,6, p95 33,4 ms). Ahí el coste de la capa aparece y coincide con el banco (35,5 frente a 49,1 fps). Decisión: no migrar todavía, pero si el uso maximizado es habitual, la migración a `WindowChrome` ya tiene una ganancia medida que justifica planear la barra de título en los tres temas.
+
+  El 2026-12-14 se añadió un prototipo opcional dentro de la app actual: `CM_OPAQUE_MAIN_WINDOW=1` desactiva la transparencia WPF solo en el HWND principal, tanto en modo completo como compacto. Reutiliza el contenido, los temas y `WindowChrome`; no cambia el modo predeterminado ni la composición de los diálogos, menús o widget. Instrucciones y método de comparación en [el documento del prototipo](docs/window-composition-prototype.es.md).
+
+  Las muestras válidas de la nueva comparación muestran una mejora de CPU en tamaño normal, con una reducción pequeña de memoria residente. El caso maximizado no permite afirmar todavía una mejora clara. La adopción por defecto queda pendiente de revisar compatibilidad visual en otras versiones de Windows y transiciones de DPI; los datos crudos permanecen en local.
 
 ## Resuelto
 

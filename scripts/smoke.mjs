@@ -314,6 +314,14 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager visible-only loading animations');
+  const compositionPrototype = fs.readFileSync('src/CyberManager.UI/Services/WindowCompositionPrototype.cs', 'utf8');
+  if (!mainSource.includes('WindowCompositionPrototype.Apply(this)') ||
+      !compositionPrototype.includes('CM_OPAQUE_MAIN_WINDOW') ||
+      !compositionPrototype.includes('if (!enabled) return;')) {
+    console.error('SMOKE FAIL CyberManager - the opaque-window prototype must remain explicitly opt-in');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager opt-in window composition prototype');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.
