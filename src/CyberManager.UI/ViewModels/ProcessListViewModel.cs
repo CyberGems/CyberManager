@@ -216,25 +216,71 @@ public sealed class ProcessListViewModel
         for (var index = Items.Count - 1; index >= 0; index--)
             if (!desiredIds.Contains(GetIdentity(Items[index]))) Items.RemoveAt(index);
 
+        var desired = new ProcessInfo[next.Count];
+        var positions = Items.Select((item, index) => (item, index)).ToDictionary(pair => pair.item, pair => pair.index);
+        var previousPositions = new int[next.Count];
         for (var index = 0; index < next.Count; index++)
         {
             var identity = GetIdentity(next[index]);
             if (retained.TryGetValue(identity, out var current))
             {
                 CopyProcessInfo(current, next[index]);
-                var previousIndex = Items.IndexOf(current);
-                if (previousIndex != index) Items.Move(previousIndex, index);
+                desired[index] = current;
+                previousPositions[index] = positions[current];
             }
             else
             {
-                Items.Insert(index, next[index]);
+                desired[index] = next[index];
+                previousPositions[index] = -1;
             }
         }
 
-        while (Items.Count > next.Count)
+        // Leave the longest already-ordered subsequence in place. Each remaining row
+        // needs exactly one Move, rather than moving every neighbour it passes. This
+        // minimizes collection/automation structure notifications without suppressing
+        // events, replacing peers, resetting selection or changing the accessible tree.
+        var stationary = FindStationaryRows(previousPositions);
+        ProcessInfo? anchor = null;
+        for (var index = desired.Length - 1; index >= 0; index--)
         {
-            Items.RemoveAt(Items.Count - 1);
+            var item = desired[index];
+            if (previousPositions[index] < 0)
+                Items.Insert(anchor is null ? Items.Count : Items.IndexOf(anchor), item);
+            else if (!stationary.Contains(index))
+            {
+                var from = Items.IndexOf(item);
+                var to = anchor is null ? Items.Count : Items.IndexOf(anchor);
+                if (from < to) to--;
+                if (from != to) Items.Move(from, to);
+            }
+            anchor = item;
         }
+    }
+
+    private static HashSet<int> FindStationaryRows(int[] positions)
+    {
+        var tails = new int[positions.Length];
+        var previous = new int[positions.Length];
+        var length = 0;
+        for (var index = 0; index < positions.Length; index++)
+        {
+            if (positions[index] < 0) continue;
+            var low = 0;
+            var high = length;
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (positions[tails[middle]] < positions[index]) low = middle + 1;
+                else high = middle;
+            }
+            previous[index] = low > 0 ? tails[low - 1] : -1;
+            tails[low] = index;
+            if (low == length) length++;
+        }
+        var stationary = new HashSet<int>();
+        for (var index = length > 0 ? tails[length - 1] : -1; index >= 0; index = previous[index])
+            stationary.Add(index);
+        return stationary;
     }
 
     private void UpdateWithoutReordering(IReadOnlyList<ProcessInfo> next)
