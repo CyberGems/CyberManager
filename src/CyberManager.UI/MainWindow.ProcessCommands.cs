@@ -31,6 +31,17 @@ namespace CyberManager.UI;
 // copy / open-folder / search-online / properties commands.
 public partial class MainWindow
 {
+    private bool CanEndProcessSelection(ProcessInfo? process) =>
+        process is not null && !ProcessCommandPolicy.IncludesCurrentProcess(process) &&
+        !GetActiveSelection().Any(ProcessCommandPolicy.IncludesCurrentProcess);
+
+    private bool RejectSelfProcessAction(ProcessInfo process)
+    {
+        if (!ProcessCommandPolicy.IncludesCurrentProcess(process)) return false;
+        SetStatus(Strings.T("ProcessSelfActionUnavailable"));
+        return true;
+    }
+
     private void NewTask_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new NewTaskDialog(App.Settings, ThrottledSaveSettings) { Owner = this };
@@ -82,6 +93,7 @@ public partial class MainWindow
 
         var s = GetActionTarget(sender);
         if (s == null || s.IsTerminating || s.Status == "Exited") return;
+        if (RejectSelfProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {
@@ -110,6 +122,7 @@ public partial class MainWindow
     /// </summary>
     private async Task KillSelectionAsync(List<ProcessInfo> selection)
     {
+        if (selection.Any(RejectSelfProcessAction)) return;
         var pids = ResolveSelectionPids(selection);
         if (pids.Count == 0) return;
 
@@ -164,6 +177,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null || s.IsTerminating || s.Status == "Exited") return;
+        if (RejectSelfProcessAction(s)) return;
         if (ConfirmDialog.ShowProcess(this, Strings.T("KillTree"), Strings.T("KillTreeConfirm", s.Name), s.ExePath, Strings.T("KillTree"), Strings.T("Cancel"), isDanger: true, confirmationKey: "process.kill-tree"))
         {
             int rootPid = s.Pid;
@@ -182,6 +196,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
+        if (RejectSelfProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {
@@ -223,6 +238,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
+        if (RejectSelfProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {
@@ -265,6 +281,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
+        if (RejectSelfProcessAction(s)) return;
 
         if (IsPackagedApp(s.ExePath))
         {
@@ -323,6 +340,7 @@ public partial class MainWindow
         // No selection is not a limitation worth explaining: the caller falls back to the
         // plain informative tooltip in that case.
         if (process == null) return null;
+        if (ProcessCommandPolicy.IncludesCurrentProcess(process)) return Strings.T("ProcessSelfActionUnavailable");
         if (string.IsNullOrWhiteSpace(process.ExePath)) return Strings.T("RestartHintNoPath");
         if (IsPackagedApp(process.ExePath)) return Strings.T("RestartHintPackaged");
         if (IsSuspended(process)) return Strings.T("RestartHintSuspended");

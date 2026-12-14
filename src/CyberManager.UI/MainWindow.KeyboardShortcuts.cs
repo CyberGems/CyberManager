@@ -504,8 +504,8 @@ public partial class MainWindow
     /// </summary>
     private void SyncSelectionDependentUi(ProcessInfo? selected, IReadOnlyList<ProcessInfo> selection)
     {
-        KillBtn.IsEnabled = selected != null;
-        CompactView.SetEndTaskEnabled(selected != null);
+        KillBtn.IsEnabled = CanEndProcessSelection(selected);
+        CompactView.SetEndTaskEnabled(CanEndProcessSelection(selected));
         UpdateRestartControls(selected);
         UpdateSelectionSummary(selection);
     }

@@ -208,6 +208,7 @@
   "RefreshFailed": "Échec de l'actualisation",
   "ProcessActionFailed": "Échec de l'action sur le processus",
   "ProcessUnavailable": "Le processus sélectionné n'est plus disponible.",
+  "ProcessSelfActionUnavailable": "Utilisez Quitter CyberManager pour fermer l’application. Son propre processus ne peut pas être arrêté, redémarré, suspendu ou repris ici.",
   "InvalidProcessId": "ID de processus non valide.",
   "ProcessExecutablePathUnavailable": "Le chemin de l'exécutable du processus n'est pas disponible.",
   "ProcessExecutableNotFound": "Exécutable introuvable : {0}",

@@ -208,6 +208,7 @@
   "RefreshFailed": "Aktualisierung fehlgeschlagen",
   "ProcessActionFailed": "Prozessaktion fehlgeschlagen",
   "ProcessUnavailable": "Der ausgewählte Prozess ist nicht mehr verfügbar.",
+  "ProcessSelfActionUnavailable": "Verwende CyberManager beenden, um die App zu schließen. Ihr eigener Prozess kann hier nicht beendet, neu gestartet, angehalten oder fortgesetzt werden.",
   "InvalidProcessId": "Ungültige Prozess-ID.",
   "ProcessExecutablePathUnavailable": "Der Pfad zur ausführbaren Datei des Prozesses ist nicht verfügbar.",
   "ProcessExecutableNotFound": "Ausführbare Datei nicht gefunden: {0}",

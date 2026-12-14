@@ -30,6 +30,54 @@ public class ProcessListReconciliationTests
     }
 
     [Fact]
+    public void RotationMovesOneRowRatherThanNotifyingEveryNeighbour()
+    {
+        var model = new ProcessListViewModel();
+        model.Update(Enumerable.Range(1, 500).Select(pid => Process(pid)).ToArray());
+        var actions = new List<NotifyCollectionChangedAction>();
+        model.Items.CollectionChanged += (_, args) => actions.Add(args.Action);
+        model.Update(Enumerable.Range(2, 499).Append(1).Select(pid => Process(pid)).ToArray());
+        Assert.Equal(Enumerable.Range(2, 499).Append(1), model.Items.Select(item => item.Pid));
+        Assert.Equal([NotifyCollectionChangedAction.Move], actions);
+    }
+
+    [Fact]
+    public void RepeatedMixedUpdatesPreserveIdentityAndUseTheMinimumNumberOfMoves()
+    {
+        var random = new Random(72);
+        var model = new ProcessListViewModel();
+        for (var round = 0; round < 100; round++)
+        {
+            var before = model.Items.ToArray();
+            var next = Enumerable.Range(1, 30).Where(_ => random.Next(4) > 0)
+                .OrderBy(_ => random.Next()).Select(pid => Process(pid, round)).ToArray();
+            var retainedPositions = next.Select(item => Array.FindIndex(before, old => old.Pid == item.Pid)).Where(index => index >= 0).ToArray();
+            // Independent quadratic reference, intentionally different from the production algorithm.
+            var lengths = new int[retainedPositions.Length];
+            for (var i = 0; i < lengths.Length; i++)
+                lengths[i] = 1 + Enumerable.Range(0, i).Where(j => retainedPositions[j] < retainedPositions[i]).Select(j => lengths[j]).DefaultIfEmpty(0).Max();
+            var moves = 0;
+            void Changed(object? sender, NotifyCollectionChangedEventArgs args)
+            {
+                Assert.NotEqual(NotifyCollectionChangedAction.Reset, args.Action);
+                Assert.NotEqual(NotifyCollectionChangedAction.Replace, args.Action);
+                if (args.Action == NotifyCollectionChangedAction.Move) moves++;
+            }
+            model.Items.CollectionChanged += Changed;
+            model.Update(next);
+            model.Items.CollectionChanged -= Changed;
+            Assert.Equal(next.Select(item => item.Pid), model.Items.Select(item => item.Pid));
+            Assert.Equal(retainedPositions.Length - lengths.DefaultIfEmpty(0).Max(), moves);
+            foreach (var item in model.Items)
+            {
+                var old = before.FirstOrDefault(row => row.Pid == item.Pid);
+                if (old is not null) Assert.Same(old, item);
+                Assert.Equal(round, item.CpuPercent);
+            }
+        }
+    }
+
+    [Fact]
     public void PidReuseReplacesOnlyTheReusedIdentityWhileOtherRowsSurvive()
     {
         var model = new ProcessListViewModel();
