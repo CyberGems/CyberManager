@@ -304,6 +304,16 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager process-view refresh gating and compact layout coalescing');
+  const processLoaderLifecycle = fs.readFileSync('src/CyberManager.UI/Controls/ProcessLoaderOverlay.xaml.cs', 'utf8');
+  const processLoaderMarkup = fs.readFileSync('src/CyberManager.UI/Controls/ProcessLoaderOverlay.xaml', 'utf8');
+  if (!processLoaderLifecycle.includes('_animation.Remove(this)') ||
+      !processLoaderLifecycle.includes('IsLoaded && IsVisible && SystemParameters.ClientAreaAnimation') ||
+      !processLoaderLifecycle.includes('WindowState: not WindowState.Minimized') ||
+      processLoaderMarkup.includes('EventTrigger RoutedEvent="Loaded"')) {
+    console.error('SMOKE FAIL CyberManager - hidden loading overlays must release their animation clocks');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager visible-only loading animations');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.
