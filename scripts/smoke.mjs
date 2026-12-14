@@ -266,7 +266,7 @@ if (APP === 'CyberManager') {
   console.log('SMOKE PASS CyberManager interactive hardware overview and stable filters');
   const gpuSampling = fs.readFileSync('src/CyberManager.UI/MainWindow.Gpu.cs', 'utf8');
   const gpuPreferences = fs.readFileSync('src/CyberManager.Common/Settings/AppSettings.cs', 'utf8');
-  if (!gpuSampling.includes('Task.Run(() => collector.Sample(identities))') ||
+  if (!gpuSampling.includes('Task.Run(() => collector.Sample(identities, includeAdapters))') ||
       !gpuSampling.includes('Interlocked.Exchange(ref _gpuInFlight, 1)') ||
       !gpuSampling.includes('CurrentTab == MainTab.Processes') ||
       !gpuSampling.includes('_gpuTimer.Stop()') ||
@@ -279,6 +279,15 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager optional GPU column preferences and sampling lifecycle');
+  const performanceSource = fs.readFileSync('src/CyberManager.UI/Views/PerformanceView.xaml.cs', 'utf8');
+  if (!gpuSampling.includes('CurrentTab == MainTab.Performance && PerformanceTabContent.IsGpuSummaryActive') ||
+      !mainSource.includes('PerformanceTabContent.GpuSummaryActivityChanged += UpdateGpuSamplingState') ||
+      !performanceSource.includes('IsGpuSummaryActive => _isActive && TabSummary.IsChecked == true') ||
+      !performanceSource.includes('GpuSummaryActivityChanged?.Invoke()')) {
+    console.error('SMOKE FAIL CyberManager - GPU summary must share the collector and sample only while visible');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager visible GPU summary sampling');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

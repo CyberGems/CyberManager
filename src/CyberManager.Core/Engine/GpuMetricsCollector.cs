@@ -7,9 +7,11 @@ namespace CyberManager.Core.Engine;
 
 public enum GpuMetricsStatus { WarmingUp, Ready, Unavailable }
 public sealed record GpuProcessMeasurement(DateTime StartTime, GpuUsage Usage);
+public sealed record GpuAdapterMeasurement(string Adapter, int PhysicalAdapter, GpuUsage? Usage);
 public sealed record GpuTelemetrySnapshot(GpuMetricsStatus Status, long Timestamp,
     IReadOnlyDictionary<int, GpuProcessMeasurement> Processes, int EngineInstances = 0, uint ErrorCode = 0)
 {
+    public IReadOnlyList<GpuAdapterMeasurement> Adapters { get; init; } = [];
     public GpuUsage? ForProcess(ProcessInfo process) => Status == GpuMetricsStatus.Ready &&
         Stopwatch.GetElapsedTime(Timestamp) <= TimeSpan.FromSeconds(3) && process.Status != "Exited" &&
         Processes.TryGetValue(process.Pid, out var value) && value.StartTime == process.StartTime ? value.Usage : null;
@@ -29,20 +31,26 @@ public sealed partial class GpuMetricsCollector : IDisposable
     public GpuMetricsCollector() : this(new NativeGpuCounterSource()) { }
     internal GpuMetricsCollector(IGpuCounterSource source) => _source = source;
 
-    public GpuTelemetrySnapshot Sample(IReadOnlyDictionary<int, DateTime> identities)
+    public GpuTelemetrySnapshot Sample(IReadOnlyDictionary<int, DateTime> identities, bool includeAdapters = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         var frame = _source.Read();
         var timestamp = Stopwatch.GetTimestamp();
         var rates = new Dictionary<int, Dictionary<GpuEngineId, double>>();
         var invalid = new HashSet<int>();
+        var adapterRates = new Dictionary<(string Adapter, int Physical), Dictionary<GpuEngineId, double>>();
+        var invalidAdapters = new HashSet<(string Adapter, int Physical)>();
         foreach (var counter in frame.Values)
         {
-            if (!TryParse(counter.Instance, out var pid, out var engine) || !identities.ContainsKey(pid)) continue;
+            if (!TryParse(counter.Instance, out var pid, out var engine)) continue;
+            var adapter = (engine!.Adapter, engine.PhysicalAdapter);
+            if (includeAdapters && !adapterRates.ContainsKey(adapter)) adapterRates[adapter] = new();
             if (counter.Status > 1 || !double.IsFinite(counter.Percent) || counter.Percent < 0)
-            { invalid.Add(pid); continue; }
+            { invalid.Add(pid); invalidAdapters.Add(adapter); continue; }
+            if (includeAdapters) adapterRates[adapter][engine] = adapterRates[adapter].GetValueOrDefault(engine) + counter.Percent;
+            if (!identities.ContainsKey(pid)) continue;
             if (!rates.TryGetValue(pid, out var engines)) rates[pid] = engines = new();
-            engines[engine!] = engines.GetValueOrDefault(engine!) + counter.Percent;
+            engines[engine] = engines.GetValueOrDefault(engine) + counter.Percent;
         }
         var processes = new Dictionary<int, GpuProcessMeasurement>();
         if (frame.Status == GpuMetricsStatus.Ready)
@@ -54,7 +62,14 @@ public sealed partial class GpuMetricsCollector : IDisposable
             }
         }
         _previous = new Dictionary<int, DateTime>(identities);
-        return new(frame.Status, timestamp, processes, frame.Values.Count, frame.ErrorCode);
+        return new(frame.Status, timestamp, processes, frame.Values.Count, frame.ErrorCode)
+        {
+            Adapters = frame.Status == GpuMetricsStatus.Ready
+                ? adapterRates.OrderBy(pair => pair.Key.Adapter, StringComparer.Ordinal).ThenBy(pair => pair.Key.Physical)
+                    .Select(pair => new GpuAdapterMeasurement(pair.Key.Adapter, pair.Key.Physical,
+                        invalidAdapters.Contains(pair.Key) ? null : new GpuUsage(pair.Value))).ToArray()
+                : []
+        };
     }
 
     internal static bool TryParse(string name, out int pid, out GpuEngineId? engine)

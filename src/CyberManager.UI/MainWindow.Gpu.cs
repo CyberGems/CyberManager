@@ -20,8 +20,9 @@ public partial class MainWindow
     private static bool IsGpuColumn(DataGridColumn column) => column.SortMemberPath is "GpuPercent" or "GpuEngineFormatted";
     private bool GpuColumnsVisible => GpuPercentColumn.Visibility == Visibility.Visible || GpuEngineColumn.Visibility == Visibility.Visible;
     private bool ShouldSampleGpu => _isLoaded && !_isClosed && IsVisible &&
-        WindowState != WindowState.Minimized && CurrentTab == MainTab.Processes && !_isCompactMode && !_detectionPaused &&
-        GpuColumnsVisible;
+        WindowState != WindowState.Minimized && !_isCompactMode && !_detectionPaused &&
+        ((CurrentTab == MainTab.Processes && GpuColumnsVisible) ||
+         (CurrentTab == MainTab.Performance && PerformanceTabContent.IsGpuSummaryActive));
 
     private void InitializeGpuSampling()
     {
@@ -31,6 +32,7 @@ public partial class MainWindow
     private void UpdateGpuSamplingState()
     {
         if (!_isLoaded || _isClosed) return;
+        if (CurrentTab != MainTab.Performance || !ShouldSampleGpu) PerformanceTabContent.UpdateGpuMetrics(null, _detectionPaused);
         if (ShouldSampleGpu)
         {
             if (!_gpuTimer.IsEnabled) { _gpuTimer.Start(); _ = RefreshGpuAsync(); }
@@ -59,21 +61,31 @@ public partial class MainWindow
                 ApplyGpuToRows();
                 return;
             }
-            var identities = _all.Where(p => !p.IsTerminating && p.Pid > 0)
+            var includeAdapters = CurrentTab == MainTab.Performance;
+            var identities = includeAdapters ? new Dictionary<int, DateTime>() : _all.Where(p => !p.IsTerminating && p.Pid > 0)
                 .GroupBy(p => p.Pid).ToDictionary(g => g.Key, g => g.First().StartTime);
             _gpuCollector ??= new();
             var collector = _gpuCollector;
-            var snapshot = await Task.Run(() => collector.Sample(identities));
+            var snapshot = await Task.Run(() => collector.Sample(identities, includeAdapters));
             if (_isClosed || !ShouldSampleGpu) return;
+            if (includeAdapters != (CurrentTab == MainTab.Performance)) return;
             _gpuSnapshot = snapshot;
-            ApplyGpuToRows();
-            if (_sortColumn is "GpuPercent" or "GpuEngineFormatted") ApplySortingAndFilter();
+            if (CurrentTab == MainTab.Performance) PerformanceTabContent.UpdateGpuMetrics(snapshot);
+            else
+            {
+                ApplyGpuToRows();
+                if (_sortColumn is "GpuPercent" or "GpuEngineFormatted") ApplySortingAndFilter();
+            }
         }
         catch (Exception exception)
         {
             Trace.TraceError("GPU sampling failed: {0}", exception);
             _gpuSnapshot = null;
-            if (!_isClosed) ApplyGpuToRows();
+            if (!_isClosed)
+            {
+                ApplyGpuToRows();
+                PerformanceTabContent.UpdateGpuMetrics(new(GpuMetricsStatus.Unavailable, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>()));
+            }
         }
         finally
         {

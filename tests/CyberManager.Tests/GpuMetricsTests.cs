@@ -120,6 +120,47 @@ public class GpuMetricsTests
         Assert.Equal(24, Marshal.SizeOf(item));
     }
 
+    [Fact]
+    public void AdapterSummaryIncludesUntrackedProcessesAndSumsMatchingEnginesOnly()
+    {
+        var otherAdapter = Instance(99).Replace("0x00000000_0x00000001", "0x00000000_0x00000002");
+        var linkedGpu = Instance(100).Replace("_phys_0_", "_phys_1_");
+        using var collector = new GpuMetricsCollector(new FakeSource(new GpuCounterFrame(GpuMetricsStatus.Ready,
+            [new(Instance(42), 30), new(Instance(43), 40), new(Instance(44, 1, "VideoDecode"), 60),
+             new(otherAdapter, 90), new(linkedGpu, 25)])));
+        // No PID identities are needed for global adapter activity.
+        var result = collector.Sample(new Dictionary<int, DateTime>(), includeAdapters: true);
+        Assert.Empty(result.Processes);
+        Assert.Equal(3, result.Adapters.Count);
+        Assert.Equal(70, result.Adapters[0].Usage!.Percent);
+        Assert.Equal("3D", result.Adapters[0].Usage!.BusiestEngine!.Kind);
+        Assert.Equal(25, result.Adapters[1].Usage!.Percent);
+        Assert.Equal(1, result.Adapters[1].PhysicalAdapter);
+        Assert.Equal(90, result.Adapters[2].Usage!.Percent);
+    }
+
+    [Fact]
+    public void AdapterSummaryClampsTotalsAndKeepsInvalidAdaptersUnknown()
+    {
+        var invalidAdapter = Instance(99).Replace("0x00000000_0x00000001", "0x00000000_0x00000002");
+        using var collector = new GpuMetricsCollector(new FakeSource(
+            new(GpuMetricsStatus.Ready, [new(Instance(42), 70), new(Instance(43), 80), new(invalidAdapter, double.NaN)]),
+            new(GpuMetricsStatus.WarmingUp, []), new(GpuMetricsStatus.Unavailable, [], 5)));
+        var result = collector.Sample(Identities(), includeAdapters: true);
+        Assert.Equal(100, result.Adapters[0].Usage!.Percent);
+        Assert.Null(result.Adapters[1].Usage);
+        Assert.Empty(collector.Sample(Identities(), includeAdapters: true).Adapters);
+        Assert.Empty(collector.Sample(Identities(), includeAdapters: true).Adapters);
+    }
+
+    [Fact]
+    public void ProcessSamplingDoesNotBuildUnusedAdapterSummaries()
+    {
+        using var collector = new GpuMetricsCollector(new FakeSource(new GpuCounterFrame(GpuMetricsStatus.Ready, [new(Instance(42), 35)])));
+        Assert.Empty(collector.Sample(Identities()).Adapters);
+        Assert.Equal(35, collector.Sample(Identities()).Processes[42].Usage.Percent);
+    }
+
     private sealed class FakeSource(params GpuCounterFrame[] frames) : IGpuCounterSource
     {
         private int _index;
