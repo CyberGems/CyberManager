@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,6 +9,7 @@ using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Core.Services;
 using CyberManager.UI.Dialogs;
+using CyberManager.UI.Controls;
 using CyberManager.UI.ViewModels;
 
 namespace CyberManager.UI.Views;
@@ -15,6 +17,7 @@ namespace CyberManager.UI.Views;
 public partial class ServicesView : UserControl
 {
     private readonly IWindowsServiceSource _source;
+    private readonly Action<ProcessStartInfo> _launch;
     private readonly ObservableCollection<WindowsServiceRow> _rows = [];
     private readonly Dictionary<string, WindowsServiceRow> _byName = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -30,9 +33,10 @@ public partial class ServicesView : UserControl
     internal bool SamplingActive => _timer.IsEnabled;
     public event Action<int>? ProcessRequested;
     public ServicesView() : this(new WindowsServiceSource()) { }
-    internal ServicesView(IWindowsServiceSource source)
+    internal ServicesView(IWindowsServiceSource source, Action<ProcessStartInfo>? launch = null)
     {
         _source = source;
+        _launch = launch ?? (info => Process.Start(info));
         InitializeComponent();
         var view = CollectionViewSource.GetDefaultView(_rows);
         view.SortDescriptions.Add(new SortDescription(nameof(WindowsServiceRow.DisplayName), ListSortDirection.Ascending));
@@ -68,9 +72,9 @@ public partial class ServicesView : UserControl
             if (!_measurementFrozen) _timer.Start();
             _ = LoadAsync();
         }
-        else { _timer.Stop(); _sampleGeneration++; }
+        else { _timer.Stop(); MoreMenu.IsOpen = false; _sampleGeneration++; }
     }
-    public void Shutdown() { _disposed = true; _timer.Stop(); _sampleGeneration++; _detailGeneration++; }
+    public void Shutdown() { _disposed = true; _timer.Stop(); MoreMenu.IsOpen = false; _sampleGeneration++; _detailGeneration++; }
     internal async Task LoadAsync()
     {
         if (_loading || !CanSample) return;
@@ -163,6 +167,7 @@ public partial class ServicesView : UserControl
         StartButton.IsEnabled = !_busy && Selected?.Entry.CanStart == true;
         StopButton.IsEnabled = RestartButton.IsEnabled = !_busy && Selected?.Entry.CanStop == true;
         ProcessButton.IsEnabled = Selected?.Entry.ProcessId > 0;
+        SearchOnlineItem.IsEnabled = Selected != null;
     }
     private async Task LoadDetailsAsync()
     {
@@ -186,6 +191,26 @@ public partial class ServicesView : UserControl
         catch (Exception error) { if (generation == _detailGeneration) DetailText.Text = FormatError(error); }
     }
     private void Process_Click(object sender, RoutedEventArgs e) { if (Selected?.Entry.ProcessId is > 0 and var pid) ProcessRequested?.Invoke(pid); }
+    private void More_Click(object sender, RoutedEventArgs e) => MenuButtonToggle.Toggle(MoreButton, MoreMenu, UpdateButtons);
+    private void MoreMenu_Opened(object sender, RoutedEventArgs e) { MenuButtonToggle.MarkOpened(MoreMenu); UpdateButtons(); }
+    private void MoreMenu_Closed(object sender, RoutedEventArgs e) => MenuButtonToggle.TrackDismissal(MoreMenu);
+    private void OpenServices_Click(object sender, RoutedEventArgs e)
+    {
+        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        var info = new ProcessStartInfo(System.IO.Path.Combine(system, "mmc.exe")) { UseShellExecute = true };
+        info.ArgumentList.Add(System.IO.Path.Combine(system, "services.msc"));
+        LaunchExternal(info);
+    }
+    private void SearchOnline_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } row) return;
+        LaunchExternal(new ProcessStartInfo($"https://www.google.com/search?q={Uri.EscapeDataString(row.Name + " " + row.DisplayName)}") { UseShellExecute = true });
+    }
+    private void LaunchExternal(ProcessStartInfo info)
+    {
+        try { _launch(info); }
+        catch (Exception error) { ShowError(error); }
+    }
     private async void Action_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || Selected is not { } row || sender is not Button { Tag: string tag } || !Enum.TryParse<ServiceAction>(tag, out var action)) return;

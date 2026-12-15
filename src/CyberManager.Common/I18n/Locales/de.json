@@ -537,6 +537,7 @@
   "AccentTint": "Akzentfarbe",
   "AccentTintLabel": "Akzentfarbe",
   "NavServices": "Dienste",
+  "ServicesOpenConsole": "Windows-Dienste öffnen",
   "ServicesSubtitle": "Windows-Dienste. Der Status wird alle zwei Sekunden aktualisiert, solange diese Registerkarte sichtbar ist.",
   "ServicesSearch": "Name, Beschreibung oder PID suchen",
   "ServicesFilter": "Dienste nach Status filtern",

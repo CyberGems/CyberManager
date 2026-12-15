@@ -537,6 +537,7 @@
   "AccentTint": "Teinte d'accent",
   "AccentTintLabel": "Teinte d'accent",
   "NavServices": "Services",
+  "ServicesOpenConsole": "Ouvrir les services Windows",
   "ServicesSubtitle": "Services Windows. L’état est actualisé toutes les deux secondes lorsque cet onglet est visible.",
   "ServicesSearch": "Nom, description ou PID",
   "ServicesFilter": "Filtrer les services par état",

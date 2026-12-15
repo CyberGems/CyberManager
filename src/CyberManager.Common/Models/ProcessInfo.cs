@@ -74,9 +74,15 @@ public sealed class ProcessInfo : INotifyPropertyChanged
         get => _userName;
         set
         {
-            if (Set(ref _userName, value)) OnPropertyChanged(nameof(UserShortName));
+            if (Set(ref _userName, value))
+            {
+                OnPropertyChanged(nameof(UserShortName));
+                OnPropertyChanged(nameof(IsSystemAccount));
+            }
         }
     }
+
+    public bool IsSystemAccount => ProcessAccountIdentity.IsLocalSystem(_userName);
 
     public string UserShortName
     {

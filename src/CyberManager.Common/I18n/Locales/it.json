@@ -537,6 +537,7 @@
   "AccentTint": "Tinta d'accento",
   "AccentTintLabel": "Tinta d'accento",
   "NavServices": "Servizi",
+  "ServicesOpenConsole": "Apri Servizi di Windows",
   "ServicesSubtitle": "Servizi di Windows. Lo stato viene aggiornato ogni due secondi mentre questa scheda è visibile.",
   "ServicesSearch": "Cerca nome, descrizione o PID",
   "ServicesFilter": "Filtra i servizi per stato",

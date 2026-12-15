@@ -7,6 +7,7 @@ Servicios muestra los servicios locales de Windows en modo usuario consultables 
 - Busca nombres visibles, nombres internos y descripciones, o introduce un PID exacto. Ctrl+F o Ctrl+E enfoca la búsqueda; F5 consulta inmediatamente los estados actuales.
 - Filtra los servicios en ejecución, detenidos, pausados o en transición.
 - Usa **Ir al proceso** para localizar el proceso anfitrión. El menú contextual de un solo proceso abre Servicios filtrado por ese PID; **Mostrar todos** elimina ese filtro.
+- **Más opciones** contiene **Ir al proceso**, **Abrir Servicios de Windows** y **Buscar en línea**. Abrir Servicios inicia la consola local de Windows; buscar envía los nombres interno y visible del servicio seleccionado a Google en tu navegador predeterminado. La búsqueda sigue disponible para servicios detenidos.
 - Los controladores, equipos remotos, cambios del tipo de inicio y acciones masivas quedan fuera de esta primera versión.
 
 Un proceso puede alojar varios servicios. CyberManager enlaza con ese proceso en lugar de atribuir todo su consumo de CPU o memoria a cada servicio.
