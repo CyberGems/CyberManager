@@ -437,10 +437,10 @@ if (APP === 'CyberManager') {
     console.error('SMOKE FAIL CyberManager - MenuRowTags no longer defines SwitchRow');
     process.exit(1);
   }
-  // The metrics card menus carry the same row, so all three widget toggles read the same.
+  // The metrics card menus carry the same row, so all four widget toggles read the same.
   const switchRows = (mainXamlSource.match(/Tag="SwitchRow"/g) ?? []).length;
-  if (switchRows !== 2) {
-    console.error(`SMOKE FAIL CyberManager - expected 2 SwitchRow entries in MainWindow.xaml, found ${switchRows}`);
+  if (switchRows !== 3) {
+    console.error(`SMOKE FAIL CyberManager - expected 3 SwitchRow entries in MainWindow.xaml, found ${switchRows}`);
     process.exit(1);
   }
   if (!appXamlSource.includes('x:Name="InlineToggle"') || !appXamlSource.includes('<Trigger Property="Tag" Value="SwitchRow">')) {

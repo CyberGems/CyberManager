@@ -972,7 +972,28 @@
                         </Grid>
                     </Border>
 
-                        <controls:DiskMetricDisplay x:Name="DiskMetricCard" Grid.Column="2" Margin="8,0,0,0" OpenRequested="DiskActivity_Click"/>
+                        <Border Grid.Column="2" Margin="8,0,0,0">
+                            <Border.ContextMenu>
+                                <ContextMenu Style="{StaticResource ModernContextMenu}" Opened="MetricsCardMenu_Opened">
+                                    <MenuItem x:Name="DiskMenuWidgetItem" Header="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Tag="SwitchRow" Style="{StaticResource ModernMenuItem}" Click="MetricsWidgetItem_Click">
+                                        <MenuItem.Icon>
+                                            <Path Data="M 3 5 H 21 V 19 H 3 Z M 12 11 H 19 V 17 H 12 Z"
+                                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                  Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator Style="{StaticResource ModernMenuSeparator}"/>
+                                    <MenuItem x:Name="DiskMenuSysInfoItem" Header="{Binding [SystemInformationMenu], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="DiskActivity_Click">
+                                        <MenuItem.Icon>
+                                            <Path Data="M 5 4 H 19 L 22 16 V 20 H 2 V 16 Z M 2 16 H 22 M 16 18 H 19"
+                                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                  Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </Border.ContextMenu>
+                            <controls:DiskMetricDisplay x:Name="DiskMetricCard" OpenRequested="DiskActivity_Click"/>
+                        </Border>
                     </Grid>
 
                     <!-- Actions -->
@@ -1030,6 +1051,7 @@
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
                         </ToggleButton>
                         <ToggleButton x:Name="HeavyFilterToggle"
+                                      Foreground="{DynamicResource AccentBrush}"
                                       Width="38"
                                       Height="38"
                                       Margin="8,0,0,0"
@@ -1039,13 +1061,10 @@
                                       ToolTip=""
                                       AutomationProperties.Name="">
                             <Path Data="M 4,20 V 13 H 8 V 20 Z M 10,20 V 8 H 14 V 20 Z M 16,20 V 3 H 20 V 20 Z"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
-                                  StrokeThickness="1.5"
-                                  StrokeLineJoin="Round"
                                   Width="16"
                                   Height="16"
                                   Stretch="Uniform"
-                                  Fill="Transparent"/>
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                         </ToggleButton>
                         <Button x:Name="KillBtn" AutomationProperties.AutomationId="KillBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Kill_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
                             <!-- An X in the same stroke language as the other action icons:
