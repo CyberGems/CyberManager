@@ -168,6 +168,28 @@ public class AppSettingsFileTests : IDisposable
         Assert.False(settings.HasSeenTrayPinTip);
     }
 
+    /// <summary>
+    /// A throwaway profile must never repair the real autostart entry. The desktop
+    /// E2E and the capture harness both depend on this flag, so a change that drops
+    /// it would silently disable the user's startup entry on their own machine.
+    /// </summary>
+    [Fact]
+    public void IsolatedProfileIsReportedOnlyWhileADirectoryIsOverridden()
+    {
+        // The fixture already points the profile at a temp folder.
+        Assert.True(AppSettings.UsesIsolatedProfile);
+
+        AppSettings.SettingsDirectoryOverride = null;
+        try
+        {
+            Assert.False(AppSettings.UsesIsolatedProfile);
+        }
+        finally
+        {
+            AppSettings.SettingsDirectoryOverride = _root;
+        }
+    }
+
     [Fact]
     public void ConcurrentSaves_SerializeInsteadOfFightingOverTheSameFile()
     {
