@@ -104,6 +104,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 | Identifica procesos consumidores | Mapa térmico adaptativo de CPU/RAM y filtro de los 10 procesos más pesados |
 | Monitoriza la salud del sistema | Historiales animados, widget flotante de CPU/RAM con LED de discos y vista Rendimiento con 5 pestañas |
 | Controla los procesos | Finalizar, finalizar árbol, reiniciar, suspender, reanudar, establecer prioridad |
+| Consulta los servicios de Windows | [Búsqueda, detalles, vínculos a procesos y acciones de iniciar/detener/reiniciar con confirmación](docs/services.es.md) |
 | Actúa sobre varios a la vez | Multi-selección con Ctrl/Shift+clic y "Finalizar selección" de un solo toque |
 | Entiende los procesos | Nombres amigables, metadatos y un detallado diálogo de Propiedades |
 | Lee la lista a tu manera | Menú de visibilidad de columnas, orden recordado, ocultar procesos del sistema |

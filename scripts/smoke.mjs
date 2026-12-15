@@ -371,6 +371,26 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup tab background loading');
+  const servicesView = fs.readFileSync('src/CyberManager.UI/Views/ServicesView.xaml.cs', 'utf8');
+  const servicesActions = fs.readFileSync('src/CyberManager.Core/Services/ServiceActionController.cs', 'utf8');
+  if (!servicesView.includes('TimeSpan.FromSeconds(2)') ||
+      !servicesView.includes('WindowState != WindowState.Minimized') ||
+      !servicesView.includes('IsVisible && _owner?.IsVisible == true') ||
+      !servicesView.includes('Task.Run(_source.Collect)') ||
+      !mainSource.includes('ServicesTabContent.Shutdown()') ||
+      !mainSource.includes('ServicesTabContent.Visibility = Visibility.Collapsed')) {
+    console.error('SMOKE FAIL CyberManager - services polling must stay background, visible-only and stop on shutdown');
+    process.exit(1);
+  }
+  if ((servicesView.match(/cancelText: Strings.T\("Cancel"\)/g) ?? []).length !== 2 ||
+      !servicesActions.includes('ServiceDependentsException') ||
+      !servicesActions.includes('Verb = "runas"') ||
+      !servicesActions.includes('WaitAsync(name, ServiceState.Stopped') ||
+      servicesActions.includes('.Stop(')) {
+    console.error('SMOKE FAIL CyberManager - service actions must wait, enforce permissions and never cascade stops');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager visible-only services and confirmed non-cascading actions');
   for (const action of ['enable', 'disable', 'undo', 'remove', 'undo-removal']) {
     if (!startupSource.includes(`"startup.${action}"`)) {
       console.error(`SMOKE FAIL CyberManager - startup ${action} needs its own confirmation preference`);

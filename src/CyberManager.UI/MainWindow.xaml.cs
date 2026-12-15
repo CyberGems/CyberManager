@@ -33,7 +33,8 @@ public enum MainTab
     Performance,
     Startup,
     Settings,
-    About
+    About,
+    Services
 }
 
 [SuppressMessage("Design", "CA1001", Justification = "WPF window-owned services are released from the window lifecycle.")]
@@ -54,10 +55,12 @@ public partial class MainWindow : Window
         TabProcessesBtn.IsChecked = tab == MainTab.Processes;
         TabPerformanceBtn.IsChecked = tab == MainTab.Performance;
         TabStartupBtn.IsChecked = tab == MainTab.Startup;
+        TabServicesBtn.IsChecked = tab == MainTab.Services;
 
         ProcessesTabContent.Visibility = tab == MainTab.Processes ? Visibility.Visible : Visibility.Collapsed;
         PerformanceTabContent.Visibility = tab == MainTab.Performance ? Visibility.Visible : Visibility.Collapsed;
         StartupTabContent.Visibility = tab == MainTab.Startup ? Visibility.Visible : Visibility.Collapsed;
+        ServicesTabContent.Visibility = tab == MainTab.Services ? Visibility.Visible : Visibility.Collapsed;
         SettingsTabContent.Visibility = tab == MainTab.Settings ? Visibility.Visible : Visibility.Collapsed;
 
         // The tab icons follow their button's Foreground through a binding, so the selected
@@ -119,6 +122,7 @@ public partial class MainWindow : Window
                 "Processes" => MainTab.Processes,
                 "Performance" => MainTab.Performance,
                 "Startup" => MainTab.Startup,
+                "Services" => MainTab.Services,
                 "Settings" => MainTab.Settings,
                 "About" => MainTab.About,
                 _ => MainTab.Processes
@@ -258,6 +262,9 @@ public partial class MainWindow : Window
         ProcGrid.ItemsSource = _processList.Items;
         CompactView.ItemsSource = _processList.Items;
         CompactView.ToggleRequested += CompactView_ToggleRequested;
+        ServicesTabContent.ProcessRequested += ShowServiceProcess;
+        FullTitleBar.SizeChanged += (_, _) => UpdateTitlebarNavigation();
+        NavTabBarBorder.SizeChanged += (_, _) => UpdateTitlebarNavigation();
         CompactView.MaximizeRequested += Maximize_Click;
         CompactView.EndTaskRequested += Kill_Click;
         CompactView.RestartRequested += Restart_Click;
@@ -326,6 +333,7 @@ public partial class MainWindow : Window
         _isLoaded = true;
         try
         {
+            PrepareServicesMeasurement();
             ApplyStoredSorting();
             ApplyLanguage();
             ApplyTheme();
@@ -381,7 +389,7 @@ public partial class MainWindow : Window
 
             // Start Minimized Check (keep window visible during first-run onboarding)
             var args = Environment.GetCommandLineArgs();
-            if (App.Settings.OnboardingCompleted &&
+            if (!_servicesMeasurementRequested && App.Settings.OnboardingCompleted &&
                 (App.Settings.StartMinimized || args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase))))
             {
                 Hide();
@@ -436,6 +444,7 @@ public partial class MainWindow : Window
             }
 
             _isClosed = true;
+            ServicesTabContent.Shutdown();
             _timer.Stop();
             StopGpuSampling();
             _diskTimer.Stop();
@@ -548,6 +557,7 @@ public partial class MainWindow : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         _isClosed = true;
+        ServicesTabContent.Shutdown();
         StopGpuSampling();
         _timer.Stop();
         _diskTimer.Stop();
@@ -600,6 +610,7 @@ public partial class MainWindow : Window
             FullTitleBar.Visibility = Visibility.Collapsed;
             ProcessesTabContent.Visibility = Visibility.Collapsed;
             PerformanceTabContent.Visibility = Visibility.Collapsed;
+            ServicesTabContent.Visibility = Visibility.Collapsed;
             SettingsTabContent.Visibility = Visibility.Collapsed;
             CompactViewHost.Visibility = Visibility.Visible;
         }
@@ -1875,6 +1886,9 @@ public partial class MainWindow : Window
         // grid would be wrong while a view switch is still settling.
         var selection = GetActiveSelection();
         var batch = selection.Count > 1;
+        ContextServicesItem.Visibility = isSelf ? Visibility.Collapsed : Visibility.Visible;
+        ContextServicesItem.IsEnabled = !isExiting && !batch && !hasProcessTree && process.Pid > 0;
+        ContextServicesItem.ToolTip = batch || hasProcessTree ? Strings.T("SingleProcessOnly") : null;
         ContextKillSelectionItem.Visibility = batch ? Visibility.Visible : Visibility.Collapsed;
         ContextKillSelectionItem.IsEnabled = batch && !selection.Any(ProcessCommandPolicy.IncludesCurrentProcess);
         ContextExitSelfItem.IsEnabled = !batch;
@@ -2788,6 +2802,8 @@ public partial class MainWindow : Window
         TabProcessesText.Text = Strings.T("NavProcesses");
         TabPerformanceText.Text = Strings.T("NavPerformance");
         TabStartupText.Text = Strings.T("NavStartup");
+        TabServicesText.Text = Strings.T("NavServices");
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateTitlebarNavigation));
         TabProcessesBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("NavProcessesTip"), KeyboardShortcuts.Processes);
         TabPerformanceBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("NavPerformanceTip"), KeyboardShortcuts.Performance);
         TabStartupBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("NavStartupTip"), KeyboardShortcuts.Startup);
@@ -2812,6 +2828,7 @@ public partial class MainWindow : Window
 
             PerformanceTabContent?.RefreshLocalization();
             StartupTabContent?.RefreshLocalization();
+            ServicesTabContent?.RefreshLocalization();
             SettingsTabContent?.RefreshLocalization();
             _aboutWindow?.RefreshLocalization();
             _updateNotice?.RefreshLocalization();
