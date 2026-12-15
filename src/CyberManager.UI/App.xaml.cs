@@ -36,8 +36,13 @@ public partial class App : System.Windows.Application
         ThemeManager.Apply(Settings.Theme, Settings.AccentTint);
         // Every text field gets the suite-styled context menu (see TextFieldContextMenu).
         TextFieldContextMenu.InstallGlobalHandler();
-        _ = Task.Run(() =>
-            StartupManager.EnsureAutoStart(Settings.StartWithWindows, startMinimized: true));
+        // A throwaway profile (capture or desktop E2E) must never repair the real
+        // autostart entry: it belongs to the installed copy.
+        if (!AppSettings.UsesIsolatedProfile)
+        {
+            _ = Task.Run(() =>
+                StartupManager.EnsureAutoStart(Settings.StartWithWindows, startMinimized: true));
+        }
         var w = new MainWindow();
         MainWindow = w;
         w.Show();
