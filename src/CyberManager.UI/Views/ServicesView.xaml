@@ -189,7 +189,30 @@
    <DataGrid x:Name="ServicesGrid" FontSize="12.5" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
     Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderThickness="0" GridLinesVisibility="None" HeadersVisibility="Column"
     ColumnHeaderStyle="{StaticResource ServicesHeader}" EnableRowVirtualization="True" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-    SelectionChanged="Selection_Changed" AutomationProperties.Name="{Binding [NavServices], Source={x:Static i18n:Loc.Instance}}">
+    SelectionChanged="Selection_Changed" ContextMenuOpening="ServicesGrid_ContextMenuOpening" AutomationProperties.Name="{Binding [NavServices], Source={x:Static i18n:Loc.Instance}}">
+    <DataGrid.ContextMenu>
+     <ContextMenu x:Name="RowMenu" Style="{DynamicResource ModernContextMenu}">
+      <MenuItem x:Name="RowStartItem" Header="{Binding [ServicesStart], Source={x:Static i18n:Loc.Instance}}" Tag="Start" Click="Action_Click" Style="{DynamicResource ModernMenuItem}">
+       <MenuItem.Icon><Path Style="{StaticResource ServicesMenuGlyph}" Data="M 6 3 L 20 12 L 6 21 Z"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem x:Name="RowStopItem" Header="{Binding [ServicesStop], Source={x:Static i18n:Loc.Instance}}" Tag="Stop" Click="Action_Click" Style="{DynamicResource ModernMenuItem}">
+       <MenuItem.Icon><Path Style="{StaticResource ServicesMenuGlyph}" Data="M 4 4 H 20 V 20 H 4 Z"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem x:Name="RowRestartItem" Header="{Binding [ServicesRestart], Source={x:Static i18n:Loc.Instance}}" Tag="Restart" Click="Action_Click" Style="{DynamicResource ModernMenuItem}">
+       <MenuItem.Icon><Path Style="{StaticResource ServicesMenuGlyph}" Data="M 4 8 A 9 9 0 1 1 3 15 M 4 2 V 8 H 10"/></MenuItem.Icon>
+      </MenuItem>
+      <Separator Style="{DynamicResource ModernMenuSeparator}"/>
+      <MenuItem Header="{Binding [ServicesOpenConsole], Source={x:Static i18n:Loc.Instance}}" Click="OpenServices_Click" Style="{DynamicResource ModernMenuItem}">
+       <MenuItem.Icon><Path Style="{StaticResource ServicesMenuGlyph}" Data="M 3 4 H 21 V 20 H 3 Z M 3 9 H 21 M 8 9 V 20 M 12 13 H 17 M 12 16 H 17"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem x:Name="RowProcessItem" Header="{Binding [ServicesGoToProcess], Source={x:Static i18n:Loc.Instance}}" Click="Process_Click" Style="{DynamicResource ModernMenuItem}">
+       <MenuItem.Icon><Path Style="{StaticResource ServicesMenuGlyph}" Data="M 3 5 H 5 M 9 5 H 21 M 3 12 H 5 M 9 12 H 21 M 3 19 H 5 M 9 19 H 21"/></MenuItem.Icon>
+      </MenuItem>
+      <MenuItem x:Name="RowSearchItem" Header="{Binding [SearchOnline], Source={x:Static i18n:Loc.Instance}}" Click="SearchOnline_Click" Style="{DynamicResource ModernMenuItem}">
+       <MenuItem.Icon><Path Style="{StaticResource ServicesMenuGlyph}" Data="M 18 10 A 7 7 0 1 1 4 10 A 7 7 0 1 1 18 10 M 16 16 L 22 22"/></MenuItem.Icon>
+      </MenuItem>
+     </ContextMenu>
+    </DataGrid.ContextMenu>
     <DataGrid.Columns>
      <DataGridTextColumn ElementStyle="{StaticResource ServiceCellText}" x:Name="DisplayColumn" Binding="{Binding DisplayName}" Width="2*" MinWidth="180"/>
      <DataGridTextColumn ElementStyle="{StaticResource ServiceCellText}" x:Name="NameColumn" Binding="{Binding Name}" Width="*" MinWidth="130"/>

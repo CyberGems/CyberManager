@@ -72,9 +72,9 @@ public partial class ServicesView : UserControl
             if (!_measurementFrozen) _timer.Start();
             _ = LoadAsync();
         }
-        else { _timer.Stop(); MoreMenu.IsOpen = false; _sampleGeneration++; }
+        else { _timer.Stop(); MoreMenu.IsOpen = RowMenu.IsOpen = false; _sampleGeneration++; }
     }
-    public void Shutdown() { _disposed = true; _timer.Stop(); MoreMenu.IsOpen = false; _sampleGeneration++; _detailGeneration++; }
+    public void Shutdown() { _disposed = true; _timer.Stop(); MoreMenu.IsOpen = RowMenu.IsOpen = false; _sampleGeneration++; _detailGeneration++; }
     internal async Task LoadAsync()
     {
         if (_loading || !CanSample) return;
@@ -164,10 +164,11 @@ public partial class ServicesView : UserControl
     private void UpdateButtons()
     {
         if (StartButton == null) return;
-        StartButton.IsEnabled = !_busy && Selected?.Entry.CanStart == true;
-        StopButton.IsEnabled = RestartButton.IsEnabled = !_busy && Selected?.Entry.CanStop == true;
-        ProcessButton.IsEnabled = Selected?.Entry.ProcessId > 0;
-        SearchOnlineItem.IsEnabled = Selected != null;
+        StartButton.IsEnabled = RowStartItem.IsEnabled = !_busy && Selected?.Entry.CanStart == true;
+        StopButton.IsEnabled = RestartButton.IsEnabled = RowStopItem.IsEnabled = RowRestartItem.IsEnabled = !_busy && Selected?.Entry.CanStop == true;
+        ProcessButton.IsEnabled = RowProcessItem.IsEnabled = Selected?.Entry.ProcessId > 0;
+        SearchOnlineItem.IsEnabled = RowSearchItem.IsEnabled = Selected != null;
+        if (Selected == null) RowMenu.IsOpen = false;
     }
     private async Task LoadDetailsAsync()
     {
@@ -191,6 +192,20 @@ public partial class ServicesView : UserControl
         catch (Exception error) { if (generation == _detailGeneration) DetailText.Text = FormatError(error); }
     }
     private void Process_Click(object sender, RoutedEventArgs e) { if (Selected?.Entry.ProcessId is > 0 and var pid) ProcessRequested?.Invoke(pid); }
+    private void ServicesGrid_ContextMenuOpening(object sender, ContextMenuEventArgs e) =>
+        e.Handled = !PrepareRowMenu(e.OriginalSource as DependencyObject, e.CursorLeft < 0 && e.CursorTop < 0);
+    internal bool PrepareRowMenu(DependencyObject? source, bool keyboard)
+    {
+        if (!keyboard)
+        {
+            if (source == null || ItemsControl.ContainerFromElement(ServicesGrid, source) is not DataGridRow { Item: WindowsServiceRow row } container)
+                return false;
+            ServicesGrid.SelectedItem = row;
+            container.Focus();
+        }
+        UpdateButtons();
+        return Selected != null;
+    }
     private void More_Click(object sender, RoutedEventArgs e) => MenuButtonToggle.Toggle(MoreButton, MoreMenu, UpdateButtons);
     private void MoreMenu_Opened(object sender, RoutedEventArgs e) { MenuButtonToggle.MarkOpened(MoreMenu); UpdateButtons(); }
     private void MoreMenu_Closed(object sender, RoutedEventArgs e) => MenuButtonToggle.TrackDismissal(MoreMenu);
@@ -213,7 +228,8 @@ public partial class ServicesView : UserControl
     }
     private async void Action_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || Selected is not { } row || sender is not Button { Tag: string tag } || !Enum.TryParse<ServiceAction>(tag, out var action)) return;
+        if (_busy || Selected is not { } row || sender is not FrameworkElement { Tag: string tag } || !Enum.TryParse<ServiceAction>(tag, out var action)) return;
+        if (action == ServiceAction.Start ? !row.Entry.CanStart : !row.Entry.CanStop) return;
         var actionLabel = Strings.T($"Services{action}");
         var confirm = new ConfirmDialog(actionLabel, Strings.T("ServicesConfirm", actionLabel, row.DisplayName, row.Name) + (action == ServiceAction.Start ? string.Empty : "\n" + Strings.T("ServicesDependentsNotice")),
             okText: actionLabel, cancelText: Strings.T("Cancel"), iconType: action == ServiceAction.Start ? ConfirmIconType.Info : ConfirmIconType.Warning) { Owner = Window.GetWindow(this) };
