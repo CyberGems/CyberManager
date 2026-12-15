@@ -330,6 +330,14 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager default opaque composition and per-monitor DPI');
+  const onboardingSurface = fs.readFileSync('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml', 'utf8');
+  const onboardingHost = fs.readFileSync('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml.cs', 'utf8');
+  if (onboardingHost.includes('CyberManagerWindowChrome.Apply(this') ||
+      onboardingSurface.includes('DropShadowEffect') || !onboardingSurface.includes('<Grid.Clip>')) {
+    console.error('SMOKE FAIL CyberManager - onboarding must use one rounded surface without native chrome or a second shadow');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager onboarding surface and rounded content clip');
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.
   const startupCs = path.resolve('src/CyberManager.UI/Views/StartupView.xaml.cs');

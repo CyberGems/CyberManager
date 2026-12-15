@@ -35,7 +35,8 @@ public partial class OnboardingWindow : Window
         _persist = persist;
 
         InitializeComponent();
-        CyberManagerWindowChrome.Apply(this, 14);
+        // Match About's borderless transparent host; native chrome adds a second
+        // outline on Windows 11 around the custom rounded surface.
         PreviewKeyDown += OnPreviewKeyDown;
 
         BuildLanguageCards();
