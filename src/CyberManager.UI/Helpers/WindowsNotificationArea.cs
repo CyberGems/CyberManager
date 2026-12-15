@@ -6,14 +6,28 @@ namespace CyberManager.UI.Helpers;
 
 /// <summary>
 /// Opens the Windows tray-icon settings page. On Windows 10, Settings lands on the
-/// parent Taskbar page, so this invokes the nested "Select which icons appear on the
-/// taskbar" hyperlink via UI Automation on a dedicated STA thread.
+/// parent Taskbar page, so this invokes its nested icon-list link. On Windows 11,
+/// try to expand and bring the tray-icon section into view instead. Navigation only:
+/// never toggle an app's pin preference. UI Automation runs on a bounded STA worker.
 /// </summary>
 internal static class WindowsNotificationArea
 {
     private const string TaskbarSettingsUri = "ms-settings:taskbar";
     private const string SettingsFrameClass = "ApplicationFrameWindow";
     private const string CoreWindowClass = "Windows.UI.Core.CoreWindow";
+
+    // These are external Windows labels, independent of CyberManager's selected language.
+    private static readonly string[] TraySectionFragments =
+    [
+        "other system tray icons", "taskbar corner overflow",
+        "otros iconos de bandeja del sistema", "otros iconos de la bandeja del sistema",
+        "desbordamiento de la esquina de la barra de tareas",
+        "andere taskleistensymbole", "andere symbole der taskleiste", "überlauf in der taskleistenecke",
+        "autres icônes de la barre d’état système", "autres icônes de la barre d'état système",
+        "dépassement de capacité de l’angle de la barre des tâches",
+        "altre icone della barra delle applicazioni", "overflow dell'angolo della barra delle applicazioni",
+        "outros ícones da bandeja do sistema", "estouro do canto da barra de tarefas",
+    ];
 
     private static readonly string[] IconListLinkFragments =
     [
@@ -66,13 +80,8 @@ internal static class WindowsNotificationArea
         try
         {
             Process.Start(new ProcessStartInfo(TaskbarSettingsUri) { UseShellExecute = true });
-            // Windows 11+ removed the nested notification-area page; ms-settings:taskbar is final.
-            if (GetWindowsBuildNumber() >= 22000)
-            {
-                return;
-            }
-
-            var worker = new Thread(TryOpenIconListPage)
+            var windows11 = GetWindowsBuildNumber() >= 22000;
+            var worker = new Thread(() => TryOpenIconListPage(windows11))
             {
                 IsBackground = true,
                 Name = "cybermanager-tray-icon-settings",
@@ -90,6 +99,8 @@ internal static class WindowsNotificationArea
 
     internal static bool IsIconListPage(string? name) => ContainsAny(name, IconListPageFragments);
 
+    internal static bool IsTrayIconSection(string? name) => ContainsAny(name, TraySectionFragments);
+
     internal static bool IsSettingsWindowTitle(string? title)
     {
         if (string.IsNullOrWhiteSpace(title)) return false;
@@ -103,24 +114,25 @@ internal static class WindowsNotificationArea
         return false;
     }
 
-    private static void TryOpenIconListPage()
+    private static void TryOpenIconListPage(bool windows11)
     {
         try
         {
             var deadline = DateTime.UtcNow.AddSeconds(12);
             while (DateTime.UtcNow < deadline)
             {
-                var window = FindSettingsWindow();
-                if (window != null)
+                try
                 {
-                    if (HasNamedFragment(window, IconListPageFragments))
+                    var window = FindSettingsWindow();
+                    if (window != null && (windows11 ? TryRevealTrayIconSection(window)
+                        : HasNamedFragment(window, IconListPageFragments) || TryInvokeIconListLink(window)))
                     {
                         return;
                     }
-                    if (TryInvokeIconListLink(window))
-                    {
-                        return;
-                    }
+                }
+                catch (ElementNotAvailableException)
+                {
+                    // Settings can replace its page while it is still opening.
                 }
 
                 Thread.Sleep(250);
@@ -128,7 +140,7 @@ internal static class WindowsNotificationArea
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Unable to open Windows 10 tray icon list: {ex}");
+            Debug.WriteLine($"Unable to navigate Windows tray icon settings: {ex}");
         }
     }
 
@@ -155,11 +167,11 @@ internal static class WindowsNotificationArea
         IntPtr found = IntPtr.Zero;
         EnumWindows((hwnd, _) =>
         {
-            if (!IsWindowVisible(hwnd) || !ClassNameEquals(hwnd, SettingsFrameClass))
+            if (!IsWindowVisible(hwnd) || !IsSettingsWindowTitle(GetWindowTitle(hwnd)))
             {
                 return true;
             }
-            if (IsSettingsWindowTitle(GetWindowTitle(hwnd)))
+            if (ClassNameEquals(hwnd, SettingsFrameClass) || IsSystemSettingsProcess(hwnd))
             {
                 found = hwnd;
                 return false;
@@ -167,6 +179,63 @@ internal static class WindowsNotificationArea
             return true;
         }, IntPtr.Zero);
         return found;
+    }
+
+    private static bool IsSystemSettingsProcess(IntPtr hwnd)
+    {
+        try
+        {
+            _ = GetWindowThreadProcessId(hwnd, out var processId);
+            using var process = Process.GetProcessById((int)processId);
+            return string.Equals(process.ProcessName, "SystemSettings", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryRevealTrayIconSection(AutomationElement window)
+    {
+        // Prefer the expander itself over a similarly named child TextBlock.
+        var expanders = window.FindAll(TreeScope.Descendants,
+            new PropertyCondition(AutomationElement.IsExpandCollapsePatternAvailableProperty, true));
+        foreach (AutomationElement node in expanders)
+        {
+            if (!IsTrayIconSection(node.Current.Name)) continue;
+            if (node.TryGetCurrentPattern(ExpandCollapsePattern.Pattern, out var pattern)
+                && pattern is ExpandCollapsePattern expander)
+            {
+                if (expander.Current.ExpandCollapseState == ExpandCollapseState.Collapsed) expander.Expand();
+                BringSectionIntoView(node);
+                return true;
+            }
+        }
+
+        // Some Settings builds expose only a focusable header. Focus/scroll it,
+        // but do not Invoke or Toggle an unknown control and risk collapsing it.
+        var nodes = window.FindAll(TreeScope.Descendants, Condition.TrueCondition);
+        foreach (AutomationElement node in nodes)
+        {
+            if (IsTrayIconSection(node.Current.Name) && BringSectionIntoView(node)) return true;
+        }
+        return false;
+    }
+
+    private static bool BringSectionIntoView(AutomationElement node)
+    {
+        var navigated = false;
+        if (node.TryGetCurrentPattern(ScrollItemPattern.Pattern, out var pattern) && pattern is ScrollItemPattern item)
+        {
+            item.ScrollIntoView();
+            navigated = true;
+        }
+        if (node.Current.IsKeyboardFocusable)
+        {
+            node.SetFocus();
+            navigated = true;
+        }
+        return navigated;
     }
 
     private static IntPtr FindDescendantByClass(IntPtr parent, string className)
@@ -307,6 +376,9 @@ internal static class WindowsNotificationArea
     }
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint processId);
 
     [DllImport("ntdll.dll")]
     private static extern int RtlGetVersion(ref RtlOsVersionInfoEx versionInfo);

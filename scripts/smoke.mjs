@@ -338,6 +338,15 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager onboarding surface and rounded content clip');
+  const notificationNavigation = fs.readFileSync('src/CyberManager.UI/Helpers/WindowsNotificationArea.cs', 'utf8');
+  if (!notificationNavigation.includes('TryRevealTrayIconSection') ||
+      !notificationNavigation.includes('ExpandCollapseState.Collapsed') ||
+      !notificationNavigation.includes('ScrollItemPattern.Pattern')) {
+    console.error('SMOKE FAIL CyberManager - tray settings navigation must reveal the Windows 11 section without changing pin switches');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager Windows tray-section navigation');
+
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.
   const startupCs = path.resolve('src/CyberManager.UI/Views/StartupView.xaml.cs');
