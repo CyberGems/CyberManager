@@ -1550,10 +1550,10 @@
                                                         Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                                                         ToolTip="{Binding UserName}">
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Path Data="M 12 12 A 4 4 0 1 0 12 4 A 4 4 0 1 0 12 12 Z M 5 20 A 7 7 0 0 1 19 20"
+                                                        <Path x:Name="UserAccountGlyph" Data="M 12 12 A 4 4 0 1 0 12 4 A 4 4 0 1 0 12 12 Z M 5 20 A 7 7 0 0 1 19 20"
                                                               Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.2"
                                                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                              Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"
+                                                              StrokeLineJoin="Round" Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"
                                                               Fill="Transparent"/>
                                                         <TextBlock Text="{Binding UserShortName}" FontSize="10.5" Foreground="{DynamicResource TextBrush}"
                                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="80"/>
@@ -1564,9 +1564,8 @@
                                                 <DataTrigger Binding="{Binding UserShortName}" Value="">
                                                     <Setter TargetName="UserPill" Property="Visibility" Value="Collapsed"/>
                                                 </DataTrigger>
-                                                <DataTrigger Binding="{Binding UserShortName}" Value="SYSTEM">
-                                                    <Setter TargetName="UserPill" Property="Background" Value="#180D6B7B"/>
-                                                    <Setter TargetName="UserPill" Property="BorderBrush" Value="#350D6B7B"/>
+                                                <DataTrigger Binding="{Binding IsSystemAccount}" Value="True">
+                                                    <Setter TargetName="UserAccountGlyph" Property="Data" Value="M 12 2 L 20 5 V 10 C 20 15.5 16.8 19.5 12 22 C 7.2 19.5 4 15.5 4 10 V 5 Z M 12 11 A 2.5 2.5 0 1 0 12 6 A 2.5 2.5 0 1 0 12 11 M 8 16 C 8 11.5 16 11.5 16 16"/>
                                                 </DataTrigger>
                                             </DataTemplate.Triggers>
                                         </DataTemplate>

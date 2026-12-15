@@ -17,8 +17,6 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
 
 ## Mejoras pendientes
 
-- **Icono de la cuenta SYSTEM:** evaluar un escudo neutro para distinguirla de las cuentas de usuario, respetando los colores de cada tema. La llave solicitada corresponde a la pestaña Servicios; el icono de SYSTEM sigue pendiente de diseño e implementación.
-
 - **Servicios, alcance posterior:** evaluar cambios del tipo de inicio, equipos remotos y acciones masivas por separado. La primera versión cubre consulta, vínculos con procesos e iniciar/detener/reiniciar con confirmación; no detiene dependencias automáticamente.
 
 - **Pestaña Inicio, alcance restante:** las entradas de HKLM se habilitan y deshabilitan por usuario (escritura en `StartupApproved` de HKCU), igual que el Administrador de tareas. Eliminar una entrada del sistema para todos los usuarios, o borrar su clave `Run`, queda fuera de alcance a propósito.
@@ -36,6 +34,8 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
   Carlos verificó el modo opaco en Windows 11. El marco extra y las esquinas del onboarding se corrigieron usando una sola superficie como About. También se añadió navegación por accesibilidad a la sección de iconos de bandeja de Windows 11, sin modificar los interruptores; si la versión de Configuración no expone controles compatibles, queda abierta la página general. La segunda revisión de ambas correcciones pasó en Windows 11. Los datos crudos permanecen en local.
 
 ## Resuelto
+
+- **Icono de la cuenta SYSTEM:** escudo con una silueta de cuenta en su interior y el color neutro del tema, distinto del escudo simple de Ruta. Reconoce el nombre localizado de la cuenta de Windows; una cuenta normal de dominio llamada SYSTEM conserva el icono de usuario.
 
 - **Pestaña Servicios:** primera versión con búsqueda, filtros, detalles y acciones confirmadas. Muestrea cada dos segundos solo mientras está visible; conserva las filas y actualiza únicamente las celdas cambiadas. La medición controlada de la tabla congelada frente a activa dio +0,15 puntos de CPU y +1,80 MiB residentes. Método y límites en [la documentación](docs/services.es.md).
 
