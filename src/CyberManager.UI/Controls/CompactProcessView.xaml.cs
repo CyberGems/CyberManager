@@ -188,6 +188,7 @@ public partial class CompactProcessView : UserControl
     public event RoutedEventHandler? MinimizeRequested;
     public event RoutedEventHandler? CloseRequested;
     public event RoutedEventHandler? DragRequested;
+    public event RoutedEventHandler? MaximizeRequested;
     public event RoutedEventHandler? ClearSelectionRequested;
 
     /// <summary>Raised when the update pill is activated. The host owns the confirm/download flow.</summary>
@@ -830,11 +831,11 @@ public partial class CompactProcessView : UserControl
 
         if (!IsTitleBarDragSource(source)) return;
 
-        // A double click on the title bar toggles between compact and full mode.
+        // Match the full title bar: double click maximizes/restores this mode.
         if (e.ClickCount == 2)
         {
             e.Handled = true;
-            ToggleRequested?.Invoke(this, e);
+            MaximizeRequested?.Invoke(this, e);
             return;
         }
 

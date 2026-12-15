@@ -12,7 +12,11 @@ namespace CyberManager.UI.Services;
 public static class WorkAreaMaximize
 {
     private static readonly DependencyProperty IsFilledProperty =
-        DependencyProperty.RegisterAttached("IsFilled", typeof(bool), typeof(WorkAreaMaximize));
+        DependencyProperty.RegisterAttached("IsFilled", typeof(bool), typeof(WorkAreaMaximize),
+            new PropertyMetadata(false, (owner, _) =>
+            {
+                if (owner is Window window) CyberManagerWindowChrome.RefreshRounded(window);
+            }));
 
     private static readonly DependencyProperty RestoreProperty =
         DependencyProperty.RegisterAttached("Restore", typeof(Rect), typeof(WorkAreaMaximize));
@@ -83,7 +87,7 @@ public static class WorkAreaMaximize
         }
     }
 
-    public static void Restore(Window window)
+    public static void Restore(Window window, bool restoreBounds = true)
     {
         var restore = (Rect)window.GetValue(RestoreProperty);
         window.SetValue(ApplyingProperty, true);
@@ -91,7 +95,7 @@ public static class WorkAreaMaximize
         {
             window.SetValue(IsFilledProperty, false);
             window.WindowState = WindowState.Normal;
-            if (restore.Width <= 0 || restore.Height <= 0) return;
+            if (!restoreBounds || restore.Width <= 0 || restore.Height <= 0) return;
 
             window.Left = restore.Left;
             window.Top = restore.Top;

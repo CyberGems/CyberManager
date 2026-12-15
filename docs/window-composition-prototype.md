@@ -1,26 +1,33 @@
-# Window composition prototype
+# Window composition and DPI
 
 [Español](window-composition-prototype.es.md)
 
-The main window has an opt-in opaque HWND experiment. It retains the existing content, theme resources, custom title bar and `WindowChrome`. The normal launch remains unchanged. CyberManager continues to appear in its own process list.
+The main window uses opaque HWND composition by default. It retains the existing content, theme resources, custom title bar and `WindowChrome`. CyberManager continues to appear in its own process list. The executable manifest enables Per-Monitor V2 DPI awareness for the application.
 
 ## Activation
 
-Close the running CyberManager instance first. From the repository root in PowerShell:
+No switch is needed for the default opaque mode. From the repository root in PowerShell:
 
 ```powershell
-$env:CM_OPAQUE_MAIN_WINDOW = '1'
 dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 ```
 
-Only the exact value `1` enables the experiment, before the native window handle is created. The variable is not a saved preference and cannot switch composition while the window is open. To return to the current composition, close the app and launch again with the variable removed:
+For comparison or troubleshooting, close the running instance and launch the legacy layered composition with the exact value `0`:
 
 ```powershell
-Remove-Item Env:CM_OPAQUE_MAIN_WINDOW -ErrorAction SilentlyContinue
+$env:CM_OPAQUE_MAIN_WINDOW = '0'
 dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 ```
 
-The experiment affects the main window in both full and compact modes. Dialogs, menus and the separate widget keep their existing composition. Native corner handling still belongs to the shared `WindowChrome` service; rendering on another Windows version needs its own visual review.
+Remove the variable and restart to restore the default; `1` also selects opaque composition. The variable is not a saved preference and cannot switch composition while the window is open. Both full and compact modes use the main HWND. Dialogs, menus and the separate widget retain their existing composition.
+
+## Visual differences
+
+- Content, themes, accent colors, row scale and the custom title bar retain their design.
+- Windows 10 retains the rounded window region. Its physical dimensions and radius update when DPI changes.
+- Windows 11 uses the system corner preference without a manual region that would block native rounding. Corner smoothing and the exterior shadow can differ from Windows 10; DWM can suppress rounding by policy, for example in remote or virtual sessions.
+- WPF redraws text and controls for each monitor's DPI instead of relying on system-DPI bitmap scaling. A window that grows beyond the destination work area is fitted back inside it.
+- About's blur and internal alpha blending remain available. Opaque HWND composition does not remove opacity effects inside WPF content or change popup composition.
 
 ## Measurement
 
@@ -40,6 +47,8 @@ The script reads process CPU time and resident/private memory once per second. C
 
 Results stay in the ignored `tests/CyberManager.Tests/TestResults/window-composition/` directory. Compare the geometry and composition flags between runs, not just the averages. Stable foreground and geometry do not eliminate background-load variability; report inconclusive results honestly. Do not publish raw machine diagnostics without the maintainer's permission.
 
-## Integration decision
+## Compatibility review
 
-This is a diagnostic prototype, not a default-mode migration. A production switch requires a repeatable benefit and visual/interaction review on supported Windows versions, including resizing, maximize/restore, DPI transitions and modal ownership. The six shipped locales need no new interface strings for this internal switch.
+Review both Windows 10's region path and Windows 11's native DWM path, including resizing, maximize/restore, 125%/150% DPI transitions and modal ownership. Automated HWND tests cover both composition choices and all three themes; a CI server is not a substitute for reviewing native corners and shadows on a Windows 11 desktop. The six shipped locales need no new interface strings for the diagnostic override.
+
+References: [Microsoft's native corner guidance](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-rounded-corners), [per-monitor DPI](https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows).

@@ -314,14 +314,53 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager visible-only loading animations');
-  const compositionPrototype = fs.readFileSync('src/CyberManager.UI/Services/WindowCompositionPrototype.cs', 'utf8');
-  if (!mainSource.includes('WindowCompositionPrototype.Apply(this)') ||
-      !compositionPrototype.includes('CM_OPAQUE_MAIN_WINDOW') ||
-      !compositionPrototype.includes('if (!enabled) return;')) {
-    console.error('SMOKE FAIL CyberManager - the opaque-window prototype must remain explicitly opt-in');
+  const mainComposition = fs.readFileSync('src/CyberManager.UI/Services/MainWindowComposition.cs', 'utf8');
+  const compositionXaml = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
+  const dpiManifest = fs.readFileSync('src/CyberManager.UI/app.manifest', 'utf8');
+  const uiProject = fs.readFileSync('src/CyberManager.UI/CyberManager.UI.csproj', 'utf8');
+  const chromeLifecycle = fs.readFileSync('src/CyberManager.UI/Services/WindowChrome.cs', 'utf8');
+  if (!mainSource.includes('MainWindowComposition.Apply(this)') ||
+      !mainComposition.includes('CM_OPAQUE_MAIN_WINDOW') ||
+      !compositionXaml.includes('AllowsTransparency="False"') ||
+      !dpiManifest.includes('>PerMonitorV2</dpiAwareness>') ||
+      !uiProject.includes('<ApplicationManifest>app.manifest</ApplicationManifest>') ||
+      !mainSource.includes('DpiChanged += MainWindow_DpiChanged') ||
+      !chromeLifecycle.includes('w.DpiChanged +=')) {
+    console.error('SMOKE FAIL CyberManager - opaque composition needs an effective per-monitor DPI manifest and corner updates');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager opt-in window composition prototype');
+  console.log('SMOKE PASS CyberManager default opaque composition and per-monitor DPI');
+  const onboardingSurface = fs.readFileSync('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml', 'utf8');
+  const onboardingHost = fs.readFileSync('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml.cs', 'utf8');
+  if (onboardingHost.includes('CyberManagerWindowChrome.Apply(this') ||
+      onboardingSurface.includes('DropShadowEffect') || !onboardingSurface.includes('<Grid.Clip>')) {
+    console.error('SMOKE FAIL CyberManager - onboarding must use one rounded surface without native chrome or a second shadow');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager onboarding surface and rounded content clip');
+  if (!onboardingSurface.includes('SizeToContent="Manual"') ||
+      !onboardingSurface.includes('x:Name="StepBodyScrollViewer"') ||
+      !onboardingSurface.includes('Width="128"') ||
+      onboardingSurface.includes('CornerRadius="999"')) {
+    console.error('SMOKE FAIL CyberManager - onboarding needs a stable footer and readable step indicators');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager stable onboarding footer and step indicators');
+  if (!mainSource.includes('ApplyTransitionBounds(compact, transitionBounds, transitionArea)') ||
+      !mainSource.includes('CompactView.MaximizeRequested += Maximize_Click') ||
+      !compactSearch.includes('MaximizeRequested?.Invoke(this, e)')) {
+    console.error('SMOKE FAIL CyberManager - changing modes must keep the current monitor and titlebar double clicks must maximize');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager current-monitor mode changes and titlebar maximize');
+  const notificationNavigation = fs.readFileSync('src/CyberManager.UI/Helpers/WindowsNotificationArea.cs', 'utf8');
+  if (!notificationNavigation.includes('TryRevealTrayIconSection') ||
+      !notificationNavigation.includes('ExpandCollapseState.Collapsed') ||
+      !notificationNavigation.includes('ScrollItemPattern.Pattern')) {
+    console.error('SMOKE FAIL CyberManager - tray settings navigation must reveal the Windows 11 section without changing pin switches');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager Windows tray-section navigation');
 
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.

@@ -1,26 +1,33 @@
-# Prototipo de composición de ventana
+# Composición de ventana y DPI
 
 [English](window-composition-prototype.md)
 
-La ventana principal dispone de un experimento opcional con HWND opaco. Conserva el contenido, los recursos del tema, la barra de título propia y `WindowChrome`. El inicio habitual no cambia. CyberManager sigue apareciendo en su propia lista de procesos.
+La ventana principal usa composición HWND opaca por defecto. Conserva el contenido, los recursos del tema, la barra de título propia y `WindowChrome`. CyberManager sigue apareciendo en su propia lista de procesos. El manifiesto del ejecutable activa la conciencia DPI Per-Monitor V2 para la aplicación.
 
 ## Activación
 
-Cierra primero la instancia de CyberManager. Desde la raíz del repositorio en PowerShell:
+El modo opaco predeterminado no necesita un interruptor. Desde la raíz del repositorio en PowerShell:
 
 ```powershell
-$env:CM_OPAQUE_MAIN_WINDOW = '1'
 dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 ```
 
-Solo el valor exacto `1` activa el experimento, antes de crear el identificador de ventana nativo. La variable no es una preferencia guardada y no permite cambiar la composición con la ventana abierta. Para volver a la composición actual, cierra la app y vuelve a iniciarla sin la variable:
+Para comparar o diagnosticar un problema, cierra la instancia en ejecución e inicia la composición anterior por capas con el valor exacto `0`:
 
 ```powershell
-Remove-Item Env:CM_OPAQUE_MAIN_WINDOW -ErrorAction SilentlyContinue
+$env:CM_OPAQUE_MAIN_WINDOW = '0'
 dotnet run --project src/CyberManager.UI/CyberManager.UI.csproj
 ```
 
-El experimento afecta a la ventana principal tanto en modo completo como compacto. Los diálogos, menús y el widget independiente mantienen su composición. El redondeado nativo sigue a cargo del servicio compartido `WindowChrome`; el resultado en otra versión de Windows necesita su propia revisión visual.
+Elimina la variable y reinicia para restaurar el modo predeterminado; `1` también selecciona la composición opaca. La variable no es una preferencia guardada y no permite cambiar la composición con la ventana abierta. Los modos completo y compacto usan el HWND principal. Los diálogos, menús y el widget independiente conservan su composición.
+
+## Diferencias visuales
+
+- El contenido, los temas, tintes de acento, escala de filas y barra de título propia conservan su diseño.
+- Windows 10 mantiene la región de ventana redondeada. Sus dimensiones físicas y radio se actualizan al cambiar el DPI.
+- Windows 11 usa la preferencia de esquinas del sistema, sin una región manual que bloquee el redondeado nativo. El suavizado de esquinas y la sombra exterior pueden diferir de Windows 10; DWM puede suprimir el redondeado por sus propias reglas, por ejemplo en sesiones remotas o virtuales.
+- WPF vuelve a dibujar textos y controles con el DPI de cada monitor en lugar de depender del reescalado de una imagen con el DPI del sistema. Si la ventana supera el área útil de destino, se ajusta para quedar dentro.
+- El desenfoque de About y las transparencias internas siguen disponibles. La composición HWND opaca no elimina los efectos de opacidad dentro del contenido WPF ni cambia la composición de los popups.
 
 ## Medición
 
@@ -40,6 +47,8 @@ El script lee el tiempo de CPU del proceso y la memoria residente y privada cada
 
 Los resultados quedan en el directorio ignorado `tests/CyberManager.Tests/TestResults/window-composition/`. Compara la geometría y el indicador de composición entre corridas, además de los promedios. Mantener el primer plano y la geometría no elimina las variaciones de carga de fondo; informa con claridad cuando el resultado no sea concluyente. No publiques diagnósticos crudos del equipo sin permiso del mantenedor.
 
-## Decisión de integración
+## Revisión de compatibilidad
 
-Es un prototipo de diagnóstico, no una migración del modo predeterminado. Adoptarlo requiere una mejora repetible y revisión visual y de interacción en las versiones de Windows compatibles, incluidos redimensionado, maximizar/restaurar, cambios de DPI y propiedad de los modales. Este interruptor interno no necesita textos nuevos en los seis idiomas de la interfaz.
+Revisa tanto la región de Windows 10 como la ruta DWM nativa de Windows 11, incluidos redimensionado, maximizar/restaurar, cambios de DPI 125 %/150 % y propiedad de los modales. Las pruebas automatizadas de HWND cubren ambas composiciones y los tres temas; un servidor de CI no sustituye la revisión de esquinas y sombras nativas en un escritorio Windows 11. La alternativa de diagnóstico no necesita textos nuevos en los seis idiomas de la interfaz.
+
+Referencias: [guía de esquinas nativas de Microsoft](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-rounded-corners), [DPI por monitor](https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows).

@@ -319,7 +319,10 @@ public partial class MainWindow
 
     private void Maximize_Click(object sender, RoutedEventArgs e)
     {
+        if (!WorkAreaMaximize.IsFilled(this) && WindowState == WindowState.Normal) SaveCurrentWindowBounds();
         WorkAreaMaximize.Toggle(this);
+        SaveCurrentWindowBounds();
+        ThrottledSaveSettings();
         UpdateMaximizeButtonIcon();
     }
 

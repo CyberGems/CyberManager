@@ -6,6 +6,22 @@ namespace CyberManager.Tests;
 public sealed class WindowsNotificationAreaTests
 {
     [Theory]
+    [InlineData("Other system tray icons", true)]
+    [InlineData("Taskbar corner overflow", true)]
+    [InlineData("Otros iconos de bandeja del sistema", true)]
+    [InlineData("Otros iconos de la bandeja del sistema", true)]
+    [InlineData("Andere Taskleistensymbole", true)]
+    [InlineData("Autres icônes de la barre d’état système", true)]
+    [InlineData("Altre icone della barra delle applicazioni", true)]
+    [InlineData("Outros ícones da bandeja do sistema", true)]
+    [InlineData("System tray icons", false)]
+    [InlineData("CyberManager", false)]
+    public void IsTrayIconSection_RecognizesTheSectionInsteadOfIndividualSwitches(string label, bool expected)
+    {
+        Assert.Equal(expected, WindowsNotificationArea.IsTrayIconSection(label));
+    }
+
+    [Theory]
     [InlineData("Select which icons appear on the taskbar", true)]
     [InlineData("Seleccionar los iconos que aparecerán en la barra de tareas", true)]
     [InlineData("Seleccionar qué iconos aparecen en la barra de tareas", true)]

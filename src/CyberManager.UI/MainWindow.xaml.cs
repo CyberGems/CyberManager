@@ -244,7 +244,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        WindowCompositionPrototype.Apply(this);
+        MainWindowComposition.Apply(this);
         SearchHistoryInput.Attach(FullSearchBar, SearchBox, ClearBtn,
             () => TryOpenSearchHistory(FullSearchBar, SearchBox), CloseSearchHistoryPopup, ClearSearchState);
         // "Always on top" can silently lose the topmost band in long sessions; the same guard the
@@ -258,6 +258,7 @@ public partial class MainWindow : Window
         ProcGrid.ItemsSource = _processList.Items;
         CompactView.ItemsSource = _processList.Items;
         CompactView.ToggleRequested += CompactView_ToggleRequested;
+        CompactView.MaximizeRequested += Maximize_Click;
         CompactView.EndTaskRequested += Kill_Click;
         CompactView.RestartRequested += Restart_Click;
         CompactView.NewTaskRequested += NewTask_Click;
@@ -287,6 +288,7 @@ public partial class MainWindow : Window
         CompactView.ProcessGrid.PreviewMouseRightButtonDown += CompactGrid_PreviewMouseRightButtonDown;
         CompactView.ProcessGrid.PreviewKeyDown += ProcGrid_PreviewKeyDown;
         CyberManagerWindowChrome.Apply(this, 8);
+        DpiChanged += MainWindow_DpiChanged;
         Loaded += OnLoaded;
         Closing += OnClosing;
         IsVisibleChanged += OnVisibilityChanged;
@@ -564,9 +566,13 @@ public partial class MainWindow : Window
         // float into the other layout.
         CloseSearchHistoryPopup();
 
-        if (!restoreBounds && _isCompactMode != compact)
+        var changingMode = !restoreBounds && _isCompactMode != compact;
+        var transitionArea = changingMode ? MonitorPlacement.GetNearestWorkArea(this) : Rect.Empty;
+        var transitionBounds = new Rect(Left, Top, Math.Max(1, ActualWidth), Math.Max(1, ActualHeight));
+        if (changingMode)
         {
             SaveCurrentWindowBounds();
+            if (WorkAreaMaximize.IsFilled(this)) WorkAreaMaximize.Restore(this, restoreBounds: false);
         }
 
         _isCompactMode = compact;
@@ -580,16 +586,15 @@ public partial class MainWindow : Window
                 WorkAreaMaximize.Restore(this);
             }
             WindowState = WindowState.Normal;
-            MinWidth = 500;
-            MinHeight = 220;
-            if (restoreBounds || App.Settings.CompactWindowBoundsSaved)
+            if (restoreBounds)
             {
+                MinWidth = 500;
+                MinHeight = 220;
                 RestoreWindowBounds(compact: true);
             }
-            else
+            else if (changingMode)
             {
-                Width = App.Settings.CompactWindowWidth;
-                Height = App.Settings.CompactWindowHeight;
+                ApplyTransitionBounds(compact, transitionBounds, transitionArea);
             }
 
             FullTitleBar.Visibility = Visibility.Collapsed;
@@ -600,16 +605,16 @@ public partial class MainWindow : Window
         }
         else
         {
-            MinWidth = 900;
-            MinHeight = 520;
-            if (restoreBounds || App.Settings.MainWindowBoundsSaved)
+            if (restoreBounds)
             {
+                MinWidth = 900;
+                MinHeight = 520;
                 RestoreWindowBounds(compact: false);
             }
-            else
+            else if (changingMode)
             {
-                Width = App.Settings.MainWindowWidth;
-                Height = App.Settings.MainWindowHeight;
+                ApplyTransitionBounds(compact, transitionBounds, transitionArea);
+                if (App.Settings.MainWindowMaximized) WorkAreaMaximize.Fill(this);
             }
 
             FullTitleBar.Visibility = Visibility.Visible;
@@ -666,6 +671,24 @@ public partial class MainWindow : Window
         Top = Math.Clamp(Top, workArea.Top, Math.Max(workArea.Top, workArea.Bottom - Height));
     }
 
+    private void ApplyTransitionBounds(bool compact, Rect current, Rect workArea)
+    {
+        if (workArea.IsEmpty || workArea.Width <= 0 || workArea.Height <= 0) workArea = SystemParameters.WorkArea;
+        var minimum = compact ? new Size(500, 220) : new Size(900, 520);
+        var requested = compact
+            ? new Size(Math.Max(0, App.Settings.CompactWindowWidth), Math.Max(0, App.Settings.CompactWindowHeight))
+            : new Size(Math.Max(0, App.Settings.MainWindowWidth), Math.Max(0, App.Settings.MainWindowHeight));
+        var bounds = WindowModePlacement.Resolve(current, requested, workArea, minimum);
+        // Place before increasing the minimum size: growing at a monitor edge
+        // must not make Windows adopt the neighbouring monitor's DPI first.
+        Left = bounds.Left;
+        Top = bounds.Top;
+        MinWidth = Math.Min(minimum.Width, workArea.Width);
+        MinHeight = Math.Min(minimum.Height, workArea.Height);
+        Width = bounds.Width;
+        Height = bounds.Height;
+    }
+
     private void RestoreWindowBounds(bool compact)
     {
         if (compact)
@@ -703,7 +726,7 @@ public partial class MainWindow : Window
     {
         if (_isCompactMode)
         {
-            if (WindowState == WindowState.Normal)
+            if (WindowState == WindowState.Normal && !WorkAreaMaximize.IsFilled(this))
             {
                 App.Settings.CompactWindowLeft = Left;
                 App.Settings.CompactWindowTop = Top;
@@ -1478,7 +1501,7 @@ public partial class MainWindow : Window
 
     private void CompactView_DragRequested(object? sender, RoutedEventArgs e)
     {
-        // The compact view already resolved double clicks into ToggleRequested, so any drag
+        // The compact view already resolved double clicks into MaximizeRequested, so any drag
         // request that reaches this point is a genuine window move.
         e.Handled = true;
         DragWindow();

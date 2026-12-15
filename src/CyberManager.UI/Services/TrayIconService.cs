@@ -368,10 +368,11 @@ public sealed class TrayIconService : IDisposable
         _suiteMenuItem = BuildSuiteMenu(miStyle, sepStyle);
 
         // 10. Exit Application
+        var exitIcon = CreatePathIcon("M 18.36 6.64 A 9 9 0 1 1 5.63 6.64 M 12 2 V 12");
+        exitIcon.SetResourceReference(Shape.StrokeProperty, "DangerBrush");
         _exitMenuItem = new MenuItem
         {
-            Foreground = new SolidColorBrush(Color.FromRgb(248, 113, 113)),
-            Icon = CreatePathIcon("M 18.36 6.64 A 9 9 0 1 1 5.63 6.64 M 12 2 V 12", Color.FromRgb(248, 113, 113))
+            Icon = exitIcon
         };
         if (miStyle != null) _exitMenuItem.Style = miStyle;
         _exitMenuItem.Click += (_, _) => _onExit?.Invoke();

@@ -29,6 +29,23 @@ namespace CyberManager.UI;
 // Title bar drag interaction and the maximize button icon state.
 public partial class MainWindow
 {
+    private bool _dpiBoundsUpdatePending;
+
+    private void MainWindow_DpiChanged(object sender, DpiChangedEventArgs e)
+    {
+        if (!_isLoaded || _dpiBoundsUpdatePending) return;
+        _dpiBoundsUpdatePending = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            _dpiBoundsUpdatePending = false;
+            if (!IsLoaded) return;
+            // A higher-DPI display can have less room in DIPs. Refit after WPF
+            // adopts the new scale, preserving the explicit work-area maximize mode.
+            if (WorkAreaMaximize.IsFilled(this)) WorkAreaMaximize.Fill(this);
+            else KeepWindowInWorkArea();
+        }));
+    }
+
     private void OuterBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         var source = e.OriginalSource as DependencyObject;
@@ -51,7 +68,7 @@ public partial class MainWindow
 
         if (e.ClickCount == 2)
         {
-            ApplyViewMode(!_isCompactMode, restoreBounds: false);
+            Maximize_Click(this, e);
             e.Handled = true;
             return;
         }
@@ -107,7 +124,7 @@ public partial class MainWindow
 
         if (e.ClickCount == 2)
         {
-            ApplyViewMode(!_isCompactMode, restoreBounds: false);
+            Maximize_Click(this, e);
             e.Handled = true;
             return;
         }
