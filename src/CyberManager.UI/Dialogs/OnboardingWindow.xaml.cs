@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Services;
@@ -38,6 +39,8 @@ public partial class OnboardingWindow : Window
         // Match About's borderless transparent host; native chrome adds a second
         // outline on Windows 11 around the custom rounded surface.
         PreviewKeyDown += OnPreviewKeyDown;
+        Loaded += (_, _) => FitToWorkArea();
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(FitToWorkArea));
 
         BuildLanguageCards();
         SyncControlsFromSettings();
@@ -48,6 +51,17 @@ public partial class OnboardingWindow : Window
     public void GoToStep(int step)
     {
         ShowStep(step);
+    }
+
+    private void FitToWorkArea()
+    {
+        var area = WorkAreaMaximize.GetWorkAreaDip(this);
+        MaxHeight = Math.Max(1, area.Height - 32);
+        MinHeight = Math.Min(430, MaxHeight);
+        Height = Math.Min(550, MaxHeight);
+        Width = Math.Min(590, Math.Max(1, area.Width - 32));
+        Left = Math.Clamp(Left, area.Left + 16, Math.Max(area.Left + 16, area.Right - Width - 16));
+        Top = Math.Clamp(Top, area.Top + 16, Math.Max(area.Top + 16, area.Bottom - Height - 16));
     }
 
     public void SelectThemeOption(AppTheme theme)
@@ -164,9 +178,8 @@ public partial class OnboardingWindow : Window
             var (badge, text) = badges[i];
             var active = i == CurrentStep;
             var done = i < CurrentStep;
-            badge.SetResourceReference(Border.BackgroundProperty, active ? "AccentGlowBrush" : "CardSecondaryBrush");
-            badge.SetResourceReference(Border.BorderBrushProperty, active ? "AccentBrush" : (done ? "BorderLightBrush" : "BorderBrush"));
-            text.SetResourceReference(TextBlock.ForegroundProperty, active ? "AccentBrush" : (done ? "TextBrush" : "SubTextBrush"));
+            badge.SetResourceReference(Border.BackgroundProperty, active ? "AccentDeepBrush" : "HeaderBgBrush");
+            text.SetResourceReference(TextBlock.ForegroundProperty, active ? "AccentDeepFgBrush" : (done ? "TextBrush" : "SubTextBrush"));
         }
     }
 

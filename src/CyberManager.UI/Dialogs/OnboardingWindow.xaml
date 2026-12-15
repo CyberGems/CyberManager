@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:services="clr-namespace:CyberManager.UI.Services"
         Title="Welcome to CyberManager"
-        Width="590" SizeToContent="Height"
+        Width="590" Height="550" SizeToContent="Manual"
         MinHeight="430"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -197,7 +197,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel x:Name="BrandingPanel" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Width="28" Height="28" CornerRadius="7"
                                     Background="{DynamicResource AccentGlowBrush}"
                                     BorderBrush="{DynamicResource AccentBrush}"
@@ -209,13 +209,13 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Border x:Name="StepBadge0" CornerRadius="999" Padding="10,4" Margin="3,0" BorderThickness="1">
+                            <Border x:Name="StepBadge0" CornerRadius="6" Padding="12,6" Margin="3,0">
                                 <TextBlock x:Name="StepBadgeText0" FontSize="11.5" FontWeight="SemiBold"/>
                             </Border>
-                            <Border x:Name="StepBadge1" CornerRadius="999" Padding="10,4" Margin="3,0" BorderThickness="1">
+                            <Border x:Name="StepBadge1" CornerRadius="6" Padding="12,6" Margin="3,0">
                                 <TextBlock x:Name="StepBadgeText1" FontSize="11.5" FontWeight="SemiBold"/>
                             </Border>
-                            <Border x:Name="StepBadge2" CornerRadius="999" Padding="10,4" Margin="3,0" BorderThickness="1">
+                            <Border x:Name="StepBadge2" CornerRadius="6" Padding="12,6" Margin="3,0">
                                 <TextBlock x:Name="StepBadgeText2" FontSize="11.5" FontWeight="SemiBold"/>
                             </Border>
                         </StackPanel>
@@ -235,7 +235,8 @@
                 </Border>
 
                 <!-- Step Body -->
-                <Grid Grid.Row="1" Margin="24,20,24,18">
+                <ScrollViewer x:Name="StepBodyScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="24,20,24,18">
                     <!-- STEP 1: Welcome (Language + Theme) -->
                     <StackPanel x:Name="StepWelcomePanel">
                         <TextBlock x:Name="WelcomeHeadingText" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
@@ -400,8 +401,10 @@
                     </StackPanel>
                 </Grid>
 
+                </ScrollViewer>
+
                 <!-- Footer -->
-                <Border Grid.Row="2"
+                <Border x:Name="FooterBorder" Grid.Row="2"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="0,1,0,0"
                         Padding="20,12">
@@ -417,6 +420,7 @@
                                     Click="Back_Click"
                                     Visibility="Collapsed"/>
                             <Button x:Name="NextBtn"
+                                    Width="128"
                                     Style="{StaticResource OnbPrimaryBtn}"
                                     Click="Next_Click"/>
                         </StackPanel>

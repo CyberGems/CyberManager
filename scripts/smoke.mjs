@@ -338,6 +338,14 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager onboarding surface and rounded content clip');
+  if (!onboardingSurface.includes('SizeToContent="Manual"') ||
+      !onboardingSurface.includes('x:Name="StepBodyScrollViewer"') ||
+      !onboardingSurface.includes('Width="128"') ||
+      onboardingSurface.includes('CornerRadius="999"')) {
+    console.error('SMOKE FAIL CyberManager - onboarding needs a stable footer and readable step indicators');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager stable onboarding footer and step indicators');
   const notificationNavigation = fs.readFileSync('src/CyberManager.UI/Helpers/WindowsNotificationArea.cs', 'utf8');
   if (!notificationNavigation.includes('TryRevealTrayIconSection') ||
       !notificationNavigation.includes('ExpandCollapseState.Collapsed') ||
