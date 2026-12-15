@@ -1,0 +1,26 @@
+{
+  "main": {
+    "width": 1420,
+    "height": 834
+  },
+  "main-light": {
+    "width": 1420,
+    "height": 834
+  },
+  "performance": {
+    "width": 1420,
+    "height": 834
+  },
+  "startup": {
+    "width": 1420,
+    "height": 834
+  },
+  "compact": {
+    "width": 840,
+    "height": 540
+  },
+  "widget": {
+    "width": 413,
+    "height": 190
+  }
+}

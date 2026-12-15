@@ -5,6 +5,7 @@
     <Project Path="src/CyberManager.UI/CyberManager.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/CyberManager.Desktop.E2E/CyberManager.Desktop.E2E.csproj" />
     <Project Path="tests/CyberManager.Tests/CyberManager.Tests.csproj" />
   </Folder>
 </Solution>
