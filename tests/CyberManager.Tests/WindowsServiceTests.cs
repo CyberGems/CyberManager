@@ -101,6 +101,7 @@ public class WindowsServiceTests
 
 internal sealed class FakeServiceSource : IWindowsServiceSource
 {
+    public string DisplayName { get; init; } = "CyberGems Test Service";
     public ServiceState State { get; set; } = ServiceState.Running;
     public string[] Dependents { get; init; } = [];
     public bool Denied { get; init; }
@@ -109,7 +110,7 @@ internal sealed class FakeServiceSource : IWindowsServiceSource
     private int _pendingReads;
     public int Collections { get; private set; }
     public IReadOnlyList<WindowsServiceEntry> Collect() { Collections++; return [Entry()]; }
-    private WindowsServiceEntry Entry() => new("CyberGemsTest", "CyberGems Test Service", State, State == ServiceState.Stopped ? 0 : 1234, true, 3, false, "CyberGems service test data");
+    private WindowsServiceEntry Entry() => new("CyberGemsTest", DisplayName, State, State == ServiceState.Stopped ? 0 : 1234, true, 3, false, "CyberGems service test data");
     public WindowsServiceDetails GetDetails(string name)
     {
         if (Denied) throw new Win32Exception(5);

@@ -537,6 +537,7 @@
   "AccentTint": "Accent tint",
   "AccentTintLabel": "Accent tint",
   "NavServices": "Services",
+  "ServicesOpenConsole": "Open Windows Services",
   "ServicesSubtitle": "Windows services. Status refreshes every two seconds while this tab is visible.",
   "ServicesSearch": "Search name, description or PID",
   "ServicesFilter": "Filter services by status",
