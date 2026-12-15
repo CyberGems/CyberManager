@@ -205,6 +205,8 @@
                     </Button>
                 </Grid>
             </Border>
+            <ComboBox x:Name="StateFilter" Style="{DynamicResource ModernComboBox}" Width="180" Height="34" Margin="0,0,8,6"
+                      SelectionChanged="StateFilter_SelectionChanged" AutomationProperties.Name="{Binding [StartupFilter], Source={x:Static i18n:Loc.Instance}}"/>
             <Button x:Name="ToggleButton" Margin="0,0,6,6" IsEnabled="False" Style="{StaticResource StartupSecondaryButton}"
                     ToolTipService.ShowOnDisabled="True" Click="ToggleButton_Click">
                 <StackPanel Orientation="Horizontal">
@@ -244,6 +246,19 @@
                       BorderThickness="1"
                       ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn x:Name="StatusColumn" Width="72" SortMemberPath="Status">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Viewbox Width="38" Height="21" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0">
+                                    <CheckBox Style="{StaticResource SuiteToggleSwitch}"
+                                              IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                              ToolTip="{Binding Status}"
+                                              AutomationProperties.Name="{Binding ToggleAutomationName}"
+                                              Click="StartupToggleSwitch_Click"/>
+                                </Viewbox>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTemplateColumn x:Name="NameColumn" Width="2*" SortMemberPath="Name">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -307,20 +322,6 @@
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
 
-                    <DataGridTemplateColumn x:Name="StatusColumn" Width="Auto" SortMemberPath="Status" MinWidth="150">
-                        <DataGridTemplateColumn.CellTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0">
-                                    <CheckBox Style="{StaticResource SuiteToggleSwitch}"
-                                              IsChecked="{Binding IsEnabled, Mode=OneWay}"
-                                              AutomationProperties.Name="{Binding ToggleAutomationName}"
-                                              Click="StartupToggleSwitch_Click"
-                                              VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding Status}" Style="{StaticResource StartupStatusText}" Margin="10,0,0,0"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </DataGridTemplateColumn.CellTemplate>
-                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
 

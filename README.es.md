@@ -148,6 +148,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 
 ### 🚦 Gestión de inicio
 - **Pestaña Inicio**: revisa todas las entradas de inicio del registro y de las carpetas de arranque en un solo lugar, con la fila seleccionada resaltada
+- **Búsqueda y filtros**: combina la búsqueda con entradas habilitadas, deshabilitadas o con archivo ausente confirmado. Los interruptores compactos a la izquierda muestran su estado en un tooltip.
 - **Habilitar / Deshabilitar**: activa o desactiva entradas con un paso de confirmación y un respaldo automático del valor original en `%LOCALAPPDATA%\CyberManager\startup-approvals-backup.log`
 
 ### 📊 Monitorización del sistema

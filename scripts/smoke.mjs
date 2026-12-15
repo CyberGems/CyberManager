@@ -371,6 +371,16 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup tab background loading');
+  const startupMarkup = fs.readFileSync('src/CyberManager.UI/Views/StartupView.xaml', 'utf8');
+  if (!startupMarkup.includes('SelectionChanged="StateFilter_SelectionChanged"') ||
+      !startupSource.includes('row.Matches(query, filter)') ||
+      !startupMarkup.includes('ToolTip="{Binding Status}"') ||
+      !startupMarkup.includes('AutomationProperties.Name="{Binding ToggleAutomationName}"') ||
+      !startupMarkup.includes('Click="StartupToggleSwitch_Click"')) {
+    console.error('SMOKE FAIL CyberManager - startup filters and accessible confirmed switches must stay wired');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager startup filters and accessible row switches');
   const servicesView = fs.readFileSync('src/CyberManager.UI/Views/ServicesView.xaml.cs', 'utf8');
   const servicesActions = fs.readFileSync('src/CyberManager.Core/Services/ServiceActionController.cs', 'utf8');
   if (!servicesView.includes('TimeSpan.FromSeconds(2)') ||

@@ -20,6 +20,7 @@ public partial class StartupView : UserControl
     private bool _hasLoaded;
     private bool _isLoading;
     private bool _reloadPending;
+    private bool _localizing;
 
     public StartupView()
     {
@@ -57,9 +58,7 @@ public partial class StartupView : UserControl
             if (showProgress) StatusText.Text = Strings.T("StartupLoading");
             var entries = await Task.Run(_collector.Collect);
             _lastRemoval = await Task.Run(_removals.GetLastRemoval);
-            _entries = entries;
-            _hasLoaded = true;
-            Populate();
+            ApplyEntries(entries);
             if (showProgress) StatusText.Text = string.Empty;
         }
         catch (Exception ex)
@@ -81,6 +80,10 @@ public partial class StartupView : UserControl
 
     public void RefreshLocalization()
     {
+        _localizing = true;
+        var filter = Math.Max(0, StateFilter.SelectedIndex);
+        StateFilter.ItemsSource = new[] { Strings.T("StartupFilterAll"), Strings.T("StartupFilterEnabled"), Strings.T("StartupFilterDisabled"), Strings.T("StartupFilterMissing") };
+        StateFilter.SelectedIndex = filter;
         TitleText.Text = Strings.T("StartupTitle");
         SubtitleText.Text = Strings.T("StartupSubtitle");
         NameColumn.Header = Strings.T("StartupName");
@@ -99,10 +102,18 @@ public partial class StartupView : UserControl
         RemoveLabel.Text = Strings.T("StartupActionRemove");
         UndoRemovalLabel.Text = Strings.T("StartupUndoRemoval");
         AutomationProperties.SetName(StartupGrid, Strings.T("StartupTitle"));
+        _localizing = false;
 
         // Source and state labels are localized, so the rows must be rebuilt on a language change.
         if (_hasLoaded) Populate();
         else UpdateActionButtons();
+    }
+
+    internal void ApplyEntries(IReadOnlyList<StartupAppInfo> entries)
+    {
+        _entries = entries;
+        _hasLoaded = true;
+        Populate();
     }
 
     private void Populate()
@@ -126,24 +137,21 @@ public partial class StartupView : UserControl
     }
 
     private void ClearSearch_Click(object sender, RoutedEventArgs e) => SearchBox.Clear();
+    private void StateFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_localizing) ApplyFilter();
+    }
 
-    // The rows shown are the full list narrowed by the header search across the
-    // same display strings the columns show (name, publisher, source, state).
+    // Combine the selected state filter with localized row text and switch state.
     private void ApplyFilter()
     {
         var query = SearchBox.Text?.Trim() ?? string.Empty;
-        var rows = query.Length == 0
-            ? _rows
-            : _rows.Where(row =>
-                row.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                row.Publisher.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                row.Source.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                row.Status.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                row.MissingTargetLabel.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        var filter = (StartupEntryFilter)Math.Max(0, StateFilter.SelectedIndex);
+        var rows = _rows.Where(row => row.Matches(query, filter)).ToList();
 
         StartupGrid.ItemsSource = rows;
         CountText.Text = Strings.T("StartupCount", rows.Count);
-        CountText.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        EmptyStateText.Text = Strings.T(_rows.Count > 0 && (query.Length > 0 || filter != StartupEntryFilter.All) ? "StartupNoMatches" : "StartupEmpty");
         EmptyStateText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateActionButtons();
     }
@@ -307,6 +315,8 @@ public partial class StartupView : UserControl
     };
 }
 
+internal enum StartupEntryFilter { All, Enabled, Disabled, Missing }
+
 /// <summary>Display row for the startup list. Public because WPF binds by reflection.</summary>
 public sealed class StartupRowViewModel
 {
@@ -334,6 +344,17 @@ public sealed class StartupRowViewModel
     public string Source { get; }
     public string Status { get; }
     public bool IsEnabled => Entry.IsEnabled;
+
+    internal bool Matches(string query, StartupEntryFilter filter)
+    {
+        if (filter == StartupEntryFilter.Enabled && !IsEnabled ||
+            filter == StartupEntryFilter.Disabled && IsEnabled ||
+            filter == StartupEntryFilter.Missing && !IsTargetMissing) return false;
+        query = query.Trim();
+        return query.Length == 0 || Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            Publisher.Contains(query, StringComparison.OrdinalIgnoreCase) || Source.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            Status.Contains(query, StringComparison.OrdinalIgnoreCase) || MissingTargetLabel.Contains(query, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>Accessible name for the inline switch: the app and the state it controls.</summary>
     public string ToggleAutomationName => $"{Name}: {Status}";
