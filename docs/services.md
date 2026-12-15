@@ -8,6 +8,7 @@ Services lists local Windows user-mode services available to the current account
 - Filter running, stopped, paused or changing services.
 - Use **Go to process** to find the host process. The process list's single-process context menu opens Services filtered to that PID; **Show all** removes that filter.
 - **More options** contains **Go to process**, **Open Windows Services** and **Search online**. Opening Services launches the local Windows console; searching sends the selected service's internal and display names to Google in your default browser. Search remains available for stopped services.
+- Right-click a service for these commands plus **Start**, **Stop** and **Restart**. The menu targets the clicked row and enables actions according to its current state; keyboard context-menu access uses the selected service. Control actions retain the same confirmations as the toolbar.
 - Drivers, remote computers, startup-type changes and bulk service actions are outside this first version.
 
 A process can host several services. CyberManager links to that process instead of attributing all of its CPU or memory usage to each service.

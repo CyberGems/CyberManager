@@ -19,6 +19,80 @@ namespace CyberManager.Tests;
 public class ServicesViewTests
 {
     [Fact]
+    public Task RowMenuTargetsTheClickedServiceAndTracksItsCurrentState() => OnSta(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        var source = new MenuServiceSource();
+        ProcessStartInfo? launched = null;
+        var view = new ServicesView(source, info => launched = info);
+        view.ConfigureMeasurement(false);
+        var window = new Window { Content = view, Width = 1000, Height = 600, Left = -10000, Top = -10000, ShowActivated = false, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (view.SampleCount == 0 && DateTime.UtcNow < deadline) Pump(50);
+            var grid = (DataGrid)view.FindName("ServicesGrid");
+            var rows = grid.Items.Cast<WindowsServiceRow>().ToArray();
+            Assert.Equal(5, rows.Length);
+            grid.SelectedItem = rows.Single(row => row.Name == "Alpha");
+            var target = rows.Single(row => row.Name == "Beta");
+            grid.UpdateLayout();
+            var container = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromItem(target));
+            Assert.True(view.PrepareRowMenu(container, keyboard: false));
+            Assert.Same(target, grid.SelectedItem);
+            Assert.False(view.PrepareRowMenu(grid, keyboard: false));
+            Assert.Same(target, grid.SelectedItem);
+
+            bool Enabled(string name) => ((MenuItem)view.FindName(name)).IsEnabled;
+            foreach (var row in rows)
+            {
+                grid.SelectedItem = row;
+                Assert.True(view.PrepareRowMenu(null, keyboard: true));
+                Assert.Equal(row.Entry.CanStart, Enabled("RowStartItem"));
+                Assert.Equal(row.Entry.CanStop, Enabled("RowStopItem"));
+                Assert.Equal(row.Entry.CanStop, Enabled("RowRestartItem"));
+                Assert.Equal(row.Entry.ProcessId > 0, Enabled("RowProcessItem"));
+                Assert.True(Enabled("RowSearchItem"));
+            }
+
+            grid.SelectedItem = target;
+            source.Entries[1] = source.Entries[1] with { State = ServiceState.Running, ProcessId = 2234 };
+            var count = view.SampleCount; view.RefreshNow();
+            deadline = DateTime.UtcNow.AddSeconds(5);
+            while (view.SampleCount == count && DateTime.UtcNow < deadline) Pump(50);
+            Assert.False(Enabled("RowStartItem")); Assert.True(Enabled("RowStopItem")); Assert.True(Enabled("RowProcessItem"));
+            // A stale or programmatically invoked disabled command must not open a confirmation.
+            ((MenuItem)view.FindName("RowStartItem")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var requestedPid = 0; view.ProcessRequested += pid => requestedPid = pid;
+            ((MenuItem)view.FindName("RowProcessItem")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.Equal(2234, requestedPid);
+            ((MenuItem)view.FindName("RowSearchItem")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Assert.NotNull(launched); Assert.Equal("https://www.google.com/search?q=Beta%20CyberGems%20Beta", launched.FileName);
+            grid.SelectedItem = null;
+            Assert.False(view.PrepareRowMenu(null, keyboard: true));
+            Assert.False(Enabled("RowSearchItem")); Assert.False(Enabled("RowStartItem"));
+        }
+        finally { view.Shutdown(); window.Close(); }
+    });
+
+    private sealed class MenuServiceSource : IWindowsServiceSource
+    {
+        public List<WindowsServiceEntry> Entries { get; } =
+        [
+            new("Alpha", "CyberGems Alpha", ServiceState.Running, 1234, true, 3, false, ""),
+            new("Beta", "CyberGems Beta", ServiceState.Stopped, 0, true, 3, false, ""),
+            new("Disabled", "CyberGems Disabled", ServiceState.Stopped, 0, true, 4, false, ""),
+            new("NonStopping", "CyberGems NonStopping", ServiceState.Running, 1235, false, 3, false, ""),
+            new("Pending", "CyberGems Pending", ServiceState.StopPending, 1236, true, 3, false, "")
+        ];
+        public IReadOnlyList<WindowsServiceEntry> Collect() => Entries.ToArray();
+        public WindowsServiceDetails GetDetails(string name) => new("CyberGems.exe", "LocalSystem", [], []);
+        public WindowsServiceEntry GetStatus(string name) => Entries.Single(entry => entry.Name == name);
+        public void Send(string name, ServiceAction action) => throw new InvalidOperationException("Service control is not expected in this menu test.");
+    }
+
+    [Fact]
     public Task ExtraCommandsUseTheCurrentSelectionAndSafeLaunchTargets() => OnSta(() =>
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
