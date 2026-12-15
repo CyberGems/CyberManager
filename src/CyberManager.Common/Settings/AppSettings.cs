@@ -140,6 +140,18 @@ public sealed class AppSettings
     internal static string? LegacySettingsDirectoryOverride { get; set; }
 
     /// <summary>
+    /// True while the app runs on an overridden settings folder, which only the
+    /// capture and desktop end-to-end harnesses do.
+    /// <para>
+    /// A throwaway profile must not repair, create or delete the machine's real
+    /// autostart entry: it belongs to the user's installed copy, and a test that
+    /// deleted it would silently stop the app from starting with Windows. The
+    /// startup repair is skipped while this is true.
+    /// </para>
+    /// </summary>
+    public static bool UsesIsolatedProfile => SettingsDirectoryOverride is not null;
+
+    /// <summary>
     /// Debug-only capture seam (see SUITE-CAPTURES): a debug build launched with
     /// <c>CYBERMANAGER_SETTINGS_DIR</c> set reads and writes that folder instead of the
     /// user's profile, so a capture can seed language, theme and window size without
