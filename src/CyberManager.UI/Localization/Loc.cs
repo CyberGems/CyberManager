@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Windows;
 using CyberManager.Common.I18n;
 
 namespace CyberManager.UI.Localization;
@@ -16,6 +17,24 @@ public sealed class Loc : INotifyPropertyChanged
 
     private Loc()
     {
+        // The language is also changed from settings and onboarding, so every
+        // path that switches it must invalidate the bindings, not just the code
+        // that happens to call ApplyLanguage afterwards.
+        Strings.LanguageChanged += OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged()
+    {
+        // A binding can only update its target on the dispatcher that owns it.
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher is null || dispatcher.CheckAccess())
+        {
+            Refresh();
+        }
+        else
+        {
+            dispatcher.BeginInvoke(Refresh);
+        }
     }
 
     /// <summary>Text of one catalog key in the active language.</summary>

@@ -30,6 +30,14 @@ public static class Strings
     private static readonly AsyncLocal<Lang?> Scoped = new();
 
     /// <summary>
+    /// Raised after <see cref="Current"/> accepts a shipped language. Interface
+    /// hosts use it to re-read text they cached or bound before the switch.
+    /// <see cref="UseLanguage"/> scopes do not raise it, so parallel tests stay
+    /// isolated.
+    /// </summary>
+    public static event Action? LanguageChanged;
+
+    /// <summary>
     /// Active interface language. An unknown value is ignored, so the active
     /// language is always one the app ships. A scoped <see cref="UseLanguage"/>
     /// override, when present, wins.
@@ -44,6 +52,7 @@ public static class Strings
                 _current = value;
                 Scoped.Value = null;
                 ApplyCulture(value);
+                LanguageChanged?.Invoke();
             }
         }
     }
