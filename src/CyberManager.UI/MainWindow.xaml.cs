@@ -1193,6 +1193,7 @@ public partial class MainWindow : Window
         var visible = _metricsWidget?.IsVisible == true;
         CpuMenuWidgetItem.IsChecked = visible;
         RamMenuWidgetItem.IsChecked = visible;
+        DiskMenuWidgetItem.IsChecked = visible;
 
         // Same acrylic surface as the More menu; without the blur the glass
         // background read as plain translucency over the cards behind it.

@@ -53,7 +53,7 @@ public class MenuTemplateTests
         }));
 
     /// <summary>
-    /// All three widget rows must read the same: the tray entry and the two metrics-card context
+    /// All four widget rows must read the same: the tray entry and the three metrics-card context
     /// menus. The card menus live in MainWindow.xaml, so this reads that file and checks the
     /// rows by name, which is cheap and catches a row that drops back to a plain check mark.
     /// </summary>
@@ -63,7 +63,7 @@ public class MenuTemplateTests
         var mainXaml = FindRepositoryFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"));
         var document = XDocument.Load(mainXaml);
 
-        foreach (var name in new[] { "CpuMenuWidgetItem", "RamMenuWidgetItem" })
+        foreach (var name in new[] { "CpuMenuWidgetItem", "RamMenuWidgetItem", "DiskMenuWidgetItem" })
         {
             var element = document.Descendants()
                 .SingleOrDefault(e => (string?)e.Attribute(Xaml + "Name") == name);
