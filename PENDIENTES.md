@@ -17,6 +17,8 @@ Problemas conocidos y mejoras acordadas que todavía no están implementados.
 
 ## Mejoras pendientes
 
+- **Icono de la cuenta SYSTEM:** evaluar un escudo neutro para distinguirla de las cuentas de usuario, respetando los colores de cada tema. La llave solicitada corresponde a la pestaña Servicios; el icono de SYSTEM sigue pendiente de diseño e implementación.
+
 - **Servicios, alcance posterior:** evaluar cambios del tipo de inicio, equipos remotos y acciones masivas por separado. La primera versión cubre consulta, vínculos con procesos e iniciar/detener/reiniciar con confirmación; no detiene dependencias automáticamente.
 
 - **Pestaña Inicio, alcance restante:** las entradas de HKLM se habilitan y deshabilitan por usuario (escritura en `StartupApproved` de HKCU), igual que el Administrador de tareas. Eliminar una entrada del sistema para todos los usuarios, o borrar su clave `Run`, queda fuera de alcance a propósito.
