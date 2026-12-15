@@ -1,0 +1,19 @@
+name: License check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'README.es.md'
+      - 'LICENSE'
+      - '.github/workflows/license-check.yml'
+      - 'package.json'
+      - 'pyproject.toml'
+      - 'Directory.Build.props'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  license-check:
+    uses: CyberGems/.github/.github/workflows/license-check.yml@main
