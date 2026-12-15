@@ -35,6 +35,12 @@ public class MainWindowCompositionTests
             AssertNativeCorners(window, rounded: false);
             WorkAreaMaximize.Restore(window); Drain();
             AssertNativeCorners(window, rounded: true);
+            WorkAreaMaximize.Fill(window); Drain();
+            var filledBounds = new Rect(window.Left, window.Top, window.Width, window.Height);
+            WorkAreaMaximize.Restore(window, restoreBounds: false); Drain();
+            Assert.False(WorkAreaMaximize.IsFilled(window));
+            Assert.Equal(filledBounds, new Rect(window.Left, window.Top, window.Width, window.Height));
+            AssertNativeCorners(window, rounded: true);
         }
         finally { window.Close(); }
     });

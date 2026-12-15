@@ -68,7 +68,7 @@ public partial class MainWindow
 
         if (e.ClickCount == 2)
         {
-            ApplyViewMode(!_isCompactMode, restoreBounds: false);
+            Maximize_Click(this, e);
             e.Handled = true;
             return;
         }
@@ -124,7 +124,7 @@ public partial class MainWindow
 
         if (e.ClickCount == 2)
         {
-            ApplyViewMode(!_isCompactMode, restoreBounds: false);
+            Maximize_Click(this, e);
             e.Handled = true;
             return;
         }

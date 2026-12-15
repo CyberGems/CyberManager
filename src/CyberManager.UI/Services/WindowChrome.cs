@@ -8,6 +8,11 @@ namespace CyberManager.UI.Services;
 
 public static class CyberManagerWindowChrome
 {
+    private static readonly DependencyProperty CornerRefreshProperty = DependencyProperty.RegisterAttached(
+        "CornerRefresh", typeof(Action), typeof(CyberManagerWindowChrome));
+
+    internal static void RefreshRounded(Window window) => (window.GetValue(CornerRefreshProperty) as Action)?.Invoke();
+
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     private const int DWMWCP_ROUND = 2;
     private const int DWMWCP_DONOTROUND = 1;
@@ -88,6 +93,11 @@ public static class CyberManagerWindowChrome
         w.SourceInitialized += (_, _) => Queue();
         w.SizeChanged += (_, _) => Queue();
         w.DpiChanged += (_, _) => Queue();
-        w.Closed += (_, _) => closed = true;
+        w.SetValue(CornerRefreshProperty, (Action)Queue);
+        w.Closed += (_, _) =>
+        {
+            closed = true;
+            w.ClearValue(CornerRefreshProperty);
+        };
     }
 }

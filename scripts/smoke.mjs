@@ -346,6 +346,13 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager stable onboarding footer and step indicators');
+  if (!mainSource.includes('ApplyTransitionBounds(compact, transitionBounds, transitionArea)') ||
+      !mainSource.includes('CompactView.MaximizeRequested += Maximize_Click') ||
+      !compactSearch.includes('MaximizeRequested?.Invoke(this, e)')) {
+    console.error('SMOKE FAIL CyberManager - changing modes must keep the current monitor and titlebar double clicks must maximize');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager current-monitor mode changes and titlebar maximize');
   const notificationNavigation = fs.readFileSync('src/CyberManager.UI/Helpers/WindowsNotificationArea.cs', 'utf8');
   if (!notificationNavigation.includes('TryRevealTrayIconSection') ||
       !notificationNavigation.includes('ExpandCollapseState.Collapsed') ||
