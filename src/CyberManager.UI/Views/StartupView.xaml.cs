@@ -95,13 +95,14 @@ public partial class StartupView : UserControl
         BackupDetailsButton.Content = Strings.T("StartupBackupDetails");
         ToggleButton.ToolTip = Strings.T("StartupSelectRow");
         UndoButton.ToolTip = Strings.T("StartupUndoTooltip");
-        UndoButton.Content = Strings.T("StartupActionUndo");
-        RemoveButton.Content = Strings.T("StartupActionRemove");
-        UndoRemovalButton.Content = Strings.T("StartupUndoRemoval");
+        UndoLabel.Text = Strings.T("StartupActionUndo");
+        RemoveLabel.Text = Strings.T("StartupActionRemove");
+        UndoRemovalLabel.Text = Strings.T("StartupUndoRemoval");
         AutomationProperties.SetName(StartupGrid, Strings.T("StartupTitle"));
 
         // Source and state labels are localized, so the rows must be rebuilt on a language change.
         if (_hasLoaded) Populate();
+        else UpdateActionButtons();
     }
 
     private void Populate()
@@ -120,8 +121,11 @@ public partial class StartupView : UserControl
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+        ClearSearch.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Collapsed : Visibility.Visible;
         ApplyFilter();
     }
+
+    private void ClearSearch_Click(object sender, RoutedEventArgs e) => SearchBox.Clear();
 
     // The rows shown are the full list narrowed by the header search across the
     // same display strings the columns show (name, publisher, source, state).
@@ -157,7 +161,7 @@ public partial class StartupView : UserControl
     {
         var row = StartupGrid.SelectedItem as StartupRowViewModel;
         ToggleButton.IsEnabled = row is not null && !_isChanging && !_isLoading;
-        ToggleButton.Content = row is null
+        ToggleLabel.Text = row is null
             ? Strings.T("StartupActionChange")
             : Strings.T(row.Entry.IsEnabled ? "StartupActionDisable" : "StartupActionEnable");
         UndoButton.IsEnabled = row is not null && !_isChanging && !_isLoading && StartupAppsController.HasUndoableChange(row.Entry);
@@ -213,7 +217,7 @@ public partial class StartupView : UserControl
         ToggleEntry(row.Entry);
     }
 
-    // The inline switch shares the footer's confirm-then-write flow. It reverts
+    // The inline switch shares the toolbar's confirm-then-write flow. It reverts
     // to the entry's real state first, so a cancelled confirmation never leaves
     // the switch showing a state Windows does not have.
     private void StartupToggleSwitch_Click(object sender, RoutedEventArgs e)
