@@ -1030,6 +1030,7 @@
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
                         </ToggleButton>
                         <ToggleButton x:Name="HeavyFilterToggle"
+                                      Foreground="{DynamicResource AccentBrush}"
                                       Width="38"
                                       Height="38"
                                       Margin="8,0,0,0"
@@ -1039,13 +1040,10 @@
                                       ToolTip=""
                                       AutomationProperties.Name="">
                             <Path Data="M 4,20 V 13 H 8 V 20 Z M 10,20 V 8 H 14 V 20 Z M 16,20 V 3 H 20 V 20 Z"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
-                                  StrokeThickness="1.5"
-                                  StrokeLineJoin="Round"
                                   Width="16"
                                   Height="16"
                                   Stretch="Uniform"
-                                  Fill="Transparent"/>
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                         </ToggleButton>
                         <Button x:Name="KillBtn" AutomationProperties.AutomationId="KillBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Kill_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
                             <!-- An X in the same stroke language as the other action icons:
