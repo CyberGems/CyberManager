@@ -391,6 +391,16 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager visible-only services and confirmed non-cascading actions');
+  // Runtime language switches must reach both text mechanisms: XAML bindings against
+  // Loc and the values assigned from code-behind.
+  const locSource = fs.readFileSync('src/CyberManager.UI/Localization/Loc.cs', 'utf8');
+  const stringsSource = fs.readFileSync('src/CyberManager.Common/I18n/Strings.cs', 'utf8');
+  if (!stringsSource.includes('LanguageChanged?.Invoke()') ||
+      !locSource.includes('Strings.LanguageChanged += OnLanguageChanged')) {
+    console.error('SMOKE FAIL CyberManager - XAML text bindings must refresh when the language changes');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager runtime language refresh');
   for (const action of ['enable', 'disable', 'undo', 'remove', 'undo-removal']) {
     if (!startupSource.includes(`"startup.${action}"`)) {
       console.error(`SMOKE FAIL CyberManager - startup ${action} needs its own confirmation preference`);

@@ -233,6 +233,38 @@ public class ServicesViewTests
         }
         view.Shutdown();
     });
+
+    [Fact]
+    public Task SwitchingLanguageUpdatesXamlBindingsAndCodeBehindLabelsTogether() => OnSta(() =>
+    {
+        var previous = Strings.Current;
+        var view = new ServicesView(new FakeServiceSource());
+        view.ConfigureMeasurement(false);
+        var window = new Window { Content = view, Width = 900, Height = 520, Left = -10000, Top = -10000, ShowActivated = false, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            var hint = (TextBlock)view.FindName("SearchHint");
+            var nameColumn = ((DataGrid)view.FindName("ServicesGrid")).Columns[1];
+            var filter = (ComboBox)view.FindName("StateFilter");
+            foreach (var language in Languages.All.Where(language => language != Strings.Current))
+            {
+                // Same path as the app: the process-wide language changes and the
+                // XAML bindings against Loc follow it without any other call.
+                Strings.Current = language;
+                Assert.Equal(Strings.T("ServicesSearch"), hint.Text);
+                view.RefreshLocalization();
+                Assert.Equal(Strings.T("ServicesInternalName"), nameColumn.Header);
+                Assert.Equal(Strings.T("ServicesAll"), filter.Items[0]);
+            }
+        }
+        finally
+        {
+            Strings.Current = previous;
+            view.Shutdown(); window.Close();
+        }
+    });
+
     private static void Pump(int milliseconds)
     {
         var frame = new DispatcherFrame();
