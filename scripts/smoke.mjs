@@ -314,15 +314,22 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager visible-only loading animations');
-  const compositionPrototype = fs.readFileSync('src/CyberManager.UI/Services/WindowCompositionPrototype.cs', 'utf8');
-  if (!mainSource.includes('WindowCompositionPrototype.Apply(this)') ||
-      !compositionPrototype.includes('CM_OPAQUE_MAIN_WINDOW') ||
-      !compositionPrototype.includes('if (!enabled) return;')) {
-    console.error('SMOKE FAIL CyberManager - the opaque-window prototype must remain explicitly opt-in');
+  const mainComposition = fs.readFileSync('src/CyberManager.UI/Services/MainWindowComposition.cs', 'utf8');
+  const compositionXaml = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
+  const dpiManifest = fs.readFileSync('src/CyberManager.UI/app.manifest', 'utf8');
+  const uiProject = fs.readFileSync('src/CyberManager.UI/CyberManager.UI.csproj', 'utf8');
+  const chromeLifecycle = fs.readFileSync('src/CyberManager.UI/Services/WindowChrome.cs', 'utf8');
+  if (!mainSource.includes('MainWindowComposition.Apply(this)') ||
+      !mainComposition.includes('CM_OPAQUE_MAIN_WINDOW') ||
+      !compositionXaml.includes('AllowsTransparency="False"') ||
+      !dpiManifest.includes('>PerMonitorV2</dpiAwareness>') ||
+      !uiProject.includes('<ApplicationManifest>app.manifest</ApplicationManifest>') ||
+      !mainSource.includes('DpiChanged += MainWindow_DpiChanged') ||
+      !chromeLifecycle.includes('w.DpiChanged +=')) {
+    console.error('SMOKE FAIL CyberManager - opaque composition needs an effective per-monitor DPI manifest and corner updates');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager opt-in window composition prototype');
-
+  console.log('SMOKE PASS CyberManager default opaque composition and per-monitor DPI');
   // The startup tab must not read the registry on the UI thread: Activate hands the
   // collection to a background task, and the synchronous form must stay gone.
   const startupCs = path.resolve('src/CyberManager.UI/Views/StartupView.xaml.cs');

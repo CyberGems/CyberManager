@@ -6,7 +6,7 @@
         xmlns:views="clr-namespace:CyberManager.UI.Views"
         Title="CyberManager" Height="700" Width="1100" MinHeight="520" MinWidth="900"
         Icon="pack://application:,,,/Assets/CyberManager.ico"
-        WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="False" Background="{DynamicResource BgBrush}"
         ResizeMode="CanResize"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
@@ -563,7 +563,7 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
     </Window.Resources>
-    <!-- No outer margin: with AllowsTransparency the window bounds ARE the client area, so any
+    <!-- No outer margin: WindowChrome extends content to the window bounds, so any
          inset shows up as a dead "inflated" ring around the visible rounded rect and pushes the
          8px resize/corner hit-test bands (WindowChrome) out of the visible pixels. -->
     <Border>

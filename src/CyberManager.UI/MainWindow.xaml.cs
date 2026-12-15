@@ -244,7 +244,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        WindowCompositionPrototype.Apply(this);
+        MainWindowComposition.Apply(this);
         SearchHistoryInput.Attach(FullSearchBar, SearchBox, ClearBtn,
             () => TryOpenSearchHistory(FullSearchBar, SearchBox), CloseSearchHistoryPopup, ClearSearchState);
         // "Always on top" can silently lose the topmost band in long sessions; the same guard the
@@ -287,6 +287,7 @@ public partial class MainWindow : Window
         CompactView.ProcessGrid.PreviewMouseRightButtonDown += CompactGrid_PreviewMouseRightButtonDown;
         CompactView.ProcessGrid.PreviewKeyDown += ProcGrid_PreviewKeyDown;
         CyberManagerWindowChrome.Apply(this, 8);
+        DpiChanged += MainWindow_DpiChanged;
         Loaded += OnLoaded;
         Closing += OnClosing;
         IsVisibleChanged += OnVisibilityChanged;
