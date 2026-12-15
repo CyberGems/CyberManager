@@ -32,11 +32,18 @@ public partial class MainWindow
 {
     #region Keyboard Navigation & Shortcuts
 
+    private bool IsCurrentSearchFocused => _isCompactMode ? CompactView.IsSearchFocused :
+        CurrentTab == MainTab.Services ? ServicesTabContent.IsSearchFocused : SearchBox.IsFocused;
+
     public void FocusSearchBox()
     {
         if (_isCompactMode)
         {
             CompactView.FocusSearchBox();
+        }
+        else if (CurrentTab == MainTab.Services)
+        {
+            ServicesTabContent.FocusSearchBox();
         }
         else
         {
@@ -198,14 +205,14 @@ public partial class MainWindow
         if (e.Key == Key.F5)
         {
             e.Handled = true;
-            _ = RefreshAsync(force: true);
+            if (!_isCompactMode && CurrentTab == MainTab.Services) ServicesTabContent.RefreshNow();
+            else _ = RefreshAsync(force: true);
             return;
         }
 
         if (e.Key == Key.OemQuestion || (e.Key == Key.Divide && Keyboard.Modifiers == ModifierKeys.None))
         {
-            if ((!_isCompactMode && !SearchBox.IsFocused) ||
-                (_isCompactMode && !CompactView.IsSearchFocused))
+            if (!IsCurrentSearchFocused)
             {
                 e.Handled = true;
                 FocusSearchBox();

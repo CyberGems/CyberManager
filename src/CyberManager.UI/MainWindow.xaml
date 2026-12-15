@@ -582,6 +582,7 @@
 
                 <!-- TitleBar -->
                 <Grid x:Name="FullTitleBar" Grid.Row="0" Margin="0,0,0,16" Background="Transparent" PreviewMouseLeftButtonDown="TitleBar_MouseLeftButtonDown" PreviewMouseLeftButtonUp="TitleBar_MouseLeftButtonUp" PreviewMouseMove="TitleBar_MouseMove">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -675,11 +676,17 @@
                                     <TextBlock x:Name="TabStartupText" Text="{Binding [NavStartup], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="TabServicesBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" Click="TabClick" Checked="TabClick" Tag="Services" AutomationProperties.Name="{Binding [NavServices], Source={x:Static i18n:Loc.Instance}}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path Data="M 21.5 4.6 C 22.4 6.8 21.9 9.4 20.2 11.1 C 18.5 12.8 16.1 13.3 13.9 12.5 L 5.4 21 C 4.1 22.3 2 22.3 0.8 21 C -0.4 19.8 -0.4 17.7 0.9 16.4 L 9.4 7.9 C 8.6 5.7 9.1 3.3 10.8 1.6 C 12.5 -0.1 15.1 -0.6 17.3 0.3 L 13.5 4.1 L 14.5 7.3 L 17.7 8.3 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" UseLayoutRounding="True" SnapsToDevicePixels="True"/>
+                                    <TextBlock x:Name="TabServicesText" Text="{Binding [NavServices], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                         </StackPanel>
                     </Border>
 
                     <!-- Right: Window Controls -->
-                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                    <Grid x:Name="TitlebarActions" Grid.Column="2" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
@@ -1323,6 +1330,9 @@
                                     <Separator Style="{StaticResource ModernMenuSeparator}"/>
 
                                     <!-- Process Properties (Standard bottom location) -->
+                                    <MenuItem x:Name="ContextServicesItem" Header="{Binding [ServicesForProcess], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="ProcessServices_Click">
+                                        <MenuItem.Icon><Path Data="M 4 5 H 20 V 19 H 4 Z M 8 9 H 16 M 8 13 H 16" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" Width="14" Height="14" Stretch="Uniform"/></MenuItem.Icon>
+                                    </MenuItem>
                                     <MenuItem x:Name="ContextPropertiesItem" Header="{Binding [ProcessProperties], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Properties_Click">
                                         <MenuItem.Icon>
                                             <Path Data="M 12,2 A 10,10 0 1 0 12,22 A 10,10 0 1 0 12,2 Z M 12,10 V 16 M 12,6 H 12.01"
@@ -1710,6 +1720,7 @@
 
             <!-- Tab 3: Startup apps (read-only) -->
             <views:StartupView x:Name="StartupTabContent" Grid.Row="1" Visibility="Collapsed"/>
+            <views:ServicesView x:Name="ServicesTabContent" Grid.Row="1" Visibility="Collapsed"/>
 
             <!-- Tab 4: Settings View (Preferences, Appearance, Behavior) -->
             <views:SettingsView x:Name="SettingsTabContent" Grid.Row="1" Visibility="Collapsed"/>

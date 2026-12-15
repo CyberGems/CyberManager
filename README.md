@@ -104,6 +104,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 | Identify resource hogs | Adaptive CPU/RAM heatmap and top-10 heavy-process filter |
 | Monitor system health | Animated histories, a floating CPU/RAM widget with a disk activity LED, and a Performance view with 5 tabs |
 | Control processes | End, end tree, restart, suspend, resume, set priority |
+| Inspect Windows services | [Search, details, process links and confirmed start/stop/restart actions](docs/services.md) |
 | Act on many at once | Multi-select with Ctrl/Shift+click and one-touch "End selected" |
 | Understand processes | Friendly names, metadata, and a detailed Properties dialog |
 | Read the list your way | Column visibility menu, remembered sorting, hide system processes |
