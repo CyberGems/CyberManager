@@ -99,6 +99,16 @@ When a PC slows down, Task Manager is the first thing you open — and often the
 </p>
 <p align="center"><em>GPU model and dedicated VRAM in the Performance Summary, sampled only while the view is visible.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/settings-en.png" alt="CyberManager Settings view with language, theme cards, accent tints and general preferences" />
+</p>
+<p align="center"><em>Settings with the language picker, three theme previews, accent tints and the welcome guide.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/tray-en.png" alt="CyberManager notification-area menu with version header, quick actions and widget switch" />
+</p>
+<p align="center"><em>Notification-area menu with the installed version, quick actions, the widget switch and the Help submenu.</em></p>
+
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cybermanager#screenshots).
 
 ---
