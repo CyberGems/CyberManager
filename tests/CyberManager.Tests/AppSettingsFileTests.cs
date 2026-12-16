@@ -38,6 +38,33 @@ public class AppSettingsFileTests : IDisposable
     private string SettingsFile => System.IO.Path.Combine(_root, "settings.json");
     private string LegacyFile => System.IO.Path.Combine(_legacyRoot, "settings.json");
 
+    [Theory]
+    [InlineData(StartupEntryFilter.All)]
+    [InlineData(StartupEntryFilter.Enabled)]
+    [InlineData(StartupEntryFilter.Disabled)]
+    [InlineData(StartupEntryFilter.Missing)]
+    public void StartupFilterSurvivesReloadAndResetsToAll(StartupEntryFilter filter)
+    {
+        Assert.True(new AppSettings { StartupFilter = filter, RowFontSize = 16 }.TrySave());
+        var loaded = AppSettings.Load();
+        Assert.Equal(filter, loaded.StartupFilter);
+        Assert.Equal(16, loaded.RowFontSize);
+        loaded.ResetToDefaults();
+        Assert.Equal(StartupEntryFilter.All, loaded.StartupFilter);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"StartupFilter\":99,\"RowFontSize\":16}")]
+    [InlineData("{\"StartupFilter\":-1,\"RowFontSize\":16}")]
+    public void MissingOrUnknownStartupFilterLoadsAsAll(string json)
+    {
+        File.WriteAllText(SettingsFile, json);
+        var loaded = AppSettings.Load();
+        Assert.Equal(StartupEntryFilter.All, loaded.StartupFilter);
+        if (json != "{}") Assert.Equal(16, loaded.RowFontSize);
+    }
+
     [Fact]
     public void LegacyColumnPreferencesKeepGpuColumnsHiddenWithoutResettingOtherColumns()
     {

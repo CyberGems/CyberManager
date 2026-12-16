@@ -21,6 +21,7 @@ public partial class StartupView : UserControl
     private bool _isLoading;
     private bool _reloadPending;
     private bool _localizing;
+    public event Action<StartupEntryFilter>? FilterPreferenceChanged;
 
     public StartupView()
     {
@@ -139,7 +140,17 @@ public partial class StartupView : UserControl
     private void ClearSearch_Click(object sender, RoutedEventArgs e) => SearchBox.Clear();
     private void StateFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!_localizing) ApplyFilter();
+        if (_localizing) return;
+        ApplyFilter();
+        FilterPreferenceChanged?.Invoke((StartupEntryFilter)Math.Max(0, StateFilter.SelectedIndex));
+    }
+
+    public void RestoreFilterPreference(StartupEntryFilter filter)
+    {
+        _localizing = true;
+        StateFilter.SelectedIndex = (int)(Enum.IsDefined(filter) ? filter : StartupEntryFilter.All);
+        _localizing = false;
+        ApplyFilter();
     }
 
     // Combine the selected state filter with localized row text and switch state.
@@ -314,8 +325,6 @@ public partial class StartupView : UserControl
         _ => "StartupSourceFolderCommon"
     };
 }
-
-internal enum StartupEntryFilter { All, Enabled, Disabled, Missing }
 
 /// <summary>Display row for the startup list. Public because WPF binds by reflection.</summary>
 public sealed class StartupRowViewModel
