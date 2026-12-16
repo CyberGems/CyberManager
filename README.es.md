@@ -149,13 +149,13 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 ### 🚦 Gestión de inicio
 - **Pestaña Inicio**: revisa todas las entradas de inicio del registro y de las carpetas de arranque en un solo lugar, con la fila seleccionada resaltada
 - **Búsqueda y filtros**: combina la búsqueda con entradas habilitadas, deshabilitadas o con archivo ausente confirmado. Los interruptores compactos a la izquierda muestran su estado en un tooltip.
-- **Filtro recordado**: el filtro de Inicio se conserva al reiniciar. Haz clic derecho en una entrada para cambiar su estado, deshacer un cambio guardado, eliminar una entrada con archivo ausente, abrir su ubicación, buscar en línea o ver las propiedades de Windows. Las acciones de archivo requieren localizar un archivo existente.
+- **Filtro recordado**: el filtro de Inicio se conserva al reiniciar. Haz clic derecho en una entrada para cambiar su estado, deshacer un cambio guardado, eliminar una entrada con archivo ausente, abrir su ubicación, buscar en línea, copiar su ruta o comando de inicio completo, o ver las propiedades de Windows. Abrir la ubicación o las propiedades requiere localizar un archivo existente.
 - **Habilitar / Deshabilitar**: activa o desactiva entradas con un paso de confirmación y un respaldo automático del valor original en `%LOCALAPPDATA%\CyberManager\startup-approvals-backup.log`
 
 ### 📊 Monitorización del sistema
 - **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows
-- **Widget flotante de métricas**: mantén visibles las lecturas e historial de CPU y RAM en una ventana móvil y fijable, con tooltips detallados. Un menú More y un modo compacto con un anillo de uso por métrica quedan a un clic, la disposición se recuerda por pantalla y `Alt+Shift+F1` lo muestra u oculta
-- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en los dos modos de ventana y en el widget flotante. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
+- **Widget flotante de métricas**: elige gráficos grandes de CPU/RAM/disco, anillos medianos de CPU/RAM con LED de disco o tres barras verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el cuerpo alterna los tamaños. Pulsa el branding para abrir Acerca de o arrástralo para mover. More abre y cierra su menú; `Alt+Shift+F1` muestra u oculta el widget
+- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en el tamaño mediano del widget. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
   - **Resumen**: doble sparkline + totales del sistema + topología del hardware

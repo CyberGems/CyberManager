@@ -1,0 +1,136 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Markup;
+using System.Windows.Threading;
+using System.Xml.Linq;
+using System.IO;
+using CyberManager.Common.I18n;
+using CyberManager.Common.Settings;
+using CyberManager.Core.Engine;
+using CyberManager.UI.Dialogs;
+using CyberManager.UI.Services;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+[Collection(WpfDesktopSequential.Name)]
+public class FloatingMetricsLayoutTests
+{
+    private static readonly double[] Percentages = [0, 9.9, 100];
+    private static readonly Point[] ButtonPoints = [new(3, 3), new(11, 11), new(19, 19), new(3, 19), new(19, 3)];
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task AllLayoutsFitAndKeepMetricBoundsStable(AppTheme theme) => OnSta(() =>
+    {
+        var resources = CreateResources(theme);
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, resources);
+        try
+        {
+            var card = (FrameworkElement)window.FindName("WidgetCard");
+            foreach (var language in Languages.All)
+            {
+                using var scope = Strings.UseLanguage(language);
+                window.ApplyLocalization();
+                foreach (var layout in Enum.GetValues<WidgetLayout>())
+                {
+                    window.SetLayoutMode(layout);
+                    Rect? previous = null;
+                    foreach (var value in Percentages)
+                    {
+                        window.UpdateMetrics(value, value, 0, [0, (float)value], [0, 0], value, [0, (float)value], 8, 8, 16, "CyberGems CPU", new object(), TimeSpan.FromSeconds(1));
+                        window.UpdateDiskMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Ready, Combined = new DiskMetrics { ActivePercent = value } });
+                        card.Measure(new Size(window.Width, double.PositiveInfinity));
+                        card.Arrange(new Rect(0, 0, window.Width, card.DesiredSize.Height)); card.UpdateLayout();
+                        var brand = (FrameworkElement)window.FindName("Brand");
+                        var more = (FrameworkElement)window.FindName("MoreButton");
+                        var brandBounds = brand.TransformToAncestor(card).TransformBounds(new Rect(brand.RenderSize));
+                        var moreBounds = more.TransformToAncestor(card).TransformBounds(new Rect(more.RenderSize));
+                        var menu = (ContextMenu)window.FindName("WidgetMenu");
+                        Assert.True(menu.VerticalOffset >= 0, "The popup's transparent margin must not cover its 22-DIP owner button.");
+                        foreach (var point in ButtonPoints)
+                        {
+                            DependencyObject? hit = VisualTreeHelper.HitTest(more, point)?.VisualHit;
+                            while (hit != null && !ReferenceEquals(hit, more)) hit = VisualTreeHelper.GetParent(hit);
+                            Assert.Same(more, hit);
+                        }
+                        Assert.True(brandBounds.Right < moreBounds.Left, $"Header overlap: {language.Code}, {layout}");
+                        var metric = (FrameworkElement)window.FindName(layout == WidgetLayout.Minimal ? "MinimalPanel" : layout == WidgetLayout.Compact ? "CompactPanel" : "ExpandedPanel");
+                        var bounds = metric.TransformToAncestor(card).TransformBounds(new Rect(metric.RenderSize));
+                        Assert.True(bounds.Right <= window.Width);
+                        if (previous is { } baseline) Assert.Equal(baseline, bounds);
+                        previous = bounds;
+                        Assert.Equal(layout == WidgetLayout.Expanded ? Visibility.Visible : Visibility.Collapsed, ((FrameworkElement)window.FindName("BrandName")).Visibility);
+                        Assert.Equal(layout == WidgetLayout.Compact ? Visibility.Visible : Visibility.Collapsed, ((FrameworkElement)window.FindName("DiskActivityLed")).Visibility);
+                        if (layout == WidgetLayout.Minimal)
+                            Assert.Equal(value * 0.64, ((FrameworkElement)window.FindName("DiskBarFill")).Height, 5);
+                    }
+                }
+            }
+        }
+        finally { window.Close(); }
+    });
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task MoreKeepsItsPlateWhileTheMenuIsOpenWithoutPointerHover(AppTheme theme) => OnSta(() =>
+    {
+        var resources = CreateResources(theme);
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, resources);
+        var menu = (ContextMenu)window.FindName("WidgetMenu");
+        try
+        {
+            var button = (Button)window.FindName("MoreButton");
+            button.ApplyTemplate();
+            // Keep the popup invisible and uncaptured: only its real open-state binding is under test.
+            menu.Visibility = Visibility.Collapsed;
+            menu.StaysOpen = true;
+            menu.IsOpen = true;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Assert.True(menu.IsOpen);
+            Assert.False(button.IsMouseOver);
+            Assert.Same(resources["CardSecondaryBrush"], button.Background);
+            var plate = (Border)button.Template.FindName("Bd", button);
+            Assert.Same(button.Background, plate.Background);
+            menu.IsOpen = false;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Assert.Equal((byte)0, Assert.IsType<SolidColorBrush>(button.Background).Color.A);
+        }
+        finally { menu.IsOpen = false; window.Close(); }
+    });
+
+    private static ResourceDictionary CreateResources(AppTheme theme)
+    {
+        var resources = new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["ModernMenuItem"] = new Style(typeof(MenuItem)),
+            ["ModernMenuSeparator"] = new Style(typeof(Separator))
+        };
+        // Use the production popup geometry: its transparent shadow margin caused the
+        // original center-click failure and cannot be replaced by a plain test style.
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "src/CyberManager.UI/App.xaml"))) directory = directory.Parent;
+        Assert.NotNull(directory);
+        var document = XDocument.Load(Path.Combine(directory.FullName, "src/CyberManager.UI/App.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var menuStyle = document.Descendants(presentation + "Style").Single(element => (string?)element.Attribute(x + "Key") == "ModernContextMenu");
+        var dictionary = new XElement(presentation + "ResourceDictionary", new XAttribute(XNamespace.Xmlns + "x", x), new XElement(menuStyle));
+        resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(dictionary.ToString()));
+        ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+        return resources;
+    }
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() => { try { action(); completion.SetResult(); } catch (Exception error) { completion.SetException(error); } }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(45));
+    }
+}

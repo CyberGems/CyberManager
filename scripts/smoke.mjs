@@ -542,7 +542,7 @@ if (APP === 'CyberManager') {
     console.error('SMOKE FAIL CyberManager - the widget lost the compact row or its usage ring');
     process.exit(1);
   }
-  if (!widgetCsSource.includes('WidgetCompactMode') || !widgetCsSource.includes('SizeToContent.Manual')) {
+  if (!widgetCsSource.includes('ResolveWidgetLayout') || !widgetCsSource.includes('SizeToContent.Manual')) {
     console.error('SMOKE FAIL CyberManager - the widget compact mode is not persisted or cannot resize');
     process.exit(1);
   }
@@ -583,6 +583,10 @@ if (APP === 'CyberManager') {
   }
   if (!widgetCsSource.includes('e.ClickCount == 2') || !widgetCsSource.includes('ToggleCompactMode()')) {
     console.error('SMOKE FAIL CyberManager - a double click no longer switches the widget layout');
+    process.exit(1);
+  }
+  if (!widgetXamlSource.includes('x:Name="MinimalPanel"') || !widgetXamlSource.includes('x:Name="DiskGraph"') || !widgetXamlSource.includes('Brand_MouseLeftButtonDown') || !widgetCsSource.includes('_dismissedByMorePress')) {
+    console.error('SMOKE FAIL CyberManager - widget lost its three-metric layout, branding drag, or menu dismissal');
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager widget per-display layout and double click');

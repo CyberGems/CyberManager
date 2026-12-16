@@ -50,6 +50,8 @@ public class StartupContextMenuTests
         Wait(view.RefreshContextTargetAsync());
         Assert.True(Item("ContextSearchItem").IsEnabled); Assert.Equal(Visibility.Visible, Item("ContextRemoveItem").Visibility);
         Assert.False(Item("ContextPropertiesItem").IsEnabled);
+        Assert.True(Item("ContextCopyPathItem").IsEnabled);
+        Assert.True(Item("ContextCopyCommandItem").IsEnabled);
         actions.Fail = true;
         Item("ContextSearchItem").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Assert.Contains("CyberGems test failure", ((TextBlock)view.FindName("StatusText")).Text, StringComparison.Ordinal);
@@ -99,6 +101,16 @@ public class StartupContextMenuTests
             Assert.Equal("https://www.google.com/search?q=" + Uri.EscapeDataString(name), StartupFileActions.BuildSearchUrl(name));
         }
         finally { if (System.IO.File.Exists(path)) System.IO.File.Delete(path); }
+    }
+
+    [Fact]
+    public void CopyTextKeepsArgumentsOnlyInTheCommandAndSupportsMissingTargets()
+    {
+        var entry = Entry("CyberGems Missing", true, true) with { Command = "\"C:\\CyberGems Samples\\missing.exe\" --startup --name \"CyberGems\"" };
+        Assert.Equal(@"C:\CyberGems Samples\missing.exe", StartupView.GetCopyText(entry, false));
+        Assert.Equal(entry.Command, StartupView.GetCopyText(entry, true));
+        Assert.Null(StartupView.GetCopyText(entry with { Command = "shell:AppsFolder" }, false));
+        Assert.Null(StartupView.GetCopyText(entry with { Command = " " }, true));
     }
 
     private sealed class FakeFileActions : IStartupFileActions

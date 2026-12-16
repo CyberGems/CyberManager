@@ -928,11 +928,11 @@ public partial class MainWindow : Window
             widget.ApplyAlwaysOnTop(onTop);
             ThrottledSaveSettings();
         };
-        widget.CompactModeChanged += (compact, monitorName, screenSize) =>
+        widget.LayoutModeChanged += (layout, monitorName, screenSize) =>
         {
             if (_isClosed) return;
 
-            App.Settings.SetWidgetCompactMode(monitorName, compact, screenSize);
+            App.Settings.SetWidgetLayout(monitorName, layout, screenSize);
             ThrottledSaveSettings();
         };
         widget.PositionChanged += (left, top) =>
@@ -967,7 +967,11 @@ public partial class MainWindow : Window
                 OpenSettingsFromTray();
                 break;
             case WidgetMenuAction.About:
-                OpenAboutFromTray();
+                // The pinned widget must not cover the About dialog it opens.
+                var aboutWidget = _metricsWidget;
+                if (aboutWidget != null) aboutWidget.Topmost = false;
+                try { OpenAboutFromTray(); }
+                finally { if (!_isClosed && aboutWidget != null) aboutWidget.Topmost = App.Settings.WidgetAlwaysOnTop; }
                 break;
             case WidgetMenuAction.Exit:
                 ExitApplication();
@@ -2102,7 +2106,7 @@ public partial class MainWindow : Window
         if (_metricsWidget is { } widget)
         {
             widget.ApplyAlwaysOnTop(App.Settings.WidgetAlwaysOnTop);
-            widget.SetCompactMode(App.Settings.WidgetCompactMode);
+            widget.SetLayoutMode(App.Settings.ResolveWidgetLayout(null));
             if (widget.IsVisible != App.Settings.WidgetVisible)
             {
                 SetMetricsWidgetVisible(App.Settings.WidgetVisible);

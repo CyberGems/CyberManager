@@ -149,13 +149,13 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 ### 🚦 Startup Management
 - **Startup Tab** — Review every startup entry from the registry and startup folders in one place, with the selected row highlighted
 - **Search and filters**: combine search with enabled, disabled or confirmed missing-file entries. Compact switches on the left show their state in a tooltip.
-- **Remembered filter**: the selected Startup filter survives restarts. Right-click an entry to change its state, undo a saved change, remove a missing-file entry, open its file location, search online or view Windows file properties. File commands require a resolved, existing file.
+- **Remembered filter**: the selected Startup filter survives restarts. Right-click an entry to change its state, undo a saved change, remove a missing-file entry, open its file location, search online, copy its path or full startup command, or view Windows file properties. Opening the location or properties requires a resolved, existing file.
 - **Enable / Disable** — Toggle entries with a confirmation step and an automatic backup of the original value to `%LOCALAPPDATA%\CyberManager\startup-approvals-backup.log`
 
 ### 📊 System Monitoring
 - **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings
-- **Floating Metrics Widget** — Keep CPU and RAM readings and history visible in a movable, pinnable window with detailed tooltips. A More menu and a compact layout with one usage ring per metric are one click away, the layout is remembered per display, and `Alt+Shift+F1` toggles it
-- **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) in both window layouts and the floating widget. Click it or press `Ctrl+4` to open disk performance
+- **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars. Size is remembered per display; double-click the body to cycle sizes. Click the branding for About or drag it to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
+- **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) in the widget's medium layout. Click it or press `Ctrl+4` to open disk performance
 - **Persistent Update Notices** — Available updates stay visible from either title bar or the notification-area menu
 - **Performance View**: Integrated view with 5 tabs:
   - **Summary** — Dual sparklines + system totals + hardware topology

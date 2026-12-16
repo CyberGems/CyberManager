@@ -3,6 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using CyberManager.Common.I18n;
 using CyberManager.UI.Services;
+using CyberManager.Common.Models;
+using CyberManager.Core.Engine;
 
 namespace CyberManager.UI.Views;
 
@@ -71,6 +73,8 @@ public partial class StartupView
 
     private void UpdateContextFileButtons()
     {
+        ContextCopyPathItem.IsEnabled = SelectedEntry is { } selected && !_isChanging && !_isLoading && GetCopyText(selected.Entry, false) != null;
+        ContextCopyCommandItem.IsEnabled = SelectedEntry is { } commandRow && !_isChanging && !_isLoading && GetCopyText(commandRow.Entry, true) != null;
         var available = _contextFileTarget != null && SelectedEntry != null && !_isChanging && !_isLoading;
         ContextLocationItem.IsEnabled = ContextPropertiesItem.IsEnabled = available;
         var hint = SelectedEntry != null && !_resolvingContextFile && _contextFileTarget == null ? Strings.T("StartupFileUnavailable") : null;
@@ -110,5 +114,26 @@ public partial class StartupView
         try { _fileActions.SearchOnline(row.Name); }
         catch (Exception error) { ShowContextError(error); }
     }
+    // Copying a missing target is useful too; no file probe or command execution is needed.
+    internal static string? GetCopyText(StartupAppInfo entry, bool command)
+    {
+        if (command) return string.IsNullOrWhiteSpace(entry.Command) ? null : entry.Command;
+        var path = StartupAppsCollector.ExtractExecutablePath(entry.Command);
+        return path != null && System.IO.Path.IsPathFullyQualified(path) ? path : null;
+    }
+
+    private void ContextCopyPath_Click(object sender, RoutedEventArgs e) => CopyStartupText(false);
+    private void ContextCopyCommand_Click(object sender, RoutedEventArgs e) => CopyStartupText(true);
+    private void CopyStartupText(bool command)
+    {
+        if (_isChanging || _isLoading || SelectedEntry is not { } row || GetCopyText(row.Entry, command) is not { } text) return;
+        try
+        {
+            Clipboard.SetText(text);
+            StatusText.Text = Strings.T(command ? "StartupCommandCopied" : "PathCopied");
+        }
+        catch (Exception error) { ShowContextError(error); }
+    }
+
     private void ShowContextError(Exception error) => StatusText.Text = Strings.T("StartupExternalActionFailed", error.Message);
 }
