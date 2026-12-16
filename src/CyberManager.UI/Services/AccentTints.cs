@@ -35,7 +35,7 @@ public static class AccentTints
         // Cyan keeps the signature hue; it is the value the old accent became
         // once it had to be readable as ink.
         Entry("cyan",   "#31ABB9", "#09A1AE", "#066972"),
-        Entry("teal",   "#09B19B", "#09A590", "#066B5E"),
+        Entry("coral",  "#FB7B54", "#F9754E", "#A43616"),
         Entry("blue",   "#539FF6", "#3D93F5", "#0A5BB9"),
         Entry("violet", "#BA83F8", "#B275F8", "#7C14F3"),
         Entry("green",  "#0AB654", "#09A74D", "#066D33"),
