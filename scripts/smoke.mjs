@@ -593,3 +593,12 @@ if (APP === 'CyberManager') {
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], { stdio: 'inherit' });
+// The keyboard smoke exe is WPF: it only builds and runs on Windows (the
+// Linux smoke job would fail NETSDK1100). CI covers it in the Windows
+// desktop-e2e job (.github/workflows/smoke.yml).
+if (process.platform === 'win32') {
+  execFileSync('dotnet', ['run', '--project', 'tests/CyberManager.Keyboard.Smoke/CyberManager.Keyboard.Smoke.csproj'], { stdio: 'inherit' });
+} else {
+  console.log('Skipping CyberManager keyboard smoke exe (WPF requires Windows).');
+}

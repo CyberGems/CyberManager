@@ -51,3 +51,5 @@ jobs:
       - name: Build and run the desktop end-to-end test
         shell: pwsh
         run: ./scripts/Test-DesktopE2E.ps1 -Configuration Debug
+      - name: Run the keyboard smoke checks
+        run: dotnet run --project tests/CyberManager.Keyboard.Smoke/CyberManager.Keyboard.Smoke.csproj
