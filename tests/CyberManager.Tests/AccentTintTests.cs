@@ -67,7 +67,26 @@ public class AccentTintTests
     public void EveryTintIdIsUniqueAndTheDefaultIsFirst()
     {
         Assert.Equal(AccentTints.DefaultId, AccentTints.All[0].Id);
+        Assert.Contains(AccentTints.All, t => t.Id == "silver");
         Assert.Equal(AccentTints.All.Length, AccentTints.All.Select(t => t.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void AboutBrandWordmarkStaysFixedCyanAcrossTints()
+    {
+        foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+        {
+            var resources = new ResourceDictionary();
+            ThemeManager.FillResources(resources, theme, "rose");
+            var brandBrush = Assert.IsType<SolidColorBrush>(resources["BrandAccentBrush"]);
+            var (expectedHex, _) = AccentTints.For(theme, AccentTints.DefaultId);
+            Assert.Equal(ColorConverter.ConvertFromString(expectedHex), brandBrush.Color);
+        }
+
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+        var aboutXaml = File.ReadAllText(Path.Combine(root, "src", "CyberManager.UI", "Views", "AboutView.xaml"));
+        Assert.Contains("<Run Text=\"Manager\" Foreground=\"{DynamicResource BrandAccentBrush}\"/>", aboutXaml);
+        Assert.DoesNotContain("<Run Text=\"Manager\" Foreground=\"{DynamicResource AccentBrush}\"/>", aboutXaml);
     }
 
     [Fact]
