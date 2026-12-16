@@ -42,7 +42,7 @@
                     <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers></Style></Grid.Style>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                <StackPanel Width="{Binding ValueWidth, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" VerticalAlignment="Center" Margin="0,0,10,0">
                     <TextBlock x:Name="FullLabel" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}"/>
                     <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}"/>
                 </StackPanel>

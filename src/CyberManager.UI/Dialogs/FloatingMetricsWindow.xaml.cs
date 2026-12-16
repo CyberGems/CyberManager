@@ -5,6 +5,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using CyberManager.Common.I18n;
+using CyberManager.Common.Settings;
 using CyberManager.Core.Engine;
 using CyberManager.UI.Controls;
 using CyberManager.UI.Services;
@@ -23,13 +24,14 @@ public enum WidgetMenuAction
 }
 
 /// <summary>
-/// Small always-on-top companion window that mirrors the CPU and memory sparklines of the main
+/// Small always-on-top companion window that mirrors the CPU, memory and disk readings of the main
 /// window so the metrics stay visible while the main window is hidden in the tray.
 /// It is a passive view: the main window owns the sampling and pushes values in through
 /// <see cref="UpdateMetrics"/>, which keeps the shared history ring buffer advancing once.
 /// </summary>
 public partial class FloatingMetricsWindow : Window
 {
+    private readonly AppSettings _settings;
     private const int WM_DISPLAYCHANGE = 0x007E;
 
     /// <summary>Gap kept from the work area edge when the widget is placed for the first time.</summary>
@@ -52,7 +54,13 @@ public partial class FloatingMetricsWindow : Window
     private readonly MetricToolTipContent _ramRingTip;
     private bool _positionApplied;
     private bool _hasMetricSample;
-    private bool _compactMode;
+    private WidgetLayout _layoutMode;
+    private bool _compactMode => _layoutMode == WidgetLayout.Compact;
+    private double LayoutWidth => _layoutMode == WidgetLayout.Minimal ? 144 : _compactMode ? CompactWidth : ExpandedWidth;
+    private bool _draggingBrand;
+    private bool _brandMoved;
+    private bool _dismissedByMorePress;
+    private DiskTelemetrySnapshot _diskSnapshot = new();
     private bool _layoutTransitionActive;
     private int _layoutTransitionVersion;
 
@@ -81,10 +89,10 @@ public partial class FloatingMetricsWindow : Window
     public event Action<bool>? AlwaysOnTopChanged;
 
     /// <summary>
-    /// Raised when the user switches the compact layout, with the monitor the choice was made on
+    /// Raised when the user switches the layout, with the monitor the choice was made on
     /// and its resolution. The host persists both keys.
     /// </summary>
-    public event Action<bool, string?, string?>? CompactModeChanged;
+    public event Action<WidgetLayout, string?, string?>? LayoutModeChanged;
 
     /// <summary>Raised when the widget is moved, with its new screen position.</summary>
     public event Action<double, double>? PositionChanged;
@@ -92,19 +100,30 @@ public partial class FloatingMetricsWindow : Window
     /// <summary>Raised when the user picks an entry from the widget context menu.</summary>
     public event Action<WidgetMenuAction>? MenuActionRequested;
 
-    public FloatingMetricsWindow()
+    public FloatingMetricsWindow() : this(App.Settings) { }
+
+    internal FloatingMetricsWindow(AppSettings settings, ResourceDictionary? resources = null)
     {
+        _settings = settings;
+        if (resources != null) Resources.MergedDictionaries.Add(resources);
         InitializeComponent();
         _topmostGuard = new TopmostGuard(this);
+        Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(WidgetMenu, (_, e) =>
+        {
+            var point = e.GetPosition(MoreButton);
+            if (e.ChangedButton == MouseButton.Left && point.X >= 0 && point.X <= MoreButton.ActualWidth && point.Y >= 0 && point.Y <= MoreButton.ActualHeight)
+                _dismissedByMorePress = true;
+        });
         CpuRow.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         RamRow.ToolTip = MetricToolTipContent.Create(out _ramTip);
         CpuRingColumn.ToolTip = MetricToolTipContent.Create(out _cpuRingTip);
         RamRingColumn.ToolTip = MetricToolTipContent.Create(out _ramRingTip);
         CyberManagerWindowChrome.Apply(this, 12);
-        _compactMode = App.Settings.WidgetCompactMode;
+        _layoutMode = _settings.ResolveWidgetLayout(null);
         ApplyCompactLayout();
         ApplyLocalization();
-        ApplyAlwaysOnTop(App.Settings.WidgetAlwaysOnTop);
+        ApplyAlwaysOnTop(_settings.WidgetAlwaysOnTop);
+        Brand.Click += (_, _) => MenuActionRequested?.Invoke(WidgetMenuAction.About);
         Loaded += (_, _) => ApplyInitialPosition();
         IsVisibleChanged += Window_IsVisibleChanged;
         Closed += (_, _) => StopLayoutTransition();
@@ -122,12 +141,15 @@ public partial class FloatingMetricsWindow : Window
     public bool IsCompactMode => _compactMode;
 
     /// <summary>
-    /// Switches between the sparkline layout and the compact ring layout, and keeps the
-    /// compact row in the context menu in step with it.
+    /// Compatibility entry point for callers that only distinguish the two original layouts.
     /// </summary>
-    public void SetCompactMode(bool compact)
+    public void SetCompactMode(bool compact) => SetLayoutMode(compact ? WidgetLayout.Compact : WidgetLayout.Expanded);
+
+    public WidgetLayout LayoutMode => _layoutMode;
+    public void SetLayoutMode(WidgetLayout layout)
     {
-        if (_compactMode == compact && WidgetCompactItem.IsChecked == compact) return;
+        if (!Enum.IsDefined(layout)) layout = WidgetLayout.Expanded;
+        if (_layoutMode == layout && WidgetLargeItem.IsChecked == (layout == WidgetLayout.Expanded) && WidgetSmallItem.IsChecked == (layout == WidgetLayout.Minimal)) return;
 
         var animate = IsVisible && _positionApplied && SystemParameters.ClientAreaAnimation;
         var previousWidth = ActualWidth;
@@ -135,7 +157,7 @@ public partial class FloatingMetricsWindow : Window
         var previousLeft = Left;
         var previousTop = Top;
         StopLayoutTransition(preserveCurrentBounds: animate);
-        _compactMode = compact;
+        _layoutMode = layout;
         ApplyCompactLayout(resizeWindow: !animate);
 
         if (animate)
@@ -155,7 +177,7 @@ public partial class FloatingMetricsWindow : Window
     /// </summary>
     private void AnimateLayoutChange(double width, double height, double left, double top)
     {
-        var targetWidth = _compactMode ? CompactWidth : ExpandedWidth;
+        var targetWidth = LayoutWidth;
         // Measure the card without resizing the HWND. Applying the destination to the window
         // before starting the animation makes its children jump there and then back again.
         WidgetCard.Measure(new Size(targetWidth, double.PositiveInfinity));
@@ -192,7 +214,7 @@ public partial class FloatingMetricsWindow : Window
         Left = targetLeft;
         Top = targetTop;
         LayoutChangeFlash.Play(
-            _compactMode ? CompactPanel : ExpandedPanel,
+            _layoutMode == WidgetLayout.Minimal ? MinimalPanel : _compactMode ? CompactPanel : ExpandedPanel,
             animationsEnabled: true);
     }
 
@@ -218,6 +240,7 @@ public partial class FloatingMetricsWindow : Window
         BeginAnimation(TopProperty, null);
         LayoutChangeFlash.Play(ExpandedPanel, animationsEnabled: false);
         LayoutChangeFlash.Play(CompactPanel, animationsEnabled: false);
+        LayoutChangeFlash.Play(MinimalPanel, animationsEnabled: false);
         if (!preserveCurrentBounds)
         {
             // Keep resize callbacks suspended until every clock has released its property.
@@ -228,17 +251,23 @@ public partial class FloatingMetricsWindow : Window
 
     private void ApplyCompactLayout(bool resizeWindow = true)
     {
-        ExpandedPanel.Visibility = _compactMode ? Visibility.Collapsed : Visibility.Visible;
+        ExpandedPanel.Visibility = _layoutMode == WidgetLayout.Expanded ? Visibility.Visible : Visibility.Collapsed;
         CompactPanel.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
-        WidgetCompactItem.IsChecked = _compactMode;
+        MinimalPanel.Visibility = _layoutMode == WidgetLayout.Minimal ? Visibility.Visible : Visibility.Collapsed;
+        BrandName.Visibility = _layoutMode == WidgetLayout.Expanded ? Visibility.Visible : Visibility.Collapsed;
+        DiskActivityLed.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
+        WidgetLargeItem.IsChecked = _layoutMode == WidgetLayout.Expanded;
+        WidgetMediumItem.IsChecked = _compactMode;
+        WidgetSmallItem.IsChecked = _layoutMode == WidgetLayout.Minimal;
 
         // The rings need far less room than a sparkline row, so the whole widget narrows with
         // the layout instead of leaving empty card on both sides.
-        if (resizeWindow) ResizeWidth(_compactMode ? CompactWidth : ExpandedWidth);
+        if (resizeWindow) ResizeWidth(LayoutWidth);
 
         if (_hasMetricSample)
         {
             UpdateRingValues();
+            UpdateBarValues();
             UpdateMetricToolTips();
         }
     }
@@ -276,7 +305,12 @@ public partial class FloatingMetricsWindow : Window
 
     public void ApplyLocalization()
     {
+        Title = Strings.T("FloatingWidget");
         DiskActivityLed.RefreshLocalization();
+        DiskGraph.RefreshLocalization();
+        CpuBarLabel.Text = Strings.T("Cpu"); RamBarLabel.Text = Strings.T("Ram"); DiskBarLabel.Text = Strings.T("DiskLedLabel");
+        Brand.ToolTip = Strings.T("WidgetBrandHint");
+        AutomationProperties.SetName(Brand, Strings.T("AboutCyberManager"));
         CpuLabel.Text = Strings.T("Cpu");
         RamLabel.Text = Strings.T("Ram");
         CpuRingLabel.Text = Strings.T("Cpu");
@@ -289,9 +323,12 @@ public partial class FloatingMetricsWindow : Window
         UpdatePinToolTip();
 
         WidgetPinItem.Header = Strings.T("AlwaysOnTop");
-        WidgetCompactItem.Header = Strings.T("CompactMode");
+        WidgetCompactItem.Header = Strings.T("WidgetSize");
+        WidgetLargeItem.Header = Strings.T("WidgetLarge");
+        WidgetMediumItem.Header = Strings.T("WidgetMedium");
+        WidgetSmallItem.Header = Strings.T("WidgetSmall");
         WidgetShowItem.Header = Strings.T("ShowMainWindow");
-        WidgetShowItem.InputGestureText = App.Settings.GlobalHotkey;
+        WidgetShowItem.InputGestureText = _settings.GlobalHotkey;
         WidgetSysInfoItem.Header = $"{Strings.T("SystemInformation")}...";
         WidgetSettingsItem.Header = $"{Strings.T("Settings")}...";
         WidgetAboutItem.Header = Strings.T("AboutCyberManager");
@@ -351,6 +388,7 @@ public partial class FloatingMetricsWindow : Window
         RamSparkline.UpdateHistory(ramHistory, null, sample, sampleInterval);
 
         if (_compactMode) UpdateRingValues();
+        if (_layoutMode == WidgetLayout.Minimal) UpdateBarValues();
 
         UpdateMetricToolTips();
     }
@@ -403,13 +441,13 @@ public partial class FloatingMetricsWindow : Window
 
         // The layout follows the display the widget actually lands on, so a saved position on a
         // small secondary screen opens compact even though the last session ended elsewhere.
-        var hasSavedPosition = App.Settings.WidgetBoundsSaved;
+        var hasSavedPosition = _settings.WidgetBoundsSaved;
         string? destinationName = null;
         string? destinationSize = null;
 
         if (hasSavedPosition)
         {
-            MoveOnScreen(App.Settings.WidgetLeft, App.Settings.WidgetTop);
+            MoveOnScreen(_settings.WidgetLeft, _settings.WidgetTop);
             destinationName = MonitorPlacement.GetMonitorNameForPoint(this, Left, Top) ?? MonitorPlacement.GetMonitorName(this);
             destinationSize = MonitorPlacement.GetMonitorSizeForPoint(this, Left, Top) ?? MonitorPlacement.GetMonitorSize(this);
         }
@@ -423,7 +461,7 @@ public partial class FloatingMetricsWindow : Window
 
         _monitorName = destinationName;
         _monitorSize = destinationSize;
-        SetCompactMode(App.Settings.ResolveWidgetCompactMode(_monitorName, _monitorSize));
+        SetLayoutMode(_settings.ResolveWidgetLayout(_monitorName, _monitorSize));
     }
 
     /// <summary>
@@ -478,7 +516,11 @@ public partial class FloatingMetricsWindow : Window
             MoveOnScreen(Left, Top);
     }
 
-    private void Window_LocationChanged(object sender, EventArgs e) => PositionChanged?.Invoke(Left, Top);
+    private void Window_LocationChanged(object sender, EventArgs e)
+    {
+        if (_draggingBrand) _brandMoved = true;
+        PositionChanged?.Invoke(Left, Top);
+    }
 
     /// <summary>
     /// Adopts the layout configured for the display the widget now sits on. Called when the drag
@@ -494,7 +536,7 @@ public partial class FloatingMetricsWindow : Window
 
         _monitorName = name;
         _monitorSize = MonitorPlacement.GetMonitorSize(this);
-        SetCompactMode(App.Settings.ResolveWidgetCompactMode(_monitorName, _monitorSize));
+        SetLayoutMode(_settings.ResolveWidgetLayout(_monitorName, _monitorSize));
     }
 
     private void UpdatePinToolTip()
@@ -510,7 +552,26 @@ public partial class FloatingMetricsWindow : Window
         AutomationProperties.SetName(PinButton, $"{Strings.T("AlwaysOnTop")} ({state})");
     }
 
-    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskActivityLed.UpdateMetrics(snapshot);
+    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot)
+    {
+        _diskSnapshot = snapshot;
+        DiskActivityLed.UpdateMetrics(snapshot);
+        DiskGraph.UpdateMetrics(snapshot);
+        if (_layoutMode == WidgetLayout.Minimal) UpdateBarValues();
+    }
+
+    private void UpdateBarValues()
+    {
+        CpuBarFill.Height = Math.Clamp(_cpuPercent, 0, 100) * 0.64;
+        RamBarFill.Height = Math.Clamp(_ramPercent, 0, 100) * 0.64;
+        var ready = _diskSnapshot.Status == DiskMetricsStatus.Ready;
+        DiskBarFill.Height = ready ? Math.Clamp(_diskSnapshot.Combined.ActivePercent, 0, 100) * 0.64 : 0;
+        CpuBarValue.Text = $"{_cpuPercent:F0}%"; RamBarValue.Text = $"{_ramPercent:F0}%";
+        DiskBarValue.Text = ready ? $"{_diskSnapshot.Combined.ActivePercent:F0}%" : "—";
+        DiskBar.ToolTip = ready ? Strings.T("DiskActivity") + $": {_diskSnapshot.Combined.ActivePercent:F1}%" : Strings.T("DiskUnavailable");
+        CpuBar.ToolTip = Strings.T("Cpu") + $": {_cpuPercent:F1}%";
+        RamBar.ToolTip = Strings.T("Ram") + $": {_ramPercent:F1}%";
+    }
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.DiskPerformance);
 
     private void Root_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -519,7 +580,7 @@ public partial class FloatingMetricsWindow : Window
 
         // Pressing a header button (more, pin, close, disk LED) must activate it instead of
         // starting a window drag: the drag loop swallows the click.
-        if (IsInsideButton(e.OriginalSource as DependencyObject)) return;
+        if (Brand.IsMouseOver || IsInsideButton(e.OriginalSource as DependencyObject)) return;
 
         // A double click on the body switches the layout, like CyberWall's widget. Checking
         // ClickCount here (not a separate MouseDoubleClick handler) keeps the second press from
@@ -558,11 +619,16 @@ public partial class FloatingMetricsWindow : Window
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => CloseRequested?.Invoke();
 
-    private void MoreButton_Click(object sender, RoutedEventArgs e) =>
+    private void MoreButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Remember the owning press, not its duration: a slow release must not reopen the popup.
+        if (_dismissedByMorePress) { _dismissedByMorePress = false; WidgetMenu.IsOpen = false; MenuButtonToggle.MarkOpened(WidgetMenu); return; }
         MenuButtonToggle.Toggle(MoreButton, WidgetMenu);
+    }
 
     private void WidgetMenu_Opened(object sender, RoutedEventArgs e)
     {
+        _dismissedByMorePress = false;
         MenuButtonToggle.MarkOpened(WidgetMenu);
 
         // The popup backdrop needs its HWND, which only exists once the menu is open, so
@@ -576,26 +642,32 @@ public partial class FloatingMetricsWindow : Window
     private void WidgetMenu_Closed(object sender, RoutedEventArgs e) =>
         MenuButtonToggle.TrackDismissal(WidgetMenu);
 
-    private void WidgetCompactItem_Click(object sender, RoutedEventArgs e)
+    private void WidgetSize_Click(object sender, RoutedEventArgs e)
     {
-        // The row itself is the source of truth here: WPF already flipped its check state.
-        SetCompactModeFromUser(WidgetCompactItem.IsChecked == true);
+        var layout = ReferenceEquals(sender, WidgetSmallItem) ? WidgetLayout.Minimal : ReferenceEquals(sender, WidgetMediumItem) ? WidgetLayout.Compact : WidgetLayout.Expanded;
+        SetLayoutFromUser(layout);
     }
 
-    /// <summary>Flips the layout; a double click on the widget body lands here.</summary>
-    private void ToggleCompactMode() => SetCompactModeFromUser(!_compactMode);
+    private void ToggleCompactMode() => SetLayoutFromUser((WidgetLayout)(((int)_layoutMode + 1) % 3));
 
-    /// <summary>
-    /// Applies a layout the user picked and records it for the display it was picked on. Both
-    /// entry points (the More row and the double click) go through here so they cannot drift.
-    /// </summary>
-    private void SetCompactModeFromUser(bool compact)
+    private void SetLayoutFromUser(WidgetLayout layout)
     {
-        SetCompactMode(compact);
-        CompactModeChanged?.Invoke(
-            compact,
-            MonitorPlacement.GetMonitorName(this) ?? _monitorName,
-            MonitorPlacement.GetMonitorSize(this) ?? _monitorSize);
+        SetLayoutMode(layout);
+        LayoutModeChanged?.Invoke(layout, MonitorPlacement.GetMonitorName(this) ?? _monitorName, MonitorPlacement.GetMonitorSize(this) ?? _monitorSize);
+    }
+
+    private void Brand_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState != MouseButtonState.Pressed) return;
+        e.Handled = true;
+        StopLayoutTransition();
+        _brandMoved = false;
+        _draggingBrand = true;
+        try { DragMove(); }
+        catch (InvalidOperationException) { return; }
+        finally { _draggingBrand = false; }
+        SyncLayoutToCurrentMonitor();
+        if (!_brandMoved) MenuActionRequested?.Invoke(WidgetMenuAction.About);
     }
 
     private void PinButton_Click(object sender, RoutedEventArgs e) =>

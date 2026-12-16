@@ -75,7 +75,9 @@
     </Window.Resources>
 
     <Window.ContextMenu>
-        <ContextMenu x:Name="WidgetMenu" Style="{StaticResource ModernContextMenu}"
+        <!-- The shared menu pulls its transparent shadow margin up by 16 DIPs. That
+             overlaps this 22-DIP button, so the popup must start below the whole button. -->
+        <ContextMenu x:Name="WidgetMenu" Style="{StaticResource ModernContextMenu}" VerticalOffset="0"
                      Opened="WidgetMenu_Opened" Closed="WidgetMenu_Closed">
             <MenuItem x:Name="WidgetPinItem" Header="{Binding [AlwaysOnTop], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetPinItem_Click">
                 <MenuItem.Icon>
@@ -85,12 +87,15 @@
                 </MenuItem.Icon>
             </MenuItem>
 
-            <MenuItem x:Name="WidgetCompactItem" Header="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetCompactItem_Click">
+            <MenuItem x:Name="WidgetCompactItem" Header="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}">
                 <MenuItem.Icon>
                     <Path Data="M 12 3 A 9 9 0 1 0 12 21 A 9 9 0 1 0 12 3 M 12 8 A 4 4 0 1 0 12 16 A 4 4 0 1 0 12 8"
                           Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                           Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                 </MenuItem.Icon>
+                <MenuItem x:Name="WidgetLargeItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetSize_Click"/>
+                <MenuItem x:Name="WidgetMediumItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetSize_Click"/>
+                <MenuItem x:Name="WidgetSmallItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetSize_Click"/>
             </MenuItem>
 
             <MenuItem x:Name="WidgetShowItem" Header="{Binding [ShowMainWindow], Source={x:Static i18n:Loc.Instance}}" InputGestureText="Alt+Shift+M" Style="{StaticResource ModernMenuItem}" Click="WidgetShowItem_Click">
@@ -153,16 +158,19 @@
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0" Margin="0,0,0,6">
-                <TextBlock Text="CyberManager"
-                           FontSize="11"
-                           Foreground="{DynamicResource SubTextBrush}"
-                           VerticalAlignment="Center"/>
+                <Button x:Name="Brand" Style="{StaticResource WidgetIconButton}" Width="Auto" HorizontalAlignment="Left"
+                        PreviewMouseLeftButtonDown="Brand_MouseLeftButtonDown">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/Assets/CyberManager.png" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock x:Name="BrandName" Text="CyberManager" FontSize="11" Foreground="{DynamicResource SubTextBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <controls:DiskActivityIndicator x:Name="DiskActivityLed" Height="22" Margin="0,0,4,0" Click="DiskActivity_Click"/>
                     <Button x:Name="MoreButton"
                             Style="{StaticResource WidgetIconButton}"
                             Click="MoreButton_Click">
-                        <Path Data="M 5,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 12,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 19,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3"
+                        <Path IsHitTestVisible="False" Data="M 5,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 12,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 19,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3"
                               Width="14" Height="14" Stretch="Uniform"
                               Fill="{DynamicResource SubTextBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -268,6 +276,7 @@
                                                StrokeBrush="{DynamicResource RamBrush}"
                                                FillBrush="{DynamicResource RamFillBrush}"/>
                 </Grid>
+                <controls:DiskMetricDisplay x:Name="DiskGraph" ValueWidth="76" Margin="0,10,0,0" OpenRequested="DiskActivity_Click"/>
             </StackPanel>
 
             <!-- Compact layout: the values over two usage rings instead of the elongated
@@ -332,6 +341,30 @@
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource SubTextBrush}"/>
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="MinimalPanel" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Center">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="36"/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
+                <StackPanel x:Name="CpuBar" Grid.Column="0">
+                    <TextBlock x:Name="CpuBarLabel" FontSize="9" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
+                    <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
+                        <Border x:Name="CpuBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource CpuBrush}"/>
+                    </Border>
+                    <TextBlock x:Name="CpuBarValue" Width="36" Text="0%" FontSize="10" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource CpuBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="RamBar" Grid.Column="1">
+                    <TextBlock x:Name="RamBarLabel" FontSize="9" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
+                    <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
+                        <Border x:Name="RamBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource RamBrush}"/>
+                    </Border>
+                    <TextBlock x:Name="RamBarValue" Width="36" Text="0%" FontSize="10" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource RamBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="DiskBar" Grid.Column="2">
+                    <TextBlock x:Name="DiskBarLabel" FontSize="9" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
+                    <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
+                        <Border x:Name="DiskBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource DiskBrush}"/>
+                    </Border>
+                    <TextBlock x:Name="DiskBarValue" Width="36" Text="0%" FontSize="10" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource DiskBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Grid>
         </Grid>

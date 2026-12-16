@@ -154,8 +154,8 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 
 ### 📊 Monitorización del sistema
 - **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows
-- **Widget flotante de métricas**: mantén visibles las lecturas e historial de CPU y RAM en una ventana móvil y fijable, con tooltips detallados. Un menú More y un modo compacto con un anillo de uso por métrica quedan a un clic, la disposición se recuerda por pantalla y `Alt+Shift+F1` lo muestra u oculta
-- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en los dos modos de ventana y en el widget flotante. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
+- **Widget flotante de métricas**: elige gráficos grandes de CPU/RAM/disco, anillos medianos de CPU/RAM con LED de disco o tres barras verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el cuerpo alterna los tamaños. Pulsa el branding para abrir Acerca de o arrástralo para mover. More abre y cierra su menú; `Alt+Shift+F1` muestra u oculta el widget
+- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en el tamaño mediano del widget. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
   - **Resumen**: doble sparkline + totales del sistema + topología del hardware

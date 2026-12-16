@@ -13,6 +13,9 @@ public partial class DiskMetricDisplay : UserControl
 {
     public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
         nameof(IsCompact), typeof(bool), typeof(DiskMetricDisplay), new PropertyMetadata(false));
+    public static readonly DependencyProperty ValueWidthProperty = DependencyProperty.Register(
+        nameof(ValueWidth), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(double.NaN));
+    public double ValueWidth { get => (double)GetValue(ValueWidthProperty); set => SetValue(ValueWidthProperty, value); }
     private readonly MetricToolTipContent _tip;
     private readonly ContentControl _actionHint = new() { Margin = new Thickness(0, 8, 0, 0) };
     private DiskTelemetrySnapshot _snapshot = new();

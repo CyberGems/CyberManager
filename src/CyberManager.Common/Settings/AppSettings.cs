@@ -8,6 +8,8 @@ using CyberManager.Common.Models;
 
 namespace CyberManager.Common.Settings;
 
+public enum WidgetLayout { Expanded, Compact, Minimal }
+
 public enum AppTheme { CyberManager, Gray, Light }
 
 public sealed class AppSettings
@@ -87,6 +89,9 @@ public sealed class AppSettings
     public bool WidgetAlwaysOnTop { get; set; } = true;
     /// <summary>Shows the widget's compact layout: two usage rings instead of the sparklines.</summary>
     public bool WidgetCompactMode { get; set; }
+    public WidgetLayout? WidgetLayoutMode { get; set; }
+    public Dictionary<string, WidgetLayout> WidgetLayoutByMonitor { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, WidgetLayout> WidgetLayoutByScreenSize { get; set; } = new(StringComparer.Ordinal);
     /// <summary>
     /// Layout the user picked on each display, keyed by the monitor device name. The widget is
     /// moved between screens often, and a small secondary display usually wants the compact
@@ -382,6 +387,11 @@ public sealed class AppSettings
         CompactWindowTop = NormalizeCoordinate(CompactWindowTop);
         WidgetLeft = NormalizeCoordinate(WidgetLeft);
         WidgetTop = NormalizeCoordinate(WidgetTop);
+        if (WidgetLayoutMode is { } layout && !Enum.IsDefined(layout)) WidgetLayoutMode = null;
+        WidgetLayoutByMonitor ??= new(StringComparer.Ordinal);
+        WidgetLayoutByScreenSize ??= new(StringComparer.Ordinal);
+        foreach (var map in new[] { WidgetLayoutByMonitor, WidgetLayoutByScreenSize })
+            foreach (var key in map.Where(pair => !Enum.IsDefined(pair.Value)).Select(pair => pair.Key).ToArray()) map.Remove(key);
         WidgetCompactByMonitor ??= new(StringComparer.Ordinal);
         WidgetCompactByScreenSize ??= new(StringComparer.Ordinal);
         SearchText ??= "";
@@ -455,6 +465,9 @@ public sealed class AppSettings
         WidgetVisible = defaults.WidgetVisible;
         WidgetAlwaysOnTop = defaults.WidgetAlwaysOnTop;
         WidgetCompactMode = defaults.WidgetCompactMode;
+        WidgetLayoutMode = null;
+        WidgetLayoutByMonitor = new(StringComparer.Ordinal);
+        WidgetLayoutByScreenSize = new(StringComparer.Ordinal);
         WidgetCompactByMonitor = new(StringComparer.Ordinal);
         WidgetCompactByScreenSize = new(StringComparer.Ordinal);
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
@@ -481,6 +494,24 @@ public sealed class AppSettings
     /// A missing name or size falls back to the global choice, which keeps the widget usable
     /// when the monitor information is unavailable.
     /// </summary>
+    public WidgetLayout ResolveWidgetLayout(string? monitorName, string? screenSize = null)
+    {
+        if (!string.IsNullOrWhiteSpace(monitorName) && WidgetLayoutByMonitor.TryGetValue(monitorName, out var named) && Enum.IsDefined(named)) return named;
+        if (!string.IsNullOrWhiteSpace(monitorName) && WidgetCompactByMonitor.TryGetValue(monitorName, out var oldNamed)) return oldNamed ? WidgetLayout.Compact : WidgetLayout.Expanded;
+        if (!string.IsNullOrWhiteSpace(screenSize) && WidgetLayoutByScreenSize.TryGetValue(screenSize, out var sized) && Enum.IsDefined(sized)) return sized;
+        if (!string.IsNullOrWhiteSpace(screenSize) && WidgetCompactByScreenSize.TryGetValue(screenSize, out var oldSized)) return oldSized ? WidgetLayout.Compact : WidgetLayout.Expanded;
+        return WidgetLayoutMode is { } layout && Enum.IsDefined(layout) ? layout : WidgetCompactMode ? WidgetLayout.Compact : WidgetLayout.Expanded;
+    }
+
+    public void SetWidgetLayout(string? monitorName, WidgetLayout layout, string? screenSize = null)
+    {
+        if (!Enum.IsDefined(layout)) layout = WidgetLayout.Expanded;
+        WidgetLayoutMode = layout;
+        if (!string.IsNullOrWhiteSpace(monitorName)) WidgetLayoutByMonitor[monitorName] = layout;
+        if (!string.IsNullOrWhiteSpace(screenSize)) WidgetLayoutByScreenSize[screenSize] = layout;
+        SetWidgetCompactMode(monitorName, layout != WidgetLayout.Expanded, screenSize);
+    }
+
     public bool ResolveWidgetCompactMode(string? monitorName, string? screenSize = null)
     {
         if (!string.IsNullOrWhiteSpace(monitorName)
