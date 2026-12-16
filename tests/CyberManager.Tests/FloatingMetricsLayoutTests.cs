@@ -19,6 +19,15 @@ public class FloatingMetricsLayoutTests
 {
     private static readonly double[] Percentages = [0, 9.9, 100];
     private static readonly Point[] ButtonPoints = [new(3, 3), new(11, 11), new(19, 19), new(3, 19), new(19, 3)];
+
+    [Fact]
+    public Task RoundedCardUsesAntiAliasedEdges() => OnSta(() =>
+    {
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateResources(AppTheme.CyberManager));
+        Assert.False(window.UseLayoutRounding, "Layout rounding breaks the rounded card border at scaled DPI.");
+        Assert.False(window.SnapsToDevicePixels, "Pixel snapping turns the rounded card border into dotted arcs.");
+    });
+
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
