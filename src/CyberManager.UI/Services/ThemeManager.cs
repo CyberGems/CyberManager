@@ -198,6 +198,8 @@ public static class ThemeManager
         Set("AccentBrush", accent);
         Set("AccentFgBrush", accentInk);
         Set("SwitchActiveBrush", accent);
+        var (brandAccent, _) = AccentTints.For(theme, AccentTints.DefaultId);
+        Set("BrandAccentBrush", brandAccent);
         res["AccentColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(

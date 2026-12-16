@@ -41,6 +41,7 @@ public static class AccentTints
         Entry("green",  "#0AB654", "#09A74D", "#066D33"),
         Entry("amber",  "#D88D0B", "#C9830B", "#825506"),
         Entry("rose",   "#F7708B", "#F65A79", "#BE0A2E"),
+        Entry("silver", "#AEB6C2", "#A6ACB6", "#4B5563"),
     ];
 
     private static Tint Entry(string id, string dark, string gray, string light) =>
