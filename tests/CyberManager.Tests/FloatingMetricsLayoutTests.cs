@@ -32,6 +32,27 @@ public class FloatingMetricsLayoutTests
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
     [InlineData(AppTheme.Light)]
+    public Task RoundedCardKeepsVisibleBorder(AppTheme theme) => OnSta(() =>
+    {
+        var resources = CreateResources(theme);
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, resources);
+        try
+        {
+            var card = (Border)window.FindName("WidgetCard")!;
+            Assert.Same(resources["BorderLightBrush"], card.BorderBrush);
+            Assert.Equal(new Thickness(1), card.BorderThickness);
+            var cardColor = ((SolidColorBrush)resources["CardBrush"]).Color;
+            var borderColor = ((SolidColorBrush)resources["BorderLightBrush"]).Color;
+            Assert.True(RelativeLuminanceDifference(cardColor, borderColor) > 0.04,
+                $"The widget border is too close to {theme}'s card color and vanishes on the rounded arcs.");
+        }
+        finally { window.Close(); }
+    });
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
     public Task AllLayoutsFitAndKeepMetricBoundsStable(AppTheme theme) => OnSta(() =>
     {
         var resources = CreateResources(theme);
@@ -111,6 +132,19 @@ public class FloatingMetricsLayoutTests
         }
         finally { menu.IsOpen = false; window.Close(); }
     });
+
+    private static double RelativeLuminanceDifference(Color first, Color second) =>
+        Math.Abs(RelativeLuminance(first) - RelativeLuminance(second));
+
+    private static double RelativeLuminance(Color color)
+    {
+        static double Channel(byte value)
+        {
+            var srgb = value / 255.0;
+            return srgb <= 0.04045 ? srgb / 12.92 : Math.Pow((srgb + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
+    }
 
     private static ResourceDictionary CreateResources(AppTheme theme)
     {
