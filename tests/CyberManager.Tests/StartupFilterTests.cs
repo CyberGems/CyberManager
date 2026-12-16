@@ -17,6 +17,25 @@ namespace CyberManager.Tests;
 [Collection(WpfDesktopSequential.Name)]
 public class StartupFilterTests
 {
+    [Fact]
+    public Task RestoringOrLocalizingTheFilterDoesNotWritePreferences() => OnSta(() =>
+    {
+        var view = new StartupView();
+        var settings = new AppSettings { StartupFilter = StartupEntryFilter.Missing };
+        var changes = 0;
+        view.FilterPreferenceChanged += filter => { settings.StartupFilter = filter; changes++; };
+        view.RestoreFilterPreference(settings.StartupFilter);
+        var selector = (ComboBox)view.FindName("StateFilter");
+        Assert.Equal(3, selector.SelectedIndex); Assert.Equal(0, changes);
+        view.RefreshLocalization(); Assert.Equal(0, changes);
+        selector.SelectedIndex = 2;
+        Assert.Equal(StartupEntryFilter.Disabled, settings.StartupFilter); Assert.Equal(1, changes);
+        view.RestoreFilterPreference(StartupEntryFilter.All);
+        Assert.Equal(0, selector.SelectedIndex); Assert.Equal(1, changes);
+        view.RestoreFilterPreference((StartupEntryFilter)99);
+        Assert.Equal(0, selector.SelectedIndex); Assert.Equal(1, changes);
+    });
+
     private static StartupAppInfo Entry(string name, bool enabled, bool missing = false) =>
         new(name, "CyberGems", @"C:\CyberGems Samples\app.exe", StartupEntrySource.RegistryUser, enabled, "Run", name)
         { MissingTargetPath = missing ? @"C:\CyberGems Samples\missing.exe" : null };

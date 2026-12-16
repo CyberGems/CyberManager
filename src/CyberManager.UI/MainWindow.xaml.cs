@@ -326,6 +326,12 @@ public partial class MainWindow : Window
         SettingsTabContent.DefaultsReset += SettingsView_DefaultsReset;
         SettingsTabContent.WelcomeGuideRequested += () => ShowOnboarding(isReplay: true);
         SettingsTabContent.SettingsChanged += SyncUiFromSettings;
+        StartupTabContent.FilterPreferenceChanged += filter =>
+        {
+            App.Settings.StartupFilter = filter;
+            ThrottledSaveSettings();
+        };
+        StartupTabContent.RestoreFilterPreference(App.Settings.StartupFilter);
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -2090,6 +2096,7 @@ public partial class MainWindow : Window
         _timer.Interval = TimeSpan.FromMilliseconds(App.Settings.RefreshIntervalMs);
         ApplyStoredSorting();
 
+        StartupTabContent.RestoreFilterPreference(App.Settings.StartupFilter);
         // Resetting the settings also clears the widget preferences, so the widget itself has to
         // follow instead of keeping a state the settings no longer describe.
         if (_metricsWidget is { } widget)

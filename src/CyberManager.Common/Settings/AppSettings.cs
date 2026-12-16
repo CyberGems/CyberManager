@@ -51,6 +51,7 @@ public sealed class AppSettings
     public bool HideSystemProcesses { get; set; }
     public bool HeavyProcessesOnly { get; set; }
     public ProcessCategoryFilter CategoryFilter { get; set; } = ProcessCategoryFilter.All;
+    public StartupEntryFilter StartupFilter { get; set; } = StartupEntryFilter.All;
     /// <summary>
     /// SortMemberPath of the process grid column the user last sorted by. Persisted so the
     /// ordering survives restarts.
@@ -384,6 +385,7 @@ public sealed class AppSettings
         WidgetCompactByMonitor ??= new(StringComparer.Ordinal);
         WidgetCompactByScreenSize ??= new(StringComparer.Ordinal);
         SearchText ??= "";
+        if (!Enum.IsDefined(StartupFilter)) StartupFilter = StartupEntryFilter.All;
         SortColumn = NormalizeSortColumn(SortColumn);
         if (!ShowGpuPercentColumn && !ShowGpuEngineColumn && (SortColumn is "GpuPercent" or "GpuEngineFormatted"))
         {
@@ -416,6 +418,7 @@ public sealed class AppSettings
         HideSystemProcesses = defaults.HideSystemProcesses;
         HeavyProcessesOnly = defaults.HeavyProcessesOnly;
         CategoryFilter = defaults.CategoryFilter;
+        StartupFilter = defaults.StartupFilter;
         SortColumn = defaults.SortColumn;
         SortAscending = defaults.SortAscending;
         SearchText = defaults.SearchText;
