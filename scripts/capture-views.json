@@ -1,19 +1,27 @@
 {
   "main": {
     "width": 1420,
-    "height": 834
+    "height": 730
   },
   "main-light": {
     "width": 1420,
-    "height": 834
+    "height": 730
   },
   "performance": {
     "width": 1420,
-    "height": 834
+    "height": 730
+  },
+  "gpu": {
+    "width": 1420,
+    "height": 730
+  },
+  "services": {
+    "width": 1420,
+    "height": 730
   },
   "startup": {
     "width": 1420,
-    "height": 834
+    "height": 730
   },
   "compact": {
     "width": 840,
@@ -21,6 +29,6 @@
   },
   "widget": {
     "width": 413,
-    "height": 190
+    "height": 250
   }
 }

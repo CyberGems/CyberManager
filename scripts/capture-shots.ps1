@@ -6,7 +6,7 @@
 .DESCRIPTION
     Drives the real debug build and produces the published PNGs for the
     screenshots log: main (Processes), main-light (same session, theme
-    switched live), performance, startup and compact.
+    switched live), performance, gpu, services, startup and compact.
 
     Every capture is preceded by a refusal assertion that reads the running
     app through UI Automation (window bounds, grid rows, live CPU/RAM values,
@@ -30,8 +30,8 @@
     Capture language: en or es.
 
 .PARAMETER View
-    One or more of: main, main-light, performance, startup, compact, widget. Default
-    captures every view the language supports.
+    One or more of: main, main-light, performance, gpu, services, startup, compact,
+    widget. Default captures every view the language supports.
 
 .PARAMETER Out
     Output folder for the PNGs and manifest.json.
@@ -42,7 +42,7 @@
 param(
     [ValidateSet('en', 'es')]
     [string]$Lang = 'en',
-    [string[]]$View = @('main', 'main-light', 'performance', 'startup', 'compact', 'widget'),
+    [string[]]$View = @('main', 'main-light', 'performance', 'gpu', 'services', 'startup', 'compact', 'widget'),
     [string]$Out = 'test-results/shots'
 )
 
@@ -83,11 +83,10 @@ public static class NativeCapture {
             GetWindowText(hwnd, title, 256);
             var cls = new StringBuilder(256);
             GetClassName(hwnd, cls, 256);
-            // Skip notification-style helpers (the tray ball tip) by requiring the
-            // WPF window class and a real title equal to the app name; the widget
-            // names itself the same as the main window.
-            var text = title.ToString();
-            if (text == "CyberManager" && cls.ToString().StartsWith("HwndWrapper")) found.Add(hwnd);
+            // Names change with locale and the widget no longer shares the main
+            // window's title, so identify candidates by the WPF window class and
+            // let the caller confirm the widget through its own automation IDs.
+            if (cls.ToString().StartsWith("HwndWrapper")) found.Add(hwnd);
             return true;
         }, IntPtr.Zero);
         return found;
@@ -342,7 +341,7 @@ function Clear-GridSelection($root) {
     # The navigation clicks leave both a selected row (cyan fill) and keyboard
     # focus on the grid (a cyan focus ring around the card). Neither belongs in
     # a gallery capture.
-    foreach ($id in @('ProcGrid', 'CompactGrid')) {
+    foreach ($id in @('ProcGrid', 'CompactGrid', 'ServicesGrid')) {
         $grid = Find-Id $root $id
         if (-not $grid) { continue }
         try {
@@ -501,12 +500,12 @@ function Save-View([IntPtr]$hwnd, [string]$name, [string]$directory, $root = $nu
 }
 
 if (-not (Test-Path $exe)) { throw "No debug build at $exe. Run: dotnet build src/CyberManager.UI/CyberManager.UI.csproj -c Debug" }
-if ($View.Count -eq 0) { throw "Capture assertion failed: no view selected (expected main, main-light, performance, startup or compact)" }
+if ($View.Count -eq 0) { throw "Capture assertion failed: no view selected (expected main, main-light, performance, gpu, services, startup, compact or widget)" }
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
 $results = @()
 
-# --- Main, main-light, performance, startup: one session, dark theme first ---
-$needsSession = ($View | Where-Object { $_ -in @('main', 'main-light', 'performance', 'startup') }).Count -gt 0
+# --- Main, main-light, performance, gpu, services, startup: one session, dark theme first ---
+$needsSession = ($View | Where-Object { $_ -in @('main', 'main-light', 'performance', 'gpu', 'services', 'startup') }).Count -gt 0
 if ($needsSession) {
     $profile = Join-Path $env:TEMP "cybermanager-capture-$Lang-lightpairs"
     Write-Seed $profile 0 $false
@@ -520,10 +519,31 @@ if ($needsSession) {
     if ($View -contains 'main') { $results += Save-View $hwnd 'main' $Out $root }
 
     if ($View -contains 'performance') {
-        Select-Tab $root 'TabPerformanceBtn' 'Performance' 'CpuModelSubtitle'
-        Assert-Capture ([bool](Wait-For { Find-Id $root 'CpuModelSubtitle' } 'the Performance view did not activate')) 'the Performance view did not activate'
+        Select-Tab $root 'TabPerformanceBtn' 'Performance' 'PerformanceHardwareOverview'
+        Assert-Capture ([bool](Wait-For { Find-Id $root 'PerformanceHardwareOverview' } 'the Performance view did not activate')) 'the Performance view did not activate'
         $summary = Wait-For { Find-Id $root 'TabSummaryLabel' } 'the Summary sub-tab is missing'
         $results += Save-View $hwnd 'performance' $Out $root
+    }
+
+    if ($View -contains 'gpu') {
+        Select-Tab $root 'TabPerformanceBtn' 'Performance' 'PerformanceHardwareOverview'
+        $gpu = Wait-For { Find-Id $root 'GpuSummary' } 'the GPU summary is missing'
+        $adapters = Wait-For { Find-Id $root 'AdapterRows' } 'the GPU adapter list is missing'
+        $adapterCount = Wait-For {
+            $children = $adapters.FindAll(
+                [System.Windows.Automation.TreeScope]::Children,
+                [System.Windows.Automation.Condition]::TrueCondition)
+            if ($children.Count -ge 1) { $children.Count }
+        } 'the GPU summary has no adapter rows'
+        Assert-Capture ($gpu.Current.IsOffscreen -eq $false) 'the GPU summary is off screen'
+        $results += Save-View $hwnd 'gpu' $Out $root
+    }
+
+    if ($View -contains 'services') {
+        Select-Tab $root 'TabServicesBtn' 'Services' 'ServicesGrid'
+        $grid = Wait-For { Find-Id $root 'ServicesGrid' } 'the Services grid did not activate'
+        $serviceRows = Wait-For { $count = Count-Items $grid; if ($count -ge 1) { $count } } 'the Services grid has no entries'
+        $results += Save-View $hwnd 'services' $Out $root
     }
 
     if ($View -contains 'startup') {
@@ -612,11 +632,15 @@ if ($View -contains 'widget') {
     $process = Start-Manager $profile
     $hwnd = $process.MainWindowHandle
 
-    # The widget is a second top-level window of the same process titled like the
-    # app itself; the tray ball tip is a different class and is skipped.
+    # The widget is a second top-level WPF window of the same process. Its title
+    # is localized and no longer matches the main window, so confirm identity by
+    # the readout that only the widget exposes.
     $widgetHwnd = Wait-For {
         $windows = [NativeCapture]::ExtraWindows([uint32]$process.Id, $hwnd)
-        if ($windows.Count -gt 0) { $windows[0] }
+        foreach ($candidate in $windows) {
+            $candidateRoot = Get-Root $candidate
+            if (Find-Id $candidateRoot 'CpuValueText') { return $candidate }
+        }
     } 'the floating widget window never appeared'
     $widgetSize = Get-WindowSize $widgetHwnd
     $widgetScale = [NativeCapture]::GetDpiForWindow($widgetHwnd) / 96.0
