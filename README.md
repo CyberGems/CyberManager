@@ -89,6 +89,16 @@ When a PC slows down, Task Manager is the first thing you open — and often the
 </p>
 <p align="center"><em>Always-on-top Compact mode keeping processes, search, and live CPU/RAM meters within reach without filling the screen.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/services-en.png" alt="CyberManager Services tab listing Windows services with state filters and confirmed control actions" />
+</p>
+<p align="center"><em>Services tab with search, state filters, process links and confirmed start, stop and restart actions.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/gpu-en.png" alt="CyberManager Performance view showing GPU models, dedicated VRAM and usage bars in the Summary tab" />
+</p>
+<p align="center"><em>GPU model and dedicated VRAM in the Performance Summary, sampled only while the view is visible.</em></p>
+
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cybermanager#screenshots).
 
 ---
@@ -152,13 +162,19 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Remembered filter**: the selected Startup filter survives restarts. Right-click an entry to change its state, undo a saved change, remove a missing-file entry, open its file location, search online, copy its path or full startup command, or view Windows file properties. Opening the location or properties requires a resolved, existing file.
 - **Enable / Disable** — Toggle entries with a confirmation step and an automatic backup of the original value to `%LOCALAPPDATA%\CyberManager\startup-approvals-backup.log`
 
+### 🛠️ Services Management
+- **Services Tab** — Review local user-mode services with their display name, internal name, state, PID and startup type. Search by name or description, filter by state, and select a row to read its executable, account and dependencies. See the [services guide](docs/services.md).
+- **Process Links** — Open the hosting process from a service, or open Services filtered to the PID from a single-process context menu. A process can host several services without attributing all of its CPU and memory to each one.
+- **Confirmed Control** — Start, stop and restart require confirmation and show Cancel. If Windows denies permission, CyberManager offers one elevation prompt for that action without raising the main app. Active dependents block stop and restart, and their names are shown.
+- **Visible-Only Sampling** — States refresh every two seconds while the tab is open, and only changed cells are updated. Configuration and descriptions are cached for one minute. Details are in the [measurement notes](docs/services.md).
+
 ### 📊 System Monitoring
 - **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings
 - **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars. Size is remembered per display; double-click the body to cycle sizes. Click the branding for About or drag it to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
 - **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) in the widget's medium layout. Click it or press `Ctrl+4` to open disk performance
 - **Persistent Update Notices** — Available updates stay visible from either title bar or the notification-area menu
 - **Performance View**: Integrated view with 5 tabs:
-  - **Summary** — Dual sparklines + system totals + hardware topology
+  - **Summary** — Dual sparklines, GPU model and dedicated VRAM, a shared hardware overview, system totals and hardware topology
   - **CPU** — Full history graph + model name + core/thread counts
   - **Memory** — Physical RAM, commit charge, kernel pools (paged/non-paged)
   - **System Activity**: Process/thread/handle counts + kernel pool stats
@@ -182,6 +198,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions
 - **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups
+- **Window Composition** — Opaque main window in both modes with Per-Monitor V2 DPI awareness; `CM_OPAQUE_MAIN_WINDOW=0` restores the layered path for troubleshooting
 - **Factory Reset** — Restore all application preferences to their defaults
 
 ---

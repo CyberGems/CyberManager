@@ -89,6 +89,16 @@ Cuando el PC va lento, el Administrador de tareas es lo primero que abres, y muc
 </p>
 <p align="center"><em>Modo Compacto siempre visible para tener a mano procesos, búsqueda y medidores en vivo de CPU y RAM sin saturar la pantalla.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/services-es.png" alt="Pestaña Servicios de CyberManager con servicios de Windows, filtros de estado y acciones confirmadas" />
+</p>
+<p align="center"><em>Pestaña Servicios con búsqueda, filtros de estado, vínculos a procesos y acciones confirmadas de iniciar, detener y reiniciar.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/gpu-es.png" alt="Vista Rendimiento de CyberManager con modelos GPU, VRAM dedicada y barras de uso en Resumen" />
+</p>
+<p align="center"><em>Modelo GPU y VRAM dedicada en el Resumen de Rendimiento, muestreados solo mientras la vista está visible.</em></p>
+
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cybermanager#capturas).
 
 ---
@@ -152,13 +162,19 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Filtro recordado**: el filtro de Inicio se conserva al reiniciar. Haz clic derecho en una entrada para cambiar su estado, deshacer un cambio guardado, eliminar una entrada con archivo ausente, abrir su ubicación, buscar en línea, copiar su ruta o comando de inicio completo, o ver las propiedades de Windows. Abrir la ubicación o las propiedades requiere localizar un archivo existente.
 - **Habilitar / Deshabilitar**: activa o desactiva entradas con un paso de confirmación y un respaldo automático del valor original en `%LOCALAPPDATA%\CyberManager\startup-approvals-backup.log`
 
+### 🛠️ Gestión de servicios
+- **Pestaña Servicios**: revisa los servicios locales de modo usuario con su nombre visible, nombre interno, estado, PID y tipo de inicio. Busca por nombre o descripción, filtra por estado y selecciona una fila para ver su ejecutable, cuenta y dependencias. Consulta la [guía de servicios](docs/services.es.md).
+- **Vínculos con procesos**: abre el proceso anfitrión desde un servicio o abre Servicios filtrados por PID desde el menú contextual de un proceso. Un proceso puede alojar varios servicios sin atribuir a cada uno todo su CPU y memoria.
+- **Control confirmado**: iniciar, detener y reiniciar requiere confirmación y muestra Cancelar. Si Windows deniega el permiso, CyberManager ofrece un único aviso de elevación para esa acción sin elevar la app principal. Los dependientes activos bloquean la detención y el reinicio y muestran sus nombres.
+- **Muestreo solo al estar visible**: los estados se actualizan cada dos segundos con la pestaña abierta y solo cambian las celdas modificadas. La configuración y las descripciones se guardan en caché un minuto. Los detalles están en las [notas de medición](docs/services.es.md).
+
 ### 📊 Monitorización del sistema
 - **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows
 - **Widget flotante de métricas**: elige gráficos grandes de CPU/RAM/disco, anillos medianos de CPU/RAM con LED de disco o tres barras verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el cuerpo alterna los tamaños. Pulsa el branding para abrir Acerca de o arrástralo para mover. More abre y cierra su menú; `Alt+Shift+F1` muestra u oculta el widget
 - **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en el tamaño mediano del widget. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
-  - **Resumen**: doble sparkline + totales del sistema + topología del hardware
+  - **Resumen**: dobles sparklines, modelo GPU y VRAM dedicada, resumen de hardware compartido, totales del sistema y topología del hardware
   - **CPU**: gráfico de historial completo + nombre del modelo + recuentos de núcleos e hilos
   - **Memoria**: RAM física, carga de commited, pools del kernel (paginados y no paginados)
   - **Actividad del sistema**: recuentos de procesos, hilos y handles + estadísticas de pools del kernel
@@ -182,6 +198,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible
 - **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos
+- **Composición de ventana**: ventana principal opaca en ambos modos con reconocimiento DPI Per-Monitor V2; `CM_OPAQUE_MAIN_WINDOW=0` recupera la ruta por capas para diagnóstico
 - **Restablecer valores de fábrica**: restaura todas las preferencias de la aplicación a sus valores predeterminados
 
 ---
