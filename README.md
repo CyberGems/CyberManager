@@ -149,6 +149,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 ### 🚦 Startup Management
 - **Startup Tab** — Review every startup entry from the registry and startup folders in one place, with the selected row highlighted
 - **Search and filters**: combine search with enabled, disabled or confirmed missing-file entries. Compact switches on the left show their state in a tooltip.
+- **Remembered filter**: the selected Startup filter survives restarts. Right-click an entry to change its state, undo a saved change, remove a missing-file entry, open its file location, search online or view Windows file properties. File commands require a resolved, existing file.
 - **Enable / Disable** — Toggle entries with a confirmation step and an automatic backup of the original value to `%LOCALAPPDATA%\CyberManager\startup-approvals-backup.log`
 
 ### 📊 System Monitoring

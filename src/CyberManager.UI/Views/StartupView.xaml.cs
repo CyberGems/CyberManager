@@ -6,6 +6,7 @@ using CyberManager.Common.I18n;
 using CyberManager.Common.Models;
 using CyberManager.Core.Engine;
 using CyberManager.UI.Dialogs;
+using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Views;
 
@@ -23,10 +24,19 @@ public partial class StartupView : UserControl
     private bool _localizing;
     public event Action<StartupEntryFilter>? FilterPreferenceChanged;
 
-    public StartupView()
+    public StartupView() : this(new StartupFileActions()) { }
+
+    internal StartupView(IStartupFileActions fileActions)
     {
+        _fileActions = fileActions;
         InitializeComponent();
         RefreshLocalization();
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible) return;
+            StartupMenu.IsOpen = false;
+            InvalidateContextTarget();
+        };
     }
 
     /// <summary>
@@ -174,7 +184,11 @@ public partial class StartupView : UserControl
             Strings.T("StartupBackupDetailsBody", directory), Strings.T("Ok"), null, iconType: ConfirmIconType.Info);
     }
 
-    private void StartupGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateActionButtons();
+    private void StartupGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        InvalidateContextTarget();
+        UpdateActionButtons();
+    }
 
     private void UpdateActionButtons()
     {
@@ -190,6 +204,14 @@ public partial class StartupView : UserControl
         UndoRemovalButton.Visibility = _lastRemoval is null ? Visibility.Collapsed : Visibility.Visible;
         UndoRemovalButton.IsEnabled = !_isChanging && !_isLoading;
         UndoRemovalButton.ToolTip = _lastRemoval is { } removal ? Strings.T("StartupUndoRemovalTooltip", removal.Name) : null;
+        ContextToggleItem.Header = ToggleLabel.Text;
+        ContextToggleItem.IsEnabled = ToggleButton.IsEnabled;
+        ContextUndoItem.IsEnabled = UndoButton.IsEnabled;
+        ContextRemoveItem.Visibility = RemoveButton.Visibility;
+        ContextRemoveItem.IsEnabled = RemoveButton.IsEnabled && row?.IsTargetMissing == true;
+        ContextSearchItem.IsEnabled = row != null && !_isChanging && !_isLoading;
+        UpdateContextFileButtons();
+        if (row == null) StartupMenu.IsOpen = false;
     }
 
     private async void RemoveButton_Click(object sender, RoutedEventArgs e)
@@ -232,7 +254,7 @@ public partial class StartupView : UserControl
 
     private void ToggleButton_Click(object sender, RoutedEventArgs e)
     {
-        if (StartupGrid.SelectedItem is not StartupRowViewModel row) return;
+        if (_isChanging || _isLoading || StartupGrid.SelectedItem is not StartupRowViewModel row) return;
         ToggleEntry(row.Entry);
     }
 
@@ -281,7 +303,7 @@ public partial class StartupView : UserControl
 
     private void UndoButton_Click(object sender, RoutedEventArgs e)
     {
-        if (StartupGrid.SelectedItem is not StartupRowViewModel row) return;
+        if (_isChanging || _isLoading || StartupGrid.SelectedItem is not StartupRowViewModel row || !StartupAppsController.HasUndoableChange(row.Entry)) return;
 
         var entry = row.Entry;
         var action = Strings.T("StartupActionUndo");

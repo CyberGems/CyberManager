@@ -381,6 +381,16 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup filters and accessible row switches');
+  const startupMenuSource = fs.readFileSync('src/CyberManager.UI/Views/StartupView.ContextMenu.cs', 'utf8');
+  if (!mainSource.includes('StartupTabContent.FilterPreferenceChanged') ||
+      !mainSource.includes('StartupTabContent.RestoreFilterPreference(App.Settings.StartupFilter)') ||
+      !startupMarkup.includes('ContextMenuOpening="StartupGrid_ContextMenuOpening"') ||
+      !startupMenuSource.includes('Task.Run(() => _fileActions.ResolveTarget(row.Entry))') ||
+      !startupMenuSource.includes('ReferenceEquals(row, SelectedEntry)')) {
+    console.error('SMOKE FAIL CyberManager - startup filter persistence and background context targets must stay wired');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager remembered startup filter and row context targets');
   const servicesView = fs.readFileSync('src/CyberManager.UI/Views/ServicesView.xaml.cs', 'utf8');
   const servicesActions = fs.readFileSync('src/CyberManager.Core/Services/ServiceActionController.cs', 'utf8');
   if (!servicesView.includes('TimeSpan.FromSeconds(2)') ||
