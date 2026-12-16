@@ -92,10 +92,11 @@ public class AccentTintTests
     [Fact]
     public void AnUnknownIdFallsBackToTheSignatureCyan()
     {
-        foreach (var value in new[] { null, "", "   ", "magenta", "CYAN" })
+        foreach (var value in new[] { null, "", "   ", "magenta", "teal", "CYAN" })
         {
             Assert.Equal(AccentTints.DefaultId, AccentTints.Resolve(value).Id);
         }
+        Assert.Contains(AccentTints.All, t => t.Id == "coral");
     }
 
     [Theory]
