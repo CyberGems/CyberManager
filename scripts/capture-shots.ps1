@@ -6,7 +6,8 @@
 .DESCRIPTION
     Drives the real debug build and produces the published PNGs for the
     screenshots log: main (Processes), main-light (same session, theme
-    switched live), performance, gpu, services, startup and compact.
+    switched live), performance, gpu, services, startup, settings, compact,
+    widget and tray.
 
     Every capture is preceded by a refusal assertion that reads the running
     app through UI Automation (window bounds, grid rows, live CPU/RAM values,
@@ -30,8 +31,8 @@
     Capture language: en or es.
 
 .PARAMETER View
-    One or more of: main, main-light, performance, gpu, services, startup, compact,
-    widget. Default captures every view the language supports.
+    One or more of: main, main-light, performance, gpu, services, startup, settings,
+    compact, widget, tray. Default captures every view the language supports.
 
 .PARAMETER Out
     Output folder for the PNGs and manifest.json.
@@ -42,7 +43,7 @@
 param(
     [ValidateSet('en', 'es')]
     [string]$Lang = 'en',
-    [string[]]$View = @('main', 'main-light', 'performance', 'gpu', 'services', 'startup', 'compact', 'widget'),
+    [string[]]$View = @('main', 'main-light', 'performance', 'gpu', 'services', 'startup', 'settings', 'compact', 'widget', 'tray'),
     [string]$Out = 'test-results/shots'
 )
 
@@ -62,6 +63,8 @@ public static class NativeCapture {
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, IntPtr extra);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc callback, IntPtr extra);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
@@ -87,6 +90,18 @@ public static class NativeCapture {
             // window's title, so identify candidates by the WPF window class and
             // let the caller confirm the widget through its own automation IDs.
             if (cls.ToString().StartsWith("HwndWrapper")) found.Add(hwnd);
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    /// <summary>All top-level windows of a process, including the hidden tray hook window.</summary>
+    public static List<IntPtr> AllWindows(uint pid) {
+        var found = new List<IntPtr>();
+        EnumWindows((hwnd, extra) => {
+            uint owner;
+            GetWindowThreadProcessId(hwnd, out owner);
+            if (owner == pid) found.Add(hwnd);
             return true;
         }, IntPtr.Zero);
         return found;
@@ -239,6 +254,26 @@ function Wait-For([scriptblock]$probe, [string]$reason, [int]$seconds = 15) {
     Assert-Capture $false $reason
 }
 
+function Find-MenuWindow([int]$targetPid, [IntPtr]$mainHwnd) {
+    $condition = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::MenuItem)
+    foreach ($candidate in [NativeCapture]::ExtraWindows([uint32]$targetPid, $mainHwnd)) {
+        $candidateRoot = Get-Root $candidate
+        if ($candidateRoot.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+            return $candidate
+        }
+    }
+    return $null
+}
+
+function Count-MenuItems($root) {
+    $condition = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::MenuItem)
+    return $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition).Count
+}
+
 function Click-Element($element) {
     $bounds = $element.Current.BoundingRectangle
     Assert-Capture ($bounds.Width -gt 0 -and $bounds.Height -gt 0) "cannot click an element with no visible bounds"
@@ -382,6 +417,28 @@ function Capture-Window([IntPtr]$hwnd, [string]$file) {
     return $size
 }
 
+function Capture-PopupWindow([IntPtr]$hwnd, [string]$file) {
+    # A WPF ContextMenu closes when another window is foregrounded, so it must be
+    # captured without the focus and cursor changes used for normal windows.
+    $size = Get-WindowSize $hwnd
+    Assert-Capture (($size.Width -gt 0) -and ($size.Height -gt 0)) `
+        ("the popup has invalid bounds {0}x{1}" -f $size.Width, $size.Height)
+    $bitmap = New-Object System.Drawing.Bitmap($size.Width, $size.Height)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $hdc = $graphics.GetHdc()
+    try {
+        $ok = [NativeCapture]::PrintWindow($hwnd, $hdc, 2)
+    } finally {
+        $graphics.ReleaseHdc($hdc)
+        $graphics.Dispose()
+    }
+    Assert-Capture $ok "PrintWindow failed for $file"
+    New-Item -ItemType Directory -Path (Split-Path -Parent $file) -Force | Out-Null
+    $bitmap.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bitmap.Dispose()
+    return $size
+}
+
 function Assert-Language($root, [switch]$Compact) {
     # The startup pass that applies the seeded language can race the first
     # window paint, so a capture can otherwise ship in the wrong language. Read
@@ -500,12 +557,12 @@ function Save-View([IntPtr]$hwnd, [string]$name, [string]$directory, $root = $nu
 }
 
 if (-not (Test-Path $exe)) { throw "No debug build at $exe. Run: dotnet build src/CyberManager.UI/CyberManager.UI.csproj -c Debug" }
-if ($View.Count -eq 0) { throw "Capture assertion failed: no view selected (expected main, main-light, performance, gpu, services, startup, compact or widget)" }
+if ($View.Count -eq 0) { throw "Capture assertion failed: no view selected (expected main, main-light, performance, gpu, services, startup, settings, compact, widget or tray)" }
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
 $results = @()
 
-# --- Main, main-light, performance, gpu, services, startup: one session, dark theme first ---
-$needsSession = ($View | Where-Object { $_ -in @('main', 'main-light', 'performance', 'gpu', 'services', 'startup') }).Count -gt 0
+# --- Main, main-light, performance, gpu, services, startup, settings: one session, dark theme first ---
+$needsSession = ($View | Where-Object { $_ -in @('main', 'main-light', 'performance', 'gpu', 'services', 'startup', 'settings') }).Count -gt 0
 if ($needsSession) {
     $profile = Join-Path $env:TEMP "cybermanager-capture-$Lang-lightpairs"
     Write-Seed $profile 0 $false
@@ -551,6 +608,12 @@ if ($needsSession) {
         $grid = Wait-For { Find-Id $root 'StartupGrid' } 'the Startup grid did not activate'
         $startupRows = Wait-For { $count = Count-Items $grid; if ($count -ge 1) { $count } } 'the Startup grid has no entries'
         $results += Save-View $hwnd 'startup' $Out $root
+    }
+
+    if ($View -contains 'settings') {
+        Select-Tab $root 'SettingsBtn' 'Settings' 'LangComboBox'
+        $languagePicker = Wait-For { Find-Id $root 'LangComboBox' } 'the Settings view did not activate'
+        $results += Save-View $hwnd 'settings' $Out $root
     }
 
     if ($View -contains 'main-light') {
@@ -667,6 +730,40 @@ if ($View -contains 'widget') {
     Assert-Capture (($bytes -gt 4000) -and ((Get-SampledColorCount $file) -gt 24)) `
         ("the widget capture looks blank ($bytes bytes, $(Get-SampledColorCount $file) colors)")
     $results += [ordered]@{ view = 'widget'; file = $file; width = $widgetSize.Width; height = $widgetSize.Height; bytes = $bytes }
+
+    Stop-Manager
+    if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
+}
+
+# --- Tray menu: opened through the app's own tray window message ---
+if ($View -contains 'tray') {
+    $profile = Join-Path $env:TEMP "cybermanager-capture-$Lang-tray"
+    Write-Seed $profile 0 $false
+    $process = Start-Manager $profile
+    $hwnd = $process.MainWindowHandle
+    $root = Get-Root $hwnd
+    Assert-MainWindowSize $hwnd 'tray' | Out-Null
+    Assert-Language $root
+
+    $screenWidth = [NativeCapture]::GetSystemMetrics(0)
+    $screenHeight = [NativeCapture]::GetSystemMetrics(1)
+    [void][NativeCapture]::SetCursorPos($screenWidth - 24, $screenHeight - 24)
+    Start-Sleep -Milliseconds 200
+    foreach ($candidate in [NativeCapture]::AllWindows([uint32]$process.Id)) {
+        [void][NativeCapture]::PostMessage($candidate, 0x0465, [IntPtr]::Zero, [IntPtr]0x0205)
+    }
+
+    $menuHwnd = Wait-For { Find-MenuWindow $process.Id $hwnd } 'the tray context menu never opened'
+    $menuRoot = Get-Root $menuHwnd
+    $menuItems = Wait-For { $count = Count-MenuItems $menuRoot; if ($count -ge 5) { $count } } 'the tray context menu has no entries'
+    $file = Join-Path $Out "tray-$Lang.png"
+    $size = Capture-PopupWindow $menuHwnd $file
+    $null = Compose-Backdrop $file 0
+    $bytes = (Get-Item $file).Length
+    Assert-Capture (($bytes -gt 8000) -and ((Get-SampledColorCount $file) -gt 16)) `
+        ("the tray capture looks blank ($bytes bytes, $(Get-SampledColorCount $file) colors)")
+    [void][NativeCapture]::PostMessage($menuHwnd, 0x0100, [IntPtr]0x1B, [IntPtr]::Zero)
+    $results += [ordered]@{ view = 'tray'; file = $file; width = $size.Width; height = $size.Height; bytes = $bytes }
 
     Stop-Manager
     if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
