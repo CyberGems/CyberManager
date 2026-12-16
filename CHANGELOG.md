@@ -2,6 +2,40 @@
 
 All notable changes to CyberManager are documented here.
 
+## [1.12.0] - 2026-12-15
+
+### 🇺🇸 English
+
+- Add a Windows Services tab with search, state and type filters, row details, and links to the hosting process. Start, stop and restart require confirmation, offer a single elevation prompt when Windows denies permission, and never treat pending or failed states as success.
+- Sample services every two seconds only while the tab is visible, cache configuration and descriptions for one minute, and update only changed cells so the table keeps its rows. Service control actions already accepted by Windows continue when the tab is hidden.
+- Show GPU models and dedicated VRAM from cached DXGI identities in a summary that samples only while its view is visible, and keep optional GPU columns in saved preferences.
+- Add saved Startup filters, accessible switches in Compact mode, missing-target markers with reversible removal, and copy-path or native file actions. Resolve unquoted executable paths and keep terminated processes hidden until Windows removes them.
+- Refresh XAML text bindings and code-behind labels when the interface language changes at runtime, with the new keys present in all six shipped catalogs.
+- Use opaque HWND composition by default for the main window in both modes, with Per-Monitor V2 DPI awareness and the layered path available through `CM_OPAQUE_MAIN_WINDOW=0`. Keep mode changes on the current monitor and restore titlebar maximize.
+- Offer three widget layouts, keep the More button highlighted while its menu is open, fix popup hit testing, and track pin state independently in Compact and Full. Give the disk activity card the shared metrics menu and keep compact metric positions stable as values change.
+- Place a shared hardware overview beside process filters, fill the heavy-process filter bars with the accent color, label the row-size slider, and drop hover scaling from the hardware summary.
+- Dismiss search history on paste, query changes and outside input, fix its Compact focus crash, align onboarding with the About surface, and reveal the Windows 11 tray icon settings section.
+- Keep submenus opaque in every theme, clip rounded popups correctly, and let update notices stay interactive above About.
+- Reactivate confirmations per action from Settings, apply the selected accent tint in every theme preview, keep theme previews independent of the active palette, and neutralize tray exit text while tinting only its icon.
+- Distinguish SYSTEM accounts with a neutral shield and account glyph, offer graceful exit instead of lifecycle actions for CyberManager itself, reduce process reorder notifications, and avoid layout work in hidden views.
+- Remove the uninstall key left by 1.9.0, declare GPL-3.0-only in project metadata, and ship audited winget manifests with every release.
+
+### 🇪🇸 Español
+
+- Añade una pestaña Servicios de Windows con búsqueda, filtros de estado y tipo, detalles por fila y vínculos con el proceso anfitrión. Iniciar, detener y reiniciar requiere confirmación, ofrece un único aviso de elevación si Windows deniega el permiso y nunca muestra estados pendientes o fallidos como correctos.
+- Muestrea los servicios cada dos segundos solo mientras la pestaña está visible, guarda en caché la configuración y las descripciones durante un minuto y actualiza solo las celdas cambiadas para conservar las filas. Las acciones ya aceptadas por Windows continúan al ocultar la pestaña.
+- Muestra modelos GPU y VRAM dedicada a partir de identidades DXGI en caché en un resumen que solo muestrea mientras su vista está visible, y conserva las columnas GPU opcionales en las preferencias guardadas.
+- Añade filtros de Inicio recordados, interruptores accesibles en Compacto, marcadores de destino ausente con eliminación reversible y acciones de copiar ruta o abrir el archivo. Resuelve rutas sin comillas y mantiene ocultos los procesos finalizados hasta que Windows los elimina.
+- Actualiza los enlaces de texto XAML y las etiquetas del código al cambiar el idioma en tiempo de ejecución, con las claves nuevas presentes en los seis catálogos publicados.
+- Usa composición HWND opaca por defecto en la ventana principal en ambos modos, con reconocimiento DPI Per-Monitor V2 y la ruta por capas disponible mediante `CM_OPAQUE_MAIN_WINDOW=0`. Conserva el monitor actual al cambiar de modo y restaura la maximización desde la barra de título.
+- Ofrece tres diseños de widget, mantiene resaltado el botón More con su menú abierto, corrige la detección de clics del popup y sigue el estado de fijación por separado en Compacto y Completo. Da a la tarjeta de actividad de disco el menú compartido de métricas y estabiliza las posiciones de las métricas compactas.
+- Coloca una vista compartida de hardware junto a los filtros de procesos, rellena con el color de acento las barras del filtro de procesos pesados, etiqueta el control del tamaño de fila y retira la escala al pasar el ratón del resumen de hardware.
+- Cierra el historial de búsqueda al pegar, cambiar la consulta o hacer clic fuera, corrige el fallo de foco en Compacto, alinea el onboarding con Acerca de y revela la sección de iconos de bandeja de Windows 11.
+- Mantiene los submenús opacos en todos los temas, recorta correctamente los popups redondeados y deja los avisos de actualización interactivos por encima de Acerca de.
+- Reactiva confirmaciones por acción desde Configuración, aplica el tinte de acento elegido en todas las vistas previas de tema, mantiene esas vistas independientes del tema activo y neutraliza el texto de salida de la bandeja teñiendo solo su icono.
+- Distingue las cuentas SYSTEM con un escudo neutro y un glifo de cuenta, ofrece una salida controlada en lugar de acciones de ciclo de vida para CyberManager, reduce los avisos de reordenación de procesos y evita trabajo de diseño en vistas ocultas.
+- Elimina la clave de desinstalación que dejó 1.9.0, declara GPL-3.0-only en los metadatos del proyecto y publica manifiestos winget auditados con cada versión.
+
 ## [1.11.0] - 2026-12-11
 
 ### 🇺🇸 English

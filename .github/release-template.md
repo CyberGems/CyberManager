@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-About becomes a compact modal dialog, the Light theme gains a contrast-checked suite palette, search history opens on focus, Startup gains inline switches, and dialogs dim the window behind them, highlighting when the backdrop is clicked.
+Adds a Windows Services tab with confirmed start, stop and restart, a GPU summary with dedicated VRAM, richer Startup filters and actions, opaque window composition with per-monitor DPI, three widget layouts, live language switching and steadier search, dialogs and captions.
 <!-- changelog-summary:end -->
 
 > **New to CyberManager?** A lightweight Windows task manager with instant search, process insight, and a focused compact mode.
@@ -18,21 +18,23 @@ About becomes a compact modal dialog, the Light theme gains a contrast-checked s
 
 ### ✨ Key Features & Highlights
 
-- **About as a modal dialog**: About leaves the tab strip for a compact modal dialog with refined dismissal, footer order and update feedback, reachable from the branding, the More menu, the tray and F1.
-- **Light theme, rebuilt**: the suite's cyan-tinted light palette with contrast-checked inks, a selection color distinct from hover, and deep-accent fills with white text on the selected tab pill and filled dialog buttons.
-- **Search history on focus**: the history panel opens when the search box receives focus, keeps keyboard focus while typing and closes on focus loss; the clock button is gone.
-- **Startup at a glance**: per-row app icons, inline enable/disable switches with the existing confirmation flow, and a header search filter.
-- **Dialogs with a backdrop**: modal dialogs dim the owner window behind a lightweight veil, and a blocking dialog highlights itself when its backdrop is clicked.
-- **Graphs and heatmaps**: the disk LED becomes a labeled DISK pill, history graphs gain scale ticks and a time window, and CPU and memory heatmaps warm through their own series colors.
-- **Status and Path columns**: the Status content and header are centered as one group, the full path shows on hover anywhere over its cell, and Priority widens so "Above Normal" is never clipped.
-- **Quieter motion and access**: decorative hover scaling is gone, code animations follow the system animation setting, the footer slider is labeled as row text size, Compact mirrors the Full toolbar order, and icon-only controls carry accessible names.
+- **Windows Services**: list local user-mode services with search, state and type filters, details and links to the hosting process. Start, stop and restart require confirmation and request elevation only when Windows denies permission.
+- **Visible-only sampling**: services refresh every two seconds while the tab is open, cache configuration for one minute and update only changed cells. Accepted control actions continue when the tab is hidden.
+- **GPU at a glance**: GPU models and dedicated VRAM come from cached DXGI identities, sampled only while the summary is visible, and optional GPU columns persist in settings.
+- **Startup, under control**: saved filters, accessible switches in Compact, missing-target markers with reversible removal, copy-path actions and native file tools. Unquoted paths resolve correctly.
+- **Language switches live**: XAML bindings and code-behind labels refresh in place when the interface language changes, with all new keys present in the six shipped catalogs.
+- **Opaque by default**: the main window uses opaque HWND composition in both modes with Per-Monitor V2 DPI awareness. The layered path stays available with `CM_OPAQUE_MAIN_WINDOW=0`, and mode changes keep the current monitor.
+- **Widgets with more room**: three layouts, reliable More menu hit testing and highlight, independent pin states, stable compact metrics, and disk activity beside CPU and RAM.
+- **Performance view**: a shared hardware overview beside process filters, the disk card in the common metrics menu, accent-filled heavy-process bars, and a labeled row-size slider.
+- **Steadier surfaces**: search history closes on paste, query changes and outside input; onboarding matches About; submenus stay opaque; rounded popups clip correctly; and update notices remain interactive above About.
+- **Details that matter**: per-action confirmation reactivation, accent tints in every theme preview, Windows 11 tray icon guidance, a neutral tray exit label, a distinct SYSTEM account glyph, graceful self-exit and cleanup of the stale 1.9.0 uninstall key.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Acerca de pasa a ser un diálogo modal, el tema Claro estrena una paleta de la suite con contraste verificado, el historial abre al enfocar, Inicio suma interruptores y los diálogos atenúan la ventana detrás, resaltándose al hacer clic en el fondo.
+Añade una pestaña Servicios con inicio, detención y reinicio confirmados, un resumen GPU con VRAM dedicada, filtros y acciones de Inicio más completos, composición opaca con DPI por monitor, tres diseños de widget, cambio de idioma en vivo y búsqueda, diálogos y textos más estables.
 
 > **¿Nuevo en CyberManager?** Un administrador de tareas Windows ligero, con búsqueda instantánea, detalle de procesos y un modo compacto enfocado.
 
@@ -40,14 +42,16 @@ Acerca de pasa a ser un diálogo modal, el tema Claro estrena una paleta de la s
 
 ### ✨ Novedades destacadas
 
-- **Acerca de como diálogo modal**: Acerca de deja la barra de pestañas por un diálogo modal compacto con cierre, orden del pie y comentarios de actualización refinados, accesible desde la marca, el menú More, la bandeja y F1.
-- **Tema Claro, reconstruido**: la paleta clara con tintes cian de la suite, con tintas de contraste verificado, un color de selección distinto del hover y rellenos de acento profundo con texto blanco en la pestaña seleccionada y los botones rellenos de los diálogos.
-- **Historial de búsqueda al enfocar**: el panel de historial abre cuando el campo de búsqueda recibe el foco, mantiene el foco del teclado al escribir y se cierra al perderlo; el botón de reloj desaparece.
-- **Inicio de un vistazo**: iconos de app por fila, interruptores en línea de activación y desactivación con el flujo de confirmación existente y un filtro de búsqueda en el encabezado.
-- **Diálogos con fondo atenuado**: los diálogos modales atenúan la ventana propietaria con un velo ligero, y un diálogo bloqueante se resalta al hacer clic en su fondo.
-- **Gráficas y mapas de calor**: el LED de disco pasa a pastilla etiquetada DISCO, las gráficas de historial suman marcas de escala y ventana de tiempo, y los mapas de calor de CPU y memoria se calientan con sus propios colores de serie.
-- **Columnas Estado y Ruta**: el contenido y el encabezado de Estado quedan centrados como un solo grupo, la ruta completa se muestra al pasar el ratón por cualquier parte de su celda y Prioridad se ensancha para que «Above Normal» nunca se recorte.
-- **Movimiento más sereno y accesible**: desaparece la escala decorativa al pasar el ratón, las animaciones de código siguen el ajuste de animación del sistema, el control del pie se etiqueta como tamaño del texto de filas, Compacto espeja el orden de la barra Completa y cada control de solo icono lleva un nombre accesible.
+- **Servicios de Windows**: lista los servicios locales de modo usuario con búsqueda, filtros de estado y tipo, detalles y vínculos con el proceso anfitrión. Iniciar, detener y reiniciar requiere confirmación y solo pide elevación si Windows deniega el permiso.
+- **Muestreo solo al estar visible**: los servicios se actualizan cada dos segundos con la pestaña abierta, guardan la configuración en caché un minuto y cambian solo las celdas modificadas. Las acciones ya aceptadas continúan al ocultar la pestaña.
+- **GPU de un vistazo**: los modelos y la VRAM dedicada llegan de identidades DXGI en caché y solo se muestrean con el resumen visible; las columnas GPU opcionales se conservan en los ajustes.
+- **Inicio bajo control**: filtros recordados, interruptores accesibles en Compacto, marcadores de destino ausente con eliminación reversible, copia de ruta y herramientas de archivo nativas. Las rutas sin comillas se resuelven correctamente.
+- **Idioma en vivo**: los enlaces XAML y las etiquetas del código se actualizan al cambiar el idioma de interfaz, con todas las claves nuevas en los seis catálogos publicados.
+- **Opaco por defecto**: la ventana principal usa composición HWND opaca en ambos modos con reconocimiento DPI Per-Monitor V2. La ruta por capas sigue disponible con `CM_OPAQUE_MAIN_WINDOW=0` y el cambio de modo conserva el monitor actual.
+- **Widgets con más sitio**: tres diseños, clics y resaltado fiables en el menú More, estados de fijación independientes, métricas compactas estables y actividad de disco junto a CPU y RAM.
+- **Vista Rendimiento**: resumen de hardware compartido junto a los filtros de procesos, tarjeta de disco en el menú común de métricas, barras del filtro de procesos pesados con acento y control del tamaño de fila etiquetado.
+- **Superficies más firmes**: el historial de búsqueda se cierra al pegar, cambiar la consulta o hacer clic fuera; el onboarding coincide con Acerca de; los submenús siguen opacos; los popups redondeados recortan bien y los avisos de actualización siguen interactivos sobre Acerca de.
+- **Detalles que importan**: reactivación de confirmaciones por acción, tintes de acento en todas las vistas previas, guía de iconos de bandeja de Windows 11, texto neutral de salida en la bandeja, glifo propio para cuentas SYSTEM, salida controlada de la app y limpieza de la clave de desinstalación que dejó 1.9.0.
 
 ### ℹ️ Antes de instalar
 
