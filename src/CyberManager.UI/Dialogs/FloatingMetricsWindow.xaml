@@ -30,7 +30,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -167,9 +167,16 @@
                 </Button>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <controls:DiskActivityIndicator x:Name="DiskActivityLed" Height="22" Margin="0,0,4,0" Click="DiskActivity_Click"/>
-                    <Button x:Name="MoreButton"
-                            Style="{StaticResource WidgetIconButton}"
-                            Click="MoreButton_Click">
+                    <Button x:Name="MoreButton" Click="MoreButton_Click">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WidgetIconButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsOpen, ElementName=WidgetMenu}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                         <Path IsHitTestVisible="False" Data="M 5,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 12,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3 M 19,10.5 a 1.5,1.5 0 1 0 0,3 a 1.5,1.5 0 1 0 0,-3"
                               Width="14" Height="14" Stretch="Uniform"
                               Fill="{DynamicResource SubTextBrush}"

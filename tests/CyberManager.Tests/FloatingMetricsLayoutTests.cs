@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Markup;
+using System.Windows.Threading;
 using System.Xml.Linq;
 using System.IO;
 using CyberManager.Common.I18n;
@@ -24,24 +25,7 @@ public class FloatingMetricsLayoutTests
     [InlineData(AppTheme.Light)]
     public Task AllLayoutsFitAndKeepMetricBoundsStable(AppTheme theme) => OnSta(() =>
     {
-        var resources = new ResourceDictionary
-        {
-            ["SuiteFocusVisual"] = new Style(typeof(Control)),
-            ["ModernMenuItem"] = new Style(typeof(MenuItem)),
-            ["ModernMenuSeparator"] = new Style(typeof(Separator))
-        };
-        // Use the production popup geometry: its transparent shadow margin caused the
-        // original center-click failure and cannot be replaced by a plain test style.
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "src/CyberManager.UI/App.xaml"))) directory = directory.Parent;
-        Assert.NotNull(directory);
-        var document = XDocument.Load(Path.Combine(directory.FullName, "src/CyberManager.UI/App.xaml"));
-        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
-        XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-        var menuStyle = document.Descendants(presentation + "Style").Single(element => (string?)element.Attribute(x + "Key") == "ModernContextMenu");
-        var dictionary = new XElement(presentation + "ResourceDictionary", new XAttribute(XNamespace.Xmlns + "x", x), new XElement(menuStyle));
-        resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(dictionary.ToString()));
-        ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+        var resources = CreateResources(theme);
         var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, resources);
         try
         {
@@ -88,6 +72,59 @@ public class FloatingMetricsLayoutTests
         }
         finally { window.Close(); }
     });
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task MoreKeepsItsPlateWhileTheMenuIsOpenWithoutPointerHover(AppTheme theme) => OnSta(() =>
+    {
+        var resources = CreateResources(theme);
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, resources);
+        var menu = (ContextMenu)window.FindName("WidgetMenu");
+        try
+        {
+            var button = (Button)window.FindName("MoreButton");
+            button.ApplyTemplate();
+            // Keep the popup invisible and uncaptured: only its real open-state binding is under test.
+            menu.Visibility = Visibility.Collapsed;
+            menu.StaysOpen = true;
+            menu.IsOpen = true;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Assert.True(menu.IsOpen);
+            Assert.False(button.IsMouseOver);
+            Assert.Same(resources["CardSecondaryBrush"], button.Background);
+            var plate = (Border)button.Template.FindName("Bd", button);
+            Assert.Same(button.Background, plate.Background);
+            menu.IsOpen = false;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Assert.Equal((byte)0, Assert.IsType<SolidColorBrush>(button.Background).Color.A);
+        }
+        finally { menu.IsOpen = false; window.Close(); }
+    });
+
+    private static ResourceDictionary CreateResources(AppTheme theme)
+    {
+        var resources = new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["ModernMenuItem"] = new Style(typeof(MenuItem)),
+            ["ModernMenuSeparator"] = new Style(typeof(Separator))
+        };
+        // Use the production popup geometry: its transparent shadow margin caused the
+        // original center-click failure and cannot be replaced by a plain test style.
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "src/CyberManager.UI/App.xaml"))) directory = directory.Parent;
+        Assert.NotNull(directory);
+        var document = XDocument.Load(Path.Combine(directory.FullName, "src/CyberManager.UI/App.xaml"));
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var menuStyle = document.Descendants(presentation + "Style").Single(element => (string?)element.Attribute(x + "Key") == "ModernContextMenu");
+        var dictionary = new XElement(presentation + "ResourceDictionary", new XAttribute(XNamespace.Xmlns + "x", x), new XElement(menuStyle));
+        resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(dictionary.ToString()));
+        ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+        return resources;
+    }
 
     private static Task OnSta(Action action)
     {
