@@ -127,7 +127,7 @@
             </Border>
 
             <!-- Hardware Overview Chip -->
-            <controls:HardwareOverview x:Name="PerformanceHardwareOverview" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <controls:HardwareOverview x:Name="PerformanceHardwareOverview" HighlightOnHover="False" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Row 1: Dynamic Sub-Tab Content -->

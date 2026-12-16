@@ -13,6 +13,9 @@ namespace CyberManager.UI.Controls;
 /// <summary>A shared, width-constrained hardware summary for the process and performance views.</summary>
 public sealed class HardwareOverview : Button
 {
+    public static readonly DependencyProperty HighlightOnHoverProperty = DependencyProperty.Register(
+        nameof(HighlightOnHover), typeof(bool), typeof(HardwareOverview), new PropertyMetadata(true));
+    public bool HighlightOnHover { get => (bool)GetValue(HighlightOnHoverProperty); set => SetValue(HighlightOnHoverProperty, value); }
     private SystemMetricsSnapshot? _snapshot;
     private long? _storageBytes;
     private readonly TextBlock _summary = new()
@@ -31,7 +34,7 @@ public sealed class HardwareOverview : Button
                 <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
               </Border>
               <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+
                 <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource HeaderBgBrush}"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -57,6 +60,13 @@ public sealed class HardwareOverview : Button
         grid.Children.Add(_summary);
         Content = grid;
         _summary.SizeChanged += (_, _) => UpdateOverflowHelp();
+    }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == IsMouseOverProperty || e.Property == HighlightOnHoverProperty)
+            SetResourceReference(BorderBrushProperty, HighlightOnHover && IsMouseOver ? "AccentBrush" : "BorderBrush");
     }
 
     public void UpdateMetrics(SystemMetricsSnapshot snapshot)
