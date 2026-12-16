@@ -593,3 +593,5 @@ if (APP === 'CyberManager') {
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], { stdio: 'inherit' });
+execFileSync('dotnet', ['run', '--project', 'tests/CyberManager.Keyboard.Smoke/CyberManager.Keyboard.Smoke.csproj'], { stdio: 'inherit' });
