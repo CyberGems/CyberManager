@@ -282,6 +282,8 @@
   "NavStartupTip": "Applications de démarrage",
   "StartupTitle": "Applications de démarrage",
   "StartupFilter": "Filtrer les entrées de démarrage",
+  "StartupCopyCommand": "Copier la commande de démarrage",
+  "StartupCommandCopied": "Commande de démarrage copiée.",
   "StartupOpenLocation": "Ouvrir l’emplacement du fichier",
   "StartupFileProperties": "Propriétés",
   "StartupFileUnavailable": "Le fichier est introuvable ou son emplacement n’a pas pu être déterminé.",

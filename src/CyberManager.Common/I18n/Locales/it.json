@@ -282,6 +282,8 @@
   "NavStartupTip": "App di avvio",
   "StartupTitle": "App di avvio",
   "StartupFilter": "Filtra le voci di avvio",
+  "StartupCopyCommand": "Copia comando di avvio",
+  "StartupCommandCopied": "Comando di avvio copiato.",
   "StartupOpenLocation": "Apri percorso file",
   "StartupFileProperties": "Proprietà",
   "StartupFileUnavailable": "Il file non esiste o non è stato possibile determinarne il percorso.",

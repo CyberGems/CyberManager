@@ -269,6 +269,12 @@
                         <MenuItem x:Name="ContextSearchItem" Header="{Binding [SearchOnline], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ModernMenuItem}" Click="ContextSearch_Click">
                             <MenuItem.Icon><Path Style="{StaticResource StartupMenuGlyph}" Data="M 18 10 A 7 7 0 1 1 4 10 A 7 7 0 1 1 18 10 M 16 16 L 22 22"/></MenuItem.Icon>
                         </MenuItem>
+                        <MenuItem x:Name="ContextCopyPathItem" Header="{Binding [CopyPath], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ModernMenuItem}" Click="ContextCopyPath_Click">
+                            <MenuItem.Icon><Path Style="{StaticResource StartupMenuGlyph}" Data="M 8 8 H 21 V 21 H 8 Z M 4 16 H 2 V 2 H 16 V 4"/></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem x:Name="ContextCopyCommandItem" Header="{Binding [StartupCopyCommand], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ModernMenuItem}" Click="ContextCopyCommand_Click">
+                            <MenuItem.Icon><Path Style="{StaticResource StartupMenuGlyph}" Data="M 3 5 H 21 V 21 H 3 Z M 7 10 L 10 13 L 7 16 M 13 16 H 18"/></MenuItem.Icon>
+                        </MenuItem>
                         <MenuItem x:Name="ContextPropertiesItem" Header="{Binding [StartupFileProperties], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource ModernMenuItem}" Click="ContextProperties_Click" ToolTipService.ShowOnDisabled="True">
                             <MenuItem.Icon><Path Style="{StaticResource StartupMenuGlyph}" Data="M 5 2 H 15 L 21 8 V 22 H 5 Z M 15 2 V 8 H 21 M 9 12 H 17 M 9 16 H 17"/></MenuItem.Icon>
                         </MenuItem>

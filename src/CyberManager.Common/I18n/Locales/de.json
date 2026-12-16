@@ -282,6 +282,8 @@
   "NavStartupTip": "Autostart-Apps",
   "StartupTitle": "Autostart-Apps",
   "StartupFilter": "Autostarteinträge filtern",
+  "StartupCopyCommand": "Startbefehl kopieren",
+  "StartupCommandCopied": "Startbefehl kopiert.",
   "StartupOpenLocation": "Dateipfad öffnen",
   "StartupFileProperties": "Eigenschaften",
   "StartupFileUnavailable": "Die Datei fehlt oder ihr Speicherort konnte nicht ermittelt werden.",
