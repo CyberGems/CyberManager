@@ -54,7 +54,7 @@ public partial class MainWindow
             }
             Activate();
             Focus();
-            FocusSearchBox();
+            FocusSearchBox(requestHistory: false);
         }
     }
 
@@ -73,7 +73,7 @@ public partial class MainWindow
         }
         Activate();
         Focus();
-        FocusSearchBox();
+        FocusSearchBox(requestHistory: false);
     }
 
     private void OnGlobalHotkeyPressed(int id)

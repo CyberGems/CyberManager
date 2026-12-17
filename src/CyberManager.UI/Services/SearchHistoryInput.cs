@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using System.Windows.Threading;
 
 namespace CyberManager.UI.Services;
 
@@ -16,7 +17,21 @@ internal static class SearchHistoryInput
     internal static void Attach(FrameworkElement bar, TextBox box, Button clear, Action openHistory, Action closeHistory, Action clearSearch)
     {
         if (bar.GetValue(StateProperty) is not null) throw new InvalidOperationException("Search history input is already attached.");
-        bar.SetValue(StateProperty, new State(bar, box, clear, openHistory, closeHistory, clearSearch));
+        var state = new State(bar, box, clear, openHistory, closeHistory, clearSearch);
+        bar.SetValue(StateProperty, state);
+        box.SetValue(StateProperty, state);
+    }
+
+    internal static void FocusFromUser(TextBox box)
+    {
+        if (box.GetValue(StateProperty) is State state) state.FocusFromUser();
+        else box.Focus();
+    }
+
+    internal static void RestoreFocus(TextBox box)
+    {
+        if (box.GetValue(StateProperty) is State state) state.RestoreFocus();
+        else box.Focus();
     }
 
     internal static void ConfigurePopup(Popup popup, FrameworkElement bar, Window owner)
@@ -78,6 +93,9 @@ internal static class SearchHistoryInput
         private DateTime _lastMouseDown = DateTime.MinValue;
         private DateTime _suppressedUntil = DateTime.MinValue;
         private bool _suppressFocusOpen;
+        private bool _restoringWindowFocus;
+        private Window? _owner;
+        private int _restoreVersion;
 
         internal State(FrameworkElement bar, TextBox box, Button clear, Action openHistory, Action closeHistory, Action clearSearch)
         {
@@ -90,6 +108,8 @@ internal static class SearchHistoryInput
             {
                 _lastMouseDown = DateTime.UtcNow;
                 _suppressFocusOpen = false;
+                _restoringWindowFocus = false;
+                ++_restoreVersion;
             };
             bar.PreviewMouseLeftButtonUp += (_, e) =>
             {
@@ -99,12 +119,88 @@ internal static class SearchHistoryInput
             };
             box.GotKeyboardFocus += (_, _) =>
             {
-                if (!_suppressFocusOpen && DateTime.UtcNow - _lastMouseDown >= TimeSpan.FromMilliseconds(500)) TryOpenHistory();
+                if (!_restoringWindowFocus && !_suppressFocusOpen && DateTime.UtcNow - _lastMouseDown >= TimeSpan.FromMilliseconds(500)) TryOpenHistory();
             };
             box.TextChanged += (_, _) => CloseAfterEditing();
             DataObject.AddPastingHandler(box, (_, _) => CloseAfterEditing());
             box.ContextMenuOpening += (_, _) => CloseAfterEditing();
             clear.Click += Clear;
+            box.Loaded += (_, _) => AttachOwner();
+            box.Unloaded += (_, _) => DetachOwner();
+            if (box.IsLoaded) AttachOwner();
+        }
+
+        internal void FocusFromUser()
+        {
+            _restoringWindowFocus = false;
+            ++_restoreVersion;
+            // An explicit shortcut also works when Windows restored focus to this same field.
+            _suppressFocusOpen = true;
+            _box.Focus();
+            _suppressFocusOpen = false;
+            TryOpenHistory();
+        }
+
+        internal void RestoreFocus()
+        {
+            PauseRestoredFocus();
+            _box.Focus();
+        }
+
+        private void AttachOwner()
+        {
+            var owner = Window.GetWindow(_box);
+            if (ReferenceEquals(owner, _owner)) return;
+            DetachOwner();
+            _owner = owner;
+            if (owner == null) return;
+            owner.Activated += OwnerTransition;
+            owner.Deactivated += OwnerTransition;
+            owner.StateChanged += OwnerTransition;
+            owner.IsVisibleChanged += OwnerVisibilityChanged;
+            owner.Closed += OwnerClosed;
+            owner.AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler(OwnerKeyDown), handledEventsToo: true);
+            PauseRestoredFocus();
+        }
+
+        private void DetachOwner()
+        {
+            ++_restoreVersion;
+            if (_owner is not { } owner) return;
+            owner.Activated -= OwnerTransition;
+            owner.Deactivated -= OwnerTransition;
+            owner.StateChanged -= OwnerTransition;
+            owner.IsVisibleChanged -= OwnerVisibilityChanged;
+            owner.Closed -= OwnerClosed;
+            owner.RemoveHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler(OwnerKeyDown));
+            _owner = null;
+            _closeHistory();
+        }
+
+        private void OwnerTransition(object? sender, EventArgs e) => PauseRestoredFocus();
+        private void OwnerVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e) => PauseRestoredFocus();
+        private void OwnerClosed(object? sender, EventArgs e) => DetachOwner();
+        private void OwnerKeyDown(object sender, KeyEventArgs e)
+        {
+            // Real keyboard navigation is intentional even before the activation dispatcher settles.
+            _restoringWindowFocus = false;
+            ++_restoreVersion;
+            if (e.Key == Key.Tab) _suppressFocusOpen = false;
+        }
+
+        private void PauseRestoredFocus()
+        {
+            _restoringWindowFocus = true;
+            _closeHistory();
+            var version = ++_restoreVersion;
+            if (_owner is not { IsActive: true, IsVisible: true } owner || owner.WindowState == WindowState.Minimized) return;
+            // WPF restores keyboard focus during activation. Release the gate after that input
+            // work, without a time-based cooldown that would block a deliberate new click.
+            owner.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+            {
+                if (version == _restoreVersion && owner.IsActive && owner.IsVisible && owner.WindowState != WindowState.Minimized)
+                    _restoringWindowFocus = false;
+            }));
         }
 
         private void CloseAfterEditing()
