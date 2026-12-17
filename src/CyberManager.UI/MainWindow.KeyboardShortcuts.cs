@@ -41,6 +41,10 @@ public partial class MainWindow
         {
             CompactView.FocusSearchBox(requestHistory);
         }
+        else if (CurrentTab == MainTab.Settings)
+        {
+            SettingsTabContent.FocusSearch();
+        }
         else if (CurrentTab == MainTab.Services)
         {
             ServicesTabContent.FocusSearchBox();
@@ -51,6 +55,20 @@ public partial class MainWindow
             else SearchHistoryInput.RestoreFocus(SearchBox);
             SearchBox.SelectAll();
         }
+    }
+
+    private bool HandleSearchFocusShortcut()
+    {
+        if (!_isCompactMode && CurrentTab == MainTab.Settings)
+        {
+            // A shortcut recorder owns the keyboard, including Ctrl+F and Ctrl+E.
+            if (SettingsTabContent.IsCapturingHotkey) return false;
+            SettingsTabContent.FocusSearch();
+            return true;
+        }
+
+        FocusSearchBox();
+        return true;
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -174,15 +192,15 @@ public partial class MainWindow
 
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F)
         {
+            if (!HandleSearchFocusShortcut()) return;
             e.Handled = true;
-            FocusSearchBox();
             return;
         }
 
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.E)
         {
+            if (!HandleSearchFocusShortcut()) return;
             e.Handled = true;
-            FocusSearchBox();
             return;
         }
 

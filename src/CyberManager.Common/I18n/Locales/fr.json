@@ -601,5 +601,11 @@
   "ServicesCompleted": "Windows a confirmé l’état demandé de {0}.",
   "ServicesDependentsBlocked": "Arrêtez d’abord ces services dépendants : {0}. Aucun service n’a été arrêté.",
   "ServicesTimeout": "Windows n’a pas confirmé l’état sous 30 secondes. La demande est peut-être toujours en cours. Vérifiez l’état actuel avant de réessayer.",
-  "ServicesForProcess": "Services de ce processus…"
+  "ServicesForProcess": "Services de ce processus…",
+  "SettingsSearchLabel": "Rechercher dans les paramètres",
+  "SettingsSearchPlaceholder": "Rechercher dans les paramètres…",
+  "SettingsSearchClear": "Effacer la recherche",
+  "SettingsSearchResultOne": "1 paramètre trouvé",
+  "SettingsSearchResultMany": "{0} paramètres trouvés",
+  "SettingsSearchEmpty": "Aucun paramètre ne correspond à votre recherche."
 }

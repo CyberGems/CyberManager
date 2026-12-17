@@ -601,5 +601,11 @@
   "ServicesCompleted": "Windows hat den angeforderten Status von {0} bestätigt.",
   "ServicesDependentsBlocked": "Beenden Sie zuerst diese abhängigen Dienste: {0}. Es wurden keine Dienste beendet.",
   "ServicesTimeout": "Windows hat den Status nicht innerhalb von 30 Sekunden bestätigt. Die Anforderung wird möglicherweise noch verarbeitet. Prüfen Sie vor einem erneuten Versuch den aktuellen Status.",
-  "ServicesForProcess": "Dienste dieses Prozesses…"
+  "ServicesForProcess": "Dienste dieses Prozesses…",
+  "SettingsSearchLabel": "Einstellungen durchsuchen",
+  "SettingsSearchPlaceholder": "Einstellungen durchsuchen…",
+  "SettingsSearchClear": "Suche löschen",
+  "SettingsSearchResultOne": "1 Einstellung gefunden",
+  "SettingsSearchResultMany": "{0} Einstellungen gefunden",
+  "SettingsSearchEmpty": "Keine Einstellung entspricht Ihrer Suche."
 }

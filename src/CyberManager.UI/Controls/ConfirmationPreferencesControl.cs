@@ -18,6 +18,8 @@ public sealed class ConfirmationPreferencesControl : StackPanel
     public static readonly DependencyProperty HasVisibleRowsProperty = HasVisibleRowsPropertyKey.DependencyProperty;
     private readonly List<(ConfirmationPreference Preference, Border Row)> _rows = [];
     private AppSettings? _settings;
+    private IReadOnlyList<string> _searchTokens = [];
+    private bool _showAllForSearch = true;
 
     public bool OnlyOmitted { get => (bool)GetValue(OnlyOmittedProperty); set => SetValue(OnlyOmittedProperty, value); }
     public bool HasVisibleRows => (bool)GetValue(HasVisibleRowsProperty);
@@ -69,12 +71,37 @@ public sealed class ConfirmationPreferencesControl : StackPanel
         ApplyFilter();
     }
 
+    /// <summary>
+    /// Applies the settings search to the preference rows without disturbing the
+    /// "Only skipped" filter. When the query matches the section heading or its
+    /// description, every row stays available; otherwise only matching rows remain.
+    /// </summary>
+    internal void ApplySearch(IReadOnlyList<string> tokens, bool showAllRows)
+    {
+        _searchTokens = tokens;
+        _showAllForSearch = showAllRows;
+        ApplyFilter();
+    }
+
+    private bool MatchesSearch(ConfirmationPreference preference)
+    {
+        if (_searchTokens.Count == 0 || _showAllForSearch) return true;
+
+        var texts = new List<string>
+        {
+            SettingsSearch.Normalize(preference.DisplayName),
+            SettingsSearch.Normalize(Strings.T("ReactivateConfirmation"))
+        };
+        return SettingsSearch.Matches(_searchTokens, texts);
+    }
+
     private void ApplyFilter()
     {
         var visible = false;
         foreach (var (preference, row) in _rows)
         {
-            var show = !OnlyOmitted || (_settings is not null && preference.IsSuppressed(_settings));
+            var show = (!OnlyOmitted || (_settings is not null && preference.IsSuppressed(_settings)))
+                && MatchesSearch(preference);
             row.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             visible |= show;
         }
