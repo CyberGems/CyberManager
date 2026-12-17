@@ -160,31 +160,24 @@
 
         <!-- Pinned settings search -->
         <StackPanel Grid.Row="1" MaxWidth="1200" HorizontalAlignment="Stretch" Margin="0,0,0,10">
-            <Border x:Name="SettingsSearchFieldBorder" MinHeight="40" Style="{StaticResource SettingsSearchFieldStyle}" Padding="12,4,6,4">
+            <Border x:Name="SettingsSearchFieldBorder" Height="38" Style="{StaticResource SettingsSearchFieldStyle}" Padding="12,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Path Data="M 9 9 A 5.5 5.5 0 1 1 9 20 A 5.5 5.5 0 0 1 9 9 Z M 19 19 L 23 23"
-                          Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.6"
-                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                          Width="15" Height="15" Stretch="Uniform"
-                          VerticalAlignment="Center" Fill="Transparent"/>
-                    <Grid Grid.Column="1" Margin="10,0,6,0">
-                        <TextBlock x:Name="SettingsSearchPlaceholderLbl"
-                                   Text="{Binding [SettingsSearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"
-                                   Foreground="{DynamicResource SubTextBrush}" FontSize="13"
-                                   VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBox x:Name="SettingsSearchBox"
-                                 Background="Transparent" BorderThickness="0"
-                                 Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
-                                 FontSize="13" Padding="0" MinHeight="30" VerticalAlignment="Center"
-                                 FocusVisualStyle="{DynamicResource SuiteFocusVisual}"
-                                 AutomationProperties.Name="{Binding [SettingsSearchLabel], Source={x:Static i18n:Loc.Instance}}"
-                                 TextChanged="SettingsSearchBox_TextChanged"/>
-                    </Grid>
+                    <TextBlock Text="⌕" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox x:Name="SettingsSearchBox" Grid.Column="1"
+                             Background="Transparent" BorderThickness="0"
+                             Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
+                             FontSize="13" Padding="0" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                             AutomationProperties.Name="{Binding [SettingsSearchLabel], Source={x:Static i18n:Loc.Instance}}"
+                             TextChanged="SettingsSearchBox_TextChanged"/>
+                    <TextBlock x:Name="SettingsSearchPlaceholderLbl" Grid.Column="1"
+                               Text="{Binding [SettingsSearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"
+                               Foreground="{DynamicResource SubTextBrush}" FontSize="13"
+                               VerticalAlignment="Center" IsHitTestVisible="False"/>
                     <Button x:Name="SettingsSearchClearBtn" Grid.Column="2"
                             Style="{StaticResource SettingsSearchClearButtonStyle}"
                             Visibility="Collapsed" Content="✕"
