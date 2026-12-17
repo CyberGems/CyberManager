@@ -359,6 +359,8 @@
   "Disks": "Dischi",
   "DiskActivity": "Attività dischi",
   "DiskLedLabel": "DISCO",
+  "OpenCpuPerformance": "Apri prestazioni CPU",
+  "OpenMemoryPerformance": "Apri prestazioni memoria",
   "OpenDiskPerformance": "Apri prestazioni dischi",
   "AllDisksCombined": "Tutti i dischi combinati",
   "DiskNumber": "Disco {0}",

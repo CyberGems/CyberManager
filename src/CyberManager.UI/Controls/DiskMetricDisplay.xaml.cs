@@ -36,6 +36,10 @@ public partial class DiskMetricDisplay : UserControl
         RefreshLocalization();
     }
 
+    internal DraggableWidgetButton InteractionButton => ActivityButton;
+
+    internal void ApplyInteractionStyle(Style style) => ActivityButton.Style = style;
+
     public void UpdateMetrics(DiskTelemetrySnapshot snapshot)
     {
         _snapshot = snapshot;

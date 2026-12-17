@@ -146,6 +146,43 @@ public class FloatingMetricsLayoutTests
         return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
     }
 
+    [Fact]
+    public Task EveryMetricOpensItsCorrespondingPerformanceViewInEverySize() => OnSta(() =>
+    {
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateResources(AppTheme.CyberManager));
+        var actions = new List<WidgetMenuAction>();
+        window.MenuActionRequested += actions.Add;
+        try
+        {
+            var style = window.FindResource("WidgetMetricButton");
+            foreach (var language in Languages.All)
+            {
+                using var scope = Strings.UseLanguage(language);
+                window.ApplyLocalization();
+                foreach (var layout in Enum.GetValues<WidgetLayout>())
+                {
+                    window.SetLayoutMode(layout);
+                    var cpu = (Button)window.FindName(layout == WidgetLayout.Expanded ? "CpuMetricButton" : layout == WidgetLayout.Compact ? "CpuRingButton" : "CpuBarButton");
+                    var ram = (Button)window.FindName(layout == WidgetLayout.Expanded ? "RamMetricButton" : layout == WidgetLayout.Compact ? "RamRingButton" : "RamBarButton");
+                    var disk = layout == WidgetLayout.Minimal ? (Button)window.FindName("DiskBarButton")
+                        : (Button)((UserControl)window.FindName(layout == WidgetLayout.Expanded ? "DiskGraph" : "DiskActivityLed")).FindName("ActivityButton");
+                    Assert.Equal(Strings.T("OpenCpuPerformance"), System.Windows.Automation.AutomationProperties.GetName(cpu));
+                    Assert.Equal(Strings.T("OpenMemoryPerformance"), System.Windows.Automation.AutomationProperties.GetName(ram));
+                    foreach (var button in new[] { cpu, ram, disk })
+                    {
+                        Assert.True(Assert.IsType<CyberManager.UI.Controls.DraggableWidgetButton>(button).IsWindowDragEnabled);
+                        Assert.Same(style, button.Style);
+                        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    }
+                    Assert.Equal(WidgetMenuAction.CpuPerformance, actions[^3]);
+                    Assert.Equal(WidgetMenuAction.MemoryPerformance, actions[^2]);
+                    Assert.Equal(WidgetMenuAction.DiskPerformance, actions[^1]);
+                }
+            }
+        }
+        finally { window.Close(); }
+    });
+
     private static ResourceDictionary CreateResources(AppTheme theme)
     {
         var resources = new ResourceDictionary

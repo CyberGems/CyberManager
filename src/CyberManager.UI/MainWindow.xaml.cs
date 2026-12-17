@@ -960,6 +960,14 @@ public partial class MainWindow : Window
             case WidgetMenuAction.SystemInformation:
                 OpenSystemInfoFromTray();
                 break;
+            case WidgetMenuAction.CpuPerformance:
+                ShowFromTray();
+                NavigateToTab(MainTab.Performance, "Cpu");
+                break;
+            case WidgetMenuAction.MemoryPerformance:
+                ShowFromTray();
+                NavigateToTab(MainTab.Performance, "Memory");
+                break;
             case WidgetMenuAction.DiskPerformance:
                 OpenDiskPerformance();
                 break;

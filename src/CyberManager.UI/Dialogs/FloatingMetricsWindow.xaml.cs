@@ -20,7 +20,9 @@ public enum WidgetMenuAction
     DiskPerformance,
     Settings,
     About,
-    Exit
+    Exit,
+    CpuPerformance,
+    MemoryPerformance
 }
 
 /// <summary>
@@ -107,6 +109,12 @@ public partial class FloatingMetricsWindow : Window
         _settings = settings;
         if (resources != null) Resources.MergedDictionaries.Add(resources);
         InitializeComponent();
+        var metricStyle = (Style)FindResource("WidgetMetricButton");
+        DiskGraph.ApplyInteractionStyle(metricStyle);
+        DiskActivityLed.ApplyInteractionStyle(metricStyle);
+        foreach (var button in new[] { CpuMetricButton, RamMetricButton, CpuRingButton, RamRingButton,
+            CpuBarButton, RamBarButton, DiskBarButton, DiskGraph.InteractionButton, DiskActivityLed.InteractionButton })
+            button.EnableWindowDrag(StopWidgetAnimationBeforeDrag, SyncLayoutToCurrentMonitor);
         _topmostGuard = new TopmostGuard(this);
         Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(WidgetMenu, (_, e) =>
         {
@@ -311,6 +319,11 @@ public partial class FloatingMetricsWindow : Window
         CpuBarLabel.Text = Strings.T("Cpu"); RamBarLabel.Text = Strings.T("Ram"); DiskBarLabel.Text = Strings.T("DiskLedLabel");
         Brand.ToolTip = Strings.T("WidgetBrandHint");
         AutomationProperties.SetName(Brand, Strings.T("AboutCyberManager"));
+        foreach (var button in new[] { CpuMetricButton, CpuRingButton, CpuBarButton })
+            AutomationProperties.SetName(button, Strings.T("OpenCpuPerformance"));
+        foreach (var button in new[] { RamMetricButton, RamRingButton, RamBarButton })
+            AutomationProperties.SetName(button, Strings.T("OpenMemoryPerformance"));
+        AutomationProperties.SetName(DiskBarButton, Strings.T("OpenDiskPerformance"));
         CpuLabel.Text = Strings.T("Cpu");
         RamLabel.Text = Strings.T("Ram");
         CpuRingLabel.Text = Strings.T("Cpu");
@@ -572,6 +585,8 @@ public partial class FloatingMetricsWindow : Window
         CpuBar.ToolTip = Strings.T("Cpu") + $": {_cpuPercent:F1}%";
         RamBar.ToolTip = Strings.T("Ram") + $": {_ramPercent:F1}%";
     }
+    private void CpuActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.CpuPerformance);
+    private void RamActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.MemoryPerformance);
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.DiskPerformance);
 
     private void Root_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -655,6 +670,8 @@ public partial class FloatingMetricsWindow : Window
         SetLayoutMode(layout);
         LayoutModeChanged?.Invoke(layout, MonitorPlacement.GetMonitorName(this) ?? _monitorName, MonitorPlacement.GetMonitorSize(this) ?? _monitorSize);
     }
+
+    private void StopWidgetAnimationBeforeDrag() => StopLayoutTransition();
 
     private void Brand_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {

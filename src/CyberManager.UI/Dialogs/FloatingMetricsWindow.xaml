@@ -42,6 +42,27 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="WidgetMetricButton" TargetType="controls:DraggableWidgetButton">
+            <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Padding" Value="0"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="controls:DraggableWidgetButton">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="7">
+                        <Grid>
+                            <Border x:Name="Feedback" Background="{DynamicResource TextBrush}" Opacity="0" CornerRadius="7" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Feedback" Property="Opacity" Value="0.035"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Feedback" Property="Opacity" Value="0.065"/></Trigger>
+                        <Trigger Property="IsGesturePressed" Value="True"><Setter TargetName="Feedback" Property="Opacity" Value="0.065"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
         <Style x:Key="WidgetIconToggle" TargetType="ToggleButton">
             <Setter Property="Width" Value="22"/>
             <Setter Property="Height" Value="22"/>
@@ -226,6 +247,7 @@
             </Grid>
 
             <StackPanel x:Name="ExpandedPanel" Grid.Row="1">
+                <controls:DraggableWidgetButton x:Name="CpuMetricButton" Style="{StaticResource WidgetMetricButton}" Click="CpuActivity_Click">
                 <Grid x:Name="CpuRow"
                       ToolTipService.InitialShowDelay="120"
                       ToolTipService.BetweenShowDelay="0"
@@ -254,9 +276,11 @@
                                                SecondaryStrokeBrush="{DynamicResource CpuSecondaryBrush}"
                                                SecondaryFillBrush="{DynamicResource CpuSecondaryFillBrush}"/>
                 </Grid>
+                </controls:DraggableWidgetButton>
 
                 <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10"/>
 
+                <controls:DraggableWidgetButton x:Name="RamMetricButton" Style="{StaticResource WidgetMetricButton}" Click="RamActivity_Click">
                 <Grid x:Name="RamRow"
                       ToolTipService.InitialShowDelay="120"
                       ToolTipService.BetweenShowDelay="0"
@@ -283,7 +307,8 @@
                                                StrokeBrush="{DynamicResource RamBrush}"
                                                FillBrush="{DynamicResource RamFillBrush}"/>
                 </Grid>
-                <controls:DiskMetricDisplay x:Name="DiskGraph" ValueWidth="76" Margin="0,10,0,0" OpenRequested="DiskActivity_Click"/>
+                </controls:DraggableWidgetButton>
+                <controls:DiskMetricDisplay x:Name="DiskGraph" Height="38" ValueWidth="76" Margin="0,10,0,0" OpenRequested="DiskActivity_Click"/>
             </StackPanel>
 
             <!-- Compact layout: the values over two usage rings instead of the elongated
@@ -294,8 +319,8 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel x:Name="CpuRingColumn" Grid.Column="0"
-                            Margin="6,0"
+                <controls:DraggableWidgetButton x:Name="CpuRingButton" Grid.Column="0" Margin="6,0" Style="{StaticResource WidgetMetricButton}" Click="CpuActivity_Click">
+                <StackPanel x:Name="CpuRingColumn"
                             ToolTipService.InitialShowDelay="120"
                             ToolTipService.BetweenShowDelay="0"
                             ToolTipService.ShowDuration="20000">
@@ -321,9 +346,10 @@
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource SubTextBrush}"/>
                 </StackPanel>
+                </controls:DraggableWidgetButton>
 
-                <StackPanel x:Name="RamRingColumn" Grid.Column="1"
-                            Margin="6,0"
+                <controls:DraggableWidgetButton x:Name="RamRingButton" Grid.Column="1" Margin="6,0" Style="{StaticResource WidgetMetricButton}" Click="RamActivity_Click">
+                <StackPanel x:Name="RamRingColumn"
                             ToolTipService.InitialShowDelay="120"
                             ToolTipService.BetweenShowDelay="0"
                             ToolTipService.ShowDuration="20000">
@@ -349,30 +375,37 @@
                                HorizontalAlignment="Center"
                                Foreground="{DynamicResource SubTextBrush}"/>
                 </StackPanel>
+                </controls:DraggableWidgetButton>
             </Grid>
             <Grid x:Name="MinimalPanel" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Center">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="36"/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-                <StackPanel x:Name="CpuBar" Grid.Column="0">
+                <controls:DraggableWidgetButton x:Name="CpuBarButton" Grid.Column="0" Style="{StaticResource WidgetMetricButton}" Click="CpuActivity_Click">
+                <StackPanel x:Name="CpuBar">
                     <TextBlock x:Name="CpuBarLabel" FontSize="9" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
                     <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
                         <Border x:Name="CpuBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource CpuBrush}"/>
                     </Border>
                     <TextBlock x:Name="CpuBarValue" Width="36" Text="0%" FontSize="10" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource CpuBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel x:Name="RamBar" Grid.Column="1">
+                </controls:DraggableWidgetButton>
+                <controls:DraggableWidgetButton x:Name="RamBarButton" Grid.Column="1" Style="{StaticResource WidgetMetricButton}" Click="RamActivity_Click">
+                <StackPanel x:Name="RamBar">
                     <TextBlock x:Name="RamBarLabel" FontSize="9" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
                     <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
                         <Border x:Name="RamBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource RamBrush}"/>
                     </Border>
                     <TextBlock x:Name="RamBarValue" Width="36" Text="0%" FontSize="10" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource RamBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel x:Name="DiskBar" Grid.Column="2">
+                </controls:DraggableWidgetButton>
+                <controls:DraggableWidgetButton x:Name="DiskBarButton" Grid.Column="2" Style="{StaticResource WidgetMetricButton}" Click="DiskActivity_Click">
+                <StackPanel x:Name="DiskBar">
                     <TextBlock x:Name="DiskBarLabel" FontSize="9" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
                     <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
                         <Border x:Name="DiskBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource DiskBrush}"/>
                     </Border>
                     <TextBlock x:Name="DiskBarValue" Width="36" Text="0%" FontSize="10" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource DiskBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
+                </controls:DraggableWidgetButton>
             </Grid>
         </Grid>
     </Border>

@@ -33,6 +33,10 @@ public partial class DiskActivityIndicator : UserControl
         remove => ActivityButton.Click -= value;
     }
 
+    internal DraggableWidgetButton InteractionButton => ActivityButton;
+
+    internal void ApplyInteractionStyle(Style style) => ActivityButton.Style = style;
+
     public void UpdateMetrics(DiskTelemetrySnapshot snapshot)
     {
         _snapshot = snapshot;

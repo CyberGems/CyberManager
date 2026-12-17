@@ -32,7 +32,8 @@ public class DiskMetricDisplayTests
         display.UpdateMetrics(snapshot);
         var value = Assert.IsType<TextBlock>(display.FindName(compact ? "CompactValue" : "FullValue"));
         Assert.Equal($"{42.5:F1}%", value.Text);
-        var button = Assert.IsType<Button>(display.FindName("ActivityButton"));
+        var button = Assert.IsType<DraggableWidgetButton>(display.FindName("ActivityButton"));
+        Assert.False(button.IsWindowDragEnabled);
         Assert.Contains(DiskMetricFormatting.Rate(3_000_000), System.Windows.Automation.AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
         var graph = Assert.IsType<SparklineControl>(display.FindName("ActivityGraph"));
         Assert.Equal(100, graph.MaxValue);

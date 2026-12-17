@@ -359,6 +359,8 @@
   "Disks": "Datenträger",
   "DiskActivity": "Datenträgeraktivität",
   "DiskLedLabel": "DISK",
+  "OpenCpuPerformance": "CPU-Leistung öffnen",
+  "OpenMemoryPerformance": "Arbeitsspeicherleistung öffnen",
   "OpenDiskPerformance": "Datenträgerleistung öffnen",
   "AllDisksCombined": "Alle Datenträger zusammen",
   "DiskNumber": "Datenträger {0}",
