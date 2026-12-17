@@ -131,6 +131,71 @@ public class SearchHistoryInputTests
         Assert.True(received, "the outside control still receives its first press");
     });
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task RestoringFocusStaysQuietButExplicitFocusAndClickStillOpen(bool hideToTray) => OnSta(() =>
+    {
+        using var fixture = new Fixture();
+        SearchHistoryInput.FocusFromUser(fixture.Box);
+        Assert.True(fixture.Popup.IsOpen);
+        void Minimize()
+        {
+            if (hideToTray) fixture.Window.Hide();
+            else fixture.Window.WindowState = WindowState.Minimized;
+            Drain();
+            Assert.False(fixture.Popup.IsOpen);
+        }
+        void Restore()
+        {
+            if (hideToTray) fixture.Window.Show();
+            else fixture.Window.WindowState = WindowState.Normal;
+            fixture.Window.Activate();
+            fixture.Box.Focus();
+        }
+        Minimize(); Restore(); Drain();
+        Assert.True(fixture.Box.IsKeyboardFocusWithin);
+        Assert.False(fixture.Popup.IsOpen);
+        // Ctrl+F/Ctrl+E use this path, including when restoration left the field focused.
+        SearchHistoryInput.FocusFromUser(fixture.Box);
+        Assert.True(fixture.Popup.IsOpen);
+        Minimize(); Restore();
+        // A fresh click must work before the restore dispatcher callback, without a cooldown.
+        fixture.Box.RaiseEvent(MouseEvent(Mouse.PreviewMouseDownEvent));
+        fixture.Box.RaiseEvent(MouseEvent(Mouse.PreviewMouseUpEvent));
+        Assert.True(fixture.Popup.IsOpen);
+        Assert.Null(Mouse.Captured);
+    });
+
+    [Fact]
+    public Task KeyboardTabFocusRemainsIntentionalAfterRestoreAndEditing() => OnSta(() =>
+    {
+        using var fixture = new Fixture();
+        fixture.Box.Text = "CyberGems query";
+        fixture.Window.Hide(); Drain(); fixture.Window.Show(); fixture.Window.Activate(); Drain();
+        fixture.Other.Focus();
+        fixture.Window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(fixture.Window), Environment.TickCount, Key.Tab)
+            { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        fixture.Box.Focus(); Drain();
+        Assert.True(fixture.Box.IsKeyboardFocusWithin);
+        Assert.True(fixture.Popup.IsOpen);
+    });
+
+    [Fact]
+    public Task TrayFocusDoesNotRequestHistoryButSearchShortcutDoes() => OnSta(() =>
+    {
+        using var fixture = new Fixture();
+        SearchHistoryInput.FocusFromUser(fixture.Box);
+        Assert.True(fixture.Popup.IsOpen);
+        fixture.Other.Focus();
+        SearchHistoryInput.RestoreFocus(fixture.Box);
+        Drain();
+        Assert.True(fixture.Box.IsKeyboardFocusWithin);
+        Assert.False(fixture.Popup.IsOpen);
+        SearchHistoryInput.FocusFromUser(fixture.Box);
+        Assert.True(fixture.Popup.IsOpen);
+    });
+
     private static MouseButtonEventArgs MouseEvent(RoutedEvent routedEvent) => new(Mouse.PrimaryDevice,
         Environment.TickCount, MouseButton.Left) { RoutedEvent = routedEvent };
 
@@ -141,6 +206,7 @@ public class SearchHistoryInputTests
         internal Button Other { get; } = new() { Content = "Other" };
         internal Popup Popup { get; }
         private readonly Window _window;
+        internal Window Window => _window;
 
         internal Fixture()
         {

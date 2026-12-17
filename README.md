@@ -180,7 +180,9 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 
 ### 📊 System Monitoring
 - **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings
-- **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars. Size is remembered per display; double-click the body to cycle sizes. Click the branding for About or drag it to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
+- **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars.
+  Size is remembered per display; double-click the background to cycle sizes. Click a metric to open its Performance section. Click the
+  branding for About; drag the branding or any metric to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
 - **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) in the widget's medium layout. Click it or press `Ctrl+4` to open disk performance
 - **Persistent Update Notices** — Available updates stay visible from either title bar or the notification-area menu
 - **Performance View**: Integrated view with 5 tabs:

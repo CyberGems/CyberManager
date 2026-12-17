@@ -230,7 +230,11 @@ if (APP === 'CyberManager') {
       !searchInput.includes('owner.RemoveHandler(Mouse.PreviewMouseDownEvent, ownerOutside)') ||
       !searchInput.includes('InputManager.Current.PreProcessInput -= outside') ||
       !searchInput.includes('DataObject.AddPastingHandler(box') ||
-      !searchInput.includes('_suppressFocusOpen = true')) {
+      !searchInput.includes('_suppressFocusOpen = true') ||
+      !searchInput.includes('PauseRestoredFocus') ||
+      !mainSource.includes('FocusSearchBox(requestHistory: false)') ||
+      !searchInput.includes('internal static void RestoreFocus(TextBox box)') ||
+      !compactSearch.includes('SearchHistoryInput.FocusFromUser(SearchBox)')) {
     console.error('SMOKE FAIL CyberManager - search history must preserve clear and outside clicks in both modes');
     process.exit(1);
   }

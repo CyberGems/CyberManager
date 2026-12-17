@@ -35,11 +35,11 @@ public partial class MainWindow
     private bool IsCurrentSearchFocused => _isCompactMode ? CompactView.IsSearchFocused :
         CurrentTab == MainTab.Services ? ServicesTabContent.IsSearchFocused : SearchBox.IsFocused;
 
-    public void FocusSearchBox()
+    public void FocusSearchBox(bool requestHistory = true)
     {
         if (_isCompactMode)
         {
-            CompactView.FocusSearchBox();
+            CompactView.FocusSearchBox(requestHistory);
         }
         else if (CurrentTab == MainTab.Services)
         {
@@ -47,7 +47,8 @@ public partial class MainWindow
         }
         else
         {
-            SearchBox.Focus();
+            if (requestHistory) SearchHistoryInput.FocusFromUser(SearchBox);
+            else SearchHistoryInput.RestoreFocus(SearchBox);
             SearchBox.SelectAll();
         }
     }

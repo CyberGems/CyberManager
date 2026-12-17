@@ -527,9 +527,10 @@ public partial class CompactProcessView : UserControl
         AutomationProperties.SetName(PinButton, $"{Strings.T("AlwaysOnTop")} ({state})");
     }
 
-    public void FocusSearchBox()
+    public void FocusSearchBox(bool requestHistory = true)
     {
-        SearchBox.Focus();
+        if (requestHistory) SearchHistoryInput.FocusFromUser(SearchBox);
+        else SearchHistoryInput.RestoreFocus(SearchBox);
         SearchBox.SelectAll();
     }
 
