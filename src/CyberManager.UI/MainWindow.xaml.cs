@@ -41,6 +41,7 @@ public enum MainTab
 public partial class MainWindow : Window
 {
     public MainTab CurrentTab { get; private set; } = MainTab.Processes;
+    private MainTab _previousNonSettingsTab = MainTab.Processes;
 
     public void SelectTab(MainTab tab, string? subTab = null)
     {
@@ -51,6 +52,7 @@ public partial class MainWindow : Window
         }
 
         CurrentTab = tab;
+        if (tab != MainTab.Settings) _previousNonSettingsTab = tab;
 
         TabProcessesBtn.IsChecked = tab == MainTab.Processes;
         TabPerformanceBtn.IsChecked = tab == MainTab.Performance;
@@ -277,6 +279,10 @@ public partial class MainWindow : Window
         CompactView.CloseRequested += Close_Click;
         CompactView.AboutRequested += About_Click;
         SettingsTabContent.AboutRequested += About_Click;
+        SettingsTabContent.CloseRequested += () =>
+        {
+            if (CurrentTab == MainTab.Settings) NavigateToTab(_previousNonSettingsTab);
+        };
         CompactView.DragRequested += CompactView_DragRequested;
         CompactView.SearchChanged += CompactView_SearchChanged;
         CompactView.SearchSubmitted += CompactView_SearchSubmitted;

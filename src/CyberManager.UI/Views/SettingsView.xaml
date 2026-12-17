@@ -1,4 +1,5 @@
 <UserControl xmlns:i18n="clr-namespace:CyberManager.UI.Localization"  x:Class="CyberManager.UI.Views.SettingsView"
+             PreviewKeyDown="SettingsView_PreviewKeyDown"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:CyberManager.UI.Controls"
@@ -16,7 +17,7 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="18,7"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource SuiteFocusVisual}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -46,7 +47,7 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="16,6"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource SuiteFocusVisual}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -75,11 +76,56 @@
              preview inside the content, so it is driven from code (see RefreshThemeCards). -->
         <Style x:Key="ThemeCardRadioStyle" TargetType="RadioButton">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource SuiteFocusVisual}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <ContentPresenter/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsSearchFieldStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SettingsSearchClearButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -89,6 +135,7 @@
     <Grid Margin="0,4,0,0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/> <!-- Header info -->
+            <RowDefinition Height="Auto"/> <!-- Pinned search field -->
             <RowDefinition Height="*"/>    <!-- Scrollable content -->
             <RowDefinition Height="Auto"/> <!-- Footer actions -->
         </Grid.RowDefinitions>
@@ -111,20 +158,70 @@
             </Grid>
         </Border>
 
+        <!-- Pinned settings search -->
+        <StackPanel Grid.Row="1" MaxWidth="1200" HorizontalAlignment="Stretch" Margin="0,0,0,10">
+            <Border x:Name="SettingsSearchFieldBorder" MinHeight="40" Style="{StaticResource SettingsSearchFieldStyle}" Padding="12,4,6,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Path Data="M 9 9 A 5.5 5.5 0 1 1 9 20 A 5.5 5.5 0 0 1 9 9 Z M 19 19 L 23 23"
+                          Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.6"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Width="15" Height="15" Stretch="Uniform"
+                          VerticalAlignment="Center" Fill="Transparent"/>
+                    <Grid Grid.Column="1" Margin="10,0,6,0">
+                        <TextBlock x:Name="SettingsSearchPlaceholderLbl"
+                                   Text="{Binding [SettingsSearchPlaceholder], Source={x:Static i18n:Loc.Instance}}"
+                                   Foreground="{DynamicResource SubTextBrush}" FontSize="13"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBox x:Name="SettingsSearchBox"
+                                 Background="Transparent" BorderThickness="0"
+                                 Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}"
+                                 FontSize="13" Padding="0" MinHeight="30" VerticalAlignment="Center"
+                                 FocusVisualStyle="{DynamicResource SuiteFocusVisual}"
+                                 AutomationProperties.Name="{Binding [SettingsSearchLabel], Source={x:Static i18n:Loc.Instance}}"
+                                 TextChanged="SettingsSearchBox_TextChanged"/>
+                    </Grid>
+                    <Button x:Name="SettingsSearchClearBtn" Grid.Column="2"
+                            Style="{StaticResource SettingsSearchClearButtonStyle}"
+                            Visibility="Collapsed" Content="✕"
+                            ToolTip="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
+                            AutomationProperties.Name="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
+                            Click="SettingsSearchClearBtn_Click"/>
+                </Grid>
+            </Border>
+            <TextBlock x:Name="SettingsSearchStatusLbl" AutomationProperties.LiveSetting="Polite"
+                       FontSize="12" Foreground="{DynamicResource SubTextBrush}"
+                       Margin="2,6,0,0" Visibility="Collapsed"/>
+        </StackPanel>
+
         <!-- Main Scrollable Content -->
-        <ScrollViewer Grid.Row="1"
+        <ScrollViewer Grid.Row="2"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       HorizontalContentAlignment="Center"
                       Padding="0,0,6,0">
             <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch">
 
+                <Border x:Name="SettingsSearchEmptyPanel" Visibility="Collapsed" CornerRadius="12"
+                        Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1" Padding="20,18" Margin="0,0,0,16">
+                    <TextBlock x:Name="SettingsSearchEmptyLbl"
+                               Text="{Binding [SettingsSearchEmpty], Source={x:Static i18n:Loc.Instance}}"
+                               AutomationProperties.LiveSetting="Polite"
+                               Foreground="{DynamicResource SubTextBrush}" FontSize="13.5"
+                               TextAlignment="Center" TextWrapping="Wrap"/>
+                </Border>
+
                 <!-- SECTION 1: GENERAL & APPEARANCE -->
                 <TextBlock x:Name="SecGeneralLbl" Text="{Binding [GeneralSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="GeneralCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- LANGUAGE -->
-                        <Grid Margin="0,4,0,12">
+                        <Grid x:Name="LangRow" Margin="0,4,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="180"/>
@@ -137,10 +234,11 @@
                             <ComboBox x:Name="LangComboBox" Grid.Column="1" Height="34" Style="{DynamicResource ModernComboBox}" SelectionChanged="LangComboBox_SelectionChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
+                        <Border x:Name="LangSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
 
                         <!-- THEME SELECTION -->
                         <StackPanel Margin="0,0,0,4">
+                            <StackPanel x:Name="ThemeSection">
                             <TextBlock x:Name="ThemeTitleLbl" Text="{Binding [Theme], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                             <TextBlock x:Name="ThemeDescLbl" Text="{Binding [ThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,8"/>
                             <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,14">
@@ -175,20 +273,23 @@
                                     <TextBlock x:Name="ThemeInstantNote" Text="{Binding [ThemeInstantNote], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
                                 </StackPanel>
                             </Border>
+                            </StackPanel>
 
                             <!-- ACCENT TINT -->
-                            <TextBlock x:Name="TintTitleLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}" Margin="0,14,0,0"/>
+                            <StackPanel x:Name="TintSection" Margin="0,14,0,0">
+                            <TextBlock x:Name="TintTitleLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                             <TextBlock x:Name="TintDescLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,8" TextWrapping="Wrap"/>
                             <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="14,12">
                                 <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"
                                             AutomationProperties.Name="{Binding [AccentTint], Source={x:Static i18n:Loc.Instance}}"/>
                             </Border>
+                            </StackPanel>
                         </StackPanel>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
+                        <Border x:Name="ThemeSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
 
                         <!-- WELCOME GUIDE REPLAY -->
-                        <Grid Margin="0,2,0,4">
+                        <Grid x:Name="WelcomeGuideRow" Margin="0,2,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -204,10 +305,10 @@
 
                 <!-- SECTION 2: PROCESS LIST & DISPLAY -->
                 <TextBlock x:Name="SecProcessViewLbl" Text="{Binding [ProcessViewSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="ProcessViewCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- SHOW SYSTEM IDLE PROCESS TOGGLE -->
-                        <Grid Margin="0,4,0,8">
+                        <Grid x:Name="ShowIdleRow" Margin="0,4,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -220,13 +321,13 @@
                                 <TextBlock x:Name="ShowIdleTitleLbl" Text="{Binding [ShowIdleProcessTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="ShowIdleDescLbl" Text="{Binding [ShowIdleProcessDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="ShowIdleSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [ShowIdleProcessTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="ShowIdleSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [ShowIdleProcessTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="ProcessSep1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- GROUP PROCESSES BY APPLICATION -->
-                        <Grid Margin="0,4,0,8">
+                        <Grid x:Name="GroupByAppRow" Margin="0,4,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -239,13 +340,13 @@
                                 <TextBlock x:Name="GroupByAppTitleLbl" Text="{Binding [GroupByAppTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="GroupByAppDescLbl" Text="{Binding [GroupByAppDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="GroupByAppSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [GroupByAppTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="GroupByAppSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [GroupByAppTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="ProcessSep2" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- DIM SUSPENDED PROCESSES -->
-                        <Grid Margin="0,4,0,4">
+                        <Grid x:Name="HighlightSuspendedRow" Margin="0,4,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -258,13 +359,13 @@
                                 <TextBlock x:Name="HighlightSuspendedTitleLbl" Text="{Binding [HighlightSuspendedTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="HighlightSuspendedDescLbl" Text="{Binding [HighlightSuspendedDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="HighlightSuspendedSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [HighlightSuspendedTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="HighlightSuspendedSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [HighlightSuspendedTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="ProcessSep3" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- HIGHLIGHT NEW PROCESSES -->
-                        <Grid Margin="0,4,0,4">
+                        <Grid x:Name="HighlightNewProcessesRow" Margin="0,4,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -277,13 +378,13 @@
                                 <TextBlock x:Name="HighlightNewProcessesTitleLbl" Text="{Binding [HighlightNewProcessesTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="HighlightNewProcessesDescLbl" Text="{Binding [HighlightNewProcessesDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="HighlightNewProcessesSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [HighlightNewProcessesTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="HighlightNewProcessesSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [HighlightNewProcessesTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="ProcessSep4" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- HIDE SYSTEM PROCESSES -->
-                        <Grid Margin="0,4,0,4">
+                        <Grid x:Name="HideSystemRow" Margin="0,4,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -296,17 +397,17 @@
                                 <TextBlock x:Name="HideSystemTitleLbl" Text="{Binding [HideSystemProcesses], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="HideSystemDescLbl" Text="{Binding [HideSystemProcessesDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="HideSystemSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [HideSystemProcesses], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="HideSystemSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [HideSystemProcesses], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- SECTION 3: PERFORMANCE & ENGINE -->
                 <TextBlock x:Name="SecPerfLbl" Text="{Binding [PerformanceSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="PerformanceCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- REFRESH INTERVAL -->
-                        <Grid Margin="0,4,0,4">
+                        <Grid x:Name="RefreshRow" Margin="0,4,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -330,10 +431,10 @@
 
                 <!-- SECTION 4: SYSTEM & INTEGRATION -->
                 <TextBlock x:Name="SecSystemLbl" Text="{Binding [SystemSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="SystemCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- START WITH WINDOWS -->
-                        <Grid Margin="0,4,0,8">
+                        <Grid x:Name="StartWithWinRow" Margin="0,4,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -346,13 +447,13 @@
                                 <TextBlock x:Name="StartWithWinTitleLbl" Text="{Binding [StartWithWindows], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="StartWithWinDescLbl" Text="{Binding [StartWithWindowsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="StartWithWinSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [StartWithWindowsTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="StartWithWinSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [StartWithWindowsTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="SysSep1" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- SEND TO TRAY WHEN MINIMIZING -->
-                        <Grid Margin="0,4,0,8">
+                        <Grid x:Name="MinimizeTrayRow" Margin="0,4,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -365,13 +466,13 @@
                                 <TextBlock x:Name="MinimizeToTrayOnMinimizeTitleLbl" Text="{Binding [MinimizeToTrayOnMinimizeTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="MinimizeToTrayOnMinimizeDescLbl" Text="{Binding [MinimizeToTrayOnMinimizeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="MinimizeToTrayOnMinimizeSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [MinimizeToTrayOnMinimizeTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="MinimizeToTrayOnMinimizeSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [MinimizeToTrayOnMinimizeTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="SysSep2" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- SEND TO TRAY WHEN CLOSING -->
-                        <Grid Margin="0,4,0,8">
+                        <Grid x:Name="CloseTrayRow" Margin="0,4,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -384,13 +485,13 @@
                                 <TextBlock x:Name="MinimizeToTrayOnCloseTitleLbl" Text="{Binding [MinimizeToTrayOnCloseTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="MinimizeToTrayOnCloseDescLbl" Text="{Binding [MinimizeToTrayOnCloseDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="MinimizeToTrayOnCloseSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [MinimizeToTrayOnCloseTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="MinimizeToTrayOnCloseSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [MinimizeToTrayOnCloseTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="SysSep3" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- ALWAYS ON TOP -->
-                        <Grid Margin="0,4,0,8">
+                        <Grid x:Name="AlwaysOnTopRow" Margin="0,4,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -403,12 +504,12 @@
                                 <TextBlock x:Name="AlwaysOnTopTitleLbl" Text="{Binding [AlwaysOnTop], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="AlwaysOnTopDescLbl" Text="{Binding [AlwaysOnTopDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="AlwaysOnTopSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [AlwaysOnTop], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="AlwaysOnTopSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [AlwaysOnTop], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="SysSep4" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
-                        <Grid MinHeight="44">
+                        <Grid x:Name="UpdateNotificationsRow" MinHeight="44">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -421,14 +522,14 @@
                                 <TextBlock x:Name="UpdateNotificationsTitleLbl" Text="{Binding [AutoUpdateTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="UpdateNotificationsDescLbl" Text="{Binding [AutoUpdateDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="UpdateNotificationsToggle" Grid.Column="2" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center"
+                            <CheckBox x:Name="UpdateNotificationsToggle" Grid.Column="2" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center"
                                       AutomationProperties.LabeledBy="{Binding ElementName=UpdateNotificationsTitleLbl}" Click="UpdateNotificationsToggle_Click"/>
                         </Grid>
 
-                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
+                        <Border x:Name="SysSep5" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,4,0,8"/>
 
                         <!-- CYBERGEMS SUITE SUGGESTIONS -->
-                        <Grid Margin="0,4,0,4">
+                        <Grid x:Name="SuiteSuggestionsRow" Margin="0,4,0,4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
@@ -441,13 +542,13 @@
                                 <TextBlock x:Name="SuiteSuggestionsTitleLbl" Text="{Binding [SuiteSuggestionsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
                                 <TextBlock x:Name="SuiteSuggestionsDescLbl" Text="{Binding [SuiteSuggestionsDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
-                            <CheckBox x:Name="SuiteSuggestionsSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [SuiteSuggestionsTitle], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
+                            <CheckBox x:Name="SuiteSuggestionsSwitch" Grid.Column="2" AutomationProperties.Name="{Binding [SuiteSuggestionsTitle], Source={x:Static i18n:Loc.Instance}}" Style="{DynamicResource SuiteToggleSwitch}" VerticalAlignment="Center" Checked="SettingChanged" Unchecked="SettingChanged"/>
                         </Grid>
                     </StackPanel>
                 </Border>
 
                 <!-- SECTION 5: GLOBAL HOTKEY -->
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="GlobalHotkeyCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -526,7 +627,7 @@
                     </Grid>
                 </Border>
                 <!-- SECTION 5b: FLOATING WIDGET HOTKEY -->
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="WidgetHotkeyCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -604,19 +705,19 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-                <Grid Margin="0,0,0,8">
+                <Grid x:Name="ConfirmationsHeader" Margin="0,0,0,8">
                     <TextBlock Text="{Binding [ConfirmationsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <TextBlock Text="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <CheckBox Style="{StaticResource SuiteToggleSwitch}" IsChecked="{Binding OnlyOmitted, ElementName=ConfirmationPreferences, Mode=TwoWay}"
+                        <CheckBox Style="{DynamicResource SuiteToggleSwitch}" IsChecked="{Binding OnlyOmitted, ElementName=ConfirmationPreferences, Mode=TwoWay}"
                                   AutomationProperties.Name="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
-                <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                <Border x:Name="ConfirmationsCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="{Binding [ConfirmationsDescription], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
                         <controls:ConfirmationPreferencesControl x:Name="ConfirmationPreferences"/>
-                        <TextBlock Text="{Binding [ConfirmationsNoOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,4,0,4">
+                        <TextBlock x:Name="ConfirmationsNoOmittedText" Text="{Binding [ConfirmationsNoOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,4,0,4">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -626,7 +727,7 @@
                         </TextBlock>
                     </StackPanel>
                 </Border>
-                <Grid Margin="0,0,0,16">
+                <Grid x:Name="ResetDefaultsRow" Margin="0,0,0,16">
                     <TextBlock x:Name="ToastText"
                                Text=""
                                Foreground="{DynamicResource AccentBrush}"
@@ -641,7 +742,7 @@
 
         <!-- Footer / Version Card -->
         <Border x:Name="FooterAboutBorder"
-                Grid.Row="2"
+                Grid.Row="3"
                 BorderThickness="1"
                 CornerRadius="10"
                 Padding="16,10"

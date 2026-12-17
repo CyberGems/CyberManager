@@ -601,5 +601,11 @@
   "ServicesCompleted": "Windows confirmó el estado solicitado de {0}.",
   "ServicesDependentsBlocked": "Detén primero estos servicios dependientes: {0}. No se detuvo ningún servicio.",
   "ServicesTimeout": "Windows no confirmó el estado en 30 segundos. La solicitud podría seguir en curso; revisa el estado actual antes de reintentar.",
-  "ServicesForProcess": "Servicios de este proceso…"
+  "ServicesForProcess": "Servicios de este proceso…",
+  "SettingsSearchLabel": "Buscar ajustes",
+  "SettingsSearchPlaceholder": "Buscar ajustes…",
+  "SettingsSearchClear": "Limpiar búsqueda",
+  "SettingsSearchResultOne": "1 ajuste coincide",
+  "SettingsSearchResultMany": "{0} ajustes coinciden",
+  "SettingsSearchEmpty": "Ningún ajuste coincide con tu búsqueda."
 }

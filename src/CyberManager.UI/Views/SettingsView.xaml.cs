@@ -24,6 +24,7 @@ public partial class SettingsView : UserControl
     public event Func<string, bool>? WidgetHotkeyChangeRequested;
     public event RoutedEventHandler? AboutRequested;
     public event Action? WelcomeGuideRequested;
+    public event Action? CloseRequested;
 
     private bool _initializing = true;
     private bool _syncingStartup;
@@ -33,6 +34,10 @@ public partial class SettingsView : UserControl
     private string _committedHotkey = DefaultGlobalHotkey;
     private string _committedWidgetHotkey = DefaultWidgetHotkey;
     private readonly DispatcherTimer _saveDebounceTimer = new();
+    private bool _suppressSearchChange;
+    private string _searchQuery = string.Empty;
+
+    public bool IsCapturingHotkey => _capturingHotkey;
 
     public SettingsView()
     {
@@ -51,7 +56,20 @@ public partial class SettingsView : UserControl
 
     public void Activate()
     {
+        ClearSearch(focusField: false);
         LoadCurrentSettings();
+        Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+        {
+            if (IsVisible && IsLoaded) FocusSearch();
+        });
+    }
+
+    public bool FocusSearch()
+    {
+        if (_capturingHotkey || !IsVisible) return false;
+        SettingsSearchBox.Focus();
+        SettingsSearchBox.SelectAll();
+        return true;
     }
 
     public void Deactivate()
@@ -568,6 +586,17 @@ public partial class SettingsView : UserControl
         FooterAboutBorder.ToolTip = Strings.T("AboutCyberManager");
         AutomationProperties.SetName(FooterAboutBorder, Strings.T("AboutCyberManager"));
 
+        // Search field and empty state
+        SettingsSearchPlaceholderLbl.Text = Strings.T("SettingsSearchPlaceholder");
+        SettingsSearchEmptyLbl.Text = Strings.T("SettingsSearchEmpty");
+        AutomationProperties.SetName(SettingsSearchBox, Strings.T("SettingsSearchLabel"));
+        SettingsSearchClearBtn.ToolTip = Strings.T("SettingsSearchClear");
+        AutomationProperties.SetName(SettingsSearchClearBtn, Strings.T("SettingsSearchClear"));
+        foreach (var swatch in TintSwatchHost.Children.OfType<TintSwatchControl>())
+        {
+            if (swatch.Tag is string id) AutomationProperties.SetName(swatch, Strings.T(id));
+        }
+
         if (RefreshIntervalComboBox.Items.Count >= 3)
         {
             ((ComboBoxItem)RefreshIntervalComboBox.Items[0]).Content = Strings.T("RefreshFast");
@@ -577,6 +606,199 @@ public partial class SettingsView : UserControl
 
         // Buttons
         ResetBtn.Content = Strings.T("RestoreFactorySettings");
+        ApplySearch();
+    }
+
+    private void SettingsSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_suppressSearchChange) return;
+        _searchQuery = SettingsSearchBox.Text ?? string.Empty;
+        UpdateSearchChrome();
+        ApplySearch();
+    }
+
+    private void SettingsSearchClearBtn_Click(object sender, RoutedEventArgs e) => ClearSearch(focusField: true);
+
+    private void ClearSearch(bool focusField = true)
+    {
+        _suppressSearchChange = true;
+        SettingsSearchBox.Text = string.Empty;
+        _suppressSearchChange = false;
+        _searchQuery = string.Empty;
+        UpdateSearchChrome();
+        ApplySearch();
+        if (focusField && IsLoaded)
+        {
+            SettingsSearchBox.Focus();
+            SettingsSearchBox.SelectAll();
+        }
+    }
+
+    private void UpdateSearchChrome()
+    {
+        var hasText = !string.IsNullOrEmpty(SettingsSearchBox.Text);
+        SettingsSearchPlaceholderLbl.Visibility = hasText ? Visibility.Collapsed : Visibility.Visible;
+        SettingsSearchClearBtn.Visibility = hasText ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SettingsView_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        if (TryHandleEscapeKey()) e.Handled = true;
+    }
+
+    internal bool TryHandleEscapeKey()
+    {
+        if (_capturingHotkey || _activeHotkeyBox != null ||
+            HotkeyBox.IsKeyboardFocusWithin || WidgetHotkeyBox.IsKeyboardFocusWithin)
+            return false;
+        if (LangComboBox.IsDropDownOpen || RefreshIntervalComboBox.IsDropDownOpen) return false;
+        if (SettingsSearchBox.ContextMenu is { IsOpen: true }) return false;
+
+        if (!string.IsNullOrWhiteSpace(_searchQuery))
+        {
+            ClearSearch(focusField: true);
+            return true;
+        }
+
+        CloseRequested?.Invoke();
+        return true;
+    }
+
+    private IEnumerable<string> ExtraSearchTexts(SettingsSearchEntry entry) => entry.Id switch
+    {
+        "general.language" => ComboOptionTexts(LangComboBox),
+        "general.theme" => [ThemeCyberManagerNameText.Text, ThemeGrayNameText.Text, ThemeLightNameText.Text],
+        "confirmations.list" => ConfirmationSearchTexts(),
+        _ => []
+    };
+
+    private static IEnumerable<string> ComboOptionTexts(ComboBox box)
+    {
+        foreach (var item in box.Items)
+        {
+            if (item is ComboBoxItem { Content: string text } && !string.IsNullOrWhiteSpace(text))
+                yield return text;
+        }
+    }
+
+    private static IEnumerable<string> ConfirmationSearchTexts()
+    {
+        foreach (var preference in CyberManager.UI.Services.ConfirmationPreferences.All)
+            yield return preference.DisplayName;
+    }
+
+    private void ApplySearch()
+    {
+        var tokens = SettingsSearch.Tokenize(_searchQuery);
+        var active = tokens.Count > 0;
+
+        string[] confirmationSectionTexts =
+        [
+            Strings.T("ConfirmationsTitle"),
+            Strings.T("ConfirmationsDescription"),
+            Strings.T("ConfirmationsOnlyOmitted"),
+            Strings.T("ReactivateConfirmation")
+        ];
+        var confirmationSectionMatched = !active || SettingsSearch.Matches(_searchQuery, confirmationSectionTexts);
+
+        var matched = SettingsSearch.Filter(_searchQuery, key => Strings.T(key), ExtraSearchTexts)
+            .Select(entry => entry.Id)
+            .ToHashSet(StringComparer.Ordinal);
+
+        bool M(string id) => matched.Contains(id);
+        Visibility V(string id) => M(id) ? Visibility.Visible : Visibility.Collapsed;
+        static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+
+        // General & Appearance
+        LangRow.Visibility = V("general.language");
+        ThemeSection.Visibility = V("general.theme");
+        TintSection.Visibility = V("general.tint");
+        WelcomeGuideRow.Visibility = V("general.welcomeGuide");
+        bool lang = M("general.language");
+        bool theme = M("general.theme");
+        bool tint = M("general.tint");
+        bool welcome = M("general.welcomeGuide");
+        bool generalAny = lang || theme || tint || welcome;
+        GeneralCard.Visibility = Show(generalAny);
+        SecGeneralLbl.Visibility = Show(generalAny);
+        LangSep.Visibility = Show(lang && (theme || tint || welcome));
+        ThemeSep.Visibility = Show(welcome && (theme || tint));
+
+        // Process List
+        ShowIdleRow.Visibility = V("process.showIdle");
+        GroupByAppRow.Visibility = V("process.groupByApp");
+        HighlightSuspendedRow.Visibility = V("process.dimSuspended");
+        HighlightNewProcessesRow.Visibility = V("process.highlightNew");
+        HideSystemRow.Visibility = V("process.hideSystem");
+        bool showIdle = M("process.showIdle");
+        bool groupByApp = M("process.groupByApp");
+        bool dimSuspended = M("process.dimSuspended");
+        bool highlightNew = M("process.highlightNew");
+        bool hideSystem = M("process.hideSystem");
+        ProcessViewCard.Visibility = Show(showIdle || groupByApp || dimSuspended || highlightNew || hideSystem);
+        SecProcessViewLbl.Visibility = ProcessViewCard.Visibility;
+        ProcessSep1.Visibility = Show(showIdle && groupByApp);
+        ProcessSep2.Visibility = Show(groupByApp && dimSuspended);
+        ProcessSep3.Visibility = Show(dimSuspended && highlightNew);
+        ProcessSep4.Visibility = Show(highlightNew && hideSystem);
+
+        // Performance & Engine
+        bool refresh = M("performance.refreshInterval");
+        RefreshRow.Visibility = Show(refresh);
+        PerformanceCard.Visibility = Show(refresh);
+        SecPerfLbl.Visibility = Show(refresh);
+
+        // System & Integration
+        StartWithWinRow.Visibility = V("system.startWithWindows");
+        MinimizeTrayRow.Visibility = V("system.minimizeToTray");
+        CloseTrayRow.Visibility = V("system.closeToTray");
+        AlwaysOnTopRow.Visibility = V("system.alwaysOnTop");
+        UpdateNotificationsRow.Visibility = V("system.updateNotifications");
+        SuiteSuggestionsRow.Visibility = V("system.suiteSuggestions");
+        bool startWithWindows = M("system.startWithWindows");
+        bool minimizeToTray = M("system.minimizeToTray");
+        bool closeToTray = M("system.closeToTray");
+        bool alwaysOnTop = M("system.alwaysOnTop");
+        bool updateNotifications = M("system.updateNotifications");
+        bool suiteSuggestions = M("system.suiteSuggestions");
+        bool systemAny = startWithWindows || minimizeToTray || closeToTray || alwaysOnTop || updateNotifications || suiteSuggestions;
+        SystemCard.Visibility = Show(systemAny);
+        SecSystemLbl.Visibility = Show(systemAny);
+        SysSep1.Visibility = Show(startWithWindows && minimizeToTray);
+        SysSep2.Visibility = Show(minimizeToTray && closeToTray);
+        SysSep3.Visibility = Show(closeToTray && alwaysOnTop);
+        SysSep4.Visibility = Show(alwaysOnTop && updateNotifications);
+        SysSep5.Visibility = Show(updateNotifications && suiteSuggestions);
+
+        // Global and widget hotkeys
+        GlobalHotkeyCard.Visibility = V("hotkeys.global");
+        WidgetHotkeyCard.Visibility = V("hotkeys.widget");
+
+        // Confirmations
+        bool confirmations = M("confirmations.list");
+        ConfirmationsHeader.Visibility = Show(confirmations);
+        ConfirmationsCard.Visibility = Show(confirmations);
+        ConfirmationPreferences.ApplySearch(tokens, confirmationSectionMatched);
+
+        // Factory reset
+        ResetDefaultsRow.Visibility = V("reset.factory");
+
+        FooterAboutBorder.Visibility = Show(!active);
+        SettingsSearchEmptyPanel.Visibility = Show(active && matched.Count == 0);
+        if (active)
+        {
+            var count = matched.Count;
+            SettingsSearchStatusLbl.Text = count == 1
+                ? Strings.T("SettingsSearchResultOne")
+                : Strings.T("SettingsSearchResultMany", count);
+            SettingsSearchStatusLbl.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            SettingsSearchStatusLbl.Text = string.Empty;
+            SettingsSearchStatusLbl.Visibility = Visibility.Collapsed;
+        }
     }
 
     /// <summary>
@@ -614,10 +836,11 @@ public partial class SettingsView : UserControl
 
         if (selected)
         {
-            preview.BorderBrush = (Brush)Application.Current.Resources["AccentBrush"];
+            var (accent, _) = AccentTints.For(theme, App.Settings.AccentTint);
+            preview.BorderBrush = PalBrush(accent);
             preview.Effect = new DropShadowEffect
             {
-                Color = (Color)Application.Current.Resources["AccentColor"],
+                Color = (Color)ColorConverter.ConvertFromString(accent)!,
                 BlurRadius = 14,
                 ShadowDepth = 0,
                 Opacity = 0.8

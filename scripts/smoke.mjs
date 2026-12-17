@@ -594,6 +594,33 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager widget per-display layout and double click');
+
+  // Settings search: one registry-driven filter over the real controls, with the
+  // pinned field, live count, empty state, layered Esc and the shortcut-recorder guard.
+  const settingsSearchCs = fs.readFileSync('src/CyberManager.Common/Settings/SettingsSearch.cs', 'utf8');
+  const settingsSearchXaml = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml', 'utf8');
+  const settingsSearchView = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml.cs', 'utf8');
+  const settingsSearchConfirmation = fs.readFileSync('src/CyberManager.UI/Controls/ConfirmationPreferencesControl.cs', 'utf8');
+  const settingsSearchShortcuts = fs.readFileSync('src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs', 'utf8');
+  if (!settingsSearchCs.includes('public static class SettingsSearch') ||
+      !settingsSearchCs.includes('general.language') ||
+      !settingsSearchCs.includes('confirmations.list') ||
+      !settingsSearchXaml.includes('x:Name="SettingsSearchBox"') ||
+      !settingsSearchXaml.includes('x:Name="SettingsSearchClearBtn"') ||
+      !settingsSearchXaml.includes('x:Name="SettingsSearchEmptyPanel"') ||
+      !settingsSearchXaml.includes('AutomationProperties.LiveSetting="Polite"') ||
+      !settingsSearchView.includes('ApplySearch()') ||
+      !settingsSearchView.includes('TryHandleEscapeKey') ||
+      !settingsSearchView.includes('IsCapturingHotkey') ||
+      !settingsSearchView.includes('ConfirmationPreferences.ApplySearch') ||
+      !settingsSearchConfirmation.includes('ApplySearch') ||
+      !settingsSearchShortcuts.includes('SettingsTabContent.FocusSearch()') ||
+      !settingsSearchShortcuts.includes('SettingsTabContent.IsCapturingHotkey') ||
+      !shellSource.includes('SettingsTabContent.CloseRequested')) {
+    console.error('SMOKE FAIL CyberManager - settings search wiring, filtering or keyboard contract is incomplete');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager settings search');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

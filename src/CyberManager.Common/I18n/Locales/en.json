@@ -601,5 +601,11 @@
   "ServicesCompleted": "Windows confirmed the requested state of {0}.",
   "ServicesDependentsBlocked": "Stop these dependent services first: {0}. No services were stopped.",
   "ServicesTimeout": "Windows has not confirmed the state within 30 seconds. The request may still be in progress; check the current status before retrying.",
-  "ServicesForProcess": "Services for this process…"
+  "ServicesForProcess": "Services for this process…",
+  "SettingsSearchLabel": "Search settings",
+  "SettingsSearchPlaceholder": "Search settings…",
+  "SettingsSearchClear": "Clear search",
+  "SettingsSearchResultOne": "1 setting matches",
+  "SettingsSearchResultMany": "{0} settings match",
+  "SettingsSearchEmpty": "No settings match your search."
 }
