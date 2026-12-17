@@ -722,6 +722,7 @@ public partial class SettingsView : UserControl
         bool generalAny = lang || theme || tint || welcome;
         GeneralCard.Visibility = Show(generalAny);
         SecGeneralLbl.Visibility = Show(generalAny);
+        SecGeneralDescLbl.Visibility = SecGeneralLbl.Visibility;
         LangSep.Visibility = Show(lang && (theme || tint || welcome));
         ThemeSep.Visibility = Show(welcome && (theme || tint));
 
@@ -738,6 +739,7 @@ public partial class SettingsView : UserControl
         bool hideSystem = M("process.hideSystem");
         ProcessViewCard.Visibility = Show(showIdle || groupByApp || dimSuspended || highlightNew || hideSystem);
         SecProcessViewLbl.Visibility = ProcessViewCard.Visibility;
+        SecProcessViewDescLbl.Visibility = SecProcessViewLbl.Visibility;
         ProcessSep1.Visibility = Show(showIdle && groupByApp);
         ProcessSep2.Visibility = Show(groupByApp && dimSuspended);
         ProcessSep3.Visibility = Show(dimSuspended && highlightNew);
@@ -748,6 +750,7 @@ public partial class SettingsView : UserControl
         RefreshRow.Visibility = Show(refresh);
         PerformanceCard.Visibility = Show(refresh);
         SecPerfLbl.Visibility = Show(refresh);
+        SecPerfDescLbl.Visibility = SecPerfLbl.Visibility;
 
         // System & Integration
         StartWithWinRow.Visibility = V("system.startWithWindows");
@@ -765,6 +768,7 @@ public partial class SettingsView : UserControl
         bool systemAny = startWithWindows || minimizeToTray || closeToTray || alwaysOnTop || updateNotifications || suiteSuggestions;
         SystemCard.Visibility = Show(systemAny);
         SecSystemLbl.Visibility = Show(systemAny);
+        SecSystemDescLbl.Visibility = SecSystemLbl.Visibility;
         SysSep1.Visibility = Show(startWithWindows && minimizeToTray);
         SysSep2.Visibility = Show(minimizeToTray && closeToTray);
         SysSep3.Visibility = Show(closeToTray && alwaysOnTop);
