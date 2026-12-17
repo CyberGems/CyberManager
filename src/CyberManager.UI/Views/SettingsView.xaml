@@ -210,7 +210,8 @@
                 </Border>
 
                 <!-- SECTION 1: GENERAL & APPEARANCE -->
-                <TextBlock x:Name="SecGeneralLbl" Text="{Binding [GeneralSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <TextBlock x:Name="SecGeneralLbl" Text="{Binding [GeneralSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="SecGeneralDescLbl" Text="{Binding [GeneralSettingsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 <Border x:Name="GeneralCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- LANGUAGE -->
@@ -297,7 +298,8 @@
                 </Border>
 
                 <!-- SECTION 2: PROCESS LIST & DISPLAY -->
-                <TextBlock x:Name="SecProcessViewLbl" Text="{Binding [ProcessViewSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <TextBlock x:Name="SecProcessViewLbl" Text="{Binding [ProcessViewSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="SecProcessViewDescLbl" Text="{Binding [ProcessViewSettingsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 <Border x:Name="ProcessViewCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- SHOW SYSTEM IDLE PROCESS TOGGLE -->
@@ -396,7 +398,8 @@
                 </Border>
 
                 <!-- SECTION 3: PERFORMANCE & ENGINE -->
-                <TextBlock x:Name="SecPerfLbl" Text="{Binding [PerformanceSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <TextBlock x:Name="SecPerfLbl" Text="{Binding [PerformanceSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="SecPerfDescLbl" Text="{Binding [PerformanceSettingsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 <Border x:Name="PerformanceCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- REFRESH INTERVAL -->
@@ -423,7 +426,8 @@
                 </Border>
 
                 <!-- SECTION 4: SYSTEM & INTEGRATION -->
-                <TextBlock x:Name="SecSystemLbl" Text="{Binding [SystemSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
+                <TextBlock x:Name="SecSystemLbl" Text="{Binding [SystemSettings], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                <TextBlock x:Name="SecSystemDescLbl" Text="{Binding [SystemSettingsDescription], Source={x:Static i18n:Loc.Instance}}" FontSize="12.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                 <Border x:Name="SystemCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <!-- START WITH WINDOWS -->
