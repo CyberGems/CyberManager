@@ -406,6 +406,35 @@ public class SettingsSearchViewTests
         Assert.Equal("Ningún ajuste coincide con tu búsqueda.", Find<TextBlock>(view, "SettingsSearchEmptyLbl").Text);
     });
 
+    [Fact]
+    public Task SearchInputTextCaretAndPlaceholderShareTheFieldCenterline() => OnSta(() =>
+    {
+        using var fixture = new ViewFixture();
+        var view = fixture.View;
+        var search = Find<TextBox>(view, "SettingsSearchBox");
+        var placeholder = Find<TextBlock>(view, "SettingsSearchPlaceholderLbl");
+        var field = Find<Border>(view, "SettingsSearchFieldBorder");
+
+        fixture.Window.Activate();
+        view.FocusSearch();
+        Drain();
+        view.UpdateLayout();
+
+        var placeholderRect = placeholder.TransformToAncestor(field)
+            .TransformBounds(new Rect(0, 0, placeholder.ActualWidth, placeholder.ActualHeight));
+        var placeholderCenter = (placeholderRect.Top + placeholderRect.Bottom) / 2;
+        Assert.InRange(Math.Abs(placeholderCenter - field.ActualHeight / 2), 0, 1.5);
+
+        search.Text = "language";
+        Drain();
+        view.UpdateLayout();
+        var line = search.GetRectFromCharacterIndex(search.Text.Length, trailingEdge: true);
+        var lineInField = search.TransformToAncestor(field).TransformBounds(line);
+        var lineCenter = (lineInField.Top + lineInField.Bottom) / 2;
+        Assert.InRange(Math.Abs(lineCenter - field.ActualHeight / 2), 0, 1.5);
+        Assert.InRange(Math.Abs(lineCenter - placeholderCenter), 0, 1.5);
+    });
+
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
