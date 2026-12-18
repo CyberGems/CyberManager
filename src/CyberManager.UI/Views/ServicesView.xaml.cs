@@ -10,6 +10,7 @@ using CyberManager.Common.I18n;
 using CyberManager.Core.Services;
 using CyberManager.UI.Dialogs;
 using CyberManager.UI.Controls;
+using CyberManager.UI.Services;
 using CyberManager.UI.ViewModels;
 
 namespace CyberManager.UI.Views;
@@ -233,7 +234,7 @@ public partial class ServicesView : UserControl
         var actionLabel = Strings.T($"Services{action}");
         var confirm = new ConfirmDialog(actionLabel, Strings.T("ServicesConfirm", actionLabel, row.DisplayName, row.Name) + (action == ServiceAction.Start ? string.Empty : "\n" + Strings.T("ServicesDependentsNotice")),
             okText: actionLabel, cancelText: Strings.T("Cancel"), iconType: action == ServiceAction.Start ? ConfirmIconType.Info : ConfirmIconType.Warning) { Owner = Window.GetWindow(this) };
-        if (confirm.ShowDialog() != true) return;
+        if (ModalBackdrop.ShowModal(confirm) != true) return;
         _busy = true; UpdateButtons(); StatusText.Text = Strings.T("ServicesWorking", row.DisplayName);
         try
         {
@@ -242,7 +243,7 @@ public partial class ServicesView : UserControl
             {
                 var elevate = new ConfirmDialog(Strings.T("ServicesElevation"), Strings.T("ServicesElevationMessage", row.DisplayName),
                     okText: Strings.T("ServicesElevate"), cancelText: Strings.T("Cancel"), iconType: ConfirmIconType.Warning) { Owner = Window.GetWindow(this) };
-                if (elevate.ShowDialog() != true) { StatusText.Text = Strings.T("ServicesCancelled"); return; }
+                if (ModalBackdrop.ShowModal(elevate) != true) { StatusText.Text = Strings.T("ServicesCancelled"); return; }
                 await ServiceActionController.ExecuteElevatedAsync(row.Name, action);
             }
             StatusText.Text = Strings.T("ServicesCompleted", row.DisplayName);
