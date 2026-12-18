@@ -407,6 +407,8 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   if ((servicesView.match(/cancelText: Strings.T\("Cancel"\)/g) ?? []).length !== 2 ||
+      (servicesView.match(/ModalBackdrop\.ShowModal\(/g) ?? []).length !== 2 ||
+      servicesView.includes('.ShowDialog()') ||
       !servicesActions.includes('ServiceDependentsException') ||
       !servicesActions.includes('Verb = "runas"') ||
       !servicesActions.includes('WaitAsync(name, ServiceState.Stopped') ||
