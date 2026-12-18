@@ -75,10 +75,10 @@ public class AppSettingsTests
     }
 
     [Fact]
-    public void AppSettings_DefaultStartWithWindows_IsTrue()
+    public void AppSettings_DefaultStartWithWindows_IsFalse()
     {
         var settings = new AppSettings();
-        Assert.True(settings.StartWithWindows);
+        Assert.False(settings.StartWithWindows);
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public class AppSettingsTests
             SearchText = "chrome",
             MinimizeToTrayOnMinimize = true,
             MinimizeToTrayOnClose = false,
-            StartWithWindows = false,
+            StartWithWindows = true,
             StartMinimized = true,
             AutoCheckForUpdates = false,
             ShowSuiteRecommendations = false,
@@ -201,7 +201,7 @@ public class AppSettingsTests
         Assert.Empty(settings.SuppressedConfirmations);
         Assert.False(settings.MinimizeToTrayOnMinimize);
         Assert.True(settings.MinimizeToTrayOnClose);
-        Assert.True(settings.StartWithWindows);
+        Assert.False(settings.StartWithWindows);
         Assert.False(settings.StartMinimized);
         Assert.True(settings.AutoCheckForUpdates);
         Assert.True(settings.ShowSuiteRecommendations);

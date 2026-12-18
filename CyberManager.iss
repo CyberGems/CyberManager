@@ -93,7 +93,7 @@ brazilianportuguese.CloseBeforeUninstall=O CyberManager ainda está em execuçã
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CyberManagerShortcut}"; GroupDescription: "{cm:CreateShortcutGroup}"
-Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"
+Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"; Flags: unchecked
 
 [Files]
 Source: ".\publish-win64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -138,6 +138,10 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep <> usUninstall then
     Exit;
+
+  { Older builds and the first-run fallback register the app under the per-user
+    Run key instead of the scheduled task. Remove that entry as well. }
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CyberManager');
 
   { Match the mutex held by CyberManager's SingleInstance service. }
   while CheckForMutexes('CyberManager_SingleInstance') do

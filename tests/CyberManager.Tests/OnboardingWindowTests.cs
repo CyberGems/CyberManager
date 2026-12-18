@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Dialogs;
+using CyberManager.UI.Services;
 using Xunit;
 
 namespace CyberManager.Tests;
@@ -67,7 +68,7 @@ public class OnboardingWindowTests
             Assert.Equal(2, window.CurrentStep);
             Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("StepReadyPanel")).Visibility);
             Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("SkipBtn")).Visibility);
-            Assert.Equal(Strings.T("OnboardingFinish"), ((Button)window.FindName("NextBtn")).Content);
+            Assert.Equal(Strings.T("OnboardingFinish"), ((TextBlock)window.FindName("NextBtnText")).Text);
 
             window.Close();
         }
@@ -75,6 +76,51 @@ public class OnboardingWindowTests
         {
             Strings.Current = prevLang;
         }
+    });
+
+    [Fact]
+    public Task OnboardingWindow_OffersTintsAndDropsStartupToggle() => OnSta(() =>
+    {
+        var prevLang = Strings.Current;
+        try
+        {
+            var settings = new AppSettings
+            {
+                Language = Lang.English,
+                AccentTint = "cyan",
+                OnboardingCompleted = false
+            };
+            Strings.Current = Lang.English;
+
+            var window = new OnboardingWindow(settings: settings, persist: false);
+            try
+            {
+                Assert.Null(window.FindName("StartWithWinToggle"));
+                var host = (StackPanel)window.FindName("TintSwatchHost");
+                Assert.Equal(AccentTints.All.Length, host.Children.Count);
+
+                window.SelectTintOption("coral");
+                Assert.Equal("coral", settings.AccentTint);
+
+                window.GoToStep(0);
+                Assert.Equal(
+                    Strings.T("OnboardingStepProgress", 1, Strings.T("OnboardingStep1")),
+                    System.Windows.Automation.AutomationProperties.GetName((TextBlock)window.FindName("StepBadgeText0")));
+                Assert.Equal(
+                    Strings.T("OnboardingStepCurrent"),
+                    System.Windows.Automation.AutomationProperties.GetItemStatus((TextBlock)window.FindName("StepBadgeText0")));
+            }
+            finally { window.Close(); }
+
+            var replay = new OnboardingWindow(isReplay: true, settings: settings, persist: false);
+            try
+            {
+                replay.GoToStep(2);
+                Assert.Equal(Strings.T("Close"), ((TextBlock)replay.FindName("NextBtnText")).Text);
+            }
+            finally { replay.Close(); }
+        }
+        finally { Strings.Current = prevLang; }
     });
 
     private static Task OnSta(Action action)

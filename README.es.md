@@ -202,7 +202,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Inicio automático**: inicio fiable al iniciar sesión en Windows mediante registro de tarea programada, con respaldo en el registro
 - **Actualizaciones**: búsqueda opcional al iniciar y un aviso en la barra de título con novedades, descarga manual y una acción aparte para reiniciar
 - **Navegación por teclado**: los controles de la barra de título y el branding muestran sus atajos en badges; `Alt+M` abre More con el primer elemento enfocado para navegar con las flechas
-- **Primer arranque guiado**: idioma, tema y comportamiento de la ventana en un solo paso, repetible desde Configuración
+- **Primer arranque guiado**: idioma, apariencia (tema y tinte de acento) y comportamiento de la bandeja en un solo paso, repetible desde Configuración
 - **Consejo del pin en la bandeja**: explica el pin la primera vez que la ventana va al área de notificación
 
 ### 🎨 Personalización

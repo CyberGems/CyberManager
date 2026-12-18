@@ -36,12 +36,15 @@ public partial class App : System.Windows.Application
         ThemeManager.Apply(Settings.Theme, Settings.AccentTint);
         // Every text field gets the suite-styled context menu (see TextFieldContextMenu).
         TextFieldContextMenu.InstallGlobalHandler();
-        // A throwaway profile (capture or desktop E2E) must never repair the real
-        // autostart entry: it belongs to the installed copy.
+        // The installer owns the initial opt-in and Settings the permanent control.
+        // A throwaway profile (capture or desktop E2E) must not touch the machine's
+        // autostart state either; it belongs to the installed copy.
         if (!AppSettings.UsesIsolatedProfile)
         {
             _ = Task.Run(() =>
-                StartupManager.EnsureAutoStart(Settings.StartWithWindows, startMinimized: true));
+            {
+                if (StartupManager.Reconcile(Settings)) Settings.Save();
+            });
         }
         var w = new MainWindow();
         MainWindow = w;

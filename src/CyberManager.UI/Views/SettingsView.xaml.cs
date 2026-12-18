@@ -119,6 +119,10 @@ public partial class SettingsView : UserControl
         };
 
         // System Settings
+        if (!AppSettings.UsesIsolatedProfile && StartupManager.Reconcile(App.Settings))
+        {
+            App.Settings.Save();
+        }
         StartWithWinSwitch.IsChecked = App.Settings.StartWithWindows;
         MinimizeToTrayOnMinimizeSwitch.IsChecked = App.Settings.MinimizeToTrayOnMinimize;
         MinimizeToTrayOnCloseSwitch.IsChecked = App.Settings.MinimizeToTrayOnClose;

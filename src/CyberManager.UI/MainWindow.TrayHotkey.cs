@@ -174,16 +174,10 @@ public partial class MainWindow
 
             ModalBackdrop.ShowModal(dialog);
 
-            if ((wasFirstRun || !isReplay) && !App.Settings.OnboardingCompleted)
-            {
-                App.Settings.OnboardingCompleted = true;
-                App.Settings.Save();
-            }
-
             SyncUiFromSettings();
             SettingsTabContent?.LoadCurrentSettings();
 
-            if (wasFirstRun && !isReplay && !App.Settings.HasSeenTrayPinTip)
+            if (wasFirstRun && !isReplay && App.Settings.OnboardingCompleted && !App.Settings.HasSeenTrayPinTip)
             {
                 ScheduleTrayPinTip(1.5);
             }

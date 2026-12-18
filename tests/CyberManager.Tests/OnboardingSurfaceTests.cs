@@ -36,7 +36,7 @@ public class OnboardingSurfaceTests
             for (var step = 0; step < 3; step++)
             {
                 window.GoToStep(step);
-                surface.Measure(new Size(590, double.PositiveInfinity));
+                surface.Measure(new Size(600, double.PositiveInfinity));
                 surface.Arrange(new Rect(new Point(), surface.DesiredSize));
                 surface.UpdateLayout();
                 var content = Assert.IsType<Grid>(surface.Child);
