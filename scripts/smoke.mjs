@@ -344,7 +344,7 @@ if (APP === 'CyberManager') {
   console.log('SMOKE PASS CyberManager onboarding surface and rounded content clip');
   if (!onboardingSurface.includes('SizeToContent="Manual"') ||
       !onboardingSurface.includes('x:Name="StepBodyScrollViewer"') ||
-      !onboardingSurface.includes('Width="128"') ||
+      !onboardingSurface.includes('Width="152"') ||
       onboardingSurface.includes('CornerRadius="999"')) {
     console.error('SMOKE FAIL CyberManager - onboarding needs a stable footer and readable step indicators');
     process.exit(1);
