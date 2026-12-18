@@ -111,9 +111,12 @@ public partial class MainWindow
             _brandingPressed = true;
             _brandingPressPoint = e.GetPosition(this);
             e.Handled = true;
+            // Capture so a quick drag that leaves the title bar still reaches the move handler.
+            FullTitleBar.CaptureMouse();
             return;
         }
 
+        _brandingPressed = false;
         if (FindVisualParent<ButtonBase>(source) != null ||
             FindVisualParent<TextBox>(source) != null ||
             FindVisualParent<Border>(source)?.Name == "NavTabBarBorder" ||
@@ -137,6 +140,8 @@ public partial class MainWindow
     {
         if (e.ChangedButton != MouseButton.Left || !_brandingPressed) return;
         _brandingPressed = false;
+        e.Handled = true;
+        if (FullTitleBar.IsMouseCaptured) FullTitleBar.ReleaseMouseCapture();
 
         // A press that released without moving is a click; anything else was a drag attempt.
         var delta = e.GetPosition(this) - _brandingPressPoint;
@@ -144,6 +149,13 @@ public partial class MainWindow
         {
             ToggleAboutFromBranding();
         }
+    }
+
+    private void TitleBar_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        // An interrupted gesture must not leave a stale press that a later mouse-up could read
+        // as a click on the branding.
+        if (!FullTitleBar.IsMouseCaptured) _brandingPressed = false;
     }
 
     // Shared by pointer and keyboard activation of the branding.
@@ -166,6 +178,16 @@ public partial class MainWindow
         // Past the threshold the gesture is a drag: hand it to Windows so the move feels native.
         _brandingPressed = false;
         e.Handled = true;
+        if (FullTitleBar.IsMouseCaptured) FullTitleBar.ReleaseMouseCapture();
+
+        // Catch up with the movement made before the native loop starts, so the window stays
+        // under the pointer instead of lagging behind by the threshold distance.
+        if (WindowState == WindowState.Normal && !WorkAreaMaximize.IsFilled(this))
+        {
+            Left += delta.X;
+            Top += delta.Y;
+        }
+
         DragWindow();
     }
 
