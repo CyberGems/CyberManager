@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Security;
 using Microsoft.Win32;
+using CyberManager.Common.Settings;
 
 namespace CyberManager.UI.Services;
 
@@ -69,6 +70,19 @@ public static class StartupManager
 
         _ = DeleteScheduledTask(requestElevation: false);
         return SetRunEntry(executablePath, startMinimized);
+    }
+
+    /// <summary>
+    /// Aligns the stored preference with the actual Windows registration, which the
+    /// installer owns. It never creates or removes anything: when the two disagree,
+    /// the OS state wins and the profile is updated to match.
+    /// </summary>
+    public static bool Reconcile(AppSettings settings, bool? isEnabled = null)
+    {
+        var actual = isEnabled ?? IsAutoStartEnabled();
+        if (settings.StartWithWindows == actual) return false;
+        settings.StartWithWindows = actual;
+        return true;
     }
 
     private static string? GetExecutablePath()

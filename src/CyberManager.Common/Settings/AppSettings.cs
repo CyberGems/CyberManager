@@ -75,7 +75,7 @@ public sealed class AppSettings
         get => MinimizeToTrayOnClose;
         set => MinimizeToTrayOnClose = value;
     }
-    public bool StartWithWindows { get; set; } = true;
+    public bool StartWithWindows { get; set; }
     public bool StartMinimized { get; set; }
     public bool AutoCheckForUpdates { get; set; } = true;
     public string SkippedUpdateVersion { get; set; } = "";

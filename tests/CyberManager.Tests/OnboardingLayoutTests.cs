@@ -37,8 +37,8 @@ public class OnboardingLayoutTests
                     for (var step = 0; step < 3; step++)
                     {
                         window.GoToStep(step);
-                        surface.Measure(new Size(590, height));
-                        surface.Arrange(new Rect(0, 0, 590, height));
+                        surface.Measure(new Size(600, height));
+                        surface.Arrange(new Rect(0, 0, 600, height));
                         surface.UpdateLayout();
                         var bounds = next.TransformToAncestor(surface).TransformBounds(new Rect(next.RenderSize));
                         baseline ??= bounds;

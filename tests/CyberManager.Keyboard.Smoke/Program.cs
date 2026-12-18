@@ -1,8 +1,9 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Dialogs;
 
@@ -28,7 +29,7 @@ internal static class Program
         thread.Start();
         thread.Join();
         Console.WriteLine(_failures == 0
-            ? "KEYBOARD PASS CyberManager (About Escape/F1, NewTask Escape, history Down)"
+            ? "KEYBOARD PASS CyberManager (About Escape/F1, NewTask Escape, history Down, onboarding Enter/Tab/Escape)"
             : $"KEYBOARD FAIL CyberManager ({_failures} check(s) failed)");
         return _failures == 0 ? 0 : 1;
     }
@@ -40,6 +41,7 @@ internal static class Program
         Check("AboutWindow F1 closes", AboutWindow_F1_ClosesWindow);
         Check("NewTaskDialog Escape closes without saving", NewTaskDialog_Escape_ClosesWithoutRunning);
         Check("NewTaskDialog Down selects first history entry", NewTaskDialog_DownInCommandBox_SelectsFirstHistoryEntry);
+        Check("OnboardingWindow Enter advances, Tab is trapped and Escape skips", OnboardingWindow_KeyboardFlow);
         // CloseWindowDialog is not constructed here: its XAML icon is a pack
         // URI resource this host cannot resolve (the recorded choice logic
         // is covered by ConfirmationPreferencesTests). Its Escape/Space
@@ -102,6 +104,73 @@ internal static class Program
             Assert(!saved, "nothing should be saved on Escape");
         }
         finally { CloseIfOpen(window); }
+    }
+
+    private static void OnboardingWindow_KeyboardFlow()
+    {
+        var previousLanguage = Strings.Current;
+        var settings = new AppSettings
+        {
+            Language = Lang.English,
+            AccentTint = "cyan",
+            OnboardingCompleted = false
+        };
+        Strings.Current = Lang.English;
+        OnboardingWindow? window = null;
+        try
+        {
+            window = ShowOffscreen(new OnboardingWindow(settings: settings, persist: false));
+            window.Activate();
+            Drain();
+
+            var focus = System.Windows.Input.Keyboard.FocusedElement as DependencyObject;
+            Assert(focus != null && IsInside(window, focus), "initial focus must be inside the dialog");
+            Assert(!ReferenceEquals(focus, window.FindName("CloseBtn")) && !ReferenceEquals(focus, window.FindName("SkipBtn")),
+                "initial focus must not be on close or skip");
+
+            var heading = (TextBlock)window.FindName("WelcomeHeadingText");
+            System.Windows.Input.Keyboard.Focus(heading);
+            Drain();
+            var enter = RaisePreviewKey(window, heading, Key.Enter);
+            Assert(enter.Handled, "Enter on the step content should be handled");
+            Drain();
+            Assert(window.CurrentStep == 1, $"Enter should advance to step 2, got step {window.CurrentStep + 1}");
+
+            var next = (Button)window.FindName("NextBtn");
+            System.Windows.Input.Keyboard.Focus(next);
+            Drain();
+            var tab = RaisePreviewKey(window, next, Key.Tab);
+            Assert(tab.Handled, "Tab should be trapped by the dialog");
+            Drain();
+            var after = System.Windows.Input.Keyboard.FocusedElement as DependencyObject;
+            Assert(after != null && IsInside(window, after) && !ReferenceEquals(after, next),
+                "Tab must move focus and keep it inside the dialog");
+
+            var escape = RaisePreviewKey(window, window, Key.Escape);
+            Assert(escape.Handled, "Escape should be handled");
+            Drain();
+            Assert(!window.IsLoaded, "Escape should close the onboarding dialog");
+            Assert(settings.OnboardingCompleted, "Escape should complete onboarding");
+            Assert(window.CompletedNormally, "Escape should complete normally");
+        }
+        finally
+        {
+            if (window != null && window.IsLoaded) window.Close();
+            Strings.Current = previousLanguage;
+        }
+    }
+
+    private static bool IsInside(Window window, DependencyObject element)
+    {
+        DependencyObject? current = element;
+        while (current != null)
+        {
+            if (ReferenceEquals(current, window)) return true;
+            current = current is System.Windows.Media.Visual
+                ? System.Windows.Media.VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+        }
+        return false;
     }
 
     private static void NewTaskDialog_DownInCommandBox_SelectsFirstHistoryEntry()
