@@ -266,6 +266,19 @@ See [How Do You Use CyberManager?](https://github.com/CyberGems/CyberManager/wik
 
 ## 🛠️ Tech Stack & Architecture
 
+
+### System Requirements
+
+| Requirement | Minimum |
+|---|---|
+| **Operating system** | Windows 10 (64-bit) or later |
+| **Architecture** | x64 |
+| **Processor** | Dual-core 2 GHz or equivalent |
+| **Memory** | 2 GB |
+| **Disk space** | ~100 MB |
+| **Runtime** | .NET 10 Desktop Runtime included |
+| **Privileges** | Standard user after install (installer may request Administrator) |
+
 - **Platform:** Windows 10 / 11 (x64)
 - **Framework:** .NET 10 + WPF (Native UI)
 - **Architecture:** Native UI with async NT engine
