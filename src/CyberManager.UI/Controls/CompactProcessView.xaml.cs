@@ -68,6 +68,9 @@ public partial class CompactProcessView : UserControl
     {
         if (resources is not null) Resources = resources;
         InitializeComponent();
+        // The disk chip sits between the draggable CPU and RAM pills, so dragging it must move
+        // the window as well; a plain click still opens disk performance.
+        DiskMetricChip.InteractionButton.EnableWindowDrag(() => { }, () => { });
         SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton,
             () => SearchHistoryRequested?.Invoke(CompactSearchBar, EventArgs.Empty),
             () => SearchHistoryDismissRequested?.Invoke(), SearchBox.Clear);
@@ -817,19 +820,41 @@ public partial class CompactProcessView : UserControl
         });
     }
 
+    private void CompactRoot_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left) return;
+        // Only the empty frame around the content reaches the root border; clicks on children
+        // keep their own handlers. Without this the 6px padding strip along the top edge (the
+        // natural grab area of a window) was dead: the host yields the whole compact surface to
+        // this control and the 30px title bar does not cover the padding.
+        if (!ReferenceEquals(e.OriginalSource, sender)) return;
+
+        _brandingPressed = false;
+        if (e.ClickCount == 2)
+        {
+            e.Handled = true;
+            MaximizeRequested?.Invoke(this, e);
+            return;
+        }
+
+        e.Handled = true;
+        DragRequested?.Invoke(this, e);
+    }
+
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (e.ChangedButton != MouseButton.Left) return;
         var source = e.OriginalSource as DependencyObject;
         if (IsDescendantOf(source, BrandingPanel))
         {
             // Defer the decision to the matching mouse-up: a plain click opens About, while a
             // drag moves the window. Opening About here would make the branding undraggable.
-            _brandingPressed = true;
-            _brandingPressPoint = e.GetPosition(this);
             e.Handled = true;
+            BeginBrandingPress(e.GetPosition(this));
             return;
         }
 
+        _brandingPressed = false;
         if (!IsTitleBarDragSource(source)) return;
 
         // Match the full title bar: double click maximizes/restores this mode.
@@ -840,17 +865,69 @@ public partial class CompactProcessView : UserControl
             return;
         }
 
+        e.Handled = true;
         DragRequested?.Invoke(this, e);
+    }
+
+    internal bool IsBrandingPressPending => _brandingPressed;
+
+    internal void BeginBrandingPress(Point pointerInView)
+    {
+        _brandingPressed = true;
+        _brandingPressPoint = pointerInView;
+        // Capture the pointer: the compact title bar is only 30px tall, so a quick drag leaves
+        // it before the first move event. Without capture that move never reached this handler
+        // and the gesture died, which is why dragging by the logo took several attempts.
+        CompactTitleBar.CaptureMouse();
+    }
+
+    /// <summary>
+    /// Advances a pending branding press. Returns true when the pointer moved past the click
+    /// threshold and the gesture became a window drag; the caller then raises DragRequested.
+    /// </summary>
+    internal bool TryStartBrandingDrag(Point pointerInView)
+    {
+        if (!_brandingPressed) return false;
+
+        var delta = pointerInView - _brandingPressPoint;
+        if (Math.Abs(delta.X) < BrandingClickThreshold && Math.Abs(delta.Y) < BrandingClickThreshold)
+        {
+            return false;
+        }
+
+        _brandingPressed = false;
+        if (CompactTitleBar.IsMouseCaptured) CompactTitleBar.ReleaseMouseCapture();
+
+        // Catch up with the movement made before the native loop starts, so the window stays
+        // under the pointer instead of lagging behind by the threshold distance.
+        if (Window.GetWindow(this) is { WindowState: WindowState.Normal } window &&
+            !WorkAreaMaximize.IsFilled(window))
+        {
+            window.Left += delta.X;
+            window.Top += delta.Y;
+        }
+
+        return true;
+    }
+
+    /// <summary>Finishes a pending branding press. Returns true when it was a click (About).</summary>
+    internal bool CompleteBrandingPress(Point pointerInView)
+    {
+        if (!_brandingPressed) return false;
+
+        _brandingPressed = false;
+        if (CompactTitleBar.IsMouseCaptured) CompactTitleBar.ReleaseMouseCapture();
+
+        // A press that released without moving is a click; anything else was a drag attempt.
+        var delta = pointerInView - _brandingPressPoint;
+        return Math.Abs(delta.X) < BrandingClickThreshold && Math.Abs(delta.Y) < BrandingClickThreshold;
     }
 
     private void TitleBar_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left || !_brandingPressed) return;
-        _brandingPressed = false;
-
-        // A press that released without moving is a click; anything else was a drag attempt.
-        var delta = e.GetPosition(this) - _brandingPressPoint;
-        if (Math.Abs(delta.X) < BrandingClickThreshold && Math.Abs(delta.Y) < BrandingClickThreshold)
+        e.Handled = true;
+        if (CompleteBrandingPress(e.GetPosition(this)))
         {
             AboutRequested?.Invoke(this, e);
         }
@@ -868,14 +945,18 @@ public partial class CompactProcessView : UserControl
     private void TitleBar_MouseMove(object sender, MouseEventArgs e)
     {
         if (!_brandingPressed || e.LeftButton != MouseButtonState.Pressed) return;
-
-        var delta = e.GetPosition(this) - _brandingPressPoint;
-        if (Math.Abs(delta.X) < BrandingClickThreshold && Math.Abs(delta.Y) < BrandingClickThreshold) return;
+        if (!TryStartBrandingDrag(e.GetPosition(this))) return;
 
         // Past the threshold the gesture is a drag: hand it to the host so the move feels native.
-        _brandingPressed = false;
         e.Handled = true;
         DragRequested?.Invoke(this, e);
+    }
+
+    private void TitleBar_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        // An interrupted gesture (window deactivated, capture stolen) must not leave a stale
+        // press that a later mouse-up could read as a click on the branding.
+        if (!CompactTitleBar.IsMouseCaptured) _brandingPressed = false;
     }
 
     private bool IsTitleBarDragSource(DependencyObject? source) =>
