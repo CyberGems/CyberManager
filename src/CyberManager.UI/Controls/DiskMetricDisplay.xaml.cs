@@ -38,6 +38,15 @@ public partial class DiskMetricDisplay : UserControl
 
     internal DraggableWidgetButton InteractionButton => ActivityButton;
 
+    /// <summary>Compact "DISK" caption; the compact header hides it at narrow widths.</summary>
+    internal TextBlock CompactLabelElement => CompactLabel;
+
+    internal void SetCompactLabelVisible(bool visible)
+    {
+        var target = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (CompactLabel.Visibility != target) CompactLabel.Visibility = target;
+    }
+
     internal void ApplyInteractionStyle(Style style) => ActivityButton.Style = style;
 
     public void UpdateMetrics(DiskTelemetrySnapshot snapshot)

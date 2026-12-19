@@ -120,6 +120,11 @@ public class MenuTemplateTests
         var corner = new byte[4];
         bitmap.CopyPixels(new Int32Rect(0, 0, 1, 1), corner, 4, 0);
         Assert.Equal(0, corner[3]);
+
+        // The shadow margin is visual only. A hit-testable transparent surface there would
+        // swallow clicks aimed at a short owner button (the compact More button) that sits under
+        // the margin, so the menu could not be closed by pressing that button again.
+        Assert.Null(surface.InputHitTest(new Point(2, 2)));
     }
 
     private static void Inspect(bool isChecked, string? tag, Action<CheckBox, FrameworkElement> assert)
