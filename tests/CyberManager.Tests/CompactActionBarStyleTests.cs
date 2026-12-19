@@ -14,6 +14,7 @@ namespace CyberManager.Tests;
 [Collection(WpfDesktopSequential.Name)]
 public class CompactActionBarStyleTests
 {
+    private static readonly string[] MetricPillNames = ["CompactCpuMetricHost", "CompactRamMetricHost", "DiskMetricChip"];
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
@@ -124,6 +125,37 @@ public class CompactActionBarStyleTests
         var endTaskIcon = Assert.IsType<System.Windows.Shapes.Path>(((Button)view.FindName("EndTaskButton")).Content);
         Assert.Equal(ColorOf("DangerBrush"), ((SolidColorBrush)endTaskIcon.Fill).Color);
         Assert.Null(endTaskIcon.Stroke);
+    });
+
+    [Fact]
+    public Task MetricPillsShareHandCursorAndHoverScale() => OnSta(() =>
+    {
+        var resources = new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["BoolToVisConverter"] = new BooleanToVisibilityConverter()
+        };
+        ThemeManager.FillResources(resources, AppTheme.CyberManager, AccentTints.DefaultId);
+        var view = new CompactProcessView(resources) { FontFamily = new FontFamily("Segoe UI") };
+        view.Measure(new Size(560, 360));
+        view.Arrange(new Rect(0, 0, 560, 360));
+        view.UpdateLayout();
+
+        foreach (var name in MetricPillNames)
+        {
+            var pill = (FrameworkElement)view.FindName(name);
+            Assert.Equal(System.Windows.Input.Cursors.Hand, pill.Cursor);
+            pill.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0)
+            {
+                RoutedEvent = System.Windows.Input.Mouse.MouseEnterEvent
+            });
+            Assert.IsType<ScaleTransform>(pill.RenderTransform);
+        }
+
+        view.SetWidgetToggleHint("Widget flotante (Visible)", "Alt+Shift+F1");
+        var widget = (ToggleButton)view.FindName("WidgetToggleButton");
+        Assert.Equal("Widget flotante (Visible)", System.Windows.Automation.AutomationProperties.GetName(widget));
+        Assert.NotNull(widget.ToolTip);
     });
 
     private static Color BorderBackground(Control control)

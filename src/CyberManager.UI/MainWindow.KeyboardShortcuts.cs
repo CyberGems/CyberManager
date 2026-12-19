@@ -219,6 +219,13 @@ public partial class MainWindow
             return;
         }
 
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.H)
+        {
+            e.Handled = true;
+            SetSystemFilterControls(!App.Settings.HideSystemProcesses);
+            return;
+        }
+
         if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.OemComma || e.Key == Key.OemPeriod))
         {
             e.Handled = true;

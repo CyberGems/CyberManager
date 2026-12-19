@@ -64,6 +64,7 @@ internal static class KeyboardShortcutsSheet
                 Entry("startup", Strings.T("NavStartupTip"), KeyboardShortcuts.Startup),
                 Entry("refresh", Strings.T("RefreshProcesses"), KeyboardShortcuts.Refresh),
                 Entry("group", Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp),
+                Entry("hide-system", Strings.T("HideSystemProcesses"), KeyboardShortcuts.HideSystemProcesses),
                 Entry("new-task", Strings.T("RunNewTask"), KeyboardShortcuts.RunNewTask)
             }),
             new KeyboardShortcutGroup("global", Strings.T("ShortcutsGroupGlobal"), globalEntries.ToArray()),

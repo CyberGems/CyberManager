@@ -36,6 +36,8 @@ public class KeyboardShortcutsSheetTests
         Assert.Contains(KeyboardShortcuts.Processes, byId["processes"].Chords);
         Assert.Contains(KeyboardShortcuts.RestartProcess, byId["restart"].Chords);
         Assert.Contains(KeyboardShortcuts.CopyProcessInfo, byId["copy-info"].Chords);
+        Assert.Contains(KeyboardShortcuts.GroupByApp, byId["group"].Chords);
+        Assert.Contains(KeyboardShortcuts.HideSystemProcesses, byId["hide-system"].Chords);
         Assert.Contains("Shift+F10", byId["context-menu"].Chords);
         Assert.Contains("Delete", byId["end-task"].Chords);
     }

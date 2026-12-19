@@ -257,7 +257,7 @@ public partial class CompactProcessView : UserControl
         AutomationProperties.SetName(RefreshButton, Strings.T("Refresh"));
         GroupToggleButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp);
         AutomationProperties.SetName(GroupToggleButton, Strings.T("GroupByApp"));
-        SystemFilterToggleButton.ToolTip = Strings.T("HideSystemProcesses");
+        SystemFilterToggleButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("HideSystemProcesses"), KeyboardShortcuts.HideSystemProcesses);
         AutomationProperties.SetName(SystemFilterToggleButton, Strings.T("HideSystemProcesses"));
         ApplyWidgetToggleHint();
         PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CompactPinHint"), KeyboardShortcuts.TogglePin);

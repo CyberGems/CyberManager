@@ -12,6 +12,10 @@
         <conv:HighCpuWeightConverter x:Key="HighCpuWeightConverter"/>
         <conv:HighMemoryWeightConverter x:Key="HighMemoryWeightConverter"/>
         <conv:RoundedClipConverter x:Key="RoundedClipConverter"/>
+        <!-- Brand cyan of the app mark asset (CyberManager.png). The compact logo draws its
+             rounded outline as a vector ring in this colour so the thin bitmap border never
+             disappears when the 1024px asset is downscaled to 24 DIP. -->
+        <SolidColorBrush x:Key="BrandMarkBrush" Color="#249BB3"/>
 
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
@@ -418,11 +422,22 @@
                         <!-- Icon-only branding: the compact bar keeps just the mark. It stays the
                              same click target for About (and a drag handle), so the wordmark and the
                              engine badge, which the full titlebar still shows, are dropped here. -->
-                        <Image Source="pack://application:,,,/Assets/CyberManager.png"
-                               Width="24"
-                               Height="24"
-                               Stretch="Uniform"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Grid Width="24" Height="24">
+                            <Image Source="pack://application:,,,/Assets/CyberManager.png"
+                                   Width="24"
+                                   Height="24"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <!-- Vector ring over the bitmap's own outline: at 24 DIP the asset's
+                                 thin left border falls below a pixel and vanished, which read as a
+                                 logo clipped on the left. The ring matches the brand cyan of the
+                                 asset so the outline stays crisp on every DPI. -->
+                            <Border CornerRadius="2"
+                                    BorderBrush="{StaticResource BrandMarkBrush}"
+                                    BorderThickness="1"
+                                    SnapsToDevicePixels="True"
+                                    IsHitTestVisible="False"/>
+                        </Grid>
                     </Grid>
                     <Border.Triggers>
                         <EventTrigger RoutedEvent="MouseEnter">
@@ -454,6 +469,7 @@
                     <Border x:Name="CompactCpuMetricHost"
                             CornerRadius="5"
                             Margin="0,0,3,0"
+                            Cursor="Hand"
                             ToolTipService.InitialShowDelay="120"
                             ToolTipService.BetweenShowDelay="0"
                             ToolTipService.ShowDuration="20000"
@@ -480,6 +496,7 @@
                     </Border>
                     <Border x:Name="CompactRamMetricHost"
                             CornerRadius="5"
+                            Cursor="Hand"
                             ToolTipService.InitialShowDelay="120"
                             ToolTipService.BetweenShowDelay="0"
                             ToolTipService.ShowDuration="20000"
@@ -504,7 +521,11 @@
                             </StackPanel>
                         </Grid>
                     </Border>
-                    <controls:DiskMetricDisplay x:Name="DiskMetricChip" IsCompact="True" Margin="3,0,0,0" OpenRequested="DiskActivity_Click"/>
+                    <controls:DiskMetricDisplay x:Name="DiskMetricChip" IsCompact="True" Margin="3,0,0,0"
+                                                Cursor="Hand"
+                                                MouseEnter="InteractiveControl_MouseEnter"
+                                                MouseLeave="InteractiveControl_MouseLeave"
+                                                OpenRequested="DiskActivity_Click"/>
                 </StackPanel>
 
                 <Grid x:Name="CompactTitleBarActions" Grid.Column="2" VerticalAlignment="Center">
@@ -544,12 +565,11 @@
                             MouseLeave="InteractiveControl_MouseLeave"
                             ToolTip="{Binding [AlwaysOnTop], Source={x:Static i18n:Loc.Instance}}"
                             AutomationProperties.Name="{Binding [AlwaysOnTop], Source={x:Static i18n:Loc.Instance}}">
-                            <!-- Vector pushpin: the emoji rendered as a colored glyph that ignored
+                            <!-- Filled pushpin: the emoji rendered as a colored glyph that ignored
                                  the button Foreground and the suite's icon style. -->
-                            <Path Data="M 9 3 H 15 L 14 9 L 18 12 V 14 H 6 V 12 L 10 9 Z M 12 14 V 21"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                  Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                            <Path Data="M 16 9 V 4 H 17 V 2 H 7 V 4 H 8 V 9 L 6 11 V 13 H 11 V 20 L 12 21 L 13 20 V 13 H 18 V 11 Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  Width="13" Height="13" Stretch="Uniform"/>
                         </Button>
                     </Border>
                     <Border Grid.Column="6" x:Name="ModeButtonHost"

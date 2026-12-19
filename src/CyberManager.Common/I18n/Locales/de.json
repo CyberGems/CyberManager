@@ -134,6 +134,8 @@
   "ThemeDesc": "Visuellen Akzent und Hintergrundstil auswählen.",
   "WidgetPinned": "Festgelegt",
   "WidgetUnpinned": "Nicht angeheftet",
+  "WidgetVisibleState": "Sichtbar",
+  "WidgetHiddenState": "Ausgeblendet",
   "Ready": "Bereit",
   "AboutSubtitle": "Über",
   "Version": "Version",

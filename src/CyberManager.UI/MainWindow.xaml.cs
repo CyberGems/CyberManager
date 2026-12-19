@@ -918,6 +918,7 @@ public partial class MainWindow : Window
         App.Settings.WidgetVisible = visible;
         WidgetToggleBtn.IsChecked = visible;
         CompactView.SetWidgetVisible(visible);
+        UpdateWidgetToggleHint();
         _trayService.SetWidgetChecked(visible);
         ThrottledSaveSettings();
         UpdateTimerState();
@@ -2107,14 +2108,18 @@ public partial class MainWindow : Window
     private void UpdateWidgetToggleHint()
     {
         var label = Strings.T("FloatingWidget");
+        var state = App.Settings.WidgetVisible
+            ? Strings.T("WidgetVisibleState")
+            : Strings.T("WidgetHiddenState");
+        var name = $"{label} ({state})";
         var shortcut = string.IsNullOrWhiteSpace(App.Settings.WidgetHotkey)
             ? null
             : FormatHotkeyForDisplay(App.Settings.WidgetHotkey);
         WidgetToggleBtn.ToolTip = shortcut is null
-            ? label
-            : HotkeyToolTipContent.WithShortcut(label, shortcut);
-        AutomationProperties.SetName(WidgetToggleBtn, label);
-        CompactView.SetWidgetToggleHint(label, shortcut);
+            ? name
+            : HotkeyToolTipContent.WithShortcut(name, shortcut);
+        AutomationProperties.SetName(WidgetToggleBtn, name);
+        CompactView.SetWidgetToggleHint(name, shortcut);
     }
 
     private void SettingsView_DefaultsReset()
@@ -2895,7 +2900,7 @@ public partial class MainWindow : Window
             LoaderOverlay.RefreshLocalization();
             GroupToggleBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp);
             AutomationProperties.SetName(GroupToggleBtn, Strings.T("GroupByApp"));
-            SystemFilterToggleBtn.ToolTip = Strings.T("HideSystemProcesses");
+            SystemFilterToggleBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("HideSystemProcesses"), KeyboardShortcuts.HideSystemProcesses);
             AutomationProperties.SetName(SystemFilterToggleBtn, Strings.T("HideSystemProcesses"));
             RefreshBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Refresh"), KeyboardShortcuts.Refresh);
             NewTaskBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("RunNewTask"), KeyboardShortcuts.RunNewTask);

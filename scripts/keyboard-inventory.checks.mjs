@@ -34,6 +34,8 @@ const INVENTORY = [
   { chord: 'Alt+F4', scope: 'explicit quit (Windows-owned chord)', source: shortcuts, anchors: ['modifiers == ModifierKeys.Alt && key == Key.F4'] },
   { chord: 'Alt+C', scope: 'toggle compact mode', source: shortcuts, anchors: ['modifiers == ModifierKeys.Alt && key == Key.C'] },
   { chord: 'Ctrl+F / Ctrl+E', scope: 'focus search', source: shortcuts, anchors: ['Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F', 'FocusSearchBox()'] },
+  { chord: 'Ctrl+G', scope: 'group by application', source: shortcuts, anchors: ['Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.G', 'SetGroupByApp(!App.Settings.GroupProcesses);'] },
+  { chord: 'Ctrl+H', scope: 'hide system processes', source: shortcuts, anchors: ['Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.H', 'SetSystemFilterControls(!App.Settings.HideSystemProcesses);'] },
   { chord: 'Ctrl+,', scope: 'settings tab', source: shortcuts, anchors: ['e.Key == Key.OemComma || e.Key == Key.OemPeriod'] },
   { chord: 'F5', scope: 'refresh (Ctrl+R stays with the grid)', source: shortcuts, anchors: ['if (e.Key == Key.F5)'] },
   { chord: 'Arrows', scope: 'process grid selection movement', source: shortcuts, anchors: ['private bool MoveSelectionByArrow', 'grid.SelectedItems.Add(target)'] },
