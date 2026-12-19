@@ -108,6 +108,36 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- Titlebar toggle: same transparent 42x32 hit area as TitleBtn, with the accent
+             plate and ink while its window-level feature (the floating widget) is on. -->
+        <Style x:Key="TitleToggleButton" TargetType="ToggleButton">
+            <Setter Property="Width" Value="42"/><Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource SuiteFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentGlowBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="TitleCloseBtn" TargetType="Button" BasedOn="{StaticResource TitleBtn}">
             <Setter Property="Template">
                 <Setter.Value>
@@ -707,13 +737,24 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <!-- Sits first so the notice is the leftmost thing the eye meets on the
                              right cluster, and stays hidden until a check finds a newer version. -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <controls:UpdateAvailableButton x:Name="UpdatePill" UpdateRequested="UpdatePill_UpdateRequested"/>
                         </StackPanel>
-                        <Button Grid.Column="4" x:Name="FullModeToggleBtn" Width="42" Margin="4,0,0,0" Style="{StaticResource ModeToggleButton}" Click="FullModeToggle_Click" ToolTip="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}">
+                        <!-- Floating widget toggle: a window-level feature like the pin, so it lives
+                             in the titlebar left of Settings instead of the process toolbar. -->
+                        <ToggleButton Grid.Column="1" x:Name="WidgetToggleBtn" Margin="4,0,0,0" Style="{StaticResource TitleToggleButton}"
+                                      Click="WidgetToggle_Click" ToolTip="" AutomationProperties.Name="">
+                            <!-- Floating metrics widget: a small card with a pulse trace. -->
+                            <Path Data="M 5 3.5 H 19 A 2 2 0 0 1 21 5.5 V 18.5 A 2 2 0 0 1 19 20.5 H 5 A 2 2 0 0 1 3 18.5 V 5.5 A 2 2 0 0 1 5 3.5 Z M 7 7 H 10 M 6.5 15 H 9 L 11 11 L 13 16 L 15 12.5 H 18"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
+                        </ToggleButton>
+                        <Button Grid.Column="5" x:Name="FullModeToggleBtn" Width="42" Margin="4,0,0,0" Style="{StaticResource ModeToggleButton}" Click="FullModeToggle_Click" ToolTip="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [CompactMode], Source={x:Static i18n:Loc.Instance}}">
                             <Grid Width="15" Height="15">
                                 <Rectangle RadiusX="3.5" RadiusY="3.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                            StrokeThickness="1.3" Fill="Transparent"/>
@@ -723,14 +764,14 @@
                         </Button>
                         <!-- Settings opens its own tab; the gear keeps the tab bar down to three
                              entries, matching the suite's titlebar pattern (CyberSnap, CyberWall). -->
-                        <Button Grid.Column="1" x:Name="SettingsBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}"
+                        <Button Grid.Column="2" x:Name="SettingsBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}"
                                 Click="Settings_Click" ToolTip="{Binding [Settings], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Settings], Source={x:Static i18n:Loc.Instance}}">
                             <Path Data="M 12 15 C 10.3 15 9 13.7 9 12 C 9 10.3 10.3 9 12 9 C 13.7 9 15 10.3 15 12 C 15 13.7 13.7 15 12 15 Z M 19.4 13 C 19.5 12.7 19.5 12.3 19.5 12 C 19.5 11.7 19.5 11.3 19.4 11 L 21.5 9.4 C 21.7 9.2 21.8 8.9 21.6 8.7 L 19.6 5.2 C 19.5 5 19.2 4.9 19 5 L 16.5 6 C 16 5.6 15.4 5.3 14.8 5.1 L 14.4 2.4 C 14.4 2.2 14.2 2 13.9 2 L 10.1 2 C 9.8 2 9.6 2.2 9.6 2.4 L 9.2 5.1 C 8.6 5.3 8 5.6 7.5 6 L 5 5 C 4.8 4.9 4.5 5 4.4 5.2 L 2.4 8.7 C 2.2 8.9 2.3 9.2 2.5 9.4 L 4.6 11 C 4.5 11.3 4.5 11.7 4.5 12 C 4.5 12.3 4.5 12.7 4.6 13 L 2.5 14.6 C 2.3 14.8 2.2 15.1 2.4 15.3 L 4.4 18.8 C 4.5 19 4.8 19.1 5 19 L 7.5 18 C 8 18.4 8.6 18.7 9.2 18.9 L 9.6 21.6 C 9.6 21.8 9.8 22 10.1 22 L 13.9 22 C 14.2 22 14.4 21.8 14.4 21.6 L 14.8 18.9 C 15.4 18.7 16 18.4 16.5 18 L 19 19 C 19.2 19.1 19.5 19 19.6 18.8 L 21.6 15.3 C 21.8 15.1 21.7 14.8 21.5 14.6 L 19.4 13 Z"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   StrokeThickness="1.2" Width="14" Height="15" Stretch="Uniform"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
                         </Button>
-                        <Button Grid.Column="2" x:Name="MoreBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}"
+                        <Button Grid.Column="3" x:Name="MoreBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}"
                                 Click="MoreBtn_Click" ToolTip="{Binding [MoreOptions], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [MoreOptions], Source={x:Static i18n:Loc.Instance}}">
                             <Button.ContextMenu>
                                 <ContextMenu x:Name="MoreOptionsMenu" Style="{StaticResource ModernContextMenu}"
@@ -854,9 +895,9 @@
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
-                        <Border Grid.Column="3" Width="1" Height="18" Margin="6,0" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <Button Grid.Column="5" x:Name="MinimizeBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}" Click="Minimize_Click" ToolTip="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}"><TextBlock Text="—" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
-                        <Button Grid.Column="6" x:Name="MaximizeBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}" Click="Maximize_Click" ToolTip="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}">
+                        <Border Grid.Column="4" Width="1" Height="18" Margin="6,0" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <Button Grid.Column="6" x:Name="MinimizeBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}" Click="Minimize_Click" ToolTip="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Minimize], Source={x:Static i18n:Loc.Instance}}"><TextBlock Text="—" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                        <Button Grid.Column="7" x:Name="MaximizeBtn" Margin="4,0,0,0" Style="{StaticResource TitleBtn}" Click="Maximize_Click" ToolTip="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Maximize], Source={x:Static i18n:Loc.Instance}}">
                             <Path x:Name="MaximizeIconPath"
                                   Data="M 3 7 L 3 3 L 7 3 M 3 3 L 6.5 6.5 M 11 7 L 11 11 L 7 11 M 11 11 L 7.5 7.5"
                                   Stroke="{DynamicResource SubTextBrush}"
@@ -867,7 +908,7 @@
                                   HorizontalAlignment="Center"
                                   VerticalAlignment="Center"/>
                         </Button>
-                        <Button Grid.Column="7" x:Name="CloseBtn" Margin="4,0,0,0" Style="{StaticResource TitleCloseBtn}" Click="Close_Click" ToolTip="{Binding [Close], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}"><TextBlock Text="✕" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
+                        <Button Grid.Column="8" x:Name="CloseBtn" Margin="4,0,0,0" Style="{StaticResource TitleCloseBtn}" Click="Close_Click" ToolTip="{Binding [Close], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}"><TextBlock Text="✕" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/></Button>
                     </Grid>
                 </Grid>
 
@@ -1068,14 +1109,6 @@
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
                         </ToggleButton>
-                        <ToggleButton x:Name="WidgetToggleBtn" Width="38" Height="38" Margin="8,0,0,0" Padding="0" Style="{StaticResource HeavyFilterToggleStyle}" Click="WidgetToggle_Click" ToolTip="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}">
-                            <!-- Floating metrics widget: a small card with a pulse trace, distinct from
-                                 the nested-window glyph used for compact mode. -->
-                            <Path Data="M 5 3.5 H 19 A 2 2 0 0 1 21 5.5 V 18.5 A 2 2 0 0 1 19 20.5 H 5 A 2 2 0 0 1 3 18.5 V 5.5 A 2 2 0 0 1 5 3.5 Z M 7 7 H 10 M 6.5 15 H 9 L 11 11 L 13 16 L 15 12.5 H 18"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.5"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                  Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
-                        </ToggleButton>
                         <ToggleButton x:Name="HeavyFilterToggle"
                                       Width="38"
                                       Height="38"
@@ -1090,6 +1123,38 @@
                                   Height="16"
                                   Stretch="Uniform"
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+                        </ToggleButton>
+                        <ToggleButton x:Name="GroupToggleBtn"
+                                      Width="38"
+                                      Height="38"
+                                      Margin="8,0,0,0"
+                                      Padding="0"
+                                      Style="{StaticResource HeavyFilterToggleStyle}"
+                                      Checked="GroupToggle_Checked"
+                                      Unchecked="GroupToggle_Checked"
+                                      ToolTip=""
+                                      AutomationProperties.Name="">
+                            <!-- Stacked layers: group by application. -->
+                            <Path Data="M 12,3 L 21,7.5 L 12,12 L 3,7.5 Z M 3,12 L 12,16.5 L 21,12 M 3,16.5 L 12,21 L 21,16.5"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
+                        </ToggleButton>
+                        <ToggleButton x:Name="SystemFilterToggleBtn"
+                                      Width="38"
+                                      Height="38"
+                                      Margin="8,0,0,0"
+                                      Padding="0"
+                                      Style="{StaticResource HeavyFilterToggleStyle}"
+                                      Checked="SystemFilter_Checked"
+                                      Unchecked="SystemFilter_Checked"
+                                      ToolTip=""
+                                      AutomationProperties.Name="">
+                            <!-- Crossed-out eye: hide system processes. -->
+                            <Path Data="M 2.5,12 C 5,7.2 8.4,5 12,5 C 15.6,5 19,7.2 21.5,12 C 19,16.8 15.6,19 12,19 C 8.4,19 5,16.8 2.5,12 Z M 9,12 A 3,3 0 1 0 15,12 A 3,3 0 1 0 9,12 Z M 4,4 L 20,20"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
                         </ToggleButton>
                         <Button x:Name="KillBtn" AutomationProperties.AutomationId="KillBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Kill_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
                             <!-- Standard stop square for the destructive action, matching the
@@ -1708,20 +1773,8 @@
                         <TextBlock x:Name="FooterText" Grid.Column="1" Text="{Binding [Ready], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <!-- Group by application toggle -->
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock x:Name="GroupToggleLabel" Text="{Binding [GroupByApp], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand" MouseLeftButtonDown="GroupToggleLabel_Click"/>
-                            <CheckBox x:Name="GroupToggleCheck" Style="{StaticResource SuiteToggleSwitch}" AutomationProperties.Name="{Binding [GroupByApp], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center" Checked="GroupToggle_Checked" Unchecked="GroupToggle_Checked"/>
-                        </StackPanel>
-
-                        <!-- Hide system processes toggle -->
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
-                            <TextBlock x:Name="SystemFilterLabel" Text="{Binding [HideSystemProcesses], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand" MouseLeftButtonDown="SystemFilterLabel_Click"/>
-                            <CheckBox x:Name="SystemFilterCheck" Style="{StaticResource SuiteToggleSwitch}" AutomationProperties.Name="{Binding [HideSystemProcesses], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center" Checked="SystemFilter_Checked" Unchecked="SystemFilter_Checked"/>
-                        </StackPanel>
-
                         <!-- Only process rows rescale; the tooltip states the scope. -->
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0" ToolTip="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}">
                             <TextBlock Text="{Binding [RowScale], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <Slider x:Name="FontSizeSlider" Style="{StaticResource SuiteScaleSlider}" Minimum="11" Maximum="17" Value="13" Width="105" VerticalAlignment="Center"
                                     SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
@@ -1729,7 +1782,6 @@
                                     ValueChanged="FontSizeSlider_ValueChanged"/>
                             <TextBlock x:Name="FontSizeLabel" Text="13px" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
                         </StackPanel>
-
                     </StackPanel>
                 </Grid>
             </Grid>

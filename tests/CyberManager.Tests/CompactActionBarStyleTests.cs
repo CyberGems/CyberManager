@@ -36,6 +36,7 @@ public class CompactActionBarStyleTests
         var plainButtons = new Button[]
         {
             (Button)view.FindName("NewTaskButton"),
+            (Button)view.FindName("RefreshButton"),
             (Button)view.FindName("CategoryFilterButton"),
             (Button)view.FindName("EndTaskButton"),
             (Button)view.FindName("RestartButton")
@@ -74,6 +75,39 @@ public class CompactActionBarStyleTests
         view.UpdateLayout();
         Assert.Equal(ColorOf("CardBrush"), BorderBackground(heavy));
         Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)heavy.Foreground).Color);
+
+        var group = (ToggleButton)view.FindName("GroupToggleButton");
+        view.SetGroupByApp(true);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(group));
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)group.Foreground).Color);
+
+        view.SetGroupByApp(false);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("CardBrush"), BorderBackground(group));
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)group.Foreground).Color);
+
+        var systemFilter = (ToggleButton)view.FindName("SystemFilterToggleButton");
+        view.SetHideSystemProcesses(true);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(systemFilter));
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)systemFilter.Foreground).Color);
+
+        view.SetHideSystemProcesses(false);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("CardBrush"), BorderBackground(systemFilter));
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)systemFilter.Foreground).Color);
+
+        var widgetToggle = (ToggleButton)view.FindName("WidgetToggleButton");
+        view.SetWidgetVisible(true);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(widgetToggle));
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)widgetToggle.Foreground).Color);
+
+        view.SetWidgetVisible(false);
+        view.UpdateLayout();
+        Assert.Equal(Colors.Transparent, BorderBackground(widgetToggle));
+        Assert.Equal(ColorOf("SubTextBrush"), ((SolidColorBrush)widgetToggle.Foreground).Color);
 
         var category = (Button)view.FindName("CategoryFilterButton");
         var categoryIcon = (System.Windows.Shapes.Path)view.FindName("CategoryFilterIcon");

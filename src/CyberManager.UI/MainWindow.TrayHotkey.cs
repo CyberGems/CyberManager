@@ -140,8 +140,8 @@ public partial class MainWindow
         SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
         SyncCategoryFilterRadio();
         UpdateCategoryChips();
-        GroupToggleCheck.IsChecked = App.Settings.GroupProcesses;
-        SystemFilterCheck.IsChecked = App.Settings.HideSystemProcesses;
+        SetGroupByApp(App.Settings.GroupProcesses);
+        SetSystemFilterControls(App.Settings.HideSystemProcesses);
         FontSizeSlider.Value = App.Settings.RowFontSize;
         ProcGrid.FontSize = App.Settings.RowFontSize;
         CompactView.RowFontSize = Math.Min(App.Settings.RowFontSize, 13);

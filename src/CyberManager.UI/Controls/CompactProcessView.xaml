@@ -518,14 +518,15 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <!-- Same notice as the full titlebar, at the compact bar's 26px icon size. -->
                     <controls:UpdateAvailableButton Grid.Column="0" x:Name="UpdatePill"
                                                     ButtonSize="26"
                                                     Margin="0,0,2,0"
                                                     UpdateRequested="UpdatePill_UpdateRequested"/>
-                    <Border Grid.Column="3" Width="1" Height="16" Margin="5,0" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    <Border Grid.Column="4" x:Name="PinButtonHost"
+                    <Border Grid.Column="4" Width="1" Height="16" Margin="5,0" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <Border Grid.Column="5" x:Name="PinButtonHost"
                             Width="32"
                             Height="30"
                             CornerRadius="5"
@@ -551,7 +552,7 @@
                                   Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
                         </Button>
                     </Border>
-                    <Border Grid.Column="5" x:Name="ModeButtonHost"
+                    <Border Grid.Column="6" x:Name="ModeButtonHost"
                             Width="32"
                             Height="30"
                             Margin="2,0,0,0"
@@ -574,7 +575,26 @@
                             </Grid>
                         </Button>
                     </Border>
-                    <Button Grid.Column="1" x:Name="SettingsButton"
+                    <!-- Floating widget toggle: a window-level feature like the pin, so it sits
+                         in the titlebar left of Settings, matching the full titlebar. -->
+                    <ToggleButton Grid.Column="1" x:Name="WidgetToggleButton"
+                        Width="28"
+                        Height="26"
+                        Margin="2,0,0,0"
+                        Padding="0"
+                        Style="{DynamicResource CompactIconToggleButton}"
+                        Click="WidgetToggleButton_Click"
+                        MouseEnter="InteractiveControl_MouseEnter"
+                        MouseLeave="InteractiveControl_MouseLeave"
+                        ToolTip=""
+                        AutomationProperties.Name="">
+                        <!-- Floating metrics widget: a small card with a pulse trace. -->
+                        <Path Data="M 5 3.5 H 19 A 2 2 0 0 1 21 5.5 V 18.5 A 2 2 0 0 1 19 20.5 H 5 A 2 2 0 0 1 3 18.5 V 5.5 A 2 2 0 0 1 5 3.5 Z M 7 7 H 10 M 6.5 15 H 9 L 11 11 L 13 16 L 15 12.5 H 18"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                              StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Width="14" Height="14" Stretch="Uniform" Fill="Transparent"/>
+                    </ToggleButton>
+                    <Button Grid.Column="2" x:Name="SettingsButton"
                         Width="28"
                         Height="26"
                         Margin="2,0,0,0"
@@ -590,7 +610,7 @@
                         <Path Data="M 12 15 C 10.3 15 9 13.7 9 12 C 9 10.3 10.3 9 12 9 C 13.7 9 15 10.3 15 12 C 15 13.7 13.7 15 12 15 Z M 19.4 13 C 19.5 12.7 19.5 12.3 19.5 12 C 19.5 11.7 19.5 11.3 19.4 11 L 21.5 9.4 C 21.7 9.2 21.8 8.9 21.6 8.7 L 19.6 5.2 C 19.5 5 19.2 4.9 19 5 L 16.5 6 C 16 5.6 15.4 5.3 14.8 5.1 L 14.4 2.4 C 14.4 2.2 14.2 2 13.9 2 L 10.1 2 C 9.8 2 9.6 2.2 9.6 2.4 L 9.2 5.1 C 8.6 5.3 8 5.6 7.5 6 L 5 5 C 4.8 4.9 4.5 5 4.4 5.2 L 2.4 8.7 C 2.2 8.9 2.3 9.2 2.5 9.4 L 4.6 11 C 4.5 11.3 4.5 11.7 4.5 12 C 4.5 12.3 4.5 12.7 4.6 13 L 2.5 14.6 C 2.3 14.8 2.2 15.1 2.4 15.3 L 4.4 18.8 C 4.5 19 4.8 19.1 5 19 L 7.5 18 C 8 18.4 8.6 18.7 9.2 18.9 L 9.6 21.6 C 9.6 21.8 9.8 22 10.1 22 L 13.9 22 C 14.2 22 14.4 21.8 14.4 21.6 L 14.8 18.9 C 15.4 18.7 16 18.4 16.5 18 L 19 19 C 19.2 19.1 19.5 19 19.6 18.8 L 21.6 15.3 C 21.8 15.1 21.7 14.8 21.5 14.6 L 19.4 13 Z"
                               Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.2" Width="14" Height="14" Stretch="Uniform" Fill="Transparent"/>
                     </Button>
-                    <Button Grid.Column="2" x:Name="MoreButton"
+                    <Button Grid.Column="3" x:Name="MoreButton"
                         Width="28"
                         Height="26"
                         Margin="2,0,0,0"
@@ -606,7 +626,7 @@
                               Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
-                    <Button Grid.Column="6" x:Name="MinimizeButton"
+                    <Button Grid.Column="7" x:Name="MinimizeButton"
                         Width="28"
                         Height="26"
                         Margin="2,0,0,0"
@@ -626,7 +646,7 @@
                               StrokeStartLineCap="Round"
                               StrokeEndLineCap="Round"/>
                     </Button>
-                    <Button Grid.Column="8" x:Name="CloseButton"
+                    <Button Grid.Column="9" x:Name="CloseButton"
                         Width="28"
                         Height="26"
                         Margin="2,0,0,0"
@@ -643,6 +663,9 @@
             <Grid x:Name="CompactActionBar" Grid.Row="1" Margin="2,0,2,7">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
@@ -695,16 +718,23 @@
                     </Grid>
                 </Border>
 
-                <!-- Action order mirrors the full toolbar (badge, new task, pause, heavy
-                     filter, kill, restart) so muscle memory carries between modes; the
-                     category filter is compact-only and sits with the other filter. -->
+                <!-- Action order mirrors the full toolbar (badge, new task, refresh, pause, heavy
+                     filter, group, system filter, kill, restart) so muscle memory carries between
+                     modes; the category filter is compact-only and sits with the other filters. -->
                 <Button x:Name="NewTaskButton" Grid.Column="2" Width="28" Height="26" Margin="0,0,6,0" Padding="0"
                         Style="{DynamicResource CompactActionButton}" Click="NewTaskButton_Click">
                     <Path Data="M 12 4 V 20 M 4 12 H 20" Width="13" Height="13" Stretch="Uniform"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeStartLineCap="Round"/>
                 </Button>
+                <Button x:Name="RefreshButton" Grid.Column="3" Width="28" Height="26" Margin="0,0,6,0" Padding="0"
+                        Style="{DynamicResource CompactActionButton}" Click="RefreshButton_Click">
+                    <Path Data="M 4 4 V 9 H 9 M 20 20 V 15 H 15 M 20 9 A 9 9 0 0 0 5.64 5.64 L 4 9 M 4 15 A 9 9 0 0 0 18.36 18.36 L 20 15"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                </Button>
                 <ToggleButton x:Name="HeavyFilterToggle"
-                              Grid.Column="4"
+                              Grid.Column="5"
                               Width="28"
                               Height="26"
                               Margin="0,0,6,0"
@@ -719,9 +749,43 @@
                           Stretch="Uniform"
                           Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                 </ToggleButton>
+                <ToggleButton x:Name="GroupToggleButton"
+                              Grid.Column="6"
+                              Width="28"
+                              Height="26"
+                              Margin="0,0,6,0"
+                              Padding="0"
+                              Style="{DynamicResource CompactActionToggleButton}"
+                              Checked="GroupToggleButton_Changed"
+                              Unchecked="GroupToggleButton_Changed"
+                              ToolTip=""
+                              AutomationProperties.Name="">
+                    <!-- Stacked layers: group by application. -->
+                    <Path Data="M 12,3 L 21,7.5 L 12,12 L 3,7.5 Z M 3,12 L 12,16.5 L 21,12 M 3,16.5 L 12,21 L 21,16.5"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                          StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                </ToggleButton>
+                <ToggleButton x:Name="SystemFilterToggleButton"
+                              Grid.Column="7"
+                              Width="28"
+                              Height="26"
+                              Margin="0,0,6,0"
+                              Padding="0"
+                              Style="{DynamicResource CompactActionToggleButton}"
+                              Checked="SystemFilterToggleButton_Changed"
+                              Unchecked="SystemFilterToggleButton_Changed"
+                              ToolTip=""
+                              AutomationProperties.Name="">
+                    <!-- Crossed-out eye: hide system processes. -->
+                    <Path Data="M 2.5,12 C 5,7.2 8.4,5 12,5 C 15.6,5 19,7.2 21.5,12 C 19,16.8 15.6,19 12,19 C 8.4,19 5,16.8 2.5,12 Z M 9,12 A 3,3 0 1 0 15,12 A 3,3 0 1 0 9,12 Z M 4,4 L 20,20"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                          StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                          Width="13" Height="13" Stretch="Uniform" Fill="Transparent"/>
+                </ToggleButton>
 
                 <Button x:Name="CategoryFilterButton"
-                        Grid.Column="5"
+                        Grid.Column="8"
                         Width="28"
                         Height="26"
                         Margin="0,0,6,0"
@@ -750,7 +814,7 @@
                 </Button>
 
                 <Button x:Name="EndTaskButton"
-                        Grid.Column="6"
+                        Grid.Column="9"
                         Width="28"
                         Height="26"
                         Margin="0,0,6,0"
@@ -773,7 +837,7 @@
                 </Button>
 
                 <Button x:Name="RestartButton"
-                        Grid.Column="7"
+                        Grid.Column="10"
                         Width="28"
                         Height="26"
                         Padding="0"
@@ -795,7 +859,7 @@
                 </Button>
 
                 <ToggleButton x:Name="PauseDetectionButton"
-                              Grid.Column="3"
+                              Grid.Column="4"
                               Width="28"
                               Height="26"
                               Margin="0,0,6,0"

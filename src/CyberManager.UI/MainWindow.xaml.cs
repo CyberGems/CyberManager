@@ -205,6 +205,7 @@ public partial class MainWindow : Window
     private bool _syncingSelection;
     private bool _suppressSelectionMirror;
     private bool _syncingHeavyFilter;
+    private bool _syncingGroupToggle;
     private bool _syncingSystemFilter;
     private bool _syncingCategoryFilter;
     private FrameworkElement? _suppressedMinimizeToolTipTarget;
@@ -293,6 +294,10 @@ public partial class MainWindow : Window
         CompactView.ClearSelectionRequested += ClearSelectionBtn_Click;
         CompactView.HeavyFilterChanged += CompactView_HeavyFilterChanged;
         CompactView.CategoryFilterChanged += CompactView_CategoryFilterChanged;
+        CompactView.RefreshRequested += Refresh_Click;
+        CompactView.GroupByAppChanged += (_, enabled) => SetGroupByApp(enabled);
+        CompactView.HideSystemProcessesChanged += (_, enabled) => SetSystemFilterControls(enabled);
+        CompactView.WidgetToggleRequested += (_, _) => ToggleMetricsWidget();
         CompactView.MoreRequested += CompactView_MoreRequested;
         // Both titlebars show the same notice and share one confirm/download flow.
         CompactView.UpdateRequested += UpdatePill_UpdateRequested;
@@ -351,8 +356,8 @@ public partial class MainWindow : Window
             ApplyTheme();
             ApplyColumnVisibility();
             SyncSearchFromSettings();
-            GroupToggleCheck.IsChecked = App.Settings.GroupProcesses;
-            SystemFilterCheck.IsChecked = App.Settings.HideSystemProcesses;
+            SetGroupByApp(App.Settings.GroupProcesses);
+            SetSystemFilterControls(App.Settings.HideSystemProcesses);
             ApplyModePinState();
             SetHeavyFilterControls(App.Settings.HeavyProcessesOnly);
             SyncCategoryFilterRadio();
@@ -912,6 +917,7 @@ public partial class MainWindow : Window
 
         App.Settings.WidgetVisible = visible;
         WidgetToggleBtn.IsChecked = visible;
+        CompactView.SetWidgetVisible(visible);
         _trayService.SetWidgetChecked(visible);
         ThrottledSaveSettings();
         UpdateTimerState();
@@ -2094,16 +2100,21 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Refreshes the toolbar widget button's accessible name and its shortcut hint, which is the
-    /// only place the widget shortcut is surfaced outside the settings page.
+    /// Refreshes the titlebar widget button's accessible name and its shortcut hint, which is the
+    /// only place the widget shortcut is surfaced outside the settings page. Both titlebars carry
+    /// the same button, so the compact one gets the identical hint.
     /// </summary>
     private void UpdateWidgetToggleHint()
     {
         var label = Strings.T("FloatingWidget");
-        WidgetToggleBtn.ToolTip = string.IsNullOrWhiteSpace(App.Settings.WidgetHotkey)
+        var shortcut = string.IsNullOrWhiteSpace(App.Settings.WidgetHotkey)
+            ? null
+            : FormatHotkeyForDisplay(App.Settings.WidgetHotkey);
+        WidgetToggleBtn.ToolTip = shortcut is null
             ? label
-            : HotkeyToolTipContent.WithShortcut(label, FormatHotkeyForDisplay(App.Settings.WidgetHotkey));
+            : HotkeyToolTipContent.WithShortcut(label, shortcut);
         AutomationProperties.SetName(WidgetToggleBtn, label);
+        CompactView.SetWidgetToggleHint(label, shortcut);
     }
 
     private void SettingsView_DefaultsReset()
@@ -2451,27 +2462,43 @@ public partial class MainWindow : Window
 
     private void GroupToggle_Checked(object sender, RoutedEventArgs e)
     {
-        App.Settings.GroupProcesses = GroupToggleCheck.IsChecked == true;
-        ThrottledSaveSettings();
-        ApplySortingAndFilter();
+        if (_syncingGroupToggle) return;
+        SetGroupByApp((sender as ToggleButton)?.IsChecked == true);
     }
 
-    private void GroupToggleLabel_Click(object sender, MouseButtonEventArgs e)
+    /// <summary>
+    /// Applies the group-by-app setting to both action bars and the list. Both toolbars carry
+    /// the same toggle, so every change goes through here and keeps them in sync.
+    /// </summary>
+    private void SetGroupByApp(bool enabled)
     {
-        GroupToggleCheck.IsChecked = !GroupToggleCheck.IsChecked;
+        var changed = App.Settings.GroupProcesses != enabled;
+        App.Settings.GroupProcesses = enabled;
+
+        _syncingGroupToggle = true;
+        try
+        {
+            GroupToggleBtn.IsChecked = enabled;
+            CompactView.SetGroupByApp(enabled);
+        }
+        finally
+        {
+            _syncingGroupToggle = false;
+        }
+
+        if (changed)
+        {
+            ThrottledSaveSettings();
+            ApplySortingAndFilter();
+        }
     }
 
     private void SystemFilter_Checked(object sender, RoutedEventArgs e)
     {
         if (!_syncingSystemFilter)
         {
-            SetSystemFilterControls(SystemFilterCheck.IsChecked == true);
+            SetSystemFilterControls((sender as ToggleButton)?.IsChecked == true);
         }
-    }
-
-    private void SystemFilterLabel_Click(object sender, MouseButtonEventArgs e)
-    {
-        SystemFilterCheck.IsChecked = !SystemFilterCheck.IsChecked;
     }
 
     private void SetSystemFilterControls(bool enabled)
@@ -2482,7 +2509,8 @@ public partial class MainWindow : Window
         _syncingSystemFilter = true;
         try
         {
-            SystemFilterCheck.IsChecked = enabled;
+            SystemFilterToggleBtn.IsChecked = enabled;
+            CompactView.SetHideSystemProcesses(enabled);
         }
         finally
         {
@@ -2865,10 +2893,10 @@ public partial class MainWindow : Window
             AutomationProperties.SetName(FullBrandingPanel, Strings.T("About"));
             SearchHint.Text = Strings.T("SearchPlaceholder");
             LoaderOverlay.RefreshLocalization();
-            GroupToggleLabel.Text = Strings.T("GroupByApp");
-            GroupToggleCheck.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp);
-            SystemFilterLabel.Text = Strings.T("HideSystemProcesses");
-            AutomationProperties.SetName(SystemFilterCheck, Strings.T("HideSystemProcesses"));
+            GroupToggleBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp);
+            AutomationProperties.SetName(GroupToggleBtn, Strings.T("GroupByApp"));
+            SystemFilterToggleBtn.ToolTip = Strings.T("HideSystemProcesses");
+            AutomationProperties.SetName(SystemFilterToggleBtn, Strings.T("HideSystemProcesses"));
             RefreshBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Refresh"), KeyboardShortcuts.Refresh);
             NewTaskBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("RunNewTask"), KeyboardShortcuts.RunNewTask);
             AutomationProperties.SetName(NewTaskBtn, Strings.T("RunNewTask"));

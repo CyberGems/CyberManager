@@ -38,14 +38,24 @@ public partial class DiskMetricDisplay : UserControl
 
     internal DraggableWidgetButton InteractionButton => ActivityButton;
 
-    /// <summary>Compact "DISK" caption; the compact header hides it at narrow widths.</summary>
+    private bool _compactLabelAbbreviated;
+
+    /// <summary>Compact "DISK" caption; the compact header abbreviates it to its initial at narrow widths.</summary>
     internal TextBlock CompactLabelElement => CompactLabel;
 
-    internal void SetCompactLabelVisible(bool visible)
+    /// <summary>
+    /// Abbreviates the compact caption to the initial of the localized label (D for DISK, DISQUE,
+    /// DISCO, F for FESTPLATTE) when the compact title bar has no room for the full word.
+    /// </summary>
+    internal void SetCompactLabelAbbreviated(bool abbreviated)
     {
-        var target = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (CompactLabel.Visibility != target) CompactLabel.Visibility = target;
+        if (_compactLabelAbbreviated == abbreviated) return;
+        _compactLabelAbbreviated = abbreviated;
+        ApplyCompactLabelText();
     }
+
+    private void ApplyCompactLabelText() =>
+        CompactLabel.Text = MetricPillLabel.Caption(Strings.T("DiskLedLabel"), _compactLabelAbbreviated);
 
     internal void ApplyInteractionStyle(Style style) => ActivityButton.Style = style;
 
@@ -57,7 +67,8 @@ public partial class DiskMetricDisplay : UserControl
 
     public void RefreshLocalization()
     {
-        FullLabel.Text = CompactLabel.Text = Strings.T("DiskLedLabel");
+        FullLabel.Text = Strings.T("DiskLedLabel");
+        ApplyCompactLabelText();
         _actionHint.Content = HotkeyToolTipContent.WithShortcut(Strings.T("OpenDiskPerformance"), KeyboardShortcuts.Disks);
         AutomationProperties.SetName(ActivityButton, Strings.T("OpenDiskPerformance"));
         AutomationProperties.SetAcceleratorKey(ActivityButton, KeyboardShortcuts.Disks);

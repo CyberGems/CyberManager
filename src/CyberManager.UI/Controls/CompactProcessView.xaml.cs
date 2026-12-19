@@ -41,6 +41,11 @@ public partial class CompactProcessView : UserControl
 
     private bool _syncingSearch;
     private bool _syncingHeavyFilter;
+    private bool _syncingGroupToggle;
+    private bool _syncingSystemFilter;
+    private bool _headerAbbreviated;
+    private string? _widgetToggleLabel;
+    private string? _widgetToggleShortcut;
     private bool _listFitQueued;
     internal int ListFitUpdateCount { get; private set; }
     private double _cpuPercent;
@@ -82,18 +87,32 @@ public partial class CompactProcessView : UserControl
         IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); } };
     }
 
-    // At the compact window's minimum width the title bar runs out of room for the three
-    // metric pills plus the window actions; the disk caption is the longest label, so it is
-    // hidden below this title-bar width. 520 DIP leaves the pills fully inside the bar in every
-    // shipped locale even while the update pill is visible (French "DISQUE" needs ~252 DIP
-    // for the metrics, and 520 - 30 branding - 225 actions leaves 265 DIP).
-    private const double CompactHeaderDiskLabelMinWidth = 520;
+    // At the compact window's minimum width the title bar runs out of room for the three full
+    // metric captions plus the window actions, so below this title-bar width the pills show the
+    // initial of each function (C / R / D) instead of the localized CPU / RAM / DISK caption.
+    // 580 DIP leaves room for the full captions in every shipped locale even while the update
+    // pill is visible (French "DISQUE" needs ~260 DIP for the metrics, branding takes 30 DIP,
+    // the nine title-bar actions ~255 DIP, and the update pill adds 28 DIP).
+    private const double CompactHeaderFullCaptionMinWidth = 580;
 
-    /// <summary>Shows the compact disk caption only when the title bar has room for it.</summary>
+    /// <summary>
+    /// Abbreviates the compact metric pill captions (C / R / D) when the title bar is too narrow
+    /// for the full localized labels, so the pills never get clipped or push the actions out.
+    /// </summary>
     internal void UpdateHeaderFit()
     {
         if (CompactTitleBar.ActualWidth <= 0) return;
-        DiskMetricChip.SetCompactLabelVisible(CompactTitleBar.ActualWidth >= CompactHeaderDiskLabelMinWidth);
+        var abbreviated = CompactTitleBar.ActualWidth < CompactHeaderFullCaptionMinWidth;
+        if (_headerAbbreviated == abbreviated) return;
+        _headerAbbreviated = abbreviated;
+        ApplyMetricLabels();
+    }
+
+    private void ApplyMetricLabels()
+    {
+        CompactCpuLabel.Text = MetricPillLabel.Caption(Strings.T("Cpu"), _headerAbbreviated);
+        CompactRamLabel.Text = MetricPillLabel.Caption(Strings.T("Ram"), _headerAbbreviated);
+        DiskMetricChip.SetCompactLabelAbbreviated(_headerAbbreviated);
     }
 
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -197,6 +216,10 @@ public partial class CompactProcessView : UserControl
     public event RoutedEventHandler? EndTaskRequested;
     public event RoutedEventHandler? RestartRequested;
     public event RoutedEventHandler? NewTaskRequested;
+    public event RoutedEventHandler? RefreshRequested;
+    public event EventHandler<bool>? GroupByAppChanged;
+    public event EventHandler<bool>? HideSystemProcessesChanged;
+    public event RoutedEventHandler? WidgetToggleRequested;
     public event RoutedEventHandler? PauseDetectionRequested;
     public event RoutedEventHandler? PinRequested;
     public event RoutedEventHandler? SettingsRequested;
@@ -230,9 +253,15 @@ public partial class CompactProcessView : UserControl
             Strings.T("PauseDetection"),
             KeyboardShortcuts.PauseDetection);
         AutomationProperties.SetName(PauseDetectionButton, Strings.T("PauseDetection"));
+        RefreshButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Refresh"), KeyboardShortcuts.Refresh);
+        AutomationProperties.SetName(RefreshButton, Strings.T("Refresh"));
+        GroupToggleButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("GroupByApp"), KeyboardShortcuts.GroupByApp);
+        AutomationProperties.SetName(GroupToggleButton, Strings.T("GroupByApp"));
+        SystemFilterToggleButton.ToolTip = Strings.T("HideSystemProcesses");
+        AutomationProperties.SetName(SystemFilterToggleButton, Strings.T("HideSystemProcesses"));
+        ApplyWidgetToggleHint();
         PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CompactPinHint"), KeyboardShortcuts.TogglePin);
-        CompactCpuLabel.Text = Strings.T("Cpu");
-        CompactRamLabel.Text = Strings.T("Ram");
+        ApplyMetricLabels();
         UpdateMetricToolTips();
         ModeButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("FullMode"), KeyboardShortcuts.ToggleCompact);
         AutomationProperties.SetName(ModeButton, Strings.T("FullMode"));
@@ -420,6 +449,61 @@ public partial class CompactProcessView : UserControl
         finally
         {
             _syncingHeavyFilter = false;
+        }
+    }
+
+    /// <summary>Reflects the floating widget visibility on the titlebar toggle.</summary>
+    public void SetWidgetVisible(bool visible) => WidgetToggleButton.IsChecked = visible;
+
+    /// <summary>
+    /// Sets the widget toggle's label and shortcut hint. The host owns the widget shortcut, so
+    /// the hint comes from there; both titlebars show the same button and the same hint.
+    /// </summary>
+    public void SetWidgetToggleHint(string label, string? shortcut)
+    {
+        _widgetToggleLabel = label;
+        _widgetToggleShortcut = shortcut;
+        ApplyWidgetToggleHint();
+    }
+
+    private void ApplyWidgetToggleHint()
+    {
+        var label = _widgetToggleLabel ?? Strings.T("FloatingWidget");
+        WidgetToggleButton.ToolTip = string.IsNullOrEmpty(_widgetToggleShortcut)
+            ? label
+            : HotkeyToolTipContent.WithShortcut(label, _widgetToggleShortcut);
+        AutomationProperties.SetName(WidgetToggleButton, label);
+    }
+
+    /// <summary>Reflects the group-by-application setting on the compact action bar.</summary>
+    public void SetGroupByApp(bool enabled)
+    {
+        if (GroupToggleButton.IsChecked == enabled) return;
+
+        _syncingGroupToggle = true;
+        try
+        {
+            GroupToggleButton.IsChecked = enabled;
+        }
+        finally
+        {
+            _syncingGroupToggle = false;
+        }
+    }
+
+    /// <summary>Reflects the hide-system-processes setting on the compact action bar.</summary>
+    public void SetHideSystemProcesses(bool enabled)
+    {
+        if (SystemFilterToggleButton.IsChecked == enabled) return;
+
+        _syncingSystemFilter = true;
+        try
+        {
+            SystemFilterToggleButton.IsChecked = enabled;
+        }
+        finally
+        {
+            _syncingSystemFilter = false;
         }
     }
 
@@ -775,6 +859,20 @@ public partial class CompactProcessView : UserControl
 
     private void NewTaskButton_Click(object sender, RoutedEventArgs e) => NewTaskRequested?.Invoke(sender, e);
 
+    private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke(sender, e);
+
+    private void GroupToggleButton_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_syncingGroupToggle) GroupByAppChanged?.Invoke(this, GroupToggleButton.IsChecked == true);
+    }
+
+    private void SystemFilterToggleButton_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_syncingSystemFilter) HideSystemProcessesChanged?.Invoke(this, SystemFilterToggleButton.IsChecked == true);
+    }
+
+    private void WidgetToggleButton_Click(object sender, RoutedEventArgs e) => WidgetToggleRequested?.Invoke(sender, e);
+
     private void ClearSelectionButton_Click(object sender, RoutedEventArgs e) =>
         ClearSelectionRequested?.Invoke(sender, e);
 
@@ -976,7 +1074,7 @@ public partial class CompactProcessView : UserControl
 
     private bool IsTitleBarDragSource(DependencyObject? source) =>
         IsDescendantOf(source, CompactTitleBar) &&
-        FindVisualParent<Button>(source) == null &&
+        FindVisualParent<ButtonBase>(source) == null &&
         FindVisualParent<TextBox>(source) == null &&
         FindVisualParent<Border>(source)?.Name is not (nameof(PinButtonHost) or nameof(ModeButtonHost));
 

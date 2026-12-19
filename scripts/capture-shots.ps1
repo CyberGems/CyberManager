@@ -459,13 +459,13 @@ function Assert-Language($root, [switch]$Compact) {
         return
     }
     $nav = Wait-For { Find-Id $root 'TabProcessesText' } 'the Processes tab label is missing'
-    $group = Wait-For { Find-Id $root 'GroupToggleLabel' } 'the group-by-app label is missing'
+    $group = Wait-For { Find-Id $root 'GroupToggleBtn' } 'the group-by-app button is missing'
     $navText = $nav.Current.Name
     $groupText = $group.Current.Name
     Assert-Capture ($navText -eq $expected[$Lang].Nav) `
         ("the interface is not in $Lang : the Processes tab reads '$navText'")
     Assert-Capture ($groupText -eq $expected[$Lang].Aux) `
-        ("the interface is not in $Lang : the group label reads '$groupText'")
+        ("the interface is not in $Lang : the group button reads '$groupText'")
 }
 
 function Get-SampledColorCount([string]$file) {
