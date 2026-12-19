@@ -505,6 +505,17 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager tray widget switch row');
 
+  // The tray menu opens at the pointer through WPF's own monitor-aware placement. Converting
+  // GetCursorPos device pixels with the owner window's DPI misplaces it when the window and the
+  // notification area sit on monitors with different scaling, so that conversion must not return.
+  const trayMenuStart = traySource.indexOf('private void ShowContextMenu()');
+  const trayMenuBlock = trayMenuStart >= 0 ? traySource.slice(trayMenuStart, trayMenuStart + 900) : '';
+  if (!trayMenuBlock.includes('PlacementMode.MousePoint') || trayMenuBlock.includes('TransformFromDevice')) {
+    console.error('SMOKE FAIL CyberManager - the tray menu must open at the pointer without manual DPI conversion');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager tray menu pointer placement');
+
   // About must leave the current tab and compact mode intact. Both navigation routes
   // intercept the legacy enum value before changing either state, then open one modal.
   const shellSource = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml.cs', 'utf8');

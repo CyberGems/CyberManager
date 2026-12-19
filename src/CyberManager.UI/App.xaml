@@ -447,7 +447,10 @@
                     <ControlTemplate TargetType="{x:Type ContextMenu}">
                         <!-- TemplateBinding keeps one template for every surface: the style decides
                              the surface (opaque app menus or the notification-area brush). -->
-                        <Grid Background="Transparent" UseLayoutRounding="True">
+                        <!-- No transparent brush on the shadow margin: it is hit-testable and
+                             would swallow clicks aimed at the control above the menu, so a short
+                             owner button (the compact More button) could not close its menu. -->
+                        <Grid UseLayoutRounding="True">
                             <Border Margin="16,16,16,22" Background="{TemplateBinding Background}"
                                     BorderBrush="{DynamicResource MenuGlassBorderBrush}"
                                     BorderThickness="1"
@@ -586,7 +589,7 @@
 
                                 <!-- Popup for Submenus -->
                                 <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Right" VerticalOffset="-20" HorizontalOffset="-12" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False" PopupAnimation="None">
-                                    <Grid Background="Transparent" UseLayoutRounding="True">
+                                    <Grid UseLayoutRounding="True">
                                         <Border Margin="16,16,16,22" Background="{DynamicResource MenuSubmenuBgBrush}"
                                                 BorderBrush="{DynamicResource MenuGlassBorderBrush}"
                                                 BorderThickness="1"
