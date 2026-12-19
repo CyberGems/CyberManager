@@ -7,7 +7,7 @@
     Drives the real debug build and produces the published PNGs for the
     screenshots log: main (Processes), main-light (same session, theme
     switched live), performance, gpu, services, startup, settings, compact,
-    widget and tray.
+    widget, tray and shortcuts (keyboard shortcuts sheet).
 
     Every capture is preceded by a refusal assertion that reads the running
     app through UI Automation (window bounds, grid rows, live CPU/RAM values,
@@ -32,7 +32,7 @@
 
 .PARAMETER View
     One or more of: main, main-light, performance, gpu, services, startup, settings,
-    compact, widget, tray. Default captures every view the language supports.
+    compact, widget, tray, shortcuts. Default captures every view the language supports.
 
 .PARAMETER Out
     Output folder for the PNGs and manifest.json.
@@ -43,7 +43,7 @@
 param(
     [ValidateSet('en', 'es')]
     [string]$Lang = 'en',
-    [string[]]$View = @('main', 'main-light', 'performance', 'gpu', 'services', 'startup', 'settings', 'compact', 'widget', 'tray'),
+    [string[]]$View = @('main', 'main-light', 'performance', 'gpu', 'services', 'startup', 'settings', 'compact', 'widget', 'tray', 'shortcuts'),
     [string]$Out = 'test-results/shots'
 )
 
@@ -65,6 +65,7 @@ public static class NativeCapture {
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc callback, IntPtr extra);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
@@ -127,6 +128,8 @@ $MainWidth = [int]$published.main.width
 $MainHeight = [int]$published.main.height
 $CompactWidth = [int]$published.compact.width
 $CompactHeight = [int]$published.compact.height
+$ShortcutsWidth = [int]$published.shortcuts.width
+$ShortcutsHeight = [int]$published.shortcuts.height
 
 function Assert-Capture([bool]$condition, [string]$reason) {
     if (-not $condition) { throw "Capture assertion failed: $reason" }
@@ -288,6 +291,18 @@ function Click-Element($element) {
     Start-Sleep -Milliseconds 900
     # Do not restore the pointer: leaving it on the clicked control keeps a
     # hover highlight in the next capture. Callers park it before saving.
+}
+
+function Send-CtrlKey([byte]$virtualKey) {
+    # The shortcuts sheet has no toolbar button of its own; it opens through the
+    # app's Ctrl+/ handler, so the harness drives the real keyboard chord.
+    [NativeCapture]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+    [NativeCapture]::keybd_event($virtualKey, 0, 0, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+    [NativeCapture]::keybd_event($virtualKey, 0, 2, [UIntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+    [NativeCapture]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)
 }
 
 function Select-Tab($root, [string]$id, [string]$reason, $expectedId = $null) {
@@ -557,7 +572,7 @@ function Save-View([IntPtr]$hwnd, [string]$name, [string]$directory, $root = $nu
 }
 
 if (-not (Test-Path $exe)) { throw "No debug build at $exe. Run: dotnet build src/CyberManager.UI/CyberManager.UI.csproj -c Debug" }
-if ($View.Count -eq 0) { throw "Capture assertion failed: no view selected (expected main, main-light, performance, gpu, services, startup, settings, compact, widget or tray)" }
+if ($View.Count -eq 0) { throw "Capture assertion failed: no view selected (expected main, main-light, performance, gpu, services, startup, settings, compact, widget, tray or shortcuts)" }
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
 $results = @()
 
@@ -764,6 +779,74 @@ if ($View -contains 'tray') {
         ("the tray capture looks blank ($bytes bytes, $(Get-SampledColorCount $file) colors)")
     [void][NativeCapture]::PostMessage($menuHwnd, 0x0100, [IntPtr]0x1B, [IntPtr]::Zero)
     $results += [ordered]@{ view = 'tray'; file = $file; width = $size.Width; height = $size.Height; bytes = $bytes }
+
+    Stop-Manager
+    if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
+}
+
+# --- Keyboard shortcuts sheet: opened with the app's own Ctrl+/ shortcut ---
+if ($View -contains 'shortcuts') {
+    $profile = Join-Path $env:TEMP "cybermanager-capture-$Lang-shortcuts"
+    Write-Seed $profile 0 $false
+    $process = Start-Manager $profile
+    $hwnd = $process.MainWindowHandle
+    $root = Get-Root $hwnd
+    Assert-MainWindowSize $hwnd 'shortcuts' | Out-Null
+    Assert-Language $root
+
+    [void][NativeCapture]::SetForegroundWindow($hwnd)
+    Start-Sleep -Milliseconds 300
+    Send-CtrlKey 0xBF
+
+    # The sheet is its own top-level window; find it by the search box only its
+    # layout carries, never by the main window's title.
+    $dialogHwnd = Wait-For {
+        foreach ($candidate in [NativeCapture]::ExtraWindows([uint32]$process.Id, $hwnd)) {
+            $candidateRoot = Get-Root $candidate
+            if (Find-Id $candidateRoot 'SearchBox') { return $candidate }
+        }
+    } 'the keyboard shortcuts sheet never opened'
+    $dialogRoot = Get-Root $dialogHwnd
+
+    $expectedTitle = @{ en = 'Keyboard shortcuts'; es = 'Atajos de teclado' }[$Lang]
+    $title = $dialogRoot.Current.Name
+    Assert-Capture ($title -eq $expectedTitle) ("the shortcuts sheet title reads '$title' instead of '$expectedTitle'")
+
+    $sheetSize = Get-WindowSize $dialogHwnd
+    $sheetScale = [NativeCapture]::GetDpiForWindow($dialogHwnd) / 96.0
+    $expectedSheetWidth = [int][Math]::Round($ShortcutsWidth * $sheetScale)
+    $expectedSheetHeight = [int][Math]::Round($ShortcutsHeight * $sheetScale)
+    Assert-Capture (([Math]::Abs($sheetSize.Width - $expectedSheetWidth) -le 4) -and
+                    ([Math]::Abs($sheetSize.Height - $expectedSheetHeight) -le 4)) `
+        ('the shortcuts sheet is {0}x{1} but the published size is {2}x{3}' -f $sheetSize.Width, $sheetSize.Height, $expectedSheetWidth, $expectedSheetHeight)
+
+    $search = Wait-For { Find-Id $dialogRoot 'SearchBox' } 'the shortcuts search box is missing'
+    $textCondition = New-Object System.Windows.Automation.PropertyCondition(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+        [System.Windows.Automation.ControlType]::Text)
+    $expectedEntry = @{ en = 'About CyberManager'; es = 'Acerca de CyberManager' }[$Lang]
+    $entry = Wait-For {
+        foreach ($text in $dialogRoot.FindAll([System.Windows.Automation.TreeScope]::Descendants, $textCondition)) {
+            if ($text.Current.Name -eq $expectedEntry) { return $text }
+        }
+    } ("the shortcuts sheet does not list '$expectedEntry' in $Lang")
+    $texts = $dialogRoot.FindAll([System.Windows.Automation.TreeScope]::Descendants, $textCondition)
+    $labelCount = $texts.Count
+    Assert-Capture ($labelCount -ge 40) ("the shortcuts sheet shows only $labelCount labels")
+    $pauseChord = @($texts | Where-Object { $_.Current.Name -eq 'Ctrl+P' }).Count
+    Assert-Capture ($pauseChord -ge 1) 'the shortcuts sheet does not show the Ctrl+P pause chord'
+
+    # Keep the pointer off the sheet so no row captures a hover highlight.
+    [void][NativeCapture]::SetCursorPos([NativeCapture]::GetSystemMetrics(0) - 4, [NativeCapture]::GetSystemMetrics(1) - 4)
+    Start-Sleep -Milliseconds 250
+    $file = Join-Path $Out "shortcuts-$Lang.png"
+    $size = Capture-PopupWindow $dialogHwnd $file
+    $null = Compose-Backdrop $file 0
+    $bytes = (Get-Item $file).Length
+    Assert-Capture (($bytes -gt 20000) -and ((Get-SampledColorCount $file) -gt 16)) `
+        ("the shortcuts capture looks blank ($bytes bytes, $(Get-SampledColorCount $file) colors)")
+    [void][NativeCapture]::PostMessage($dialogHwnd, 0x0100, [IntPtr]0x1B, [IntPtr]::Zero)
+    $results += [ordered]@{ view = 'shortcuts'; file = $file; width = $size.Width; height = $size.Height; bytes = $bytes }
 
     Stop-Manager
     if (Test-Path $profile) { Remove-Item $profile -Recurse -Force }
