@@ -134,6 +134,8 @@
   "ThemeDesc": "Elige el aspecto visual característico de CyberManager.",
   "WidgetPinned": "Fijado",
   "WidgetUnpinned": "Sin fijar",
+  "WidgetVisibleState": "Visible",
+  "WidgetHiddenState": "Oculto",
   "Ready": "Listo",
   "AboutSubtitle": "Acerca de",
   "Version": "Versión",

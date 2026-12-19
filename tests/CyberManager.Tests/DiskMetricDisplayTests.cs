@@ -34,6 +34,9 @@ public class DiskMetricDisplayTests
         Assert.Equal($"{42.5:F1}%", value.Text);
         var button = Assert.IsType<DraggableWidgetButton>(display.FindName("ActivityButton"));
         Assert.False(button.IsWindowDragEnabled);
+        button.ApplyTemplate();
+        Assert.DoesNotContain(button.Template.Triggers.OfType<Trigger>(),
+            trigger => trigger.Property == UIElement.IsMouseOverProperty);
         Assert.Contains(DiskMetricFormatting.Rate(3_000_000), System.Windows.Automation.AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
         var graph = Assert.IsType<SparklineControl>(display.FindName("ActivityGraph"));
         Assert.Equal(100, graph.MaxValue);

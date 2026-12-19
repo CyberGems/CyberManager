@@ -134,6 +134,8 @@
   "ThemeDesc": "Select visual accent and background style.",
   "WidgetPinned": "Pinned",
   "WidgetUnpinned": "Not pinned",
+  "WidgetVisibleState": "Visible",
+  "WidgetHiddenState": "Hidden",
   "Ready": "Ready",
   "AboutSubtitle": "About",
   "Version": "Version",

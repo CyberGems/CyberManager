@@ -42,7 +42,7 @@ public sealed class HardwareOverview : Button
         BorderThickness = new Thickness(1);
         Padding = new Thickness(10, 6, 10, 6);
         _summary.Text = Strings.T("CpuEngineSubtitle");
-        SetResourceReference(BackgroundProperty, "CardSecondaryBrush");
+        SetResourceReference(BackgroundProperty, "CardBrush");
         SetResourceReference(BorderBrushProperty, "BorderBrush");
         _summary.SetResourceReference(TextBlock.ForegroundProperty, "SubTextBrush");
         var grid = new Grid();
@@ -66,7 +66,17 @@ public sealed class HardwareOverview : Button
     {
         base.OnPropertyChanged(e);
         if (e.Property == IsMouseOverProperty || e.Property == HighlightOnHoverProperty)
-            SetResourceReference(BorderBrushProperty, HighlightOnHover && IsMouseOver ? "AccentBrush" : "BorderBrush");
+            ApplyHoverVisual(HighlightOnHover && IsMouseOver);
+    }
+
+    /// <summary>
+    /// Button-style hover: the tile lifts from CardBrush to CardSecondaryBrush and the summary
+    /// ink brightens to TextBrush, with no accent outline around the badge.
+    /// </summary>
+    internal void ApplyHoverVisual(bool hovered)
+    {
+        SetResourceReference(BackgroundProperty, hovered ? "CardSecondaryBrush" : "CardBrush");
+        _summary.SetResourceReference(TextBlock.ForegroundProperty, hovered ? "TextBrush" : "SubTextBrush");
     }
 
     public void UpdateMetrics(SystemMetricsSnapshot snapshot)

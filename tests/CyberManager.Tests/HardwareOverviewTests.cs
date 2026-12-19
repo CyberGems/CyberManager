@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.Core.Engine;
@@ -14,6 +15,41 @@ public class HardwareOverviewTests
 {
     private static readonly string[] CategoryKeys = ["CategoryAllCount", "CategoryAppsCount", "CategoryBgCount"];
     private static readonly int[] Counts = [0, 1, 8, 9, 10, 99, 100, 999, 1000, 99999];
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task HoverUsesTheButtonTileAndInkWithoutAccentOutline(AppTheme theme) => OnSta(() =>
+    {
+        var control = new HardwareOverview();
+        ThemeManager.FillResources(control.Resources, theme, AccentTints.DefaultId);
+        control.ApplyTemplate();
+        var summary = Assert.IsType<TextBlock>(Assert.IsType<Grid>(control.Content).Children[1]);
+        Color ColorOf(string key) => ((SolidColorBrush)control.Resources[key]).Color;
+
+        control.ApplyHoverVisual(false);
+        Assert.Equal(ColorOf("CardBrush"), ((SolidColorBrush)control.Background).Color);
+        Assert.Equal(ColorOf("BorderBrush"), ((SolidColorBrush)control.BorderBrush).Color);
+        Assert.Equal(ColorOf("SubTextBrush"), ((SolidColorBrush)summary.Foreground).Color);
+
+        control.ApplyHoverVisual(true);
+        Assert.Equal(ColorOf("CardSecondaryBrush"), ((SolidColorBrush)control.Background).Color);
+        Assert.Equal(ColorOf("BorderBrush"), ((SolidColorBrush)control.BorderBrush).Color);
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)summary.Foreground).Color);
+    });
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception exception) { completion.SetException(exception); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
+    }
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]

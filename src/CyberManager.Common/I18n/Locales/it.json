@@ -134,6 +134,8 @@
   "ThemeDesc": "Scegli l'accento visivo e lo stile dello sfondo.",
   "WidgetPinned": "Fissato",
   "WidgetUnpinned": "Non fissato",
+  "WidgetVisibleState": "Visibile",
+  "WidgetHiddenState": "Nascosto",
   "Ready": "Pronto",
   "AboutSubtitle": "Informazioni",
   "Version": "Versione",

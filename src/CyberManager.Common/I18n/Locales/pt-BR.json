@@ -134,6 +134,8 @@
   "ThemeDesc": "Escolha o destaque visual e o estilo do plano de fundo.",
   "WidgetPinned": "Fixado",
   "WidgetUnpinned": "Não fixado",
+  "WidgetVisibleState": "Visível",
+  "WidgetHiddenState": "Oculto",
   "Ready": "Pronto",
   "AboutSubtitle": "Sobre",
   "Version": "Versão",

@@ -134,6 +134,8 @@
   "ThemeDesc": "Choisissez l'accent visuel et le style d'arrière-plan.",
   "WidgetPinned": "Épinglé",
   "WidgetUnpinned": "Non épinglé",
+  "WidgetVisibleState": "Visible",
+  "WidgetHiddenState": "Masqué",
   "Ready": "Prêt",
   "AboutSubtitle": "À propos",
   "Version": "Version",
