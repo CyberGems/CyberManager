@@ -8,6 +8,10 @@ internal static class KeyboardShortcuts
     internal const string Disks = "Ctrl+4";
     internal const string Startup = "Ctrl+5";
     internal const string SettingsTooltip = "Ctrl+3 / Ctrl+,";
+    internal const string SettingsComma = "Ctrl+,";
+    internal const string SettingsPeriod = "Ctrl+.";
+    internal const string Search = "Ctrl+F";
+    internal const string SearchAlternate = "Ctrl+E";
     internal const string Update = "Alt+U";
     internal const string ToggleCompact = "Alt+C";
     internal const string More = "Alt+M";

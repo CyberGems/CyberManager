@@ -16,7 +16,7 @@ namespace CyberManager.UI.Services;
 public static class ModalBackdrop
 {
     /// <summary>Shows the dialog over its backdrop; returns the dialog result.</summary>
-    public static bool? ShowModal(Window dialog)
+    public static bool? ShowModal(Window dialog, bool dismissOnOutsideClick = false)
     {
         var backdrop = dialog.Owner is { IsVisible: true, WindowState: not WindowState.Minimized } owner
             ? CreateBackdrop(owner)
@@ -29,7 +29,8 @@ public static class ModalBackdrop
             if (dialog.Owner is { } modalOwner) surfaces.Add(modalOwner);
             if (backdrop is not null) surfaces.Add(backdrop);
             using var outsideClick = new ModalOutsideClick(dialog,
-                () => ModalAttentionHelper.Trigger(dialog), suppressBeep: false, surfaces.ToArray());
+                dismissOnOutsideClick ? (Action)dialog.Close : () => ModalAttentionHelper.Trigger(dialog),
+                suppressBeep: dismissOnOutsideClick, surfaces.ToArray());
             return dialog.ShowDialog();
         }
         finally

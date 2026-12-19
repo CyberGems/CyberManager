@@ -93,6 +93,7 @@ public sealed class TrayIconService : IDisposable
     private MenuItem? _helpMenuItem;
     private MenuItem? _suiteMenuItem;
     private MenuItem? _subHelpItem;
+    private MenuItem? _subShortcutsItem;
     private MenuItem? _starItem;
     private MenuItem? _subFaqItem;
     private MenuItem? _subChangelogItem;
@@ -113,6 +114,7 @@ public sealed class TrayIconService : IDisposable
     private Action? _onOpenSettings;
     private Action? _onOpenAbout;
     private Action? _onOpenTrayPinTip;
+    private Action? _onOpenShortcuts;
     private Action? _onCheckForUpdates;
     private Action? _onExit;
 
@@ -130,7 +132,8 @@ public sealed class TrayIconService : IDisposable
         Action onOpenAbout,
         Action onCheckForUpdates,
         Action onExit,
-        Action? onOpenTrayPinTip = null)
+        Action? onOpenTrayPinTip = null,
+        Action? onOpenShortcuts = null)
     {
         _ownerWindow = ownerWindow;
         _onToggleShow = onToggleShow;
@@ -140,6 +143,7 @@ public sealed class TrayIconService : IDisposable
         _onOpenSettings = onOpenSettings;
         _onOpenAbout = onOpenAbout;
         _onOpenTrayPinTip = onOpenTrayPinTip;
+        _onOpenShortcuts = onOpenShortcuts;
         _onCheckForUpdates = onCheckForUpdates;
         _onExit = onExit;
 
@@ -294,6 +298,15 @@ public sealed class TrayIconService : IDisposable
         if (miStyle != null) _subHelpItem.Style = miStyle;
         _subHelpItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/wiki");
 
+        // Submenu: Keyboard shortcuts
+        _subShortcutsItem = new MenuItem
+        {
+            InputGestureText = "Ctrl+/",
+            Icon = CreatePathIcon("M 3 6 H 21 V 18 H 3 Z M 7 10 H 7.01 M 11 10 H 11.01 M 15 10 H 15.01 M 18 10 H 18.01 M 7 14 H 7.01 M 17 14 H 17.01 M 10 14 H 14")
+        };
+        if (miStyle != null) _subShortcutsItem.Style = miStyle;
+        _subShortcutsItem.Click += (_, _) => _onOpenShortcuts?.Invoke();
+
         // Submenu: FAQ
         _subFaqItem = new MenuItem
         {
@@ -356,6 +369,7 @@ public sealed class TrayIconService : IDisposable
         _helpMenuItem.Items.Add(_starItem);
         _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
         _helpMenuItem.Items.Add(_subHelpItem);
+        _helpMenuItem.Items.Add(_subShortcutsItem);
         _helpMenuItem.Items.Add(_subFaqItem);
         _helpMenuItem.Items.Add(_subChangelogItem);
         _helpMenuItem.Items.Add(_subWebsiteItem);
@@ -596,6 +610,7 @@ public sealed class TrayIconService : IDisposable
         if (_helpMenuItem != null) _helpMenuItem.Header = Strings.T("Help");
         if (_starItem != null) _starItem.Header = Strings.T("GitHubStar");
         if (_subHelpItem != null) _subHelpItem.Header = Strings.T("Help");
+        if (_subShortcutsItem != null) _subShortcutsItem.Header = Strings.T("ShortcutsSheetTitle");
         if (_subFaqItem != null) _subFaqItem.Header = Strings.T("Faq");
         if (_subChangelogItem != null) _subChangelogItem.Header = Strings.T("Changelog");
         if (_subWebsiteItem != null) _subWebsiteItem.Header = Strings.T("Website");

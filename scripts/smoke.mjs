@@ -623,6 +623,32 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager settings search');
+
+  // Keyboard shortcuts sheet: modeled from the existing shortcut constants and
+  // live settings, modal over the shared backdrop, searchable, and reachable
+  // from Ctrl+/, the More > Help submenu and the tray Help submenu.
+  const sheetModel = fs.readFileSync('src/CyberManager.UI/Controls/KeyboardShortcutsSheet.cs', 'utf8');
+  const sheetWindow = fs.readFileSync('src/CyberManager.UI/Dialogs/KeyboardShortcutsWindow.xaml.cs', 'utf8');
+  const sheetXaml = fs.readFileSync('src/CyberManager.UI/Dialogs/KeyboardShortcutsWindow.xaml', 'utf8');
+  const mainWindowXaml = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
+  const mainShortcuts = fs.readFileSync('src/CyberManager.UI/MainWindow.Shortcuts.cs', 'utf8');
+  const shortcutsTraySource = fs.readFileSync('src/CyberManager.UI/Services/TrayIconService.cs', 'utf8');
+  if (!sheetModel.includes('KeyboardShortcuts.About') ||
+      !sheetModel.includes('settings.GlobalHotkey') ||
+      !sheetModel.includes('internal static IReadOnlyList<KeyboardShortcutGroup> Filter(') ||
+      !sheetWindow.includes('ClearSearch(focusField: true)') ||
+      !sheetXaml.includes('x:Name="SearchBox"') ||
+      !sheetXaml.includes('KeyboardNavigation.TabNavigation="Cycle"') ||
+      !sheetXaml.includes('AutomationProperties.AcceleratorKey="Esc"') ||
+      !mainWindowXaml.includes('x:Name="MoreShortcutsItem"') ||
+      !mainShortcuts.includes('ShowKeyboardShortcutsDialog') ||
+      !mainShortcuts.includes('dismissOnOutsideClick: true') ||
+      !shortcutsTraySource.includes('_subShortcutsItem') ||
+      !fs.readFileSync('src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs', 'utf8').includes('ShowKeyboardShortcutsDialog()')) {
+    console.error('SMOKE FAIL CyberManager - keyboard shortcuts sheet wiring, search or entry points are incomplete');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager keyboard shortcuts sheet');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
