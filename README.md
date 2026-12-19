@@ -148,7 +148,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Column Visibility Menu** — Right-click a column header to show or hide columns; the layout is remembered
 - **Remembered Sorting** — The sorted column and direction persist between sessions
 - **Hide System Processes** — Filter out Windows system processes while keeping the desktop shell visible
-- **Pause Detection** — Freeze the process list snapshot while CPU, RAM, and sparklines keep updating
+- **Pause Monitoring** — Pause the process list snapshot while CPU, RAM, and sparklines keep updating
 - **Status Column** — Live lifecycle state (Running, Exiting, Exited), with a fading highlight when a process ends
 - **User Name Column** (optional) — The account running each process, included in search and filtering
 - **Category Filters** — All, Apps, Background and Windows services, as chips in Full mode and a dropdown in Compact mode
@@ -348,9 +348,10 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Alt+F4` | Close the app, even when the X is set to minimize to the tray | Application |
 | `Ctrl+F` / `Ctrl+E` | Focus search box | Application |
 | `Ctrl+G` | Toggle process grouping | Application |
+| `Ctrl+H` | Toggle hiding system processes | Application |
 | `F5` | Refresh process list | Application |
 | `Ctrl+R` | Restart selected process | Application |
-| `Ctrl+P` | Pause / resume process detection | Application |
+| `Ctrl+P` | Pause / resume process monitoring | Application |
 | `Delete` | End selected task(s) | Application |
 | `Shift+Delete` | End process tree | Application |
 | `Ctrl+C` | Copy process path | Application |

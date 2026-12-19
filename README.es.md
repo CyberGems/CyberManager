@@ -148,7 +148,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Menú de visibilidad de columnas**: clic derecho en un encabezado para mostrar u ocultar columnas; el diseño se recuerda
 - **Orden recordado**: la columna y la dirección de orden se conservan entre sesiones
 - **Ocultar procesos del sistema**: filtra los procesos del sistema de Windows manteniendo visible el shell de escritorio
-- **Pausar detección**: congela la lista de procesos mientras la CPU, la RAM y las gráficas siguen actualizándose
+- **Pausar monitoreo**: pausa la instantánea de la lista de procesos mientras la CPU, la RAM y las gráficas siguen actualizándose
 - **Columna Estado**: estado del ciclo de vida en vivo (En ejecución, Saliendo, Finalizado), con un resaltado que se desvanece cuando un proceso termina
 - **Columna Usuario** (opcional): la cuenta que ejecuta cada proceso, incluida en la búsqueda y el filtrado
 - **Filtros por categoría**: Todos, Apps, Segundo plano y Servicios de Windows, como chips en el modo Completo y un desplegable en el Compacto
@@ -349,9 +349,10 @@ node scripts/smoke.mjs
 | `Alt+F4` | Cerrar la app, incluso cuando la X está configurada para minimizar a la bandeja | Aplicación |
 | `Ctrl+F` / `Ctrl+E` | Enfocar el cuadro de búsqueda | Aplicación |
 | `Ctrl+G` | Alternar la agrupación de procesos | Aplicación |
+| `Ctrl+H` | Alternar la ocultación de procesos del sistema | Aplicación |
 | `F5` | Actualizar la lista de procesos | Aplicación |
 | `Ctrl+R` | Reiniciar el proceso seleccionado | Aplicación |
-| `Ctrl+P` | Pausar / reanudar la detección de procesos | Aplicación |
+| `Ctrl+P` | Pausar / reanudar el monitoreo de procesos | Aplicación |
 | `Delete` | Finalizar la tarea o tareas seleccionadas | Aplicación |
 | `Shift+Delete` | Finalizar árbol de procesos | Aplicación |
 | `Ctrl+C` | Copiar la ruta del proceso | Aplicación |

@@ -417,17 +417,16 @@ public class SettingsSearchViewTests
 
         fixture.Window.Activate();
         view.FocusSearch();
-        Drain();
-        view.UpdateLayout();
+        Settle(fixture.Window);
 
-        var placeholderRect = placeholder.TransformToAncestor(field)
-            .TransformBounds(new Rect(0, 0, placeholder.ActualWidth, placeholder.ActualHeight));
-        var placeholderCenter = (placeholderRect.Top + placeholderRect.Bottom) / 2;
-        Assert.InRange(Math.Abs(placeholderCenter - field.ActualHeight / 2), 0, 1.5);
+        var placeholderCenter = CenterIn(placeholder, field);
+        var fieldCenter = field.ActualHeight / 2;
+        Assert.True(Math.Abs(placeholderCenter - fieldCenter) <= 1.5,
+            $"placeholder center {placeholderCenter:F2} vs field center {fieldCenter:F2} " +
+            $"(field height {field.ActualHeight:F2}, placeholder height {placeholder.ActualHeight:F2})");
 
         search.Text = "language";
-        Drain();
-        view.UpdateLayout();
+        Settle(fixture.Window);
         var line = search.GetRectFromCharacterIndex(search.Text.Length, trailingEdge: true);
         var lineInField = search.TransformToAncestor(field).TransformBounds(line);
         var lineCenter = (lineInField.Top + lineInField.Bottom) / 2;
@@ -481,6 +480,26 @@ public class SettingsSearchViewTests
         Assert.IsType<T>(root.FindName(name));
 
     private static void Drain() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+    /// <summary>
+    /// Pumps pending dispatcher work and forces a full window layout pass. A single
+    /// <c>view.UpdateLayout()</c> right after focus can observe a mid-pass arrange under load,
+    /// where the placeholder transform and the field height come from different passes.
+    /// </summary>
+    private static void Settle(Window window)
+    {
+        Drain();
+        window.UpdateLayout();
+        Drain();
+        window.UpdateLayout();
+    }
+
+    private static double CenterIn(FrameworkElement child, FrameworkElement ancestor)
+    {
+        var rect = child.TransformToAncestor(ancestor)
+            .TransformBounds(new Rect(0, 0, child.ActualWidth, child.ActualHeight));
+        return (rect.Top + rect.Bottom) / 2;
+    }
 
     private static Task OnSta(Action action)
     {

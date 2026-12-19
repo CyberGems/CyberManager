@@ -23,6 +23,15 @@
                     </Setter.Value>
                 </Setter>
                 <Style.Triggers>
+                    <!-- Full card hover: the tile lifts like the toolbar buttons, with no accent
+                         outline. The compact chip keeps its own tile and only scales. -->
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                            <Condition Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="False"/>
+                        </MultiDataTrigger.Conditions>
+                        <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                    </MultiDataTrigger>
                     <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True">
                         <Setter Property="Height" Value="26"/>
                         <Setter Property="MinWidth" Value="0"/>
@@ -40,7 +49,18 @@
                 </Style.Triggers></Style></Grid.Style>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Width="{Binding ValueWidth, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <TextBlock x:Name="FullLabel" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource SubTextBrush}"/>
+                    <TextBlock x:Name="FullLabel" FontSize="9.5" FontWeight="Bold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}"/>
                 </StackPanel>
                 <local:SparklineControl x:Name="ActivityGraph" Grid.Column="1" Height="28" MaxValue="100" MaxSamples="120"
