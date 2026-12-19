@@ -1195,7 +1195,9 @@
                                     </MenuItem>
                                     <MenuItem x:Name="ContextKillSelectionItem" Header="{Binding [EndSelectedHeader], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Kill_Click" Visibility="Collapsed">
                                         <MenuItem.Icon>
-                                            <Path Data="M 3,3 H 8 V 8 H 3 Z M 12,3 H 17 V 8 H 12 Z M 3,12 H 8 V 17 H 3 Z M 12,12 H 17 V 17 H 12 Z"
+                                            <!-- Same rounded stop square as the toolbar's end task
+                                                 button; the header carries the batch count. -->
+                                            <Path Data="M 7,4 H 17 A 3,3 0 0 1 20,7 V 17 A 3,3 0 0 1 17,20 H 7 A 3,3 0 0 1 4,17 V 7 A 3,3 0 0 1 7,4 Z"
                                                   Fill="{DynamicResource DangerBrush}"
                                                   Width="14" Height="14" Stretch="Uniform"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -1203,7 +1205,7 @@
                                     </MenuItem>
                                     <MenuItem x:Name="ContextKillItem" Header="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="Kill_Click">
                                         <MenuItem.Icon>
-                                            <Path Data="M 4,4 H 12 V 12 H 4 Z"
+                                            <Path Data="M 7,4 H 17 A 3,3 0 0 1 20,7 V 17 A 3,3 0 0 1 17,20 H 7 A 3,3 0 0 1 4,17 V 7 A 3,3 0 0 1 7,4 Z"
                                                   Fill="{DynamicResource DangerBrush}"
                                                   Width="14" Height="14" Stretch="Uniform"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>

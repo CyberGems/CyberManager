@@ -48,7 +48,7 @@ public class ToolbarAccessibilityTests
     }
 
     [Fact]
-    public void EndTaskButtons_UseTheStopGlyphInsteadOfAnX()
+    public void EndTaskIcons_UseTheStopGlyphEverywhere()
     {
         const string stopGlyph = "M 7,4 H 17 A 3,3 0 0 1 20,7 V 17 A 3,3 0 0 1 17,20 H 7 A 3,3 0 0 1 4,17 V 7 A 3,3 0 0 1 7,4 Z";
         var full = ReadUiFile("MainWindow.xaml");
@@ -58,6 +58,24 @@ public class ToolbarAccessibilityTests
             Assert.DoesNotContain("M 4 4 L 20 20 M 20 4 L 4 20", xaml);
             Assert.Contains(stopGlyph, xaml);
         }
+
+        // The toolbar kill buttons and both single and batch context-menu items share the
+        // same rounded stop square, so the destructive glyph is identical across surfaces.
+        Assert.True(CountOf(full, stopGlyph) >= 3, "MainWindow.xaml must reuse the stop glyph for the context-menu kill items");
+        Assert.DoesNotContain("M 4,4 H 12 V 12 H 4 Z", full);
+        Assert.DoesNotContain("M 3,3 H 8 V 8 H 3 Z M 12,3 H 17 V 8 H 12 Z", full);
+    }
+
+    private static int CountOf(string text, string value)
+    {
+        var count = 0;
+        for (var index = text.IndexOf(value, StringComparison.Ordinal); index >= 0;
+             index = text.IndexOf(value, index + value.Length, StringComparison.Ordinal))
+        {
+            count++;
+        }
+
+        return count;
     }
 
     [Fact]
