@@ -25,7 +25,18 @@ function template(summary, options = {}) {
   const heading = options.heading ?? '## ⚡ CyberManager {{VERSION}}: Release Notes';
   const startCount = options.startCount ?? 1;
   const endCount = options.endCount ?? 1;
-  return [heading, '', START.repeat(startCount), summary, END.repeat(endCount), ''].join('\n');
+  const emoji = options.emoji ?? '🎨';
+  const bullet = `${emoji ? `${emoji} ` : ''}**Highlight**: ${words(8)}`;
+  return [
+    heading, '',
+    START.repeat(startCount), summary, END.repeat(endCount), '',
+    '### ✨ Key Features & Highlights', '',
+    `- ${bullet}`, '',
+    '<details>', '<summary>🇪🇸 Ver notas de la versión en Español</summary>', '',
+    '### ✨ Novedades destacadas', '',
+    `- ${bullet}`, '',
+    '</details>', '',
+  ].join('\n');
 }
 
 function runCli(path) {
@@ -113,6 +124,12 @@ test('rejects a summary that repeats the app name', () => {
   const result = validateReleaseSummary(template(summary));
 
   assert.ok(result.errors.some((error) => error.includes('repeat the app name (CyberManager)')));
+});
+
+test('rejects highlight bullets without an emoji', () => {
+  const result = validateReleaseSummary(template(words(30), { emoji: '' }));
+
+  assert.ok(result.errors.some((error) => error.includes('must start with an emoji')));
 });
 
 test('prints the word count for a valid template', (t) => {
