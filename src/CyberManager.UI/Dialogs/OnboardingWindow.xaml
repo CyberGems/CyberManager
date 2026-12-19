@@ -253,8 +253,8 @@
                         <TextBlock x:Name="WelcomeSubtitleText" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,4,0,18" TextWrapping="Wrap"/>
 
                         <TextBlock x:Name="LanguageSectionText" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                        <!-- Cards are generated from the Languages registry in code. -->
-                        <UniformGrid x:Name="LanguageCardsHost" Columns="3" Margin="0,0,0,16"/>
+                        <!-- One compact card per shipped language, always in a single row. -->
+                        <StackPanel x:Name="LanguageCardsHost" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16"/>
 
                         <TextBlock x:Name="ThemeSectionText" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
                         <Grid Margin="0,0,0,14">

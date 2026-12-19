@@ -23,7 +23,7 @@ public partial class OnboardingWindow : Window
     private bool _allowClose;
     private bool _completing;
     private readonly IInputElement? _openerFocus;
-    private readonly Dictionary<Lang, (Button Card, TextBlock Tag)> _languageCards = new();
+    private readonly Dictionary<Lang, Button> _languageCards = new();
     private readonly List<TintSwatchControl> _tintSwatches = new();
 
     public int CurrentStep { get; private set; }
@@ -272,41 +272,29 @@ public partial class OnboardingWindow : Window
         LanguageCardsHost.Children.Clear();
         var style = (Style)FindResource("OnbChoiceCardBtn");
 
-        foreach (var language in Languages.All)
+        for (var index = 0; index < Languages.All.Count; index++)
         {
+            var language = Languages.All[index];
             var name = new TextBlock
             {
                 Text = language.NativeName,
-                FontSize = 13.5,
+                FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
-                TextTrimming = TextTrimming.CharacterEllipsis
+                HorizontalAlignment = HorizontalAlignment.Center
             };
             name.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-
-            var tag = new TextBlock
-            {
-                Text = language.Code.ToUpperInvariant(),
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            tag.SetResourceReference(TextBlock.ForegroundProperty, "SubTextBrush");
-
-            var content = new Grid();
-            content.Children.Add(name);
-            content.Children.Add(tag);
 
             var card = new Button
             {
                 Style = style,
-                Content = content,
-                Margin = new Thickness(0, 0, 0, 10)
+                Content = name,
+                Padding = new Thickness(8, 8, 8, 8),
+                Margin = new Thickness(0, 0, index == Languages.All.Count - 1 ? 0 : 5, 0)
             };
             AutomationProperties.SetName(card, language.NativeName);
             card.Click += (_, _) => SelectLanguageOption(language);
 
-            _languageCards[language] = (card, tag);
+            _languageCards[language] = card;
             LanguageCardsHost.Children.Add(card);
         }
     }
@@ -362,11 +350,9 @@ public partial class OnboardingWindow : Window
 
     private void RefreshSelections()
     {
-        foreach (var (language, (card, tag)) in _languageCards)
+        foreach (var (language, card) in _languageCards)
         {
-            var selected = _settings.Language == language;
-            SetCardSelected(card, selected);
-            tag.SetResourceReference(TextBlock.ForegroundProperty, selected ? "AccentBrush" : "SubTextBrush");
+            SetCardSelected(card, _settings.Language == language);
         }
 
         ApplyThemeCard(ThemeDefaultBtn, ThemeDefaultPreview, ThemeDefaultNameText, "ThemeCyberManager", AppTheme.CyberManager);
@@ -619,8 +605,8 @@ public partial class OnboardingWindow : Window
 
         FrameworkElement target = CurrentStep switch
         {
-            0 => _languageCards.TryGetValue(_settings.Language, out var language)
-                ? language.Card
+            0 => _languageCards.TryGetValue(_settings.Language, out var languageCard)
+                ? languageCard
                 : WelcomeHeadingText,
             1 => SelectedRefreshButton(),
             _ => ReadyHeadingText
