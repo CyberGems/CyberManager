@@ -1,0 +1,113 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using CyberManager.Common.Models;
+using CyberManager.Common.Settings;
+using CyberManager.UI.Controls;
+using CyberManager.UI.Services;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+[Collection(WpfDesktopSequential.Name)]
+public class CompactActionBarStyleTests
+{
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task ActionBarButtonsShareTheBrightCardTileAndTitlebarStates(AppTheme theme) => OnSta(() =>
+    {
+        var resources = new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["BoolToVisConverter"] = new BooleanToVisibilityConverter()
+        };
+        ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+        var view = new CompactProcessView(resources) { FontFamily = new FontFamily("Segoe UI") };
+        view.Measure(new Size(560, 360));
+        view.Arrange(new Rect(0, 0, 560, 360));
+        view.UpdateLayout();
+
+        Color ColorOf(string key) => ((SolidColorBrush)resources[key]).Color;
+
+        var plainButtons = new Button[]
+        {
+            (Button)view.FindName("NewTaskButton"),
+            (Button)view.FindName("CategoryFilterButton"),
+            (Button)view.FindName("EndTaskButton"),
+            (Button)view.FindName("RestartButton")
+        };
+        foreach (var button in plainButtons)
+        {
+            Assert.Equal(ColorOf("CardBrush"), ((SolidColorBrush)button.Background).Color);
+            Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)button.Foreground).Color);
+            Assert.Equal(ColorOf("CardBrush"), BorderBackground(button));
+        }
+
+        var pause = (ToggleButton)view.FindName("PauseDetectionButton");
+        var pauseIcon = (System.Windows.Shapes.Path)view.FindName("PauseDetectionIcon");
+        Assert.Equal(ColorOf("CardBrush"), BorderBackground(pause));
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)pause.Foreground).Color);
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)pauseIcon.Fill).Color);
+
+        view.SetDetectionPaused(true);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(pause));
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)pause.Foreground).Color);
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)pauseIcon.Fill).Color);
+
+        view.SetDetectionPaused(false);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("CardBrush"), BorderBackground(pause));
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)pauseIcon.Fill).Color);
+
+        var heavy = (ToggleButton)view.FindName("HeavyFilterToggle");
+        view.SetHeavyFilter(true);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(heavy));
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)heavy.Foreground).Color);
+
+        view.SetHeavyFilter(false);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("CardBrush"), BorderBackground(heavy));
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)heavy.Foreground).Color);
+
+        var category = (Button)view.FindName("CategoryFilterButton");
+        var categoryIcon = (System.Windows.Shapes.Path)view.FindName("CategoryFilterIcon");
+        view.UpdateCategoryFilterState(ProcessCategoryFilter.Applications, 12, 4, 8);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(category));
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)categoryIcon.Stroke).Color);
+
+        view.UpdateCategoryFilterState(ProcessCategoryFilter.All, 12, 4, 8);
+        view.UpdateLayout();
+        Assert.Equal(ColorOf("CardBrush"), BorderBackground(category));
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)categoryIcon.Stroke).Color);
+
+        var endTaskIcon = Assert.IsType<System.Windows.Shapes.Path>(((Button)view.FindName("EndTaskButton")).Content);
+        Assert.Equal(ColorOf("DangerBrush"), ((SolidColorBrush)endTaskIcon.Fill).Color);
+        Assert.Null(endTaskIcon.Stroke);
+    });
+
+    private static Color BorderBackground(Control control)
+    {
+        control.ApplyTemplate();
+        var border = Assert.IsType<Border>(control.Template.FindName("Bd", control));
+        return ((SolidColorBrush)border.Background).Color;
+    }
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception error) { completion.SetException(error); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+}

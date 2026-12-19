@@ -48,6 +48,43 @@ public class ToolbarAccessibilityTests
     }
 
     [Fact]
+    public void EndTaskButtons_UseTheStopGlyphInsteadOfAnX()
+    {
+        const string stopGlyph = "M 7,4 H 17 A 3,3 0 0 1 20,7 V 17 A 3,3 0 0 1 17,20 H 7 A 3,3 0 0 1 4,17 V 7 A 3,3 0 0 1 7,4 Z";
+        var full = ReadUiFile("MainWindow.xaml");
+        var compact = ReadUiFile(Path.Combine("Controls", "CompactProcessView.xaml"));
+        foreach (var xaml in new[] { full, compact })
+        {
+            Assert.DoesNotContain("M 4 4 L 20 20 M 20 4 L 4 20", xaml);
+            Assert.Contains(stopGlyph, xaml);
+        }
+    }
+
+    [Fact]
+    public void ToolbarActionIcons_UseNeutralInkExceptTheDestructiveStop()
+    {
+        var full = ReadUiFile("MainWindow.xaml");
+        var first = full.IndexOf("x:Name=\"NewTaskBtn\"", StringComparison.Ordinal);
+        var kill = full.IndexOf("x:Name=\"KillBtn\"", StringComparison.Ordinal);
+        var restart = full.IndexOf("x:Name=\"RestartBtn\"", StringComparison.Ordinal);
+        var restartEnd = full.IndexOf("</Button>", restart, StringComparison.Ordinal);
+        Assert.True(first >= 0 && kill > first && restart > kill && restartEnd > restart,
+            "the full toolbar action block changed shape; update this guard");
+
+        // Every non-destructive action icon inherits the button's Foreground (neutral at
+        // rest, accent on hover), matching the compact action bar.
+        var neutral = full[first..kill] + full[restart..restartEnd];
+        Assert.DoesNotContain("AccentBrush", neutral);
+        Assert.DoesNotContain("DangerBrush", neutral);
+        Assert.Contains("Binding Foreground", neutral);
+
+        // The kill button keeps the danger fill on the stop glyph.
+        var destructive = full[kill..restart];
+        Assert.Contains("DangerBrush", destructive);
+        Assert.DoesNotContain("AccentBrush", destructive);
+    }
+
+    [Fact]
     public void AboutFooterIconButtons_EveryOneHasAnAccessibleName()
     {
         var source = ReadUiFile(Path.Combine("Views", "AboutView.xaml.cs"));

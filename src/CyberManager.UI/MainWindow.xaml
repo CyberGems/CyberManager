@@ -163,6 +163,16 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Icon-only toolbar actions: same card tile as ModernButton, with the titlebar's
+             hover accent on the glyph. Mirrors the compact action bar so both modes read
+             the same: neutral ink at rest, accent on hover. -->
+        <Style x:Key="ToolbarIconButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="ModeToggleButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
             <!-- Keep the mode glyph neutral like the other titlebar icons. -->
             <Setter Property="Background" Value="Transparent"/>
@@ -273,6 +283,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentGlowBrush}"/>
@@ -1042,19 +1053,19 @@
                                         AutomationProperties.Name="{Binding [ClearSelection], Source={x:Static i18n:Loc.Instance}}"/>
                             </StackPanel>
                         </Border>
-                        <Button x:Name="NewTaskBtn" Width="38" Height="38" Padding="0" Margin="0,0,8,0" Style="{StaticResource ModernButton}" Click="NewTask_Click">
-                            <Path Data="M 12 4 V 20 M 4 12 H 20" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" Width="16" Height="16" Stretch="Uniform"/>
+                        <Button x:Name="NewTaskBtn" Width="38" Height="38" Padding="0" Margin="0,0,8,0" Style="{StaticResource ToolbarIconButton}" Click="NewTask_Click">
+                            <Path Data="M 12 4 V 20 M 4 12 H 20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" Width="16" Height="16" Stretch="Uniform"/>
                         </Button>
-                        <Button x:Name="RefreshBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Click="Refresh_Click" AutomationProperties.Name="{Binding [Refresh], Source={x:Static i18n:Loc.Instance}}">
+                        <Button x:Name="RefreshBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ToolbarIconButton}" Click="Refresh_Click" AutomationProperties.Name="{Binding [Refresh], Source={x:Static i18n:Loc.Instance}}">
                             <Path Data="M 4 4 V 9 H 9 M 20 20 V 15 H 15 M 20 9 A 9 9 0 0 0 5.64 5.64 L 4 9 M 4 15 A 9 9 0 0 0 18.36 18.36 L 20 15"
-                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
                         </Button>
                         <ToggleButton x:Name="PauseDetectionBtn" Width="38" Height="38" Margin="8,0,0,0" Padding="0" Style="{StaticResource HeavyFilterToggleStyle}" Click="PauseDetection_Click" AutomationProperties.Name="{Binding [PauseDetection], Source={x:Static i18n:Loc.Instance}}">
                             <Path x:Name="PauseDetectionIcon"
                                   Data="M 5,3 H 9 V 21 H 5 Z M 15,3 H 19 V 21 H 15 Z"
-                                  Fill="{DynamicResource AccentBrush}"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"/>
                         </ToggleButton>
                         <ToggleButton x:Name="WidgetToggleBtn" Width="38" Height="38" Margin="8,0,0,0" Padding="0" Style="{StaticResource HeavyFilterToggleStyle}" Click="WidgetToggle_Click" ToolTip="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [FloatingWidget], Source={x:Static i18n:Loc.Instance}}">
@@ -1066,7 +1077,6 @@
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
                         </ToggleButton>
                         <ToggleButton x:Name="HeavyFilterToggle"
-                                      Foreground="{DynamicResource AccentBrush}"
                                       Width="38"
                                       Height="38"
                                       Margin="8,0,0,0"
@@ -1082,16 +1092,16 @@
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
                         </ToggleButton>
                         <Button x:Name="KillBtn" AutomationProperties.AutomationId="KillBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Kill_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Kill], Source={x:Static i18n:Loc.Instance}}">
-                            <!-- An X in the same stroke language as the other action icons:
-                                 a filled square read as a status lamp, not as the destructive action. -->
-                            <Path Data="M 4 4 L 20 20 M 20 4 L 4 20"
-                                  Stroke="{DynamicResource DangerBrush}" StrokeThickness="2"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Width="15" Height="15" Stretch="Uniform" Fill="Transparent"/>
+                            <!-- Standard stop square for the destructive action, matching the
+                                 compact action bar and the process context menu. -->
+                            <Path Data="M 7,4 H 17 A 3,3 0 0 1 20,7 V 17 A 3,3 0 0 1 17,20 H 7 A 3,3 0 0 1 4,17 V 7 A 3,3 0 0 1 7,4 Z"
+                                  Fill="{DynamicResource DangerBrush}"
+                                  Width="14" Height="14" Stretch="Uniform"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
-                        <Button x:Name="RestartBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ModernButton}" Margin="8,0,0,0" Click="Restart_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Restart], Source={x:Static i18n:Loc.Instance}}">
+                        <Button x:Name="RestartBtn" Width="38" Height="38" Padding="0" Style="{StaticResource ToolbarIconButton}" Margin="8,0,0,0" Click="Restart_Click" IsEnabled="False" AutomationProperties.Name="{Binding [Restart], Source={x:Static i18n:Loc.Instance}}">
                             <Path Data="M 12,4 A 8,8 0 1 1 4.6,12.9 M 12,4 V 1 M 12,4 H 9"
-                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                   Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="Transparent"/>
                         </Button>
