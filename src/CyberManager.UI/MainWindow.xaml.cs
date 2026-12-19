@@ -293,6 +293,7 @@ public partial class MainWindow : Window
         CompactView.SearchFocusLost += CompactView_SearchFocusLost;
         CompactView.ClearSelectionRequested += ClearSelectionBtn_Click;
         CompactView.HeavyFilterChanged += CompactView_HeavyFilterChanged;
+        CompactView.RowFontSizeChanged += (_, size) => SetRowFontSize(size, persist: true);
         CompactView.CategoryFilterChanged += CompactView_CategoryFilterChanged;
         CompactView.RefreshRequested += Refresh_Click;
         CompactView.GroupByAppChanged += (_, enabled) => SetGroupByApp(enabled);
@@ -363,10 +364,7 @@ public partial class MainWindow : Window
             SyncCategoryFilterRadio();
             UpdateCategoryChips();
             KillBtn.IsEnabled = CanEndProcessSelection(Selected);
-            FontSizeSlider.Value = App.Settings.RowFontSize > 0 ? App.Settings.RowFontSize : 13;
-            ProcGrid.FontSize = FontSizeSlider.Value;
-            CompactView.RowFontSize = Math.Min(FontSizeSlider.Value, 13);
-            FontSizeLabel.Text = $"{FontSizeSlider.Value:F0}px";
+            SetRowFontSize(App.Settings.RowFontSize > 0 ? App.Settings.RowFontSize : 13, persist: false);
             SetStatus(Strings.T("Ready"));
             ApplyViewMode(App.Settings.CompactMode, restoreBounds: true);
 
@@ -654,7 +652,7 @@ public partial class MainWindow : Window
         AttachMoreMenuToActiveView();
         UpdateGpuSamplingState();
         ApplySortingAndFilter();
-        CompactView.RowFontSize = Math.Min(App.Settings.RowFontSize, 13);
+        CompactView.RowFontSize = Math.Clamp(App.Settings.RowFontSize, 11, 17);
         CompactView.SelectedItem = Selected;
         KeepWindowInWorkArea();
         UpdateMaximizeButtonIcon();

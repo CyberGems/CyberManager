@@ -380,14 +380,36 @@ public partial class MainWindow
             ConfirmIconType.Warning);
     }
 
+    private bool _syncingRowFontSize;
+
+    /// <summary>
+    /// Single entry point for the row text size: the full footer slider, the compact footer
+    /// slider and the persisted setting all flow through here so both modes stay in sync.
+    /// </summary>
+    private void SetRowFontSize(double value, bool persist)
+    {
+        if (_syncingRowFontSize) return;
+        var size = Math.Clamp(Math.Round(value), 11, 17);
+        _syncingRowFontSize = true;
+        try
+        {
+            if (persist) App.Settings.RowFontSize = size;
+            if (FontSizeSlider is not null) FontSizeSlider.Value = size;
+            if (ProcGrid is not null) ProcGrid.FontSize = size;
+            if (FontSizeLabel is not null) FontSizeLabel.Text = $"{size:F0}px";
+            if (CompactView is not null) CompactView.RowFontSize = size;
+        }
+        finally
+        {
+            _syncingRowFontSize = false;
+        }
+        if (persist) ThrottledSaveSettings();
+    }
+
     private void FontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (ProcGrid == null || FontSizeLabel == null) return;
-        double val = Math.Round(e.NewValue);
-        App.Settings.RowFontSize = val;
-        ProcGrid.FontSize = val;
-        FontSizeLabel.Text = $"{val:F0}px";
-        ThrottledSaveSettings();
+        if (ProcGrid == null || FontSizeLabel == null || _syncingRowFontSize) return;
+        SetRowFontSize(e.NewValue, persist: true);
     }
 
     private void PriorityRealTime_Click(object sender, RoutedEventArgs e) => SetPriority(ProcessPriorityClass.RealTime, sender);

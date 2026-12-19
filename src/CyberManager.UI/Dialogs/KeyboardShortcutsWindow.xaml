@@ -171,7 +171,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Path Grid.Column="0" Data="M 11 11 A 7 7 0 1 0 11 11 L 16 16"
+                    <!-- Two arcs draw the full circle: an arc whose start and end point are
+                         identical is discarded by WPF, which left only the handle visible. -->
+                    <Path Grid.Column="0" Data="M 18 10 A 7 7 0 1 1 4 10 A 7 7 0 1 1 18 10 M 16 16 L 22 22"
                           Width="14" Height="14" Stretch="Uniform"
                           Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round"

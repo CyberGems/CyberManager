@@ -142,10 +142,7 @@ public partial class MainWindow
         UpdateCategoryChips();
         SetGroupByApp(App.Settings.GroupProcesses);
         SetSystemFilterControls(App.Settings.HideSystemProcesses);
-        FontSizeSlider.Value = App.Settings.RowFontSize;
-        ProcGrid.FontSize = App.Settings.RowFontSize;
-        CompactView.RowFontSize = Math.Min(App.Settings.RowFontSize, 13);
-        FontSizeLabel.Text = $"{App.Settings.RowFontSize:F0}px";
+        SetRowFontSize(App.Settings.RowFontSize, persist: false);
     }
 
     private void ShowOnboarding(bool isReplay)

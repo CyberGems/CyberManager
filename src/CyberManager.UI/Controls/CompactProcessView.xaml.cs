@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
@@ -37,7 +38,18 @@ public partial class CompactProcessView : UserControl
             nameof(RowFontSize),
             typeof(double),
             typeof(CompactProcessView),
-            new PropertyMetadata(12.0));
+            new PropertyMetadata(12.0, OnRowFontSizeChanged));
+
+    // Row text size range shared with the full-mode footer slider.
+    private const double MinRowFontSize = 11;
+    private const double MaxRowFontSize = 17;
+    private const double BaseRowFontSize = 13;
+    // Fixed-width columns designed for the 13px base; they scale with the zoom so the
+    // numeric cells never clip at the larger end of the range.
+    private const double BasePidColumnWidth = 62;
+    private const double BaseCpuColumnWidth = 68;
+    private const double BaseMemoryColumnWidth = 82;
+    private bool _syncingRowFontSize;
 
     private bool _syncingSearch;
     private bool _syncingHeavyFilter;
@@ -73,6 +85,7 @@ public partial class CompactProcessView : UserControl
     {
         if (resources is not null) Resources = resources;
         InitializeComponent();
+        ApplyRowFontSizeLayout();
         // The disk chip sits between the draggable CPU and RAM pills, so dragging it must move
         // the window as well; a plain click still opens disk performance.
         DiskMetricChip.InteractionButton.EnableWindowDrag(() => { }, () => { });
@@ -83,8 +96,8 @@ public partial class CompactProcessView : UserControl
         CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
         ApplyLanguage();
-        Loaded += (_, _) => { QueueListFit(); UpdateHeaderFit(); };
-        IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); } };
+        Loaded += (_, _) => { QueueListFit(); UpdateHeaderFit(); QueueFooterFit(); };
+        IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); QueueFooterFit(); } };
     }
 
     // At the compact window's minimum width the title bar runs out of room for the three full
@@ -184,6 +197,96 @@ public partial class CompactProcessView : UserControl
         set => SetValue(RowFontSizeProperty, value);
     }
 
+    private static void OnRowFontSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is CompactProcessView view) view.ApplyRowFontSizeLayout();
+    }
+
+    /// <summary>
+    /// Mirrors the row text size into the compact zoom slider and px readout and scales the
+    /// fixed-width numeric columns so they keep fitting the text across the 11-17px range.
+    /// </summary>
+    private void ApplyRowFontSizeLayout()
+    {
+        var size = Math.Clamp(RowFontSize, MinRowFontSize, MaxRowFontSize);
+        _syncingRowFontSize = true;
+        try
+        {
+            if (CompactFontSizeSlider is not null && Math.Abs(CompactFontSizeSlider.Value - size) > 0.01)
+                CompactFontSizeSlider.Value = size;
+            if (CompactFontSizeLabel is not null)
+                CompactFontSizeLabel.Text = $"{size:F0}px";
+        }
+        finally
+        {
+            _syncingRowFontSize = false;
+        }
+
+        if (CompactGrid is not null)
+        {
+            var scale = size / BaseRowFontSize;
+            foreach (var column in CompactGrid.Columns)
+            {
+                double? baseWidth = column.SortMemberPath switch
+                {
+                    "Pid" => BasePidColumnWidth,
+                    "CpuPercent" => BaseCpuColumnWidth,
+                    "WorkingSetBytes" => BaseMemoryColumnWidth,
+                    _ => null
+                };
+                if (baseWidth is not double width) continue;
+                var target = Math.Round(width * scale);
+                if (double.IsNaN(column.Width.Value) || Math.Abs(column.Width.Value - target) > 0.01)
+                    column.Width = new DataGridLength(target);
+            }
+        }
+        QueueFooterFit();
+    }
+
+    private void CompactFontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_syncingRowFontSize || CompactFontSizeLabel is null) return;
+        var size = Math.Clamp(Math.Round(e.NewValue), MinRowFontSize, MaxRowFontSize);
+        if (Math.Abs(RowFontSize - size) > 0.01)
+            RowFontSize = size;
+        else
+            CompactFontSizeLabel.Text = $"{size:F0}px";
+        RowFontSizeChanged?.Invoke(this, size);
+    }
+
+    private void CompactFooter_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFooterFit();
+
+    private void QueueFooterFit()
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateFooterFit));
+    }
+
+    /// <summary>
+    /// Hides the right-click hint when the footer cannot hold the status text, the hint and the
+    /// zoom control side by side (the compact minimum width of 500 DIP leaves no room for all
+    /// three). The zoom control always stays visible.
+    /// </summary>
+    private void UpdateFooterFit()
+    {
+        if (CompactFooter is null || CompactFooter.ActualWidth <= 0) return;
+        var typeface = new Typeface(ContextHintText.FontFamily, ContextHintText.FontStyle,
+            ContextHintText.FontWeight, ContextHintText.FontStretch);
+        var hint = new FormattedText(
+            ContextHintText.Text ?? string.Empty,
+            CultureInfo.CurrentUICulture,
+            FlowDirection.LeftToRight,
+            typeface,
+            ContextHintText.FontSize,
+            Brushes.Transparent,
+            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        // 8px margin on each side of the hint plus a small gap before the zoom control.
+        var needed = StatusText.DesiredSize.Width + Math.Ceiling(hint.WidthIncludingTrailingWhitespace) + 16
+            + CompactZoomPanel.DesiredSize.Width + 4;
+        ContextHintText.Visibility = CompactFooter.ActualWidth >= needed
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
     public DataGrid ProcessGrid => CompactGrid;
 
     public string SearchText => SearchBox.Text;
@@ -219,6 +322,7 @@ public partial class CompactProcessView : UserControl
     public event RoutedEventHandler? RefreshRequested;
     public event EventHandler<bool>? GroupByAppChanged;
     public event EventHandler<bool>? HideSystemProcessesChanged;
+    public event EventHandler<double>? RowFontSizeChanged;
     public event RoutedEventHandler? WidgetToggleRequested;
     public event RoutedEventHandler? PauseDetectionRequested;
     public event RoutedEventHandler? PinRequested;
@@ -288,6 +392,7 @@ public partial class CompactProcessView : UserControl
         AutomationProperties.SetName(EndTaskButton, Strings.T("Kill"));
         AutomationProperties.SetName(CompactGrid, Strings.T("Processes"));
         ContextHintText.Text = Strings.T("CompactContextHint");
+        QueueFooterFit();
         EmptyStateText.Text = Strings.T("NoProcesses");
         LoaderOverlay.RefreshLocalization();
         // Localize by sort key instead of column index, so hiding or reordering columns
@@ -327,7 +432,7 @@ public partial class CompactProcessView : UserControl
         UpdateSearchVisuals();
     }
 
-    public void SetStatus(string value) => StatusText.Text = value;
+    public void SetStatus(string value) { StatusText.Text = value; QueueFooterFit(); }
     public void SetStatusToolTip(string? value) => StatusText.ToolTip = value;
     public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskMetricChip.UpdateMetrics(snapshot);
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => DiskActivityRequested?.Invoke(this, e);
