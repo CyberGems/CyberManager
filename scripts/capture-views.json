@@ -38,5 +38,9 @@
   "tray": {
     "width": 395,
     "height": 448
+  },
+  "shortcuts": {
+    "width": 620,
+    "height": 640
   }
 }
