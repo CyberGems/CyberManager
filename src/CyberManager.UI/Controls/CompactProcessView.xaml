@@ -1125,19 +1125,44 @@
             <controls:ProcessLoaderOverlay x:Name="LoaderOverlay" Visibility="Visible"/>
             </Grid>
 
-            <Grid Grid.Row="3" Margin="2,6,2,0">
+            <Grid x:Name="CompactFooter" Grid.Row="3" Margin="2,6,2,0" SizeChanged="CompactFooter_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusText"
                            Text="{Binding [Ready], Source={x:Static i18n:Loc.Instance}}"
                            Foreground="{DynamicResource SubTextBrush}"
                            FontSize="10"
                            VerticalAlignment="Center"/>
                 <TextBlock x:Name="ContextHintText"
+                           Grid.Column="1"
                            Text="{Binding [CompactContextHint], Source={x:Static i18n:Loc.Instance}}"
                            Foreground="{DynamicResource SubTextBrush}"
                            FontSize="10"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="8,0,8,0"
                            Opacity="0.8"/>
+                <!-- Same row text size control as the full footer, so zoom works without leaving
+                     compact mode. The context hint hides when the footer is too narrow to hold
+                     status, hint and slider together (500 DIP minimum width). -->
+                <StackPanel x:Name="CompactZoomPanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                            ToolTip="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}">
+                    <Path Data="M 18 10 A 7 7 0 1 1 4 10 A 7 7 0 1 1 18 10 M 16 16 L 22 22"
+                          Width="12" Height="12" Stretch="Uniform"
+                          Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          VerticalAlignment="Center" Margin="0,0,6,0"
+                          IsHitTestVisible="False"/>
+                    <Slider x:Name="CompactFontSizeSlider" Style="{DynamicResource SuiteScaleSlider}" Minimum="11" Maximum="17" Value="12" Width="84" VerticalAlignment="Center"
+                            SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
+                            Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}"
+                            ValueChanged="CompactFontSizeSlider_ValueChanged"/>
+                    <TextBlock x:Name="CompactFontSizeLabel" Text="12px" Foreground="{DynamicResource SubTextBrush}" FontSize="10" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </StackPanel>
             </Grid>
         </Grid>
     </Border>

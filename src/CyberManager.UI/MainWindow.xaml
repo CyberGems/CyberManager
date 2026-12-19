@@ -1797,7 +1797,14 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <!-- Only process rows rescale; the tooltip states the scope. -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}">
-                            <TextBlock Text="{Binding [RowScale], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <!-- Magnifier glyph instead of a text label: it reads the same in every
+                                 language and the tooltip carries the scope. -->
+                            <Path Data="M 18 10 A 7 7 0 1 1 4 10 A 7 7 0 1 1 18 10 M 16 16 L 22 22"
+                                  Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  VerticalAlignment="Center" Margin="0,0,8,0"
+                                  IsHitTestVisible="False"/>
                             <Slider x:Name="FontSizeSlider" Style="{StaticResource SuiteScaleSlider}" Minimum="11" Maximum="17" Value="13" Width="105" VerticalAlignment="Center"
                                     SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
                                     Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}"
