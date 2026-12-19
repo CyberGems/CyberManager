@@ -215,7 +215,7 @@ public partial class MainWindow
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.G)
         {
             e.Handled = true;
-            GroupToggleCheck.IsChecked = !GroupToggleCheck.IsChecked;
+            SetGroupByApp(!App.Settings.GroupProcesses);
             return;
         }
 

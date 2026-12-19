@@ -15,13 +15,14 @@ namespace CyberManager.Tests;
 public class CompactHeaderFitTests
 {
     private static readonly bool[] UpdateStates = [false, true];
-    private static readonly double[] Widths = [500, 536, 560];
+    // 500 is the compact window minimum, 560 still abbreviates, 700 leaves room for full captions.
+    private static readonly double[] Widths = [500, 536, 560, 700];
 
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
     [InlineData(AppTheme.Light)]
-    public Task NarrowTitlebarKeepsMetricPillsInsideAndHidesTheDiskCaption(AppTheme theme) => OnSta(() =>
+    public Task NarrowTitlebarAbbreviatesMetricPillsToTheirInitials(AppTheme theme) => OnSta(() =>
     {
         var previousLanguage = Strings.Current;
         var previousCulture = CultureInfo.CurrentCulture;
@@ -37,6 +38,8 @@ public class CompactHeaderFitTests
             var disk = (DiskMetricDisplay)view.FindName("DiskMetricChip");
             var updatePill = (UpdateAvailableButton)view.FindName("UpdatePill");
             var diskLabel = (TextBlock)disk.FindName("CompactLabel");
+            var cpuLabel = (TextBlock)view.FindName("CompactCpuLabel");
+            var ramLabel = (TextBlock)view.FindName("CompactRamLabel");
 
             foreach (var language in Languages.All)
             {
@@ -76,8 +79,20 @@ public class CompactHeaderFitTests
                         var metricsBounds = Bounds(metrics);
                         var actionsBounds = Bounds(actions);
                         var label = $"{language.Code} width={width} update={showUpdate}";
-                        var expectedLabel = width >= 536;
-                        Assert.Equal(expectedLabel ? Visibility.Visible : Visibility.Collapsed, diskLabel.Visibility);
+                        // The compact title bar spans the view width minus the 6px root padding and
+                        // the 2px title-bar margins; below 580 DIP the pills switch to initials.
+                        var abbreviated = bar.ActualWidth < 580;
+
+                        string Caption(string key)
+                        {
+                            var full = Strings.T(key);
+                            return abbreviated ? full.Trim()[..1].ToUpperInvariant() : full;
+                        }
+
+                        Assert.Equal(Caption("Cpu"), cpuLabel.Text);
+                        Assert.Equal(Caption("Ram"), ramLabel.Text);
+                        Assert.Equal(Caption("DiskLedLabel"), diskLabel.Text);
+                        Assert.Equal(Visibility.Visible, diskLabel.Visibility);
 
                         Assert.True(brandBounds.Right <= metricsBounds.Left + 0.5, $"{label}: metrics overlap branding");
                         Assert.True(metricsBounds.Right <= actionsBounds.Left + 0.5, $"{label}: metrics overlap actions");

@@ -19,7 +19,7 @@ public class ToolbarAccessibilityTests
         var fullOrder = new[]
         {
             "SelectionCountBadge", "NewTaskBtn", "RefreshBtn", "PauseDetectionBtn",
-            "WidgetToggleBtn", "HeavyFilterToggle", "KillBtn", "RestartBtn",
+            "HeavyFilterToggle", "GroupToggleBtn", "SystemFilterToggleBtn", "KillBtn", "RestartBtn",
         };
         var fullPositions = fullOrder.Select(name => full.IndexOf($"x:Name=\"{name}\"", StringComparison.Ordinal)).ToArray();
         Assert.True(fullPositions.All(p => p >= 0), "a full-toolbar action is missing from MainWindow.xaml");
@@ -29,8 +29,9 @@ public class ToolbarAccessibilityTests
         var compact = ReadUiFile(Path.Combine("Controls", "CompactProcessView.xaml"));
         var expectedColumns = new[]
         {
-            ("SelectionBadge", 1), ("NewTaskButton", 2), ("PauseDetectionButton", 3),
-            ("HeavyFilterToggle", 4), ("CategoryFilterButton", 5), ("EndTaskButton", 6), ("RestartButton", 7),
+            ("SelectionBadge", 1), ("NewTaskButton", 2), ("RefreshButton", 3), ("PauseDetectionButton", 4),
+            ("HeavyFilterToggle", 5), ("GroupToggleButton", 6), ("SystemFilterToggleButton", 7),
+            ("CategoryFilterButton", 8), ("EndTaskButton", 9), ("RestartButton", 10),
         };
         foreach (var (name, column) in expectedColumns)
         {
@@ -38,13 +39,41 @@ public class ToolbarAccessibilityTests
         }
 
         // The actions both toolbars share keep the same relative order in each.
-        var sharedFull = new[] { "NewTaskBtn", "PauseDetectionBtn", "HeavyFilterToggle", "KillBtn", "RestartBtn" };
-        var sharedCompact = new[] { "NewTaskButton", "PauseDetectionButton", "HeavyFilterToggle", "EndTaskButton", "RestartButton" };
+        var sharedFull = new[]
+        {
+            "NewTaskBtn", "RefreshBtn", "PauseDetectionBtn", "HeavyFilterToggle",
+            "GroupToggleBtn", "SystemFilterToggleBtn", "KillBtn", "RestartBtn",
+        };
+        var sharedCompact = new[]
+        {
+            "NewTaskButton", "RefreshButton", "PauseDetectionButton", "HeavyFilterToggle",
+            "GroupToggleButton", "SystemFilterToggleButton", "EndTaskButton", "RestartButton",
+        };
         var compactColumns = sharedCompact.Select(name => GridColumnOf(compact, name)).ToArray();
         Assert.True(compactColumns.SequenceEqual(compactColumns.OrderBy(c => c)),
             "the compact toolbar no longer mirrors the full toolbar order");
         var fullShared = sharedFull.Select(name => full.IndexOf($"x:Name=\"{name}\"", StringComparison.Ordinal)).ToArray();
         Assert.True(fullShared.SequenceEqual(fullShared.OrderBy(p => p)));
+    }
+
+    [Fact]
+    public void FloatingWidgetToggle_LivesInTheTitlebarLeftOfSettingsInBothModes()
+    {
+        var full = ReadUiFile("MainWindow.xaml");
+        var titlebar = full.IndexOf("x:Name=\"TitlebarActions\"", StringComparison.Ordinal);
+        var fullWidget = full.IndexOf("x:Name=\"WidgetToggleBtn\"", StringComparison.Ordinal);
+        var fullSettings = full.IndexOf("x:Name=\"SettingsBtn\"", StringComparison.Ordinal);
+        Assert.True(titlebar >= 0 && fullWidget > titlebar && fullSettings > fullWidget,
+            "the full-mode widget toggle must sit in the titlebar, left of Settings");
+
+        var compact = ReadUiFile(Path.Combine("Controls", "CompactProcessView.xaml"));
+        var compactActions = compact.IndexOf("x:Name=\"CompactTitleBarActions\"", StringComparison.Ordinal);
+        var compactWidget = compact.IndexOf("x:Name=\"WidgetToggleButton\"", StringComparison.Ordinal);
+        Assert.True(compactActions >= 0 && compactWidget > compactActions,
+            "the compact widget toggle must sit in the titlebar actions");
+        Assert.True(GridColumnOf(compact, "WidgetToggleButton") < GridColumnOf(compact, "SettingsButton"),
+            "the compact widget toggle must sit left of Settings");
+        Assert.DoesNotContain("WidgetToggleBtn", compact);
     }
 
     [Fact]
