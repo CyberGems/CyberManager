@@ -690,28 +690,13 @@ public sealed class TrayIconService : IDisposable
         if (_contextMenu == null) return;
         UpdateLocalization();
 
-        GetCursorPos(out var pt);
-
-        double dipX = pt.X;
-        double dipY = pt.Y;
-
-        var targetVisual = _ownerWindow ?? Application.Current.MainWindow;
-        if (targetVisual != null)
-        {
-            var source = PresentationSource.FromVisual(targetVisual);
-            if (source?.CompositionTarget != null)
-            {
-                var matrix = source.CompositionTarget.TransformFromDevice;
-                var dipPoint = matrix.Transform(new Point(pt.X, pt.Y));
-                dipX = dipPoint.X;
-                dipY = dipPoint.Y;
-            }
-        }
-
         SetForegroundWindow(_hwnd);
-        _contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.AbsolutePoint;
-        _contextMenu.HorizontalOffset = dipX;
-        _contextMenu.VerticalOffset = dipY;
+        // Let WPF place the menu at the pointer. Converting the cursor from device pixels with
+        // the owner window's DPI breaks when the window and the notification area sit on
+        // monitors with different scaling: the offsets were scaled twice and the menu opened
+        // near the middle of the screen. MousePoint uses the monitor under the pointer and
+        // keeps the style's shadow-margin offsets, so the visible border lands on the cursor.
+        _contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
         _contextMenu.IsOpen = true;
     }
 

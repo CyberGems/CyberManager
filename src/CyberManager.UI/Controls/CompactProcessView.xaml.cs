@@ -71,14 +71,29 @@ public partial class CompactProcessView : UserControl
         // The disk chip sits between the draggable CPU and RAM pills, so dragging it must move
         // the window as well; a plain click still opens disk performance.
         DiskMetricChip.InteractionButton.EnableWindowDrag(() => { }, () => { });
+        CompactTitleBar.SizeChanged += (_, _) => UpdateHeaderFit();
         SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton,
             () => SearchHistoryRequested?.Invoke(CompactSearchBar, EventArgs.Empty),
             () => SearchHistoryDismissRequested?.Invoke(), SearchBox.Clear);
         CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
         ApplyLanguage();
-        Loaded += (_, _) => QueueListFit();
-        IsVisibleChanged += (_, _) => { if (IsVisible) QueueListFit(); };
+        Loaded += (_, _) => { QueueListFit(); UpdateHeaderFit(); };
+        IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); } };
+    }
+
+    // At the compact window's minimum width the title bar runs out of room for the three
+    // metric pills plus the window actions; the disk caption is the longest label, so it is
+    // hidden below this title-bar width. 520 DIP leaves the pills fully inside the bar in every
+    // shipped locale even while the update pill is visible (French "DISQUE" needs ~252 DIP
+    // for the metrics, and 520 - 30 branding - 225 actions leaves 265 DIP).
+    private const double CompactHeaderDiskLabelMinWidth = 520;
+
+    /// <summary>Shows the compact disk caption only when the title bar has room for it.</summary>
+    internal void UpdateHeaderFit()
+    {
+        if (CompactTitleBar.ActualWidth <= 0) return;
+        DiskMetricChip.SetCompactLabelVisible(CompactTitleBar.ActualWidth >= CompactHeaderDiskLabelMinWidth);
     }
 
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
