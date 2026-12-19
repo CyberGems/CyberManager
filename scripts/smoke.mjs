@@ -344,12 +344,13 @@ if (APP === 'CyberManager') {
   console.log('SMOKE PASS CyberManager onboarding surface and rounded content clip');
   if (!onboardingSurface.includes('SizeToContent="Manual"') ||
       !onboardingSurface.includes('x:Name="StepBodyScrollViewer"') ||
+      !onboardingSurface.includes('x:Name="LanguageCardsHost" Orientation="Horizontal"') ||
       !onboardingSurface.includes('Width="152"') ||
       onboardingSurface.includes('CornerRadius="999"')) {
-    console.error('SMOKE FAIL CyberManager - onboarding needs a stable footer and readable step indicators');
+    console.error('SMOKE FAIL CyberManager - onboarding needs a stable footer, single-row language names and readable step indicators');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager stable onboarding footer and step indicators');
+  console.log('SMOKE PASS CyberManager stable onboarding footer, single-row languages and step indicators');
   if (!mainSource.includes('ApplyTransitionBounds(compact, transitionBounds, transitionArea)') ||
       !mainSource.includes('CompactView.MaximizeRequested += Maximize_Click') ||
       !compactSearch.includes('MaximizeRequested?.Invoke(this, e)')) {

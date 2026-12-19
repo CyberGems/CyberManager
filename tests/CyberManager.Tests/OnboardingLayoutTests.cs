@@ -40,6 +40,10 @@ public class OnboardingLayoutTests
                         surface.Measure(new Size(600, height));
                         surface.Arrange(new Rect(0, 0, 600, height));
                         surface.UpdateLayout();
+                        if (step == 0)
+                        {
+                            AssertLanguageNamesStayOnOneRow(window, surface);
+                        }
                         var bounds = next.TransformToAncestor(surface).TransformBounds(new Rect(next.RenderSize));
                         baseline ??= bounds;
                         Assert.Equal(baseline.Value.X, bounds.X, precision: 5);
@@ -73,6 +77,35 @@ public class OnboardingLayoutTests
         }
         finally { Strings.Current = previousLanguage; }
     });
+
+    private static void AssertLanguageNamesStayOnOneRow(Window window, FrameworkElement surface)
+    {
+        var host = Assert.IsType<StackPanel>(window.FindName("LanguageCardsHost"));
+        Assert.Equal(Orientation.Horizontal, host.Orientation);
+        var cards = host.Children.OfType<Button>().ToList();
+        Assert.Equal(Languages.All.Count, cards.Count);
+        var hostBounds = host.TransformToAncestor(surface).TransformBounds(new Rect(host.RenderSize));
+        Assert.True(hostBounds.Left >= -0.5 && hostBounds.Right <= surface.ActualWidth + 0.5,
+            $"language row overflows the modal: {hostBounds.Left}..{hostBounds.Right} of {surface.ActualWidth}");
+        var firstTop = cards[0].TransformToAncestor(host).Transform(new Point()).Y;
+        foreach (var card in cards)
+        {
+            var bounds = card.TransformToAncestor(host).TransformBounds(new Rect(card.RenderSize));
+            Assert.Equal(firstTop, bounds.Top, precision: 4);
+            Assert.True(bounds.Left >= -0.5 && bounds.Right <= host.ActualWidth + 0.5,
+                $"language card overflows the row: {bounds.Left}..{bounds.Right} of {host.ActualWidth}");
+            var label = Assert.IsType<TextBlock>(card.Content);
+            var probe = new TextBlock
+            {
+                Text = label.Text,
+                FontFamily = label.FontFamily,
+                FontSize = label.FontSize,
+                FontWeight = label.FontWeight
+            };
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            Assert.True(probe.DesiredSize.Width <= label.ActualWidth + 0.5, label.Text);
+        }
+    }
 
     private static Task OnSta(Action action)
     {
