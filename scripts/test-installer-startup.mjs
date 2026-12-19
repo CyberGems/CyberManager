@@ -365,6 +365,12 @@ try {
 } catch (error) {
   exitCode = 1;
   console.error(`INSTALLER STARTUP FAIL CyberManager: ${error.message}`);
+  try {
+    for (const name of fs.readdirSync(workDir).filter(file => file.endsWith('.log'))) {
+      const lines = fs.readFileSync(path.join(workDir, name), 'utf8').trimEnd().split(/\r?\n/);
+      console.error(`--- ${name} (tail) ---\n${lines.slice(-80).join('\n')}`);
+    }
+  } catch { }
 } finally {
   cleanup();
 }
