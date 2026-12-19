@@ -816,15 +816,13 @@
                         MouseLeave="InteractiveControl_MouseLeave"
                         ToolTip="{Binding [CategoryFilter], Source={x:Static i18n:Loc.Instance}}"
                         AutomationProperties.Name="{Binding [CategoryFilter], Source={x:Static i18n:Loc.Instance}}">
+                    <!-- Solid funnel: filled glyph, matching the filled pin and pause icons. -->
                     <Path x:Name="CategoryFilterIcon"
                           Data="M 4,4 H 20 L 14,11 V 19 L 10,17 V 11 Z"
-                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                          StrokeThickness="1.3"
-                          StrokeLineJoin="Round"
+                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                           Width="13"
                           Height="13"
-                          Stretch="Uniform"
-                          Fill="Transparent"/>
+                          Stretch="Uniform"/>
                     <Button.ContextMenu>
                         <ContextMenu x:Name="CategoryFilterContextMenu"
                                      Style="{DynamicResource ModernContextMenu}"

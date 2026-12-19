@@ -115,12 +115,13 @@ public class CompactActionBarStyleTests
         view.UpdateCategoryFilterState(ProcessCategoryFilter.Applications, 12, 4, 8);
         view.UpdateLayout();
         Assert.Equal(ColorOf("AccentGlowBrush"), BorderBackground(category));
-        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)categoryIcon.Stroke).Color);
+        Assert.Equal(ColorOf("AccentBrush"), ((SolidColorBrush)categoryIcon.Fill).Color);
+        Assert.Null(categoryIcon.Stroke);
 
         view.UpdateCategoryFilterState(ProcessCategoryFilter.All, 12, 4, 8);
         view.UpdateLayout();
         Assert.Equal(ColorOf("CardBrush"), BorderBackground(category));
-        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)categoryIcon.Stroke).Color);
+        Assert.Equal(ColorOf("TextBrush"), ((SolidColorBrush)categoryIcon.Fill).Color);
 
         var endTaskIcon = Assert.IsType<System.Windows.Shapes.Path>(((Button)view.FindName("EndTaskButton")).Content);
         Assert.Equal(ColorOf("DangerBrush"), ((SolidColorBrush)endTaskIcon.Fill).Color);
