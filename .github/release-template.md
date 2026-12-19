@@ -18,16 +18,16 @@ Adds a Windows Services tab with confirmed start, stop and restart, a GPU summar
 
 ### ✨ Key Features & Highlights
 
-- **Windows Services**: list local user-mode services with search, state and type filters, details and links to the hosting process. Start, stop and restart require confirmation and request elevation only when Windows denies permission.
-- **Visible-only sampling**: services refresh every two seconds while the tab is open, cache configuration for one minute and update only changed cells. Accepted control actions continue when the tab is hidden.
-- **GPU at a glance**: GPU models and dedicated VRAM come from cached DXGI identities, sampled only while the summary is visible, and optional GPU columns persist in settings.
-- **Startup, under control**: saved filters, accessible switches in Compact, missing-target markers with reversible removal, copy-path actions and native file tools. Unquoted paths resolve correctly.
-- **Language switches live**: XAML bindings and code-behind labels refresh in place when the interface language changes, with all new keys present in the six shipped catalogs.
-- **Opaque by default**: the main window uses opaque HWND composition in both modes with Per-Monitor V2 DPI awareness. The layered path stays available with `CM_OPAQUE_MAIN_WINDOW=0`, and mode changes keep the current monitor.
-- **Widgets with more room**: three layouts, reliable More menu hit testing and highlight, independent pin states, stable compact metrics, and disk activity beside CPU and RAM.
-- **Performance view**: a shared hardware overview beside process filters, the disk card in the common metrics menu, accent-filled heavy-process bars, and a labeled row-size slider.
-- **Steadier surfaces**: search history closes on paste, query changes and outside input; onboarding matches About; submenus stay opaque; rounded popups clip correctly; and update notices remain interactive above About.
-- **Details that matter**: per-action confirmation reactivation, accent tints in every theme preview, Windows 11 tray icon guidance, a neutral tray exit label, a distinct SYSTEM account glyph, graceful self-exit and cleanup of the stale 1.9.0 uninstall key.
+- ⚙️ **Windows Services**: list local user-mode services with search, state and type filters, details and links to the hosting process. Start, stop and restart require confirmation and request elevation only when Windows denies permission.
+- 🔄 **Visible-only sampling**: services refresh every two seconds while the tab is open, cache configuration for one minute and update only changed cells. Accepted control actions continue when the tab is hidden.
+- 🖥️ **GPU at a glance**: GPU models and dedicated VRAM come from cached DXGI identities, sampled only while the summary is visible, and optional GPU columns persist in settings.
+- 🚀 **Startup, under control**: saved filters, accessible switches in Compact, missing-target markers with reversible removal, copy-path actions and native file tools. Unquoted paths resolve correctly.
+- 🌍 **Language switches live**: XAML bindings and code-behind labels refresh in place when the interface language changes, with all new keys present in the six shipped catalogs.
+- 🪟 **Opaque by default**: the main window uses opaque HWND composition in both modes with Per-Monitor V2 DPI awareness. The layered path stays available with `CM_OPAQUE_MAIN_WINDOW=0`, and mode changes keep the current monitor.
+- 🧩 **Widgets with more room**: three layouts, reliable More menu hit testing and highlight, independent pin states, stable compact metrics, and disk activity beside CPU and RAM.
+- 📊 **Performance view**: a shared hardware overview beside process filters, the disk card in the common metrics menu, accent-filled heavy-process bars, and a labeled row-size slider.
+- 🧹 **Steadier surfaces**: search history closes on paste, query changes and outside input; onboarding matches About; submenus stay opaque; rounded popups clip correctly; and update notices remain interactive above About.
+- ✨ **Details that matter**: per-action confirmation reactivation, accent tints in every theme preview, Windows 11 tray icon guidance, a neutral tray exit label, a distinct SYSTEM account glyph, graceful self-exit and cleanup of the stale 1.9.0 uninstall key.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
@@ -42,16 +42,16 @@ Añade una pestaña Servicios con inicio, detención y reinicio confirmados, un 
 
 ### ✨ Novedades destacadas
 
-- **Servicios de Windows**: lista los servicios locales de modo usuario con búsqueda, filtros de estado y tipo, detalles y vínculos con el proceso anfitrión. Iniciar, detener y reiniciar requiere confirmación y solo pide elevación si Windows deniega el permiso.
-- **Muestreo solo al estar visible**: los servicios se actualizan cada dos segundos con la pestaña abierta, guardan la configuración en caché un minuto y cambian solo las celdas modificadas. Las acciones ya aceptadas continúan al ocultar la pestaña.
-- **GPU de un vistazo**: los modelos y la VRAM dedicada llegan de identidades DXGI en caché y solo se muestrean con el resumen visible; las columnas GPU opcionales se conservan en los ajustes.
-- **Inicio bajo control**: filtros recordados, interruptores accesibles en Compacto, marcadores de destino ausente con eliminación reversible, copia de ruta y herramientas de archivo nativas. Las rutas sin comillas se resuelven correctamente.
-- **Idioma en vivo**: los enlaces XAML y las etiquetas del código se actualizan al cambiar el idioma de interfaz, con todas las claves nuevas en los seis catálogos publicados.
-- **Opaco por defecto**: la ventana principal usa composición HWND opaca en ambos modos con reconocimiento DPI Per-Monitor V2. La ruta por capas sigue disponible con `CM_OPAQUE_MAIN_WINDOW=0` y el cambio de modo conserva el monitor actual.
-- **Widgets con más sitio**: tres diseños, clics y resaltado fiables en el menú More, estados de fijación independientes, métricas compactas estables y actividad de disco junto a CPU y RAM.
-- **Vista Rendimiento**: resumen de hardware compartido junto a los filtros de procesos, tarjeta de disco en el menú común de métricas, barras del filtro de procesos pesados con acento y control del tamaño de fila etiquetado.
-- **Superficies más firmes**: el historial de búsqueda se cierra al pegar, cambiar la consulta o hacer clic fuera; el onboarding coincide con Acerca de; los submenús siguen opacos; los popups redondeados recortan bien y los avisos de actualización siguen interactivos sobre Acerca de.
-- **Detalles que importan**: reactivación de confirmaciones por acción, tintes de acento en todas las vistas previas, guía de iconos de bandeja de Windows 11, texto neutral de salida en la bandeja, glifo propio para cuentas SYSTEM, salida controlada de la app y limpieza de la clave de desinstalación que dejó 1.9.0.
+- ⚙️ **Servicios de Windows**: lista los servicios locales de modo usuario con búsqueda, filtros de estado y tipo, detalles y vínculos con el proceso anfitrión. Iniciar, detener y reiniciar requiere confirmación y solo pide elevación si Windows deniega el permiso.
+- 🔄 **Muestreo solo al estar visible**: los servicios se actualizan cada dos segundos con la pestaña abierta, guardan la configuración en caché un minuto y cambian solo las celdas modificadas. Las acciones ya aceptadas continúan al ocultar la pestaña.
+- 🖥️ **GPU de un vistazo**: los modelos y la VRAM dedicada llegan de identidades DXGI en caché y solo se muestrean con el resumen visible; las columnas GPU opcionales se conservan en los ajustes.
+- 🚀 **Inicio bajo control**: filtros recordados, interruptores accesibles en Compacto, marcadores de destino ausente con eliminación reversible, copia de ruta y herramientas de archivo nativas. Las rutas sin comillas se resuelven correctamente.
+- 🌍 **Idioma en vivo**: los enlaces XAML y las etiquetas del código se actualizan al cambiar el idioma de interfaz, con todas las claves nuevas en los seis catálogos publicados.
+- 🪟 **Opaco por defecto**: la ventana principal usa composición HWND opaca en ambos modos con reconocimiento DPI Per-Monitor V2. La ruta por capas sigue disponible con `CM_OPAQUE_MAIN_WINDOW=0` y el cambio de modo conserva el monitor actual.
+- 🧩 **Widgets con más sitio**: tres diseños, clics y resaltado fiables en el menú More, estados de fijación independientes, métricas compactas estables y actividad de disco junto a CPU y RAM.
+- 📊 **Vista Rendimiento**: resumen de hardware compartido junto a los filtros de procesos, tarjeta de disco en el menú común de métricas, barras del filtro de procesos pesados con acento y control del tamaño de fila etiquetado.
+- 🧹 **Superficies más firmes**: el historial de búsqueda se cierra al pegar, cambiar la consulta o hacer clic fuera; el onboarding coincide con Acerca de; los submenús siguen opacos; los popups redondeados recortan bien y los avisos de actualización siguen interactivos sobre Acerca de.
+- ✨ **Detalles que importan**: reactivación de confirmaciones por acción, tintes de acento en todas las vistas previas, guía de iconos de bandeja de Windows 11, texto neutral de salida en la bandeja, glifo propio para cuentas SYSTEM, salida controlada de la app y limpieza de la clave de desinstalación que dejó 1.9.0.
 
 ### ℹ️ Antes de instalar
 
