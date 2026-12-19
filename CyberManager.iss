@@ -139,11 +139,11 @@ Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{D5032
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: string; ValueName: "{app}\{#AppExeName}"; ValueData: "~ RUNASADMIN HIGHDPIAWARE"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "schtasks"; Parameters: "create /tn ""{#TaskName}"" /tr """"{app}\{#AppExeName}"" --minimized"" /sc onlogon /rl highest /f"; Tasks: startup; Flags: runhidden
-Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser
+Filename: "schtasks"; Parameters: "/create /tn ""{#TaskName}"" /tr ""\""{app}\{#AppExeName}\"" --minimized"" /sc onlogon /rl highest /f"; Tasks: startup; Flags: runhidden
+Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser skipifsilent
 
 [UninstallRun]
-Filename: "schtasks"; Parameters: "delete /tn ""{#TaskName}"" /f"; RunOnceId: "CyberManagerScheduledTaskRemoval"; Flags: runhidden
+Filename: "schtasks"; Parameters: "/delete /tn ""{#TaskName}"" /f"; RunOnceId: "CyberManagerScheduledTaskRemoval"; Flags: runhidden
 
 [UninstallDelete]
 ; Removes a folder left by an older build that was uninstalled before this
