@@ -54,6 +54,30 @@ export function validateReleaseSummary(template) {
     errors.push(`Release summary must not repeat the app name (${appName}).`);
   }
 
+const highlightLines = template.split(/\r?\n/);
+const highlightEmoji = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+for (const [label, heading] of [
+  ['English highlights', /^#{1,6}\s.*Highlights\s*$/i],
+  ['Spanish highlights', /^#{1,6}\s.*Novedades destacadas\s*$/i],
+]) {
+  const index = highlightLines.findIndex(line => heading.test(line));
+  if (index < 0) {
+    errors.push(`${label} heading not found.`);
+    continue;
+  }
+  let bullets = 0;
+  for (const line of highlightLines.slice(index + 1)) {
+    if (/^#{1,6}\s/.test(line) || /^<\/?details\b/i.test(line) || /^\s*---+\s*$/.test(line)) break;
+    const bullet = line.match(/^\s*[-*+]\s+(.*)$/);
+    if (!bullet) continue;
+    bullets += 1;
+    if (!highlightEmoji.test(bullet[1].slice(0, 8))) {
+      errors.push(`${label} bullet ${bullets} must start with an emoji.`);
+    }
+  }
+  if (!bullets) errors.push(`${label} has no bullets.`);
+}
+
   return { errors, words: words.length, summary };
 }
 
