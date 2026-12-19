@@ -29,7 +29,7 @@ internal static class Program
         thread.Start();
         thread.Join();
         Console.WriteLine(_failures == 0
-            ? "KEYBOARD PASS CyberManager (About Escape/F1, NewTask Escape, history Down, onboarding Enter/Tab/Escape)"
+            ? "KEYBOARD PASS CyberManager (About Escape/F1, NewTask Escape, history Down, onboarding Enter/Tab/Escape, shortcuts sheet Escape)"
             : $"KEYBOARD FAIL CyberManager ({_failures} check(s) failed)");
         return _failures == 0 ? 0 : 1;
     }
@@ -42,6 +42,7 @@ internal static class Program
         Check("NewTaskDialog Escape closes without saving", NewTaskDialog_Escape_ClosesWithoutRunning);
         Check("NewTaskDialog Down selects first history entry", NewTaskDialog_DownInCommandBox_SelectsFirstHistoryEntry);
         Check("OnboardingWindow Enter advances, Tab is trapped and Escape skips", OnboardingWindow_KeyboardFlow);
+        Check("KeyboardShortcutsWindow Escape clears search then closes", KeyboardShortcutsWindow_EscapeClearsThenCloses);
         // CloseWindowDialog is not constructed here: its XAML icon is a pack
         // URI resource this host cannot resolve (the recorded choice logic
         // is covered by ConfirmationPreferencesTests). Its Escape/Space
@@ -173,8 +174,36 @@ internal static class Program
         return false;
     }
 
-    private static void NewTaskDialog_DownInCommandBox_SelectsFirstHistoryEntry()
+    private static void KeyboardShortcutsWindow_EscapeClearsThenCloses()
     {
+        var settings = new AppSettings();
+        var window = ShowOffscreen(new KeyboardShortcutsWindow(settings));
+        try
+        {
+            var search = (TextBox)window.FindName("SearchBox");
+            SearchText(search, "Ctrl+1");
+            Drain();
+            Assert(search.Text == "Ctrl+1", $"expected query to stay in the field, got '{search.Text}'");
+
+            Assert(RaisePreviewKey(window, search, Key.Escape).Handled, "first Escape should be handled");
+            Drain();
+            Assert(window.IsLoaded, "first Escape should keep the sheet open after clearing the query");
+            Assert(search.Text == string.Empty, "first Escape should clear the query");
+
+            Assert(RaisePreviewKey(window, search, Key.Escape).Handled, "second Escape should be handled");
+            Drain();
+            Assert(!window.IsLoaded, "second Escape should close the sheet");
+        }
+        finally { CloseIfOpen(window); }
+    }
+
+    private static void SearchText(TextBox search, string text)
+    {
+        search.Text = text;
+        search.SelectAll();
+    }
+
+    private static void NewTaskDialog_DownInCommandBox_SelectsFirstHistoryEntry()    {
         var settings = new AppSettings();
         settings.RecordTask("notepad.exe");
         settings.RecordTask("calc.exe");

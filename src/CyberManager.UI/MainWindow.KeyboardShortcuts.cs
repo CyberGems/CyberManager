@@ -91,6 +91,14 @@ public partial class MainWindow
             return;
         }
 
+        if (modifiers == ModifierKeys.Control && (key == Key.OemQuestion || key == Key.Divide))
+        {
+            if (!_isCompactMode && CurrentTab == MainTab.Settings && SettingsTabContent.IsCapturingHotkey) return;
+            e.Handled = true;
+            ShowKeyboardShortcutsDialog();
+            return;
+        }
+
         if (modifiers == ModifierKeys.None && key == Key.F1)
         {
             e.Handled = true;

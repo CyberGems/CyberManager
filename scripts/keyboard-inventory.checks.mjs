@@ -18,10 +18,18 @@ const closeDialog = read('src/CyberManager.UI/Dialogs/CloseWindowDialog.xaml.cs'
 const newTask = read('src/CyberManager.UI/Dialogs/NewTaskDialog.xaml.cs');
 const settingsView = read('src/CyberManager.UI/Views/SettingsView.xaml.cs');
 const globalHotkey = read('src/CyberManager.UI/Services/GlobalHotkeyService.cs');
+const sheetWindow = read('src/CyberManager.UI/Dialogs/KeyboardShortcutsWindow.xaml.cs');
+const sheetXaml = read('src/CyberManager.UI/Dialogs/KeyboardShortcutsWindow.xaml');
+const sheetModel = read('src/CyberManager.UI/Controls/KeyboardShortcutsSheet.cs');
+const mainWindowXaml = read('src/CyberManager.UI/MainWindow.xaml');
+const mainShortcuts = read('src/CyberManager.UI/MainWindow.Shortcuts.cs');
+const traySource = read('src/CyberManager.UI/Services/TrayIconService.cs');
+const appSource = read('src/CyberManager.UI/App.xaml.cs');
 
 const INVENTORY = [
   { chord: 'Ctrl+N', scope: 'new task', source: shortcuts, anchors: ['modifiers == ModifierKeys.Control && key == Key.N'] },
   { chord: 'Alt+M', scope: 'more menu', source: shortcuts, anchors: ['modifiers == ModifierKeys.Alt && key == Key.M'] },
+  { chord: 'Ctrl+/', scope: 'keyboard shortcuts sheet', source: shortcuts, anchors: ['modifiers == ModifierKeys.Control && (key == Key.OemQuestion || key == Key.Divide)', 'ShowKeyboardShortcutsDialog();'] },
   { chord: 'F1', scope: 'about dialog', source: shortcuts, anchors: ['modifiers == ModifierKeys.None && key == Key.F1'] },
   { chord: 'Alt+F4', scope: 'explicit quit (Windows-owned chord)', source: shortcuts, anchors: ['modifiers == ModifierKeys.Alt && key == Key.F4'] },
   { chord: 'Alt+C', scope: 'toggle compact mode', source: shortcuts, anchors: ['modifiers == ModifierKeys.Alt && key == Key.C'] },
@@ -35,6 +43,7 @@ const INVENTORY = [
   { chord: 'Escape', scope: 'new-task dialog cancel', source: newTask, anchors: ['if (e.Key != Key.Escape) return;'] },
   { chord: 'Down', scope: 'new-task history walk', source: newTask, anchors: ['HistoryList.SelectedIndex = 0;'] },
   { chord: 'Recorder', scope: 'hotkey recorder requires a modifier', source: settingsView, anchors: ['private void HotkeyBox_PreviewKeyDown'] },
+  { chord: 'Escape (shortcuts sheet)', scope: 'clear search then close', source: sheetWindow, anchors: ['if (!string.IsNullOrEmpty(SearchBox.Text))', 'ClearSearch(focusField: true);', 'Close();'] },
 ];
 
 test('every documented local shortcut still exists at its dispatch site', () => {
@@ -81,4 +90,20 @@ test('global hotkey registration wiring stays enumerated', () => {
   ]) {
     assert.ok(globalHotkey.includes(anchor), `GlobalHotkeyService.cs missing anchor "${anchor}"`);
   }
+});
+
+test('keyboard shortcuts sheet follows the modal, theme and entry-point contract', () => {
+  assert.ok(sheetXaml.includes('x:Name="SearchBox"'), 'sheet search field');
+  assert.ok(sheetXaml.includes('x:Name="GroupsPanel"'), 'sheet groups container');
+  assert.ok(sheetXaml.includes('x:Name="EmptyText"'), 'sheet empty state');
+  assert.ok(sheetXaml.includes('KeyboardNavigation.TabNavigation="Cycle"'), 'focus trap');
+  assert.ok(sheetXaml.includes('AutomationProperties.AcceleratorKey="Esc"'), 'Esc badge');
+  assert.ok(sheetXaml.includes('ShortcutsSheetTitle') && sheetXaml.includes('ShortcutsSheetSearch'), 'localized bindings');
+  assert.ok(!/#[0-9A-Fa-f]{6}/.test(sheetXaml), 'sheet XAML must use theme resources, not literal colors');
+  assert.ok(sheetModel.includes('settings.GlobalHotkey') && sheetModel.includes('settings.WidgetHotkey'), 'dynamic hotkeys');
+  assert.ok(sheetModel.includes('Normalize') && sheetModel.includes('Filter'), 'search filtering');
+  assert.ok(appSource.includes('TextFieldContextMenu.InstallGlobalHandler()'), 'shared text-field context menu');
+  assert.ok(mainWindowXaml.includes('x:Name="MoreShortcutsItem"') && mainWindowXaml.includes('InputGestureText="Ctrl+/"'), 'More > Help entry');
+  assert.ok(mainShortcuts.includes('ModalBackdrop.ShowModal(dialog, dismissOnOutsideClick: true)'), 'dismissable modal backdrop');
+  assert.ok(traySource.includes('_subShortcutsItem') && traySource.includes('Strings.T("ShortcutsSheetTitle")'), 'tray Help entry');
 });

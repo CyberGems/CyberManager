@@ -376,7 +376,8 @@ public partial class MainWindow : Window
                 OpenAboutFromTray,
                 CheckForUpdatesFromShell,
                 ExitApplication,
-                () => ShowTrayPinTip(automatic: false));
+                () => ShowTrayPinTip(automatic: false),
+                OpenKeyboardShortcutsFromTray);
 
             // Single instance: a second launch broadcasts a wake-up that lands on this
             // window's message loop. Surfacing through the shared entry point keeps the
