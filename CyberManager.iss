@@ -2,14 +2,30 @@
 ; Fast process manager and system monitor for Windows
 ; Built by CyberGems (https://cybergems.org)
 
+; Isolated installer tests can override these identifiers before including this
+; script, so the real setup flow runs without touching production paths or keys.
+#ifndef AppName
 #define AppName "CyberManager"
+#endif
+#ifndef AppId
+#define AppId "{{D5032E3A-3F5C-4E0E-A0E2-34DD8225ECA3}"
+#endif
+#ifndef TaskName
+#define TaskName "CyberManager"
+#endif
+#ifndef RunValueName
+#define RunValueName "CyberManager"
+#endif
+#ifndef MutexName
+#define MutexName "CyberManager_SingleInstance"
+#endif
 #define AppPublisher "CyberGems"
 #define AppURL "https://cybergems.org"
 #define AppDescription "See what is slowing your PC down and take action without losing your place."
 #define AppExeName "CyberManager.exe"
 
 [Setup]
-AppId={{D5032E3A-3F5C-4E0E-A0E2-34DD8225ECA3}
+AppId={#AppId}
 AppName={#AppName}
 AppVersion={#AppVersion}
 ; Without this, Setup builds the display name from the localized NameAndVersion
@@ -113,19 +129,21 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Registry]
+#ifndef IsolatedInstallerTest
 ; Uninstall key left by 1.9.0, whose AppId ended in "}}" instead of "}". Setup
 ; writes the corrected key on its own; this removes the stale one so Settings >
 ; Apps never shows the app twice. A literal brace in a subkey is escaped as {{,
 ; so the double closing brace below is the old name, not a typo.
 Root: HKLM; Subkey: "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{{D5032E3A-3F5C-4E0E-A0E2-34DD8225ECA3}}_is1"; ValueType: none; Flags: deletekey
+#endif
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueType: string; ValueName: "{app}\{#AppExeName}"; ValueData: "~ RUNASADMIN HIGHDPIAWARE"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "schtasks"; Parameters: "create /tn ""CyberManager"" /tr """"{app}\{#AppExeName}"" --minimized"" /sc onlogon /rl highest /f"; Tasks: startup; Flags: runhidden
-Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser
+Filename: "schtasks"; Parameters: "/create /tn ""{#TaskName}"" /tr ""\""{app}\{#AppExeName}\"" --minimized"" /sc onlogon /rl highest /f"; Tasks: startup; Flags: runhidden
+Filename: "{app}\{#AppExeName}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall shellexec runascurrentuser skipifsilent
 
 [UninstallRun]
-Filename: "schtasks"; Parameters: "delete /tn ""CyberManager"" /f"; RunOnceId: "CyberManagerScheduledTaskRemoval"; Flags: runhidden
+Filename: "schtasks"; Parameters: "/delete /tn ""{#TaskName}"" /f"; RunOnceId: "CyberManagerScheduledTaskRemoval"; Flags: runhidden
 
 [UninstallDelete]
 ; Removes a folder left by an older build that was uninstalled before this
@@ -141,10 +159,10 @@ begin
 
   { Older builds and the first-run fallback register the app under the per-user
     Run key instead of the scheduled task. Remove that entry as well. }
-  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CyberManager');
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#RunValueName}');
 
   { Match the mutex held by CyberManager's SingleInstance service. }
-  while CheckForMutexes('CyberManager_SingleInstance') do
+  while CheckForMutexes('{#MutexName}') do
   begin
     Log('CyberManager is running. Close it before uninstalling.');
     if UninstallSilent then

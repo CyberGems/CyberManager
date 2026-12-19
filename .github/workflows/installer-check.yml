@@ -17,6 +17,7 @@ on:
       - '*.slnx'
       - 'NuGet.config'
       - 'scripts/check-i18n.ps1'
+      - 'scripts/test-installer-startup.mjs'
       - 'global.json'
       - '.github/workflows/installer-check.yml'
       - '.github/workflows/release.yml'
@@ -94,3 +95,6 @@ jobs:
           }
           $size = [Math]::Round((Get-Item $setup).Length / 1MB, 1)
           Write-Host "Compiled $setup ($size MB) from CyberManager.iss."
+
+      - name: Test Isolated Installer Startup Flow
+        run: node scripts/test-installer-startup.mjs
