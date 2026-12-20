@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Adds a Windows Services tab with confirmed start, stop and restart, a GPU summary with dedicated VRAM, richer Startup filters and actions, opaque window composition with per-monitor DPI, three widget layouts, live language switching and steadier search, dialogs and captions.
+Adds searchable Settings, a dedicated keyboard shortcuts sheet, and a compact zoom slider with a magnifier footer label. Unifies the action bars across both modes, adds a Silver accent tint, refreshes the app icon, and fixes compact dragging, widget corners and menu placement.
 <!-- changelog-summary:end -->
 
 > **New to CyberManager?** A lightweight Windows task manager with instant search, process insight, and a focused compact mode.
@@ -18,23 +18,22 @@ Adds a Windows Services tab with confirmed start, stop and restart, a GPU summar
 
 ### ✨ Key Features & Highlights
 
-- ⚙️ **Windows Services**: list local user-mode services with search, state and type filters, details and links to the hosting process. Start, stop and restart require confirmation and request elevation only when Windows denies permission.
-- 🔄 **Visible-only sampling**: services refresh every two seconds while the tab is open, cache configuration for one minute and update only changed cells. Accepted control actions continue when the tab is hidden.
-- 🖥️ **GPU at a glance**: GPU models and dedicated VRAM come from cached DXGI identities, sampled only while the summary is visible, and optional GPU columns persist in settings.
-- 🚀 **Startup, under control**: saved filters, accessible switches in Compact, missing-target markers with reversible removal, copy-path actions and native file tools. Unquoted paths resolve correctly.
-- 🌍 **Language switches live**: XAML bindings and code-behind labels refresh in place when the interface language changes, with all new keys present in the six shipped catalogs.
-- 🪟 **Opaque by default**: the main window uses opaque HWND composition in both modes with Per-Monitor V2 DPI awareness. The layered path stays available with `CM_OPAQUE_MAIN_WINDOW=0`, and mode changes keep the current monitor.
-- 🧩 **Widgets with more room**: three layouts, reliable More menu hit testing and highlight, independent pin states, stable compact metrics, and disk activity beside CPU and RAM.
-- 📊 **Performance view**: a shared hardware overview beside process filters, the disk card in the common metrics menu, accent-filled heavy-process bars, and a labeled row-size slider.
-- 🧹 **Steadier surfaces**: search history closes on paste, query changes and outside input; onboarding matches About; submenus stay opaque; rounded popups clip correctly; and update notices remain interactive above About.
-- ✨ **Details that matter**: per-action confirmation reactivation, accent tints in every theme preview, Windows 11 tray icon guidance, a neutral tray exit label, a distinct SYSTEM account glyph, graceful self-exit and cleanup of the stale 1.9.0 uninstall key.
+- 🔍 **Settings search**: press `Ctrl+F` to filter every setting from a pinned search row, with a live result count, an empty state, layered Escape handling and a short description for each section.
+- ⌨️ **Keyboard shortcuts sheet**: a dedicated window lists every shortcut, and the Keyboard Everywhere pilot extends keyboard navigation across the app.
+- 🎛️ **Footer zoom control**: Compact mode gains a compact zoom slider and the footer scale label becomes a magnifier, keeping the row text size easy to read and adjust.
+- 🧰 **One action bar**: Compact and Full now share the same toolbar order and colors, plus a titlebar widget toggle.
+- 🎨 **Theme and icon refresh**: a new app icon with a crisp taskbar outline, a Silver accent tint, and a distinct coral replacing the near-duplicate teal.
+- 🪟 **Compact and widget polish**: reliable window dragging, a header that fits the minimum width, correct menu placement, cleaner pills, logo outline and pin glyph, and widget corners that stay smooth at scaled DPI.
+- 🖱️ **More responsive surfaces**: full-mode metric cards get the button hover, widget metrics are subtly interactive and draggable, the pause control has clearer wording, and kill items use the stop glyph.
+- 🧹 **Steadier details**: restored search focus no longer reopens the history, and service confirmations sit behind the modal backdrop.
+- ⚙️ **Installer and docs**: scheduled task commands and quoting are fixed, an isolated installer startup test prints its logs on failure, system requirements are documented, and the release notes footer links to donations.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Añade una pestaña Servicios con inicio, detención y reinicio confirmados, un resumen GPU con VRAM dedicada, filtros y acciones de Inicio más completos, composición opaca con DPI por monitor, tres diseños de widget, cambio de idioma en vivo y búsqueda, diálogos y textos más estables.
+Añade Configuración con búsqueda, una hoja dedicada de atajos de teclado y un control de zoom compacto con lupa en el pie. Unifica las barras de acción de ambos modos, añade el acento Plata, renueva el icono y corrige el arrastre compacto, las esquinas del widget y la posición de los menús.
 
 > **¿Nuevo en CyberManager?** Un administrador de tareas Windows ligero, con búsqueda instantánea, detalle de procesos y un modo compacto enfocado.
 
@@ -42,16 +41,15 @@ Añade una pestaña Servicios con inicio, detención y reinicio confirmados, un 
 
 ### ✨ Novedades destacadas
 
-- ⚙️ **Servicios de Windows**: lista los servicios locales de modo usuario con búsqueda, filtros de estado y tipo, detalles y vínculos con el proceso anfitrión. Iniciar, detener y reiniciar requiere confirmación y solo pide elevación si Windows deniega el permiso.
-- 🔄 **Muestreo solo al estar visible**: los servicios se actualizan cada dos segundos con la pestaña abierta, guardan la configuración en caché un minuto y cambian solo las celdas modificadas. Las acciones ya aceptadas continúan al ocultar la pestaña.
-- 🖥️ **GPU de un vistazo**: los modelos y la VRAM dedicada llegan de identidades DXGI en caché y solo se muestrean con el resumen visible; las columnas GPU opcionales se conservan en los ajustes.
-- 🚀 **Inicio bajo control**: filtros recordados, interruptores accesibles en Compacto, marcadores de destino ausente con eliminación reversible, copia de ruta y herramientas de archivo nativas. Las rutas sin comillas se resuelven correctamente.
-- 🌍 **Idioma en vivo**: los enlaces XAML y las etiquetas del código se actualizan al cambiar el idioma de interfaz, con todas las claves nuevas en los seis catálogos publicados.
-- 🪟 **Opaco por defecto**: la ventana principal usa composición HWND opaca en ambos modos con reconocimiento DPI Per-Monitor V2. La ruta por capas sigue disponible con `CM_OPAQUE_MAIN_WINDOW=0` y el cambio de modo conserva el monitor actual.
-- 🧩 **Widgets con más sitio**: tres diseños, clics y resaltado fiables en el menú More, estados de fijación independientes, métricas compactas estables y actividad de disco junto a CPU y RAM.
-- 📊 **Vista Rendimiento**: resumen de hardware compartido junto a los filtros de procesos, tarjeta de disco en el menú común de métricas, barras del filtro de procesos pesados con acento y control del tamaño de fila etiquetado.
-- 🧹 **Superficies más firmes**: el historial de búsqueda se cierra al pegar, cambiar la consulta o hacer clic fuera; el onboarding coincide con Acerca de; los submenús siguen opacos; los popups redondeados recortan bien y los avisos de actualización siguen interactivos sobre Acerca de.
-- ✨ **Detalles que importan**: reactivación de confirmaciones por acción, tintes de acento en todas las vistas previas, guía de iconos de bandeja de Windows 11, texto neutral de salida en la bandeja, glifo propio para cuentas SYSTEM, salida controlada de la app y limpieza de la clave de desinstalación que dejó 1.9.0.
+- 🔍 **Búsqueda en Configuración**: pulsa `Ctrl+F` para filtrar todos los ajustes desde una fila fija, con contador en vivo, estado vacío, Escape por capas y una descripción breve de cada sección.
+- ⌨️ **Hoja de atajos de teclado**: una ventana dedicada lista todos los atajos, y el piloto Keyboard Everywhere amplía la navegación por teclado en toda la app.
+- 🎛️ **Zoom en el pie**: el modo Compacto estrena un control de zoom compacto y la etiqueta de escala pasa a ser una lupa, manteniendo legible y fácil de ajustar el tamaño del texto de las filas.
+- 🧰 **Una sola barra de acciones**: Compacto y Completo comparten ahora el mismo orden y colores en la barra, además del botón de widget en la barra de título.
+- 🎨 **Tema e icono renovados**: nuevo icono de la app con contorno nítido en la barra de tareas, acento Plata y un coral distinto en lugar del verde azulado casi duplicado.
+- 🪟 **Pulido de Compacto y widget**: arrastre fiable de la ventana, cabecera que encaja en el ancho mínimo, menús bien colocados, píldoras, contorno del logo y glifo de fijar más limpios, y esquinas del widget suaves con DPI escalado.
+- 🖱️ **Superficies más reactivas**: las tarjetas de métricas del modo completo reciben el hover de botón, las métricas del widget son sutilmente interactivas y arrastrables, el control de pausa usa un texto más claro y los elementos de finalizar muestran el glifo de detener.
+- 🧹 **Detalles más firmes**: el foco restaurado en la búsqueda ya no reabre el historial y las confirmaciones de servicios quedan tras el fondo modal.
+- ⚙️ **Instalador y documentación**: se corrigen los comandos y comillas de las tareas programadas, una prueba de arranque aislada del instalador imprime sus registros al fallar, se documentan los requisitos de sistema y el pie de las notas incluye el enlace de donaciones.
 
 ### ℹ️ Antes de instalar
 
