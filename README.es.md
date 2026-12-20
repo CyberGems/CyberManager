@@ -342,6 +342,7 @@ node scripts/smoke.mjs
 | `Ctrl+N` | Ejecutar nueva tarea, con historial reciente | Aplicación |
 | `F1` | Abrir Acerca de (también desde el branding) | Aplicación |
 | `Alt+M` | Abrir More y enfocar el primer elemento; navegar con flechas | Aplicación |
+| `Ctrl+/` | Abrir la hoja de atajos de teclado | Aplicación |
 | `Ctrl+,` | Abrir Configuración | Aplicación |
 | `Alt+U` | Buscar actualizaciones / abrir la actualización disponible | Aplicación |
 | `Alt+P` | Alternar siempre visible | Aplicación |

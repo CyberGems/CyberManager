@@ -341,6 +341,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Ctrl+N` | Run new task, with recent-task history | Application |
 | `F1` | Open About (also available from branding) | Application |
 | `Alt+M` | Open More and focus its first item; navigate with arrows | Application |
+| `Ctrl+/` | Open the keyboard shortcuts sheet | Application |
 | `Ctrl+,` | Open Configuration | Application |
 | `Alt+U` | Check for updates / open available update | Application |
 | `Alt+P` | Toggle always on top | Application |
