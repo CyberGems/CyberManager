@@ -2,6 +2,36 @@
 
 All notable changes to CyberManager are documented here.
 
+## [1.13.0] - 2026-12-20
+
+### 🇺🇸 English
+
+- Add Settings search with `Ctrl+F`: a pinned search row, a tokenized registry, a live result count, an empty state, layered Escape handling, and a short description for every settings section.
+- Add a dedicated keyboard shortcuts sheet that lists every shortcut, together with the Keyboard Everywhere pilot for keyboard navigation.
+- Add a compact zoom slider and replace the footer scale label with a magnifier, keeping the row text size adjustment readable in both modes.
+- Give Compact and Full the same action bar order and colors, plus a titlebar widget toggle, so both modes behave alike.
+- Add a Silver accent tint, replace the near-duplicate teal with a distinct coral, and refresh the app icon with a crisp taskbar outline.
+- Make compact window dragging reliable, fit the compact header at minimum width, fix menu placement, and polish compact pills, the logo outline and the pin glyph.
+- Give full-mode metric cards the button hover, make widget metrics subtly interactive and draggable, rename the pause control, and keep the widget border smooth at scaled DPI.
+- Use the stop glyph for the context menu kill items, and dim service action confirmations with the modal backdrop.
+- Keep restored search focus from reopening the search history.
+- Fix scheduled task commands and quoting in the installer, and add an isolated installer startup integration test that prints its logs on failure.
+- Document the standardized system requirements, remove an obsolete CyberTray vault claim from the README tables, and add the donation link to the release notes footer.
+
+### 🇪🇸 Español
+
+- Añade búsqueda en Configuración con `Ctrl+F`: fila de búsqueda fija, registro con tokenización, contador de resultados en vivo, estado vacío, Escape por capas y una descripción breve en cada sección de ajustes.
+- Añade una hoja dedicada de atajos de teclado que los lista todos, junto con el piloto Keyboard Everywhere para navegar con el teclado.
+- Añade un control de zoom compacto y sustituye la etiqueta de escala del pie por una lupa, manteniendo legible el ajuste del tamaño de texto de las filas en ambos modos.
+- Da a Compacto y Completo el mismo orden y colores en la barra de acciones, además del botón de widget en la barra de título, para que ambos modos se comporten igual.
+- Añade el acento Plata, sustituye el verde azulado casi duplicado por un coral distinto y renueva el icono de la app con un contorno nítido en la barra de tareas.
+- Hace fiable el arrastre de la ventana compacta, ajusta la cabecera compacta al ancho mínimo, corrige la posición de los menús y pule las píldoras, el contorno del logo y el glifo de fijar.
+- Da a las tarjetas de métricas en modo completo el hover de botón, hace sutilmente interactivas y arrastrables las métricas del widget, renombra el control de pausa y mantiene suave el borde del widget con DPI escalado.
+- Usa el glifo de detener en los elementos de finalizar del menú contextual y atenúa las confirmaciones de servicios con el fondo modal.
+- Evita que el foco restaurado en la búsqueda vuelva a abrir el historial.
+- Corrige los comandos y comillas de las tareas programadas en el instalador y añade una prueba de arranque aislada del instalador que imprime sus registros al fallar.
+- Documenta los requisitos de sistema estandarizados, retira una afirmación obsoleta sobre CyberTray en las tablas del README y añade el enlace de donaciones al pie de las notas de versión.
+
 ## [1.12.0] - 2026-12-15
 
 ### 🇺🇸 English
