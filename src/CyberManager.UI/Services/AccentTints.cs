@@ -35,12 +35,15 @@ public static class AccentTints
         // Cyan keeps the signature hue; it is the value the old accent became
         // once it had to be readable as ink.
         Entry("cyan",   "#31ABB9", "#09A1AE", "#066972"),
-        Entry("coral",  "#FB7B54", "#F9754E", "#A43616"),
         Entry("blue",   "#539FF6", "#3D93F5", "#0A5BB9"),
         Entry("violet", "#BA83F8", "#B275F8", "#7C14F3"),
-        Entry("green",  "#0AB654", "#09A74D", "#066D33"),
-        Entry("amber",  "#D88D0B", "#C9830B", "#825506"),
+        // Pink sits on the magenta side so it stays apart from rose, which is
+        // the warm red-pink right below it.
+        Entry("pink",   "#F471C8", "#F25FC1", "#AA0E76"),
         Entry("rose",   "#F7708B", "#F65A79", "#BE0A2E"),
+        Entry("coral",  "#FB7B54", "#F9754E", "#A43616"),
+        Entry("amber",  "#D88D0B", "#C9830B", "#825506"),
+        Entry("green",  "#0AB654", "#09A74D", "#066D33"),
         Entry("silver", "#AEB6C2", "#A6ACB6", "#4B5563"),
     ];
 

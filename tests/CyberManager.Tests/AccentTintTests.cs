@@ -149,6 +149,54 @@ public class AccentTintTests
         }
     }
 
+    /// <summary>
+    /// Two swatches that differ only in name are a trap: the colour is the whole
+    /// control, so every pair is measured in CIE Lab and must clear the floor
+    /// SUITE-TINTS.md sets (20). Pink and rose were 14 apart when pink landed.
+    /// </summary>
+    [Fact]
+    public void EveryPairOfTintsIsVisiblyApart()
+    {
+        static (double L, double A, double B) Lab(string hex)
+        {
+            static double Linear(byte value)
+            {
+                var channel = value / 255.0;
+                return channel <= 0.04045 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+            }
+            var (r8, g8, b8) = Parse(hex);
+            var r = Linear(r8);
+            var g = Linear(g8);
+            var b = Linear(b8);
+            var x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+            var y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            var z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+            static double F(double t) => t > 0.008856 ? Math.Cbrt(t) : 7.787 * t + 16 / 116.0;
+            return (116 * F(y) - 16, 500 * (F(x) - F(y)), 200 * (F(y) - F(z)));
+        }
+
+        static double DeltaE(string a, string b)
+        {
+            var (l1, a1, b1) = Lab(a);
+            var (l2, a2, b2) = Lab(b);
+            return Math.Sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
+        }
+
+        const double min = 20;
+        for (var i = 0; i < AccentTints.All.Length; i++)
+        {
+            for (var j = i + 1; j < AccentTints.All.Length; j++)
+            {
+                var a = AccentTints.All[i];
+                var b = AccentTints.All[j];
+                var dark = DeltaE(a.Dark, b.Dark);
+                var light = DeltaE(a.Light, b.Light);
+                Assert.True(dark >= min, $"{a.Id}/{b.Id} on dark is only {dark:F1} apart");
+                Assert.True(light >= min, $"{a.Id}/{b.Id} on light is only {light:F1} apart");
+            }
+        }
+    }
+
     [Fact]
     public void TheAccentPillUsesItsOwnInk()
     {
