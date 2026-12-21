@@ -129,7 +129,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 | Understand processes | Friendly names, metadata, and a detailed Properties dialog |
 | Read the list your way | Column visibility menu, remembered sorting, hide system processes |
 | Stay out of the way | System tray + global hotkey (`Alt+Shift+M`) + auto-start |
-| Make it yours | 3 themes, six languages, always-on-top |
+| Make it yours | 3 themes, 10 accent tints, six languages, always-on-top |
 
 ---
 
@@ -201,12 +201,13 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Auto-Start** — Reliable Windows sign-in startup through scheduled task registration with a registry fallback
 - **Updates**: Optional startup checks and a title-bar notice with release highlights, manual downloads, and a separate restart action
 - **Keyboard Navigation**: Title-bar controls and branding have shortcut badges; `Alt+M` opens More with the first item focused for arrow-key navigation
-- **First-Run Onboarding**: Language, look (theme and accent tint) and tray behavior in one pass, replayable from Settings
+- **First-Run Onboarding**: Language, look (theme and accent tint), refresh rate, tray behavior and grouping in one pass, replayable from Settings
 - **Tray Pin Tip**: Explains the pin the first time the window goes to the notification area
 
 ### 🎨 Customization
-- **3 Themes** — CyberManager (Obsidian & Soft Cyan), Gray (Charcoal & Indigo), Light (Slate & Teal)
-- **Row Font Size** — Adjustable 11–17px with live preview
+- **3 Themes**: **CyberManager** (Obsidian & Neon Cyan), **Gray** (neutral charcoal) and **Light** (Slate & Cyan) cards in one Appearance card, each previewing the selected accent tint
+- **10 Accent Tints**: Cyan (default), Blue, Violet, Pink, Rose, Red, Coral, Amber, Green and Silver recolor highlights, pills and controls across all three themes. Silver gives a neutral gray accent; Red uses a deep fill with a white label
+- **Row Font Size**: Magnifier slider in the Full and Compact footers scales row text from 11 to 17 px with live preview, and the choice is remembered across restarts
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions
 - **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups
