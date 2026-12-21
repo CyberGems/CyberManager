@@ -261,6 +261,8 @@ public partial class SettingsView : UserControl
                 Margin = new Thickness(0, 0, 10, 0),
             };
             AutomationProperties.SetName(swatch, Strings.T(tint.Id));
+            // The swatch shows the colour only, so the name lives in the tooltip.
+            swatch.ToolTip = Strings.T(tint.Id);
             swatch.Checked += TintSwatch_Checked;
             TintSwatchHost.Children.Add(swatch);
         }
@@ -715,14 +717,18 @@ public partial class SettingsView : UserControl
         static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
         // General & Appearance
-        LangRow.Visibility = V("general.language");
-        ThemeSection.Visibility = V("general.theme");
-        TintSection.Visibility = V("general.tint");
-        WelcomeGuideRow.Visibility = V("general.welcomeGuide");
         bool lang = M("general.language");
         bool theme = M("general.theme");
         bool tint = M("general.tint");
         bool welcome = M("general.welcomeGuide");
+        LangRow.Visibility = Show(lang);
+        // Theme and tint share one card: each block hides on its own and the
+        // separator only shows when both are on screen.
+        ThemeBlock.Visibility = Show(theme);
+        TintSection.Visibility = Show(tint);
+        TintSep.Visibility = Show(theme && tint);
+        ThemeSection.Visibility = Show(theme || tint);
+        WelcomeGuideRow.Visibility = Show(welcome);
         bool generalAny = lang || theme || tint || welcome;
         GeneralCard.Visibility = Show(generalAny);
         SecGeneralLbl.Visibility = Show(generalAny);

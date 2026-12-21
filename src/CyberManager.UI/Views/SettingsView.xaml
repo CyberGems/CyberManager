@@ -230,13 +230,14 @@
 
                         <Border x:Name="LangSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
 
-                        <!-- THEME SELECTION -->
-                        <StackPanel Margin="0,0,0,4">
-                            <StackPanel x:Name="ThemeSection">
-                            <TextBlock x:Name="ThemeTitleLbl" Text="{Binding [Theme], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock x:Name="ThemeDescLbl" Text="{Binding [ThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,8"/>
-                            <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,14">
+                        <!-- APPEARANCE: theme and accent tint share one card, so a
+                             theme card previews the tint that is chosen below it. -->
+                        <StackPanel x:Name="ThemeSection" Margin="0,0,0,4">
+                            <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="10,14">
                                 <StackPanel>
+                                    <StackPanel x:Name="ThemeBlock">
+                                    <TextBlock x:Name="ThemeTitleLbl" Text="{Binding [Theme], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="ThemeDescLbl" Text="{Binding [ThemeDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,10" TextWrapping="Wrap"/>
                                     <Grid HorizontalAlignment="Center">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -265,19 +266,19 @@
                                         </RadioButton>
                                     </Grid>
                                     <TextBlock x:Name="ThemeInstantNote" Text="{Binding [ThemeInstantNote], Source={x:Static i18n:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                                    </StackPanel>
+
+                                    <Border x:Name="TintSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14,0,14"/>
+
+                                    <!-- ACCENT TINT -->
+                                    <StackPanel x:Name="TintSection">
+                                    <TextBlock x:Name="TintTitleLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
+                                    <TextBlock x:Name="TintDescLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                                    <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"
+                                                AutomationProperties.Name="{Binding [AccentTint], Source={x:Static i18n:Loc.Instance}}"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
-                            </StackPanel>
-
-                            <!-- ACCENT TINT -->
-                            <StackPanel x:Name="TintSection" Margin="0,14,0,0">
-                            <TextBlock x:Name="TintTitleLbl" Text="{Binding [AccentTintLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource TextBrush}"/>
-                            <TextBlock x:Name="TintDescLbl" Text="{Binding [AccentTintDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="13" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,8" TextWrapping="Wrap"/>
-                            <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="14,12">
-                                <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"
-                                            AutomationProperties.Name="{Binding [AccentTint], Source={x:Static i18n:Loc.Instance}}"/>
-                            </Border>
-                            </StackPanel>
                         </StackPanel>
 
                         <Border x:Name="ThemeSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>

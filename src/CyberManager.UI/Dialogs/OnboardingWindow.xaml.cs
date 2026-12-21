@@ -314,6 +314,9 @@ public partial class OnboardingWindow : Window
                 Margin = new Thickness(0, 0, 10, 0)
             };
             swatch.Checked += TintSwatch_Checked;
+            // The swatch shows the colour only, so the name lives in the tooltip.
+            swatch.ToolTip = Strings.T(tint.Id);
+            AutomationProperties.SetName(swatch, Strings.T(tint.Id));
             TintSwatchHost.Children.Add(swatch);
             _tintSwatches.Add(swatch);
         }
