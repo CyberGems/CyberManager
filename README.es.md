@@ -129,7 +129,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 | Entiende los procesos | Nombres amigables, metadatos y un detallado diálogo de Propiedades |
 | Lee la lista a tu manera | Menú de visibilidad de columnas, orden recordado, ocultar procesos del sistema |
 | Mantente fuera del camino | Bandeja del sistema + atajo global (`Alt+Shift+M`) + inicio automático |
-| Hazlo tuyo | 3 temas, seis idiomas, siempre visible |
+| Hazlo tuyo | 3 temas, 10 tintes de acento, seis idiomas, siempre visible |
 
 ---
 
@@ -202,12 +202,13 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Inicio automático**: inicio fiable al iniciar sesión en Windows mediante registro de tarea programada, con respaldo en el registro
 - **Actualizaciones**: búsqueda opcional al iniciar y un aviso en la barra de título con novedades, descarga manual y una acción aparte para reiniciar
 - **Navegación por teclado**: los controles de la barra de título y el branding muestran sus atajos en badges; `Alt+M` abre More con el primer elemento enfocado para navegar con las flechas
-- **Primer arranque guiado**: idioma, apariencia (tema y tinte de acento) y comportamiento de la bandeja en un solo paso, repetible desde Configuración
+- **Primer arranque guiado**: idioma, apariencia (tema y tinte de acento), frecuencia de actualización, comportamiento de la bandeja y agrupación en un solo paso, repetible desde Configuración
 - **Consejo del pin en la bandeja**: explica el pin la primera vez que la ventana va al área de notificación
 
 ### 🎨 Personalización
-- **3 temas**: CyberManager (Obsidiana y Cyan Neón), Gris (Carbón e Índigo), Claro (Pizarra y Verde azulado)
-- **Tamaño de fuente de fila**: ajustable de 11 a 17 px con vista previa en vivo
+- **3 temas**: **CyberManager** (Obsidiana y Cyan Neón), **Gris** (carbón neutro) y **Claro** (Pizarra y cian) en una tarjeta Apariencia, con vistas previas que siguen el tinte de acento seleccionado
+- **10 tintes de acento**: Cian (predeterminado), Azul, Violeta, Fucsia, Rosa, Rojo, Coral, Ámbar, Verde y Plata recolorean resaltados, píldoras y controles en los tres temas. Plata ofrece un acento gris neutro; Rojo usa un relleno profundo con etiqueta blanca
+- **Tamaño de fuente de fila**: el deslizador con lupa de los pies de los modos Completo y Compacto ajusta el texto de las filas de 11 a 17 px con vista previa en vivo, y la elección se recuerda entre reinicios
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible
 - **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos
