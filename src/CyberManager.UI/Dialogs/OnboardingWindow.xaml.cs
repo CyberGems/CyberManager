@@ -383,10 +383,10 @@ public partial class OnboardingWindow : Window
         nameText.FontWeight = selected ? FontWeights.Bold : FontWeights.SemiBold;
 
         var palette = ThemeManager.Get(theme);
-        var (accent, _) = AccentTints.For(theme, _settings.AccentTint);
+        var (accent, _) = AccentTints.ForFill(theme, _settings.AccentTint);
         preview.Background = PalBrush(palette.Bg);
         preview.BorderBrush = selected
-            ? (TryFindResource("AccentBrush") as Brush ?? PalBrush(accent))
+            ? PalBrush(accent)
             : PalBrush(palette.Border);
         preview.Child = BuildThemePreviewContent(palette, accent);
     }

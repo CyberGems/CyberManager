@@ -44,7 +44,7 @@
                                 <Border x:Name="AccentLine"
                                         Height="2"
                                         VerticalAlignment="Bottom"
-                                        Background="{DynamicResource AccentBrush}"
+                                        Background="{DynamicResource AccentFillBrush}"
                                         Opacity="0"/>
                                 <StackPanel Orientation="Horizontal"
                                             Margin="{TemplateBinding Padding}"

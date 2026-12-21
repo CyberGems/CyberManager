@@ -31,7 +31,7 @@ public static class SettingsSearch
             ["Theme", "ThemeDesc", "ThemeInstantNote"]),
         new("general.tint", "GeneralSettings",
             ["AccentTintLabel", "AccentTintDesc"],
-            OptionKeys: ["cyan", "blue", "violet", "pink", "rose", "coral", "amber", "green", "silver"]),
+            OptionKeys: ["cyan", "blue", "violet", "pink", "rose", "red", "coral", "amber", "green", "silver"]),
         new("general.welcomeGuide", "GeneralSettings",
             ["SettingsWelcomeGuideTitle", "SettingsWelcomeGuideDesc", "SettingsWelcomeGuideBtn"]),
 

@@ -372,7 +372,7 @@
                                 <!-- Hover highlight overlay -->
                                 <Border x:Name="HoverOverlay" Background="{DynamicResource SelectionBgBrush}" Opacity="0" CornerRadius="0"/>
                                 <!-- Bottom accent line on hover -->
-                                <Border x:Name="AccentLine" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AccentBrush}" Opacity="0"/>
+                                <Border x:Name="AccentLine" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AccentFillBrush}" Opacity="0"/>
                                 <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center">
                                     <ContentPresenter VerticalAlignment="Center"/>
                                     <!-- Sort arrow indicator -->
@@ -447,7 +447,7 @@
                                 <!-- Hover highlight overlay -->
                                 <Border x:Name="HoverOverlay" Background="{DynamicResource SelectionBgBrush}" Opacity="0" CornerRadius="0"/>
                                 <!-- Bottom accent line on hover -->
-                                <Border x:Name="AccentLine" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AccentBrush}" Opacity="0"/>
+                                <Border x:Name="AccentLine" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource AccentFillBrush}" Opacity="0"/>
                                 <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <ContentPresenter VerticalAlignment="Center"/>
                                     <!-- Sort arrow indicator -->
