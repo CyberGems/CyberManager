@@ -560,6 +560,7 @@
   "green": "Vert",
   "amber": "Ambre",
   "rose": "Rose",
+  "red": "Rouge",
   "silver": "Argent",
   "AccentTint": "Teinte d'accent",
   "AccentTintLabel": "Couleur d'accent du thème",

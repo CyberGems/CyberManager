@@ -10,7 +10,7 @@
     <UserControl.Resources>
         <!-- Primary Action Button -->
         <Style x:Key="PrimaryActionBtn" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentFillBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource AccentFgBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="13"/>

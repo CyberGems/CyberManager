@@ -23,7 +23,7 @@ public class ThemePreviewTests
         foreach (var tint in AccentTints.All)
         {
             SettingsView.FillPreview(preview, previewTheme, tint.Id);
-            var expectedAccent = (Color)ColorConverter.ConvertFromString(AccentTints.For(previewTheme, tint.Id).Accent);
+            var expectedAccent = (Color)ColorConverter.ConvertFromString(AccentTints.ForFill(previewTheme, tint.Id).Fill);
             foreach (var surrounding in Enum.GetValues<AppTheme>())
             {
                 ThemeManager.FillResources(preview.Resources, surrounding, AccentTints.DefaultId);

@@ -194,11 +194,16 @@ public static class ThemeManager
         // The tint owns the accent positions. Gray is monochrome for its palette
         // already, but the accent still has to follow what the user picked, so
         // every face takes its value from the same table.
-        var (accent, accentInk) = AccentTints.For(theme, accentTint);
+        var accent = AccentTints.TextFor(theme, accentTint);
+        var (accentFill, accentInk) = AccentTints.ForFill(theme, accentTint);
         Set("AccentBrush", accent);
+        // The fill is its own token: it is what pills, switches and the slider
+        // paint, and it carries the ink. Most tints use the same value in both
+        // roles, red does not.
+        Set("AccentFillBrush", accentFill);
         Set("AccentFgBrush", accentInk);
-        Set("SwitchActiveBrush", accent);
-        var (brandAccent, _) = AccentTints.For(theme, AccentTints.DefaultId);
+        Set("SwitchActiveBrush", accentFill);
+        var brandAccent = AccentTints.TextFor(theme, AccentTints.DefaultId);
         Set("BrandAccentBrush", brandAccent);
         res["AccentColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;

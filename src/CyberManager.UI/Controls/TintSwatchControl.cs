@@ -69,8 +69,8 @@ public sealed class TintSwatchControl : RadioButton
     /// <summary>Repaints the swatch for the live theme and selection state.</summary>
     internal void Refresh()
     {
-        var (accent, _) = AccentTints.For(ThemeManager.CurrentTheme, TintId);
-        var color = (WpfColor)ColorConverter.ConvertFromString(accent)!;
+        var (fill, _) = AccentTints.ForFill(ThemeManager.CurrentTheme, TintId);
+        var color = (WpfColor)ColorConverter.ConvertFromString(fill)!;
 
         _fill.Fill = new SolidColorBrush(color);
         // The ring colour comes from the live theme, but the control must also

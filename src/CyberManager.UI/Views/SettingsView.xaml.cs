@@ -850,7 +850,7 @@ public partial class SettingsView : UserControl
 
         if (selected)
         {
-            var (accent, _) = AccentTints.For(theme, App.Settings.AccentTint);
+            var (accent, _) = AccentTints.ForFill(theme, App.Settings.AccentTint);
             preview.BorderBrush = PalBrush(accent);
             preview.Effect = new DropShadowEffect
             {
@@ -871,7 +871,7 @@ public partial class SettingsView : UserControl
     internal static void FillPreview(Border preview, AppTheme theme, string? tint)
     {
         var palette = ThemeManager.Get(theme);
-        var (accent, _) = AccentTints.For(theme, tint);
+        var (accent, _) = AccentTints.ForFill(theme, tint);
         preview.Background = PalBrush(palette.Bg);
         var grid = new Grid { Margin = new Thickness(14, 11, 14, 11) };
 

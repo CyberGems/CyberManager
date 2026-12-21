@@ -24,7 +24,7 @@
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <Border x:Name="ActiveIndicator" Height="3" CornerRadius="1.5" Background="{DynamicResource AccentBrush}"
+                        <Border x:Name="ActiveIndicator" Height="3" CornerRadius="1.5" Background="{DynamicResource AccentFillBrush}"
                                 VerticalAlignment="Bottom" Margin="12,0,12,1" Opacity="0" IsHitTestVisible="False"/>
                         </Grid>
                         <ControlTemplate.Triggers>

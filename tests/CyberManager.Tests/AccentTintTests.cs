@@ -79,7 +79,7 @@ public class AccentTintTests
             var resources = new ResourceDictionary();
             ThemeManager.FillResources(resources, theme, "rose");
             var brandBrush = Assert.IsType<SolidColorBrush>(resources["BrandAccentBrush"]);
-            var (expectedHex, _) = AccentTints.For(theme, AccentTints.DefaultId);
+            var expectedHex = AccentTints.TextFor(theme, AccentTints.DefaultId);
             Assert.Equal(ColorConverter.ConvertFromString(expectedHex), brandBrush.Color);
         }
 
@@ -120,13 +120,15 @@ public class AccentTintTests
 
         foreach (var tint in AccentTints.All)
         {
-            var (accentHex, inkHex) = AccentTints.For(theme, tint.Id);
+            var textHex = AccentTints.TextFor(theme, tint.Id);
+            var (accentHex, inkHex) = AccentTints.ForFill(theme, tint.Id);
+            var text = Parse(textHex);
             var accent = Parse(accentHex);
             var ink = Parse(inkHex);
 
             foreach (var surface in surfaces)
             {
-                var ratio = Contrast(accent, surface);
+                var ratio = Contrast(text, surface);
                 Assert.True(ratio >= 4.5, $"{tint.Id} on {face} is {ratio:F2}:1 as ink");
             }
 
@@ -140,12 +142,14 @@ public class AccentTintTests
     {
         // The same brightness over navy, charcoal and off-white cannot work, so
         // a tint that shipped one value everywhere would fail above. This states
-        // the reason, and catches a copy-paste that happens to pass.
+        // the reason, and catches a copy-paste that happens to pass. Dark and
+        // Gray are both dark faces and may share a value (red does); the pale
+        // face never can.
         foreach (var tint in AccentTints.All)
         {
-            Assert.NotEqual(tint.Dark, tint.Gray);
-            Assert.NotEqual(tint.Gray, tint.Light);
             Assert.NotEqual(tint.Dark, tint.Light);
+            Assert.NotEqual(tint.Gray, tint.Light);
+            Assert.NotEqual(tint.DarkFill, tint.LightFill);
         }
     }
 
@@ -189,8 +193,12 @@ public class AccentTintTests
             {
                 var a = AccentTints.All[i];
                 var b = AccentTints.All[j];
-                var dark = DeltaE(a.Dark, b.Dark);
-                var light = DeltaE(a.Light, b.Light);
+                var (aDark, _) = AccentTints.ForFill(AppTheme.CyberManager, a.Id);
+                var (bDark, _) = AccentTints.ForFill(AppTheme.CyberManager, b.Id);
+                var (aLight, _) = AccentTints.ForFill(AppTheme.Light, a.Id);
+                var (bLight, _) = AccentTints.ForFill(AppTheme.Light, b.Id);
+                var dark = DeltaE(aDark, bDark);
+                var light = DeltaE(aLight, bLight);
                 Assert.True(dark >= min, $"{a.Id}/{b.Id} on dark is only {dark:F1} apart");
                 Assert.True(light >= min, $"{a.Id}/{b.Id} on light is only {light:F1} apart");
             }
@@ -204,7 +212,7 @@ public class AccentTintTests
         // #24A6B5 and put white on it, which measured 2.92:1.
         foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
         {
-            var (accent, ink) = AccentTints.For(theme, AccentTints.DefaultId);
+            var (accent, ink) = AccentTints.ForFill(theme, AccentTints.DefaultId);
             var ratio = Contrast(Parse(ink), Parse(accent));
             Assert.True(ratio >= 4.5, $"{theme} pill label is {ratio:F2}:1");
         }
