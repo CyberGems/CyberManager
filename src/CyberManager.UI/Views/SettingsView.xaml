@@ -769,16 +769,16 @@
             </Border.Style>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
-                    <Image Source="pack://application:,,,/Assets/CyberManager.png"
-                           Width="16"
-                           Height="16"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"
-                           VerticalAlignment="Center"
-                           Margin="0,0,8,0"/>
-                    <TextBlock x:Name="FooterVersionText"
-                               Text="CyberManager"
+                    <controls:BrandIcon Width="16"
+                                        Height="16"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,8,0"/>
+                    <TextBlock x:Name="FooterBrandText"
                                FontSize="13.5"
+                               VerticalAlignment="Center"
+                               Margin="0,0,5,0"><Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Manager" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/></TextBlock>
+                    <TextBlock x:Name="FooterVersionText"
+                               FontSize="12"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource SubTextBrush}"
                                VerticalAlignment="Center"/>

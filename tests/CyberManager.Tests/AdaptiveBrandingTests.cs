@@ -1,0 +1,176 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using CyberManager.Common.Settings;
+using CyberManager.UI.Controls;
+using CyberManager.UI.Services;
+using Xunit;
+using PathShape = System.Windows.Shapes.Path;
+
+namespace CyberManager.Tests;
+
+[Collection(WpfDesktopSequential.Name)]
+public class AdaptiveBrandingTests
+{
+    private static readonly string[] RequiredKeys =
+    [
+        BrandPalettes.IconBaseBrushKey,
+        BrandPalettes.IconMidBrushKey,
+        BrandPalettes.IconBrightBrushKey,
+        BrandPalettes.IconTabBrushKey,
+        BrandPalettes.IconLineBrushKey,
+        BrandPalettes.WordmarkPrefixBrushKey,
+        BrandPalettes.WordmarkSuffixBrushKey,
+    ];
+
+    private static string RepoRoot =>
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+
+    private static bool IsHex(string value) =>
+        value.Length == 7 && value[0] == '#' && value[1..].All(Uri.IsHexDigit);
+
+    private static bool IsMonochrome(string hex)
+    {
+        var color = (Color)ColorConverter.ConvertFromString(hex)!;
+        return color.R == color.G && color.G == color.B;
+    }
+
+    [Fact]
+    public void BrandPalettesCoversEveryThemeAndTintWithMonochromeGraySilver()
+    {
+        var themes = new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light };
+        foreach (var theme in themes)
+        {
+            foreach (var tint in AccentTints.All)
+            {
+                var palette = BrandPalettes.Resolve(theme, tint.Id);
+                Assert.True(IsHex(palette.Base), $"{theme}/{tint.Id} base invalid: {palette.Base}");
+                Assert.True(IsHex(palette.Mid), $"{theme}/{tint.Id} mid invalid: {palette.Mid}");
+                Assert.True(IsHex(palette.Bright), $"{theme}/{tint.Id} bright invalid: {palette.Bright}");
+                Assert.True(IsHex(palette.Tab), $"{theme}/{tint.Id} tab invalid: {palette.Tab}");
+                Assert.True(IsHex(palette.Line), $"{theme}/{tint.Id} line invalid: {palette.Line}");
+            }
+        }
+
+        var graySilver = BrandPalettes.Resolve(AppTheme.Gray, "silver");
+        Assert.True(IsMonochrome(graySilver.Base));
+        Assert.True(IsMonochrome(graySilver.Mid));
+        Assert.True(IsMonochrome(graySilver.Bright));
+        Assert.True(IsMonochrome(graySilver.Tab));
+        Assert.True(IsMonochrome(graySilver.Line));
+
+        // Unknown tint ids resolve to default cyan
+        Assert.Equal(BrandPalettes.Resolve(AppTheme.CyberManager, "cyan"), BrandPalettes.Resolve(AppTheme.CyberManager, "unknown"));
+    }
+
+    [Fact]
+    public void FillResourcesSeedsAllFrozenBrandingBrushes()
+    {
+        foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+        {
+            foreach (var tint in AccentTints.All)
+            {
+                var resources = new ResourceDictionary();
+                ThemeManager.FillResources(resources, theme, tint.Id);
+
+                foreach (var key in RequiredKeys)
+                {
+                    var brush = Assert.IsType<SolidColorBrush>(resources[key]);
+                    Assert.True(brush.IsFrozen, $"{key} should be frozen for {theme}/{tint.Id}");
+                }
+
+                var palette = BrandPalettes.Resolve(theme, tint.Id);
+                var bright = (Color)ColorConverter.ConvertFromString(palette.Bright)!;
+                var text = (Color)ColorConverter.ConvertFromString(ThemeManager.Get(theme).Text)!;
+
+                Assert.Equal(
+                    BrandPalettes.PrefixColor(text),
+                    Assert.IsType<SolidColorBrush>(resources[BrandPalettes.WordmarkPrefixBrushKey]).Color);
+                Assert.Equal(
+                    BrandPalettes.MixWordmarkSuffix(bright, text),
+                    Assert.IsType<SolidColorBrush>(resources[BrandPalettes.WordmarkSuffixBrushKey]).Color);
+            }
+        }
+    }
+
+    [Fact]
+    public Task BrandIconRendersSevenVectorPathsAcrossThemes() => OnSta(() =>
+    {
+        foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+        {
+            var icon = new BrandIcon { Width = 32, Height = 32 };
+            ThemeManager.FillResources(icon.Resources, theme, "violet");
+
+            // Ensure no local brush key shadows the host dictionary
+            var iconXaml = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Controls", "BrandIcon.xaml"));
+            Assert.DoesNotContain("x:Key=\"BrandIcon", iconXaml);
+
+            var viewbox = Assert.IsType<Viewbox>(icon.Content);
+            var canvas = Assert.IsType<Canvas>(viewbox.Child);
+            var paths = canvas.Children.OfType<PathShape>().ToList();
+            Assert.Equal(7, paths.Count);
+            foreach (var path in paths)
+            {
+                Assert.NotNull(path.Data);
+                Assert.False(path.Data.Bounds.IsEmpty);
+            }
+        }
+    });
+
+    [Fact]
+    public void InternalSurfacesUseBrandIconWhileOsAndTutorialStayFixedCyan()
+    {
+        string[] adaptedXamlFiles =
+        [
+            Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Controls", "ProcessLoaderOverlay.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Views", "AboutView.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Views", "SettingsView.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Dialogs", "OnboardingWindow.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Dialogs", "TrayPinTipWindow.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Dialogs", "FloatingMetricsWindow.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Dialogs", "SystemInfoWindow.xaml"),
+            Path.Combine("src", "CyberManager.UI", "Dialogs", "UpdateNoticeWindow.xaml"),
+        ];
+
+        foreach (var rel in adaptedXamlFiles)
+        {
+            var content = File.ReadAllText(Path.Combine(RepoRoot, rel));
+            Assert.Contains("<controls:BrandIcon", content);
+            Assert.DoesNotContain("Assets/CyberManager.png", content);
+        }
+
+        var trayService = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Services", "TrayIconService.cs"));
+        Assert.Contains("new BrandIcon", trayService);
+        Assert.Contains("BrandPalettes.WordmarkPrefixBrushKey", trayService);
+        Assert.Contains("BrandPalettes.WordmarkSuffixBrushKey", trayService);
+
+        // Fixed official cyan surfaces must remain untouched
+        var pinAnim = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Controls", "TrayPinAnimationControl.xaml"));
+        Assert.Contains("Assets/CyberManager.png", pinAnim);
+
+        var mainXaml = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "MainWindow.xaml"));
+        Assert.Contains("Icon=\"pack://application:,,,/Assets/CyberManager.ico\"", mainXaml);
+
+        var iconHelper = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Services", "AppIconHelper.cs"));
+        Assert.Contains("Assets/CyberManager.ico", iconHelper);
+
+        var aboutCodeBehind = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Views", "AboutView.xaml.cs"));
+        Assert.Contains("Assets/Suite/{app.Slug}.png", aboutCodeBehind);
+        Assert.Contains("Assets/Suite/{app.Slug}.png", trayService);
+    }
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception exception) { completion.SetException(exception); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+}

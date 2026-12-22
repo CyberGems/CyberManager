@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -10,6 +11,7 @@ using System.Windows.Shapes;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.UI;
+using CyberManager.UI.Controls;
 
 namespace CyberManager.UI.Services;
 
@@ -250,23 +252,11 @@ public sealed class TrayIconService : IDisposable
 
         // 1. Branding Header Item: [Logo] CyberManager <current version>. Item headers are not
         // set here: UpdateLocalization, called at the end of the build, is the single source.
-        var logoImg = new Image
-        {
-            Source = AppIconHelper.CreateManagerImageSource(16),
-            Width = 16,
-            Height = 16,
-            Stretch = Stretch.Uniform,
-            RenderTransformOrigin = new Point(0.5, 0.5)
-        };
-        RenderOptions.SetBitmapScalingMode(logoImg, BitmapScalingMode.HighQuality);
-
         _headerMenuItem = new MenuItem
         {
-            FontWeight = FontWeights.Bold,
-            Icon = logoImg,
+            Icon = new BrandIcon { Width = 16, Height = 16 },
             Cursor = System.Windows.Input.Cursors.Hand
         };
-        _headerMenuItem.SetResourceReference(Control.ForegroundProperty, "AccentBrush");
         if (miStyle != null) _headerMenuItem.Style = miStyle;
         _headerMenuItem.Click += (_, _) => _onOpenAbout?.Invoke();
 
@@ -634,7 +624,9 @@ public sealed class TrayIconService : IDisposable
     {
         if (_headerMenuItem != null)
         {
-            _headerMenuItem.Header = $"CyberManager {UpdateService.GetCurrentVersionLabel()}";
+            var version = UpdateService.GetCurrentVersionLabel();
+            _headerMenuItem.Header = CreateBrandingHeader(version);
+            System.Windows.Automation.AutomationProperties.SetName(_headerMenuItem, $"CyberManager {version}");
         }
         if (_showMenuItem != null)
         {
@@ -694,6 +686,24 @@ public sealed class TrayIconService : IDisposable
     {
         _widgetChecked = isChecked;
         if (_widgetMenuItem != null) _widgetMenuItem.IsChecked = isChecked;
+    }
+
+    private static TextBlock CreateBrandingHeader(string version)
+    {
+        var prefix = new Run("Cyber") { FontWeight = FontWeights.Medium };
+        prefix.SetResourceReference(TextElement.ForegroundProperty, BrandPalettes.WordmarkPrefixBrushKey);
+
+        var suffix = new Run("Manager") { FontWeight = FontWeights.SemiBold };
+        suffix.SetResourceReference(TextElement.ForegroundProperty, BrandPalettes.WordmarkSuffixBrushKey);
+
+        var versionRun = new Run($" {version}") { FontSize = 11.5, FontWeight = FontWeights.Medium };
+        versionRun.SetResourceReference(TextElement.ForegroundProperty, "SubTextBrush");
+
+        var text = new TextBlock { FontSize = 13.5 };
+        text.Inlines.Add(prefix);
+        text.Inlines.Add(suffix);
+        text.Inlines.Add(versionRun);
+        return text;
     }
 
     public void UpdateTheme()

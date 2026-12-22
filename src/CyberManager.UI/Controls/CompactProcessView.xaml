@@ -12,10 +12,6 @@
         <conv:HighCpuWeightConverter x:Key="HighCpuWeightConverter"/>
         <conv:HighMemoryWeightConverter x:Key="HighMemoryWeightConverter"/>
         <conv:RoundedClipConverter x:Key="RoundedClipConverter"/>
-        <!-- Brand cyan of the app mark asset (CyberManager.png). The compact logo draws its
-             rounded outline as a vector ring in this colour so the thin bitmap border never
-             disappears when the 1024px asset is downscaled to 24 DIP. -->
-        <SolidColorBrush x:Key="BrandMarkBrush" Color="#249BB3"/>
 
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
@@ -422,22 +418,7 @@
                         <!-- Icon-only branding: the compact bar keeps just the mark. It stays the
                              same click target for About (and a drag handle), so the wordmark and the
                              engine badge, which the full titlebar still shows, are dropped here. -->
-                        <Grid Width="24" Height="24">
-                            <Image Source="pack://application:,,,/Assets/CyberManager.png"
-                                   Width="24"
-                                   Height="24"
-                                   Stretch="Uniform"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <!-- Vector ring over the bitmap's own outline: at 24 DIP the asset's
-                                 thin left border falls below a pixel and vanished, which read as a
-                                 logo clipped on the left. The ring matches the brand cyan of the
-                                 asset so the outline stays crisp on every DPI. -->
-                            <Border CornerRadius="2"
-                                    BorderBrush="{StaticResource BrandMarkBrush}"
-                                    BorderThickness="1"
-                                    SnapsToDevicePixels="True"
-                                    IsHitTestVisible="False"/>
-                        </Grid>
+                        <controls:BrandIcon Width="24" Height="24"/>
                     </Grid>
                     <Border.Triggers>
                         <EventTrigger RoutedEvent="MouseEnter">

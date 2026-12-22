@@ -205,6 +205,7 @@ public static class ThemeManager
         Set("SwitchActiveBrush", accentFill);
         var brandAccent = AccentTints.TextFor(theme, AccentTints.DefaultId);
         Set("BrandAccentBrush", brandAccent);
+        BrandPalettes.ApplyTo(res, theme, accentTint, p.Text);
         res["AccentColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         var accentColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(accent)!;
         res["AccentGlowBrush"] = new System.Windows.Media.SolidColorBrush(
