@@ -227,7 +227,7 @@ public partial class MainWindow
             }
         };
         _trayPinTipWindow = win;
-        win.Present();
+        win.Present(_trayService.TryGetIconScreenRect());
     }
 
     private void ExitApplication()

@@ -51,6 +51,27 @@ public sealed class TrayIconService : IDisposable
         public int dwInfoFlags;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NOTIFYICONIDENTIFIER
+    {
+        public int cbSize;
+        public IntPtr hWnd;
+        public int uID;
+        public Guid guidItem;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ICONRECT
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("shell32.dll")]
+    private static extern int Shell_NotifyIconGetRect(ref NOTIFYICONIDENTIFIER identifier, out ICONRECT iconLocation);
+
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern bool Shell_NotifyIcon(int dwMessage, ref NOTIFYICONDATA lpdata);
 
@@ -181,6 +202,34 @@ public sealed class TrayIconService : IDisposable
 
     private bool AddTrayIcon() =>
         _hIcon != IntPtr.Zero && Shell_NotifyIcon(NIM_ADD, ref _nid);
+
+    /// <summary>
+    /// Screen rectangle of the tray icon in physical pixels, or null when the shell has no
+    /// answer (for example while the icon sits in the overflow flyout).
+    /// </summary>
+    public Int32Rect? TryGetIconScreenRect()
+    {
+        try
+        {
+            if (!_isAdded || _hwnd == IntPtr.Zero) return null;
+            var identifier = new NOTIFYICONIDENTIFIER
+            {
+                cbSize = Marshal.SizeOf<NOTIFYICONIDENTIFIER>(),
+                hWnd = _hwnd,
+                uID = _nid.uID,
+                guidItem = Guid.Empty,
+            };
+            if (Shell_NotifyIconGetRect(ref identifier, out ICONRECT rect) < 0) return null;
+            var width = rect.Right - rect.Left;
+            var height = rect.Bottom - rect.Top;
+            if (width <= 0 || height <= 0) return null;
+            return new Int32Rect(rect.Left, rect.Top, width, height);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     private void BuildContextMenu()
     {

@@ -197,6 +197,18 @@ public static class MonitorPlacement
     }
 
     /// <summary>
+    /// Work area of the monitor containing a physical-pixel point, in device-independent units.
+    /// Used when the point comes from Win32, such as the tray icon rectangle.
+    /// </summary>
+    public static Rect GetWorkAreaForDevicePoint(Visual? reference, int deviceX, int deviceY)
+    {
+        var monitor = MonitorFromPoint(
+            new NativePoint { X = deviceX, Y = deviceY },
+            MonitorDefaultToNearest);
+        return TryGetWorkArea(reference, monitor) ?? PrimaryWorkArea;
+    }
+
+    /// <summary>
     /// Work area of the monitor nearest the given point, in device-independent units. When the
     /// point lies outside every display the closest one wins, which is what brings a stale saved
     /// position back on screen.
