@@ -72,12 +72,18 @@ public class AccentTintTests
     }
 
     [Fact]
-    public void AboutBrandWordmarkStaysFixedCyanAcrossTints()
+    public void AboutBrandWordmarkAdaptsAcrossTints()
     {
         foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
         {
             var resources = new ResourceDictionary();
             ThemeManager.FillResources(resources, theme, "rose");
+            var suffixBrush = Assert.IsType<SolidColorBrush>(resources[BrandPalettes.WordmarkSuffixBrushKey]);
+            var palette = BrandPalettes.Resolve(theme, "rose");
+            var bright = (Color)ColorConverter.ConvertFromString(palette.Bright)!;
+            var text = (Color)ColorConverter.ConvertFromString(ThemeManager.Get(theme).Text)!;
+            Assert.Equal(BrandPalettes.MixWordmarkSuffix(bright, text), suffixBrush.Color);
+
             var brandBrush = Assert.IsType<SolidColorBrush>(resources["BrandAccentBrush"]);
             var expectedHex = AccentTints.TextFor(theme, AccentTints.DefaultId);
             Assert.Equal(ColorConverter.ConvertFromString(expectedHex), brandBrush.Color);
@@ -85,7 +91,7 @@ public class AccentTintTests
 
         var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
         var aboutXaml = File.ReadAllText(Path.Combine(root, "src", "CyberManager.UI", "Views", "AboutView.xaml"));
-        Assert.Contains("<Run Text=\"Manager\" Foreground=\"{DynamicResource BrandAccentBrush}\"/>", aboutXaml);
+        Assert.Contains("Foreground=\"{DynamicResource BrandWordmarkSuffixBrush}\"", aboutXaml);
         Assert.DoesNotContain("<Run Text=\"Manager\" Foreground=\"{DynamicResource AccentBrush}\"/>", aboutXaml);
     }
 

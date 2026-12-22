@@ -174,12 +174,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Image Source="/CyberManager;component/Assets/CyberManager.png"
-                       Width="34"
-                       Height="34"
-                       Margin="0,0,10,0"
-                       VerticalAlignment="Center"
-                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                <controls:BrandIcon Width="34"
+                                    Height="34"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center"/>
 
                 <TextBlock x:Name="TitleText"
                            Grid.Column="1"

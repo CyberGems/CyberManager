@@ -182,8 +182,8 @@
                 <Button x:Name="Brand" Style="{StaticResource WidgetIconButton}" Width="Auto" HorizontalAlignment="Left"
                         PreviewMouseLeftButtonDown="Brand_MouseLeftButtonDown">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Image Source="pack://application:,,,/Assets/CyberManager.png" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock x:Name="BrandName" Text="CyberManager" FontSize="11" Foreground="{DynamicResource SubTextBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        <controls:BrandIcon Width="22" Height="22"/>
+                        <TextBlock x:Name="BrandName" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"><Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Manager" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/></TextBlock>
                     </StackPanel>
                 </Button>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

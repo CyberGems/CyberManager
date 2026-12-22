@@ -587,7 +587,7 @@ public partial class SettingsView : UserControl
         AutomationProperties.SetName(WidgetHotkeyBox, Strings.T("WidgetHotkeyTitle"));
         AutomationProperties.SetName(HotkeyClearBtn, Strings.T("GlobalHotkeyClear"));
         AutomationProperties.SetName(HotkeyResetBtn, Strings.T("GlobalHotkeyReset"));
-        FooterVersionText.Text = $"CyberManager {UpdateService.GetCurrentVersionLabel()}";
+        FooterVersionText.Text = UpdateService.GetCurrentVersionLabel();
         FooterCopyrightText.Text = Strings.T("Copyright");
         FooterAboutBorder.ToolTip = Strings.T("AboutCyberManager");
         AutomationProperties.SetName(FooterAboutBorder, Strings.T("AboutCyberManager"));
