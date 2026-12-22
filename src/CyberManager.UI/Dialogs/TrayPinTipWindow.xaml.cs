@@ -1,8 +1,10 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
 using CyberManager.Common.I18n;
 using CyberManager.UI.Helpers;
+using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Dialogs;
 
@@ -11,6 +13,17 @@ public partial class TrayPinTipWindow : Window
     private const double EdgeMargin = 12;
     private readonly bool _automatic;
     private readonly Action<bool> _onMarkSeen;
+    private Rect _workArea = SystemParameters.WorkArea;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X;
+        public int Y;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out NativePoint point);
 
     public TrayPinTipWindow(bool automatic, Action<bool> onMarkSeen)
     {
@@ -24,9 +37,10 @@ public partial class TrayPinTipWindow : Window
         KeyDown += OnKeyDown;
     }
 
-    public void Present()
+    public void Present(Int32Rect? trayIconRect = null)
     {
-        var workArea = SystemParameters.WorkArea;
+        _workArea = ResolveWorkArea(trayIconRect);
+        var workArea = _workArea;
         if (!IsVisible)
         {
             Opacity = 0;
@@ -37,6 +51,26 @@ public partial class TrayPinTipWindow : Window
         UpdateLayout();
         PositionBottomRight();
         Opacity = 1;
+    }
+
+    /// <summary>
+    /// Work area of the display that owns the tray icon, falling back to the cursor's display
+    /// and then to the primary display.
+    /// </summary>
+    private Rect ResolveWorkArea(Int32Rect? trayIconRect)
+    {
+        if (trayIconRect is { Width: > 0, Height: > 0 } anchor)
+        {
+            return MonitorPlacement.GetWorkAreaForDevicePoint(
+                this,
+                anchor.X + anchor.Width / 2,
+                anchor.Y + anchor.Height / 2);
+        }
+        if (GetCursorPos(out var cursor))
+        {
+            return MonitorPlacement.GetWorkAreaForDevicePoint(this, cursor.X, cursor.Y);
+        }
+        return SystemParameters.WorkArea;
     }
 
     public void RefreshLanguage()
@@ -54,7 +88,7 @@ public partial class TrayPinTipWindow : Window
     private void PositionBottomRight()
     {
         if (!IsVisible) return;
-        var workArea = SystemParameters.WorkArea;
+        var workArea = _workArea;
         Left = Math.Max(workArea.Left + EdgeMargin, workArea.Right - EdgeMargin - ActualWidth);
         Top = Math.Max(workArea.Top + EdgeMargin, workArea.Bottom - EdgeMargin - ActualHeight);
     }
