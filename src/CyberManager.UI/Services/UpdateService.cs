@@ -401,7 +401,7 @@ public static class UpdateService
         string? expectedSha256,
         CancellationToken cancellationToken)
     {
-        if (!IsSha256(expectedSha256))
+        if (!IsSha256(expectedSha256) || expectedSha256 is null)
             throw new InvalidDataException("The release did not provide a SHA-256 digest for this update.");
         await using var stream = File.OpenRead(path);
         var actual = await SHA256.HashDataAsync(stream, cancellationToken);
