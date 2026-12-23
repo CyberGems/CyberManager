@@ -683,7 +683,7 @@ public partial class OnboardingWindow : Window
         while (source != null)
         {
             if (source is ButtonBase or TextBoxBase or ComboBox or Slider or ScrollBar) return true;
-            source = VisualTreeHelper.GetParent(source) ?? LogicalTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source) ?? LogicalTreeHelper.GetParent(source);
         }
         return false;
     }
@@ -693,7 +693,7 @@ public partial class OnboardingWindow : Window
         while (source != null)
         {
             if (source is T match) return match;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
         return null;
     }

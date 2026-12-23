@@ -1188,7 +1188,7 @@ public partial class CompactProcessView : UserControl
         while (source != null)
         {
             if (ReferenceEquals(source, ancestor)) return true;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return false;
@@ -1200,7 +1200,7 @@ public partial class CompactProcessView : UserControl
         while (source != null)
         {
             if (source is T match) return match;
-            source = System.Windows.Media.VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return null;
