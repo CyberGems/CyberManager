@@ -565,10 +565,34 @@ public sealed class TrayIconService : IDisposable
 
         if (!strokeColor.HasValue)
         {
-            icon.SetResourceReference(Shape.StrokeProperty, "AccentBrush");
+            // Rest state stays neutral, like the other tray menus; the icon
+            // only takes the accent while its row is hovered or its flyout
+            // is open. The handlers bind to the owning MenuItem, not to
+            // the Path, so they fire regardless of template timing.
+            icon.SetResourceReference(Shape.StrokeProperty, "SubTextBrush");
+            icon.Loaded += (_, _) =>
+            {
+                var host = icon.Parent as FrameworkElement;
+                while (host is not MenuItem && host?.Parent is FrameworkElement parent)
+                {
+                    host = parent;
+                }
+                if (host is not MenuItem menuItem) return;
+                menuItem.MouseEnter += (_, _) => PaintIconStroke(icon, "AccentBrush");
+                menuItem.MouseLeave += (_, _) => PaintIconStroke(icon, "SubTextBrush");
+                menuItem.GotFocus += (_, _) => PaintIconStroke(icon, "AccentBrush");
+                menuItem.LostFocus += (_, _) => PaintIconStroke(icon, "SubTextBrush");
+            };
         }
 
         return icon;
+    }
+
+    private static void PaintIconStroke(System.Windows.Shapes.Path icon, string resourceKey)
+    {
+        // Fixed colours (donate heart, exit) pass a solid brush and never
+        // reach this path; only resource-bound icons change with hover.
+        icon.SetResourceReference(Shape.StrokeProperty, resourceKey);
     }
 
     /// <summary>
