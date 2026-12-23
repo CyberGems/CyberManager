@@ -4,8 +4,8 @@
         xmlns:controls="clr-namespace:CyberManager.UI.Controls"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
-        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="480"
-        Foreground="{DynamicResource TextBrush}">
+        WindowStartupLocation="Manual" Background="Transparent" SizeToContent="Height" Width="520"
+        Title="CyberManager" Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
         <Style x:Key="NoticeButton" TargetType="Button">
             <Setter Property="MinHeight" Value="32"/>
@@ -41,8 +41,16 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </Window.Resources>
-    <Border CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
-            BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
+    <Grid>
+        <!-- The card keeps a 20 DIP transparent buffer inside the window bounds so the
+             DropShadowEffect blur and offset are never clipped at the window edge. -->
+        <Border Margin="20" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" Opacity="0.45" BlurRadius="16" ShadowDepth="4"/>
+            </Border.Effect>
+        </Border>
+        <Border x:Name="CardBorder" Margin="20" CornerRadius="12" Background="{DynamicResource CardSecondaryBrush}"
+                BorderBrush="{DynamicResource BorderLightBrush}" BorderThickness="1">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="16">
                 <Grid Margin="0,0,0,12">
@@ -56,6 +64,10 @@
                         <controls:BrandIcon Width="26" Height="26"/>
                     </Border>
                     <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="BrandWordmark" FontSize="11.5" Margin="0,0,0,2"
+                                   AutomationProperties.Name="CyberManager">
+                            <Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Manager" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/>
+                        </TextBlock>
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
@@ -86,21 +98,25 @@
                         Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}">
                     <StackPanel>
                         <TextBlock x:Name="NotesTitle" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                        <ItemsControl x:Name="NotesList">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,2,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="14"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="•" Foreground="{DynamicResource AccentBrush}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12"
-                                                   Foreground="{DynamicResource SubTextBrush}"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <ScrollViewer x:Name="NotesScroll" MaxHeight="360"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      CanContentScroll="False" PanningMode="VerticalOnly" Focusable="True">
+                            <ItemsControl x:Name="NotesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="14"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="•" Foreground="{DynamicResource AccentBrush}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12"
+                                                       Foreground="{DynamicResource SubTextBrush}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                         <TextBlock x:Name="NotesUnavailable" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource SubTextBrush}"/>
                     </StackPanel>
                 </Border>
@@ -122,5 +138,6 @@
                 </WrapPanel>
             </StackPanel>
         </ScrollViewer>
-    </Border>
+        </Border>
+    </Grid>
 </Window>

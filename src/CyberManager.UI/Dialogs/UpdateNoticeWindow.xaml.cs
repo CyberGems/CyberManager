@@ -15,7 +15,8 @@ internal enum UpdatePhase { Available, Downloading, Ready }
 
 public partial class UpdateNoticeWindow : Window
 {
-    private const double EdgeMargin = 16;
+    // Window inset from the work area; the card sits another 20 DIPs inside from the shadow buffer.
+    private const double EdgeMargin = 8;
     private Rect _workArea;
     private UpdateCheckResult? _release;
     private UpdatePhase _phase;
@@ -57,8 +58,12 @@ public partial class UpdateNoticeWindow : Window
     internal void Present(Rect workArea, bool activate)
     {
         _workArea = workArea;
-        Width = Math.Min(480, Math.Max(1, workArea.Width - 2 * EdgeMargin));
+        // The window includes a 40 DIP transparent shadow buffer around the 480 DIP card.
+        Width = Math.Min(480 + 40, Math.Max(1, workArea.Width - 2 * EdgeMargin));
         MaxHeight = Math.Max(1, workArea.Height - 2 * EdgeMargin);
+        // Keep the card compact on short screens: the release notes scroll inside
+        // their own box instead of stretching the window over the whole desktop.
+        NotesScroll.MaxHeight = Math.Max(72, Math.Min(360, MaxHeight - 270));
         if (!IsVisible)
         {
             Opacity = 0;
@@ -99,12 +104,17 @@ public partial class UpdateNoticeWindow : Window
         if (_release is not { } release) return;
         bool available = _phase == UpdatePhase.Available;
         bool downloading = _phase == UpdatePhase.Downloading;
-        Title = StageTitle.Text = Strings.T(_phase switch
+        var stageTitle = Strings.T(_phase switch
         {
             UpdatePhase.Downloading => _cancelling ? "UpdateCancelling" : "UpdateDownloadingTitle",
             UpdatePhase.Ready => "UpdateReady",
             _ => "UpdateAvailableTitle"
         });
+        StageTitle.Text = stageTitle;
+        // This is a standalone topmost window with no titlebar, so the window title
+        // and the header wordmark are what identify it as CyberManager in the task
+        // switcher and to screen readers.
+        Title = $"CyberManager · {stageTitle}";
         var installed = UpdateService.GetCurrentVersionLabel();
         InstalledVersionText.Text = installed;
         var installedLabel = Strings.T("InstalledVersion", installed);
@@ -118,6 +128,7 @@ public partial class UpdateNoticeWindow : Window
             ? $"· {published.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)}" : "";
 
         NotesTitle.Text = Strings.T("UpdateHighlights");
+        AutomationProperties.SetName(NotesScroll, NotesTitle.Text);
         var notes = ReleaseNotes.Highlights(release.ReleaseNotes, Strings.Current);
         NotesList.ItemsSource = notes;
         NotesUnavailable.Text = Strings.T("UpdateNotesUnavailable");
