@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Controls;
 using CyberManager.UI.Services;
@@ -107,14 +108,78 @@ public class AdaptiveBrandingTests
             Assert.DoesNotContain("x:Key=\"BrandIcon", iconXaml);
 
             var viewbox = Assert.IsType<Viewbox>(icon.Content);
-            var canvas = Assert.IsType<Canvas>(viewbox.Child);
-            var paths = canvas.Children.OfType<PathShape>().ToList();
+            var outerCanvas = Assert.IsType<Canvas>(viewbox.Child);
+            var innerCanvas = Assert.Single(outerCanvas.Children.OfType<Canvas>());
+            var paths = innerCanvas.Children.OfType<PathShape>().ToList();
             Assert.Equal(7, paths.Count);
             foreach (var path in paths)
             {
                 Assert.NotNull(path.Data);
                 Assert.False(path.Data.Bounds.IsEmpty);
             }
+        }
+    });
+
+    private static readonly double[] BorderCheckDpis = [96d, 120d];
+
+    [Fact]
+    public Task BrandIconRendersAllFourBordersWithoutClippingAt76Dip() => OnSta(() =>
+    {
+        var palette = BrandPalettes.Resolve(AppTheme.CyberManager, "rose");
+        var mid = (Color)ColorConverter.ConvertFromString(palette.Mid)!;
+
+        foreach (var dpi in BorderCheckDpis)
+        {
+            var icon = new BrandIcon { Width = 76, Height = 76 };
+            var host = new Border
+            {
+                Width = 76,
+                Height = 76,
+                UseLayoutRounding = true,
+                SnapsToDevicePixels = true,
+                Child = icon,
+            };
+            ThemeManager.FillResources(host.Resources, AppTheme.CyberManager, "rose");
+            host.Background = Assert.IsType<SolidColorBrush>(host.Resources["BgBrush"]);
+
+            host.Measure(new Size(76, 76));
+            host.Arrange(new Rect(0, 0, 76, 76));
+            host.UpdateLayout();
+
+            var scale = dpi / 96d;
+            var pxWidth = (int)Math.Ceiling(76 * scale);
+            var pxHeight = (int)Math.Ceiling(76 * scale);
+            var bitmap = new RenderTargetBitmap(pxWidth, pxHeight, dpi, dpi, PixelFormats.Pbgra32);
+            bitmap.Render(host);
+
+            var pixels = new byte[pxWidth * pxHeight * 4];
+            bitmap.CopyPixels(pixels, pxWidth * 4, 0);
+
+            bool HasMidNear(int xStart, int xEnd, int yStart, int yEnd)
+            {
+                for (var y = Math.Max(0, yStart); y < Math.Min(pxHeight, yEnd); y++)
+                {
+                    for (var x = Math.Max(0, xStart); x < Math.Min(pxWidth, xEnd); x++)
+                    {
+                        var i = (y * pxWidth + x) * 4;
+                        var b = pixels[i];
+                        var g = pixels[i + 1];
+                        var r = pixels[i + 2];
+                        var distance = Math.Abs(r - mid.R) + Math.Abs(g - mid.G) + Math.Abs(b - mid.B);
+                        if (distance < 120) return true;
+                    }
+                }
+                return false;
+            }
+
+            var midX = pxWidth / 2;
+            var midY = pxHeight / 2;
+            var band = Math.Max(4, (int)Math.Ceiling(6 * scale));
+
+            Assert.True(HasMidNear(midX - 4, midX + 4, 0, band), $"Top border missing at {dpi} DPI");
+            Assert.True(HasMidNear(midX - 4, midX + 4, pxHeight - band, pxHeight), $"Bottom border clipped at {dpi} DPI");
+            Assert.True(HasMidNear(0, band, midY - 4, midY + 4), $"Left border missing at {dpi} DPI");
+            Assert.True(HasMidNear(pxWidth - band, pxWidth, midY - 4, midY + 4), $"Right border missing at {dpi} DPI");
         }
     });
 
