@@ -4,7 +4,6 @@ using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using CyberManager.Common.I18n;
 
@@ -200,7 +199,11 @@ public static class UpdateService
             }
 
             bool newerVersion = latest is not null && latest > cur;
-            bool isAvailable = newerVersion && downloadUrl != null;
+            // The download is only verifiable when the asset carries a digest.
+            // A release without one must not be offered: the download would
+            // fall back to a signature check that no CyberManager build
+            // carries, and the zip channel has no such fallback at all.
+            bool isAvailable = newerVersion && downloadUrl != null && IsSha256(sha256);
             // An unparsable tag is reported as unknown rather than as "up to date": claiming the
             // build is current when the comparison never happened would hide a real release.
             var status = !tagIsComparable
@@ -311,7 +314,7 @@ public static class UpdateService
 
             if (downloaded == 0 || totalBytes is long expected && downloaded != expected)
                 throw new InvalidDataException("The downloaded update is empty or incomplete.");
-            await VerifyDownloadedAssetAsync(temporaryPath, Path.GetExtension(destinationPath), expectedSha256, ct).ConfigureAwait(false);
+            await VerifyDownloadedAssetAsync(temporaryPath, expectedSha256, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             File.Move(temporaryPath, destinationPath, overwrite: true);
             progress.Report(new UpdateDownloadProgress(downloaded, totalBytes ?? downloaded));
@@ -378,10 +381,14 @@ public static class UpdateService
         var digest = digestElement.GetString();
         if (string.IsNullOrWhiteSpace(digest)) return null;
         const string prefix = "sha256:";
-        return digest.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+        var value = digest.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
             ? digest[prefix.Length..]
             : null;
+        return IsSha256(value) ? value : null;
     }
+
+    private static bool IsSha256(string? value) =>
+        value is { Length: 64 } && value.All(Uri.IsHexDigit);
 
     private static bool IsAllowedDownloadHost(string host) =>
         host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
@@ -391,47 +398,15 @@ public static class UpdateService
 
     private static async Task VerifyDownloadedAssetAsync(
         string path,
-        string assetExtension,
         string? expectedSha256,
         CancellationToken cancellationToken)
     {
-        if (!string.IsNullOrWhiteSpace(expectedSha256))
-        {
-            await using var stream = File.OpenRead(path);
-            var actual = await SHA256.HashDataAsync(stream, cancellationToken);
-            var expected = Convert.FromHexString(expectedSha256.Trim());
-            if (!CryptographicOperations.FixedTimeEquals(actual, expected))
-            {
-                throw new InvalidDataException("The downloaded update failed SHA-256 verification.");
-            }
-
-            return;
-        }
-
-        // An executable without a release digest must at least carry an
-        // Authenticode certificate before it can be handed to the shell.
-        if (assetExtension.Equals(".exe", StringComparison.OrdinalIgnoreCase) ||
-            assetExtension.Equals(".msi", StringComparison.OrdinalIgnoreCase))
-        {
-            try
-            {
-#pragma warning disable SYSLIB0057 // CreateFromSignedFile is required to inspect embedded Authenticode metadata.
-                using var certificate = new X509Certificate2(X509Certificate.CreateFromSignedFile(path));
-#pragma warning restore SYSLIB0057
-                using var chain = new X509Chain();
-                if (!chain.Build(certificate))
-                {
-                    throw new InvalidDataException("The update Authenticode certificate is not trusted.");
-                }
-            }
-            catch (CryptographicException ex)
-            {
-                throw new InvalidDataException("The downloaded update has no verifiable Authenticode signature.", ex);
-            }
-        }
-        else
-        {
+        if (!IsSha256(expectedSha256))
             throw new InvalidDataException("The release did not provide a SHA-256 digest for this update.");
-        }
+        await using var stream = File.OpenRead(path);
+        var actual = await SHA256.HashDataAsync(stream, cancellationToken);
+        var expected = Convert.FromHexString(expectedSha256.Trim());
+        if (!CryptographicOperations.FixedTimeEquals(actual, expected))
+            throw new InvalidDataException("The downloaded update failed SHA-256 verification.");
     }
 }

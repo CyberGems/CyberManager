@@ -58,6 +58,23 @@ public class UpdateFlowTests
         Assert.Equal(file, Assert.Single(Directory.EnumerateFiles(directory.Path)));
     }
 
+    [Theory]
+    [InlineData("update.exe")]
+    [InlineData("update.zip")]
+    public async Task DownloadWithoutDigestIsRejectedBeforePublishing(string fileName)
+    {
+        using var directory = new TemporaryDirectory();
+        var file = Path.Combine(directory.Path, fileName);
+        using var client = new HttpClient(new AssetResponse(new ByteArrayContent([4, 5, 6])));
+
+        await Assert.ThrowsAsync<InvalidDataException>(() => UpdateService.DownloadAssetAsync(client,
+            new Uri("https://example.invalid/update"), file, new ProgressLog(),
+            expectedSha256: null, CancellationToken.None));
+
+        Assert.False(File.Exists(file));
+        Assert.Empty(Directory.GetFiles(directory.Path));
+    }
+
     [Fact]
     public async Task CancellationStopsTheTransferAndRemovesThePartialFile()
     {

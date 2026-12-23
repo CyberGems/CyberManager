@@ -665,6 +665,17 @@ if (APP === 'CyberManager') {
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs'], { stdio: 'inherit' });
+// Update verification: the digest is mandatory. A release without one must
+// not be offered, and the download must not fall back to an Authenticode
+// check that no CyberManager build carries.
+const updateService = fs.readFileSync('src/CyberManager.UI/Services/UpdateService.cs', 'utf8');
+if (updateService.includes('CreateFromSignedFile') ||
+    !updateService.includes('isAvailable = newerVersion && downloadUrl != null && IsSha256(sha256)')) {
+  console.error('SMOKE FAIL CyberManager updater must require the asset digest, with no Authenticode fallback');
+  process.exit(1);
+}
+console.log('SMOKE PASS CyberManager updater requires the asset digest, no Authenticode fallback');
+
 // The keyboard smoke exe is WPF: it only builds and runs on Windows (the
 // Linux smoke job would fail NETSDK1100). CI covers it in the Windows
 // desktop-e2e job (.github/workflows/smoke.yml).
