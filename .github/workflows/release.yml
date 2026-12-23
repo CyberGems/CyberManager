@@ -13,7 +13,7 @@ on:
         default: 'v1.0.0'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   tests:
@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Validate release summary
         run: node .github/scripts/validate-release-summary.mjs
@@ -40,7 +40,7 @@ jobs:
         run: node --test scripts/check-i18n.checks.mjs
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
             10.0.x
@@ -65,7 +65,7 @@ jobs:
 
       - name: Upload Coverage Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: test-coverage
           path: tests/CyberManager.Tests/TestResults/coverage/
@@ -73,12 +73,16 @@ jobs:
   build:
     name: Build & Publish Release
     runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     needs: tests
     if: github.event_name != 'pull_request'
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
 
@@ -117,7 +121,7 @@ jobs:
           Write-Host "Version $bare matches Directory.Build.props."
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: |
             10.0.x
@@ -156,6 +160,23 @@ jobs:
         shell: powershell
         run: |
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion="${{ env.VERSION }}" CyberManager.iss
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: publish-win64
+          format: spdx-json
+          output-file: sbom.spdx.json
+          syft-version: v1.58.0
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            CyberManager-*-Portable-win-x64.zip
+            CyberManager-Setup-*.exe
 
       - name: Prepare Release Notes & Scan with VirusTotal
         id: virustotal
@@ -239,7 +260,7 @@ jobs:
           winget validate winget-pkg
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ env.VERSION }}
           name: "CyberManager ${{ env.VERSION }}"
@@ -249,6 +270,7 @@ jobs:
             ./winget-pkg/CyberGems.CyberManager.yaml
             ./winget-pkg/CyberGems.CyberManager.locale.en-US.yaml
             ./winget-pkg/CyberGems.CyberManager.installer.yaml
+            ./sbom.spdx.json
           draft: true
           prerelease: false
           body_path: ./release_notes.md
