@@ -10,7 +10,8 @@ namespace CyberManager.UI.Dialogs;
 
 public partial class TrayPinTipWindow : Window
 {
-    private const double EdgeMargin = 12;
+    // Window inset from the work area; the card sits another 20 DIPs inside from the shadow buffer.
+    private const double EdgeMargin = 8;
     private readonly bool _automatic;
     private readonly Action<bool> _onMarkSeen;
     private Rect _workArea = SystemParameters.WorkArea;
@@ -45,7 +46,7 @@ public partial class TrayPinTipWindow : Window
         {
             Opacity = 0;
             Left = Math.Max(workArea.Left + EdgeMargin, workArea.Right - EdgeMargin - Width);
-            Top = Math.Max(workArea.Top + EdgeMargin, workArea.Bottom - EdgeMargin - 360);
+            Top = Math.Max(workArea.Top + EdgeMargin, workArea.Bottom - EdgeMargin - 400);
             Show();
         }
         UpdateLayout();
