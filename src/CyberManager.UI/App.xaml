@@ -626,6 +626,10 @@
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
+                            <!-- Tray row icons stay neutral at rest; the accent only
+                                 answers the pointer, like the other tray menus.
+                                 TrayIconService paints the Path's stroke on
+                                 IsHighlighted / IsSubmenuOpen changes. -->
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.4"/>
                             </Trigger>
