@@ -11,7 +11,7 @@
         WindowStartupLocation="Manual"
         Background="Transparent"
         SizeToContent="Height"
-        Width="380"
+        Width="420"
         Foreground="{DynamicResource TextBrush}">
     <Window.Resources>
         <!-- Checkbox styled after the suite pattern (CyberPaste/CyberSnap):
@@ -157,16 +157,24 @@
         </Style>
     </Window.Resources>
 
-    <Border Margin="10"
-            CornerRadius="14"
-            Background="{DynamicResource CardBrush}"
-            BorderBrush="{DynamicResource BorderLightBrush}"
-            BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45"/>
-        </Border.Effect>
-
-        <StackPanel Margin="16,15,16,14">
+    <!-- The window carries a 20 DIP transparent buffer around the 380 DIP card so the
+         drop shadow renders inside the window bounds instead of being clipped. -->
+    <Grid>
+        <Border Margin="20"
+                CornerRadius="14"
+                Background="{DynamicResource CardBrush}"
+                IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Color="#000000" Opacity="0.45"/>
+            </Border.Effect>
+        </Border>
+        <Border x:Name="CardBorder"
+                Margin="20"
+                CornerRadius="14"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderLightBrush}"
+                BorderThickness="1">
+            <StackPanel Margin="16,15,16,14">
             <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -248,5 +256,6 @@
                         Click="OpenSettings_Click"/>
             </StackPanel>
         </StackPanel>
-    </Border>
+        </Border>
+    </Grid>
 </Window>
