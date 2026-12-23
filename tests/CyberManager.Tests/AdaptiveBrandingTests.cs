@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Controls;
@@ -159,6 +160,64 @@ public class AdaptiveBrandingTests
         var aboutCodeBehind = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Views", "AboutView.xaml.cs"));
         Assert.Contains("Assets/Suite/{app.Slug}.png", aboutCodeBehind);
         Assert.Contains("Assets/Suite/{app.Slug}.png", trayService);
+    }
+
+    [Fact]
+    public Task ClickingWordmarkRunWalksUpToBrandingContainerWithoutThrowing() => OnSta(() =>
+    {
+        var prefix = new Run("Cyber");
+        var suffix = new Run("Manager");
+        var text = new TextBlock();
+        text.Inlines.Add(prefix);
+        text.Inlines.Add(suffix);
+        var container = new Border { Child = text };
+
+        foreach (var run in new[] { prefix, suffix })
+        {
+            DependencyObject? current = run;
+            var visited = new List<DependencyObject>();
+            while (current != null)
+            {
+                visited.Add(current);
+                current = VisualTreeWalk.GetParent(current);
+            }
+
+            Assert.Contains(text, visited);
+            Assert.Contains(container, visited);
+        }
+    });
+
+    [Fact]
+    public void NoUnguardedVisualTreeHelperGetParentInUi()
+    {
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "VisualTreeWalk.cs",
+            "SearchHistoryInput.cs",
+            "ProcessListScrollBehavior.cs",
+        };
+
+        var uiRoot = Path.Combine(RepoRoot, "src", "CyberManager.UI");
+        var violations = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(uiRoot, "*.cs", SearchOption.AllDirectories))
+        {
+            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase) ||
+                file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var fileName = Path.GetFileName(file);
+            if (allowed.Contains(fileName)) continue;
+
+            var content = File.ReadAllText(file);
+            if (content.Contains("VisualTreeHelper.GetParent(", StringComparison.Ordinal))
+            {
+                violations.Add(Path.GetRelativePath(RepoRoot, file));
+            }
+        }
+
+        Assert.Empty(violations);
     }
 
     private static Task OnSta(Action action)

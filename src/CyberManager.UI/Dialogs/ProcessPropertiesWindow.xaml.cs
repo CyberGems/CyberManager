@@ -219,7 +219,7 @@ public partial class ProcessPropertiesWindow : Window
         while (source != null)
         {
             if (source is T match) return match;
-            source = System.Windows.Media.VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return null;

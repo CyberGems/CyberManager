@@ -626,7 +626,7 @@ public partial class FloatingMetricsWindow : Window
         while (source != null)
         {
             if (source is System.Windows.Controls.Primitives.ButtonBase) return true;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return false;

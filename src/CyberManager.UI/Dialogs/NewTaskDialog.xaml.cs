@@ -191,7 +191,7 @@ public partial class NewTaskDialog : Window, IModalAttentionWindow
         while (source != null)
         {
             if (source is ButtonBase) return;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
         if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }

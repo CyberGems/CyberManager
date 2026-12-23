@@ -94,7 +94,7 @@ public partial class MainWindow
         while (source != null)
         {
             if (ReferenceEquals(source, ancestor)) return true;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return false;

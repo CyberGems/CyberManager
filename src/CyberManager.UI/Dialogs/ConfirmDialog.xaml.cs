@@ -189,7 +189,7 @@ public partial class ConfirmDialog : Window
         while (source != null)
         {
             if (source is T match) return match;
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return null;
