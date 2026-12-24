@@ -524,7 +524,7 @@ public sealed class TrayIconService : IDisposable
     /// flyout in a neutral foreground, not the accent. A StackPanel header
     /// keeps the pair together; WPF's MenuItem.Icon slot is always left.
     /// </summary>
-    private static UIElement CreateSuiteBrandHeader()
+    private static StackPanel CreateSuiteBrandHeader()
     {
         var header = new StackPanel
         {
