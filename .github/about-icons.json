@@ -4,8 +4,8 @@
   ],
   "catalogs": [
     {
-      "path": "src/CyberManager.UI/SuiteCatalog.cs",
-      "pattern": "new\\(\"(cyber[a-z0-9-]+)\",\\s*\"Cyber[A-Za-z0-9]+\""
+      "path": "src/CyberManager.UI/Assets/Suite/suite.json",
+      "pattern": "\"slug\"\\s*:\\s*\"(cyber[a-z0-9-]+)\""
     }
   ]
 }
