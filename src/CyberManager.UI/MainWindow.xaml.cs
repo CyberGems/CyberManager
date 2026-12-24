@@ -2268,10 +2268,16 @@ public partial class MainWindow : Window
         => OpenExternalUrl("https://github.com/CyberGems/CyberManager/wiki/FAQ");
 
     private void MoreChangelog_Click(object sender, RoutedEventArgs e)
-        => OpenExternalUrl("https://github.com/CyberGems/CyberManager/releases");
+        => OpenExternalUrl("https://github.com/CyberGems/CyberManager/blob/main/CHANGELOG.md");
+
+    private void MoreReportIssue_Click(object sender, RoutedEventArgs e)
+        => OpenExternalUrl("https://github.com/CyberGems/CyberManager/issues");
 
     private void MoreWebsite_Click(object sender, RoutedEventArgs e)
         => OpenExternalUrl("https://cybergems.org");
+
+    private void MoreTrayPin_Click(object sender, RoutedEventArgs e)
+        => ShowTrayPinTip(automatic: false);
 
     private void MoreCheckUpdates_Click(object sender, RoutedEventArgs e) =>
         CheckForUpdatesFromShell();
@@ -2938,12 +2944,14 @@ public partial class MainWindow : Window
                 MoreCompactItem.Header = Strings.T("CompactMode");
                 MoreHelpItem.Header = Strings.T("Help");
                 MoreStarItem.Header = Strings.T("GitHubStar");
-                MoreDocsItem.Header = Strings.T("DocumentationWiki");
+                MoreDocsItem.Header = Strings.T("OnlineDocs");
                 MoreFaqItem.Header = Strings.T("Faq");
                 MoreChangelogItem.Header = Strings.T("Changelog");
+                MoreReportIssueItem.Header = Strings.T("ReportIssue");
                 MoreWebsiteItem.Header = Strings.T("Website");
+                MoreTrayPinItem.Header = Strings.T("TrayMenuPinTip");
                 MoreCheckUpdatesItem.Header = Strings.T("CheckForUpdates");
-                MoreAboutItem.Header = Strings.T("About");
+                MoreAboutItem.Header = Strings.T("AboutCyberManager");
                 MoreExitItem.Header = Strings.T("ExitCyberManager");
             }
             MinimizeBtn.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Minimize"), KeyboardShortcuts.Minimize);

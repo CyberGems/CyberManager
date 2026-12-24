@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -70,6 +71,211 @@ public class MenuTemplateTests
             Assert.True(element != null, $"{name} is missing from MainWindow.xaml");
             Assert.Equal("SwitchRow", (string?)element!.Attribute("Tag"));
         }
+    }
+
+    private static readonly string[] HelpMenuRowKeys =
+    [
+        "ShortcutsSheetTitle",
+        "OnlineDocs",
+        "Faq",
+        "Changelog",
+        "ReportIssue",
+        "GitHubStar",
+        "Website",
+        "Donate",
+        "TrayMenuPinTip",
+        "CheckForUpdates",
+        "AboutCyberManager",
+    ];
+
+    private static readonly string[] ExpectedMoreHelpRows =
+    [
+        "MoreShortcutsItem", "MoreDocsItem", "MoreFaqItem", "MoreChangelogItem", "MoreReportIssueItem",
+        "Separator", "MoreStarItem", "MoreWebsiteItem", "Separator", "MoreTrayPinItem", "Separator",
+        "MoreCheckUpdatesItem", "MoreAboutItem",
+    ];
+
+    /// <summary>
+    /// The Help submenu of the in-app More menu follows the suite standard: Donate stays as the
+    /// first row of the menu itself, Star on GitHub moves into Help, and every row keeps the
+    /// fixed order and binding keys from SUITE-TRAY-HELP.md.
+    /// </summary>
+    [Fact]
+    public void MoreMenu_HelpSubmenuMatchesTheSuiteStandard()
+    {
+        var mainXaml = FindRepositoryFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"));
+        var document = XDocument.Load(mainXaml);
+        var moreMenu = document.Descendants(Presentation + "ContextMenu")
+            .Single(e => (string?)e.Attribute(Xaml + "Name") == "MoreOptionsMenu");
+        var topRows = moreMenu.Elements()
+            .Where(e => e.Name == Presentation + "MenuItem" || e.Name == Presentation + "Separator")
+            .ToList();
+        Assert.Equal("MoreDonateItem", (string?)topRows[0].Attribute(Xaml + "Name"));
+        Assert.DoesNotContain(topRows, e => (string?)e.Attribute(Xaml + "Name") == "MoreStarItem");
+
+        var helpItem = topRows.Single(e => (string?)e.Attribute(Xaml + "Name") == "MoreHelpItem");
+        Assert.Contains("[Help]", (string?)helpItem.Attribute("Header") ?? "");
+        var helpRows = helpItem.Elements()
+            .Where(e => e.Name == Presentation + "MenuItem" || e.Name == Presentation + "Separator")
+            .ToList();
+        Assert.Equal(ExpectedMoreHelpRows, helpRows.Select(e => e.Name == Presentation + "Separator"
+            ? "Separator"
+            : (string?)e.Attribute(Xaml + "Name") ?? "?"));
+
+        var expectedBindings = new Dictionary<string, string>
+        {
+            ["MoreShortcutsItem"] = "ShortcutsSheetTitle",
+            ["MoreDocsItem"] = "OnlineDocs",
+            ["MoreFaqItem"] = "Faq",
+            ["MoreChangelogItem"] = "Changelog",
+            ["MoreReportIssueItem"] = "ReportIssue",
+            ["MoreStarItem"] = "GitHubStar",
+            ["MoreWebsiteItem"] = "Website",
+            ["MoreTrayPinItem"] = "TrayMenuPinTip",
+            ["MoreCheckUpdatesItem"] = "CheckForUpdates",
+            ["MoreAboutItem"] = "AboutCyberManager",
+        };
+        foreach (var (name, key) in expectedBindings)
+        {
+            var row = helpRows.Single(e => (string?)e.Attribute(Xaml + "Name") == name);
+            Assert.Contains($"[{key}]", (string?)row.Attribute("Header") ?? "");
+        }
+
+        // Language switches relabel the rows through code-behind, so the same keys must be used there.
+        var shell = File.ReadAllText(FindRepositoryFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml.cs")));
+        foreach (var (name, key) in expectedBindings.Where(pair => pair.Key != "MoreShortcutsItem"))
+        {
+            Assert.Contains($"{name}.Header = Strings.T(\"{key}\")", shell);
+        }
+    }
+
+    [Fact]
+    public void HelpMenuLabels_MatchTheSuiteStandard()
+    {
+        var catalogs = ReadLocaleCatalogs();
+        Assert.Equal("Help", catalogs["en"]["Help"]);
+        Assert.Equal("Keyboard shortcuts", catalogs["en"]["ShortcutsSheetTitle"]);
+        Assert.Equal("Online documentation", catalogs["en"]["OnlineDocs"]);
+        Assert.Equal("FAQ", catalogs["en"]["Faq"]);
+        Assert.Equal("Changelog", catalogs["en"]["Changelog"]);
+        Assert.Equal("Report an issue", catalogs["en"]["ReportIssue"]);
+        Assert.Equal("Star on GitHub", catalogs["en"]["GitHubStar"]);
+        Assert.Equal("Official website", catalogs["en"]["Website"]);
+        Assert.Equal("Donate", catalogs["en"]["Donate"]);
+        Assert.Equal("Keep visible in tray...", catalogs["en"]["TrayMenuPinTip"]);
+        Assert.Equal("Check for updates...", catalogs["en"]["CheckForUpdates"]);
+        Assert.Equal("About CyberManager...", catalogs["en"]["AboutCyberManager"]);
+
+        Assert.Equal("Ayuda", catalogs["es"]["Help"]);
+        Assert.Equal("Atajos de teclado", catalogs["es"]["ShortcutsSheetTitle"]);
+        Assert.Equal("Documentación online", catalogs["es"]["OnlineDocs"]);
+        Assert.Equal("Preguntas frecuentes", catalogs["es"]["Faq"]);
+        Assert.Equal("Registro de cambios", catalogs["es"]["Changelog"]);
+        Assert.Equal("Reportar un problema", catalogs["es"]["ReportIssue"]);
+        Assert.Equal("Dar una estrella en GitHub", catalogs["es"]["GitHubStar"]);
+        Assert.Equal("Sitio web oficial", catalogs["es"]["Website"]);
+        Assert.Equal("Donar", catalogs["es"]["Donate"]);
+        Assert.Equal("Mantener visible en la bandeja...", catalogs["es"]["TrayMenuPinTip"]);
+        Assert.Equal("Buscar actualizaciones...", catalogs["es"]["CheckForUpdates"]);
+        Assert.Equal("Acerca de CyberManager...", catalogs["es"]["AboutCyberManager"]);
+
+        foreach (var (language, catalog) in catalogs)
+        {
+            foreach (var key in HelpMenuRowKeys)
+            {
+                Assert.True(catalog.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value),
+                    $"{language}: {key} is missing or empty");
+                Assert.DoesNotContain('\n', value!);
+                Assert.DoesNotContain('\r', value!);
+            }
+        }
+    }
+
+    /// <summary>
+    /// No Help row may clip its label. The rows are measured with the shipped ModernMenuItem style
+    /// and every translated label the app ships, in all three themes.
+    /// </summary>
+    [Fact]
+    public Task HelpMenuRows_FitTheirFullLocalizedLabelsInEveryTheme() => OnSta(() =>
+    {
+        var labels = ReadLocaleCatalogs()
+            .SelectMany(pair => HelpMenuRowKeys.Select(key => pair.Value[key]))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        foreach (var theme in new[]
+        {
+            CyberManager.Common.Settings.AppTheme.CyberManager,
+            CyberManager.Common.Settings.AppTheme.Gray,
+            CyberManager.Common.Settings.AppTheme.Light,
+        })
+        {
+            var resources = LoadMenuStyles();
+            CyberManager.UI.Services.ThemeManager.FillResources(
+                resources, theme, CyberManager.UI.Services.AccentTints.DefaultId);
+            var stack = new StackPanel();
+            var items = labels
+                .Select(label => new MenuItem { Header = label, Style = (Style)resources["ModernMenuItem"] })
+                .ToList();
+            foreach (var item in items) stack.Children.Add(item);
+            var window = new Window
+            {
+                Left = -10000,
+                Top = -10000,
+                Width = 1200,
+                Height = 900,
+                ShowActivated = false,
+                ShowInTaskbar = false,
+                Content = stack,
+                Resources = resources,
+            };
+            try
+            {
+                window.Show();
+                window.UpdateLayout();
+                foreach (var item in items)
+                {
+                    item.ApplyTemplate();
+                    item.UpdateLayout();
+                    var text = FindTextBlock(item)
+                        ?? throw new InvalidOperationException($"no TextBlock rendered for '{item.Header}'");
+                    Assert.Equal(item.Header, text.Text);
+                    Assert.Equal(TextTrimming.None, text.TextTrimming);
+                    Assert.Equal(TextWrapping.NoWrap, text.TextWrapping);
+                    Assert.True(text.DesiredSize.Width > 0, $"{theme}: '{text.Text}' has no measured width");
+                    Assert.True(text.ActualWidth + 0.5 >= text.DesiredSize.Width,
+                        $"{theme}: '{text.Text}' is clipped ({text.ActualWidth:F1} < {text.DesiredSize.Width:F1})");
+                    Assert.True(item.ActualWidth + 0.5 >= item.DesiredSize.Width,
+                        $"{theme}: row '{text.Text}' is clipped ({item.ActualWidth:F1} < {item.DesiredSize.Width:F1})");
+                }
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+    });
+
+    private static Dictionary<string, Dictionary<string, string>> ReadLocaleCatalogs()
+    {
+        var enPath = FindRepositoryFile(Path.Combine("src", "CyberManager.Common", "I18n", "Locales", "en.json"));
+        var directory = Path.GetDirectoryName(enPath)!;
+        return Directory.GetFiles(directory, "*.json")
+            .ToDictionary(
+                path => Path.GetFileNameWithoutExtension(path),
+                path => JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path))!);
+    }
+
+    private static TextBlock? FindTextBlock(DependencyObject root)
+    {
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, index);
+            if (child is TextBlock block) return block;
+            var nested = FindTextBlock(child);
+            if (nested != null) return nested;
+        }
+        return null;
     }
 
     /// <summary>

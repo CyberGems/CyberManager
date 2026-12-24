@@ -521,6 +521,54 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager tray menu pointer placement');
 
+  // Suite tray Help submenu standard (SUITE-TRAY-HELP.md): fixed order, separator groups,
+  // names and destinations for the tray Help submenu and the More menu.
+  const trayHelpOrder = [...traySource.matchAll(/^\s*_helpMenuItem\.Items\.Add\((.+)\);/gm)]
+    .map(match => match[1].trim());
+  const expectedTrayHelpOrder = [
+    '_subShortcutsItem',
+    '_subDocsItem',
+    '_subFaqItem',
+    '_subChangelogItem',
+    '_subReportIssueItem',
+    'new Separator { Style = sepStyle }',
+    '_starItem',
+    '_subWebsiteItem',
+    '_subDonateItem',
+    'new Separator { Style = sepStyle }',
+    '_subTrayPinItem',
+    'new Separator { Style = sepStyle }',
+    '_subCheckUpdateItem',
+    '_subAboutItem',
+  ];
+  if (JSON.stringify(trayHelpOrder) !== JSON.stringify(expectedTrayHelpOrder)) {
+    console.error(`SMOKE FAIL CyberManager - tray Help submenu order drifted: ${trayHelpOrder.join(', ')}`);
+    process.exit(1);
+  }
+  const trayHelpFragments = [
+    '_subDocsItem.Header = Strings.T("OnlineDocs")',
+    '_subFaqItem.Header = Strings.T("Faq")',
+    '_subChangelogItem.Header = Strings.T("Changelog")',
+    '_subReportIssueItem.Header = Strings.T("ReportIssue")',
+    '_subWebsiteItem.Header = Strings.T("Website")',
+    '_subTrayPinItem.Header = Strings.T("TrayMenuPinTip")',
+    '_subCheckUpdateItem.Header = Strings.T("CheckForUpdates")',
+    '_subAboutItem.Header = Strings.T("AboutCyberManager")',
+    '_subChangelogItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/blob/main/CHANGELOG.md");',
+    '_subReportIssueItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/issues");',
+  ];
+  if (!trayHelpFragments.every(fragment => traySource.includes(fragment))) {
+    console.error('SMOKE FAIL CyberManager - tray Help submenu labels or destinations drifted');
+    process.exit(1);
+  }
+  const moreStarIndex = mainXamlSource.indexOf('x:Name="MoreStarItem"');
+  const moreHelpIndex = mainXamlSource.indexOf('x:Name="MoreHelpItem"');
+  if (moreStarIndex === -1 || moreHelpIndex === -1 || moreStarIndex < moreHelpIndex) {
+    console.error('SMOKE FAIL CyberManager - Star on GitHub must stay inside the More Help submenu, not at the top level');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager tray Help submenu standard');
+
   // About must leave the current tab and compact mode intact. Both navigation routes
   // intercept the legacy enum value before changing either state, then open one modal.
   const shellSource = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml.cs', 'utf8');

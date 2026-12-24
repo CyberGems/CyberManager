@@ -115,11 +115,12 @@ public sealed class TrayIconService : IDisposable
     private MenuItem? _widgetMenuItem;
     private MenuItem? _helpMenuItem;
     private MenuItem? _suiteMenuItem;
-    private MenuItem? _subHelpItem;
+    private MenuItem? _subDocsItem;
     private MenuItem? _subShortcutsItem;
     private MenuItem? _starItem;
     private MenuItem? _subFaqItem;
     private MenuItem? _subChangelogItem;
+    private MenuItem? _subReportIssueItem;
     private MenuItem? _subWebsiteItem;
     private MenuItem? _subDonateItem;
     private MenuItem? _subAboutItem;
@@ -329,13 +330,13 @@ public sealed class TrayIconService : IDisposable
         };
         if (miStyle != null) _helpMenuItem.Style = miStyle;
 
-        // Submenu: Help
-        _subHelpItem = new MenuItem
+        // Submenu: Online documentation
+        _subDocsItem = new MenuItem
         {
             Icon = CreatePathIcon("M 12 22 A 10 10 0 1 0 12 2 A 10 10 0 0 0 12 22 M 9 9 A 3 3 0 0 1 12 6 A 3 3 0 0 1 15 9 C 15 11 12 11.5 12 14 M 12 18 H 12.01")
         };
-        if (miStyle != null) _subHelpItem.Style = miStyle;
-        _subHelpItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/wiki");
+        if (miStyle != null) _subDocsItem.Style = miStyle;
+        _subDocsItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/wiki");
 
         // Submenu: Keyboard shortcuts
         _subShortcutsItem = new MenuItem
@@ -360,9 +361,17 @@ public sealed class TrayIconService : IDisposable
             Icon = CreatePathIcon("M 9 6 H 20 M 9 12 H 20 M 9 18 H 20 M 4 6 H 5 M 4 12 H 5 M 4 18 H 5")
         };
         if (miStyle != null) _subChangelogItem.Style = miStyle;
-        _subChangelogItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/releases");
+        _subChangelogItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/blob/main/CHANGELOG.md");
 
-        // Submenu: Website
+        // Submenu: Report an issue
+        _subReportIssueItem = new MenuItem
+        {
+            Icon = CreatePathIcon("M 8 2 L 9.9 3.9 M 16 2 L 14.1 3.9 M 9 7.1 V 6 A 3 3 0 0 1 15 6 V 7.1 M 12 20 C 8.7 20 6 17.3 6 14 V 11 A 4 4 0 0 1 10 7 H 14 A 4 4 0 0 1 18 11 V 14 C 18 17.3 15.3 20 12 20 Z M 12 11 V 20 M 6.5 9 C 4.6 8.8 3 7.1 3 5 M 6 13 H 2 M 3 21 C 3 18.9 4.7 17.1 6.8 17 M 20.97 5 C 20.97 7.1 19.37 8.8 17.5 9 M 22 13 H 18 M 17.2 17 C 19.3 17.1 21 18.9 21 21")
+        };
+        if (miStyle != null) _subReportIssueItem.Style = miStyle;
+        _subReportIssueItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/issues");
+
+        // Submenu: Official website
         _subWebsiteItem = new MenuItem
         {
             Icon = CreatePathIcon("M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 0 0 12 2 M 2 12 H 22 M 12 2 A 15 15 0 0 0 12 22 A 15 15 0 0 0 12 2")
@@ -405,17 +414,20 @@ public sealed class TrayIconService : IDisposable
         _starItem = new MenuItem { Icon = CreatePathIcon("M 12 3 L 14.8 8.7 L 21 9.6 L 16.5 14 L 17.6 20.2 L 12 17.3 L 6.4 20.2 L 7.5 14 L 3 9.6 L 9.2 8.7 Z") };
         if (miStyle != null) _starItem.Style = miStyle;
         _starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
-        _helpMenuItem.Items.Add(_subHelpItem);
         _helpMenuItem.Items.Add(_subShortcutsItem);
+        _helpMenuItem.Items.Add(_subDocsItem);
         _helpMenuItem.Items.Add(_subFaqItem);
         _helpMenuItem.Items.Add(_subChangelogItem);
+        _helpMenuItem.Items.Add(_subReportIssueItem);
+        _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
         _helpMenuItem.Items.Add(_starItem);
         _helpMenuItem.Items.Add(_subWebsiteItem);
         _helpMenuItem.Items.Add(_subDonateItem);
         _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
         _helpMenuItem.Items.Add(_subTrayPinItem);
-        _helpMenuItem.Items.Add(_subAboutItem);
+        _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
         _helpMenuItem.Items.Add(_subCheckUpdateItem);
+        _helpMenuItem.Items.Add(_subAboutItem);
 
         _suiteMenuItem = BuildSuiteMenu(miStyle, sepStyle);
 
@@ -720,13 +732,14 @@ public sealed class TrayIconService : IDisposable
         if (_settingsMenuItem != null) _settingsMenuItem.Header = $"{Strings.T("Settings")}...";
         if (_helpMenuItem != null) _helpMenuItem.Header = Strings.T("Help");
         if (_starItem != null) _starItem.Header = Strings.T("GitHubStar");
-        if (_subHelpItem != null) _subHelpItem.Header = Strings.T("Help");
+        if (_subDocsItem != null) _subDocsItem.Header = Strings.T("OnlineDocs");
         if (_subShortcutsItem != null) _subShortcutsItem.Header = Strings.T("ShortcutsSheetTitle");
         if (_subFaqItem != null) _subFaqItem.Header = Strings.T("Faq");
         if (_subChangelogItem != null) _subChangelogItem.Header = Strings.T("Changelog");
+        if (_subReportIssueItem != null) _subReportIssueItem.Header = Strings.T("ReportIssue");
         if (_subWebsiteItem != null) _subWebsiteItem.Header = Strings.T("Website");
         if (_subDonateItem != null) _subDonateItem.Header = Strings.T("Donate");
-        if (_subAboutItem != null) _subAboutItem.Header = $"{Strings.T("AboutSubtitle")}...";
+        if (_subAboutItem != null) _subAboutItem.Header = Strings.T("AboutCyberManager");
         if (_subTrayPinItem != null) _subTrayPinItem.Header = Strings.T("TrayMenuPinTip");
         if (_subCheckUpdateItem != null) _subCheckUpdateItem.Header = Strings.T("CheckForUpdates");
         // Re-derives the notice from the stored version so a language switch relabels it instead
