@@ -604,6 +604,19 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager update notice and About layering');
 
+  // The "Check for updates" rows in the More menu and the tray menu mirror CyberWall: a pending
+  // update opens its notice, and otherwise About opens and runs the check in place. A small
+  // confirmation dialog that only announced the up-to-date status is not an acceptable surface.
+  if (!updateShell.includes('ShowAboutDialog(checkUpdatesNow: true)') ||
+      updateShell.includes('ConfirmDialog.Show') ||
+      !aboutSource.includes('private void ShowAboutDialog(bool checkUpdatesNow = false)') ||
+      !aboutSource.includes('AboutContent.CheckUpdatesNow()') ||
+      !aboutView.includes('public void CheckUpdatesNow()')) {
+    console.error('SMOKE FAIL CyberManager - the menu update rows must open About and check in place like CyberWall');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager menu update rows open About and check in place');
+
   // The floating widget exposes the same command surface as its right-click menu through a
   // visible More button, and its compact layout swaps the sparklines for usage rings. Losing
   // either half leaves a widget that only works through an undiscoverable right click, or a

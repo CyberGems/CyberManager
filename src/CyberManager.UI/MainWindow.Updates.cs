@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
-using CyberManager.Common.I18n;
 using CyberManager.UI.Dialogs;
 using CyberManager.UI.Services;
 
@@ -69,7 +68,12 @@ public partial class MainWindow
         return result;
     }
 
-    private async void CheckForUpdatesFromShell()
+    /// <summary>
+    /// Entry point for the "Check for updates" rows in the More menu and the tray menu. A pending
+    /// update opens its notice; otherwise the About dialog comes up and runs the check in place,
+    /// the same way CyberWall does, instead of flashing a small up-to-date confirmation dialog.
+    /// </summary>
+    private void CheckForUpdatesFromShell()
     {
         if (_pendingUpdate is not null)
         {
@@ -77,15 +81,8 @@ public partial class MainWindow
             return;
         }
 
-        try
-        {
-            var result = await CheckForUpdateAsync();
-            if (!_isClosed && !result.IsUpdateAvailable)
-                ConfirmDialog.Show(IsVisible && WindowState != WindowState.Minimized ? this : null,
-                    Strings.T("CheckUpdatesAction"), result.StatusMessage, Strings.T("Ok"), null,
-                    result.IsUpToDate ? ConfirmIconType.Check : ConfirmIconType.Warning);
-        }
-        catch (Exception ex) { Debug.WriteLine($"Update check failed: {ex}"); }
+        ShowFromTray();
+        ShowAboutDialog(checkUpdatesNow: true);
     }
 
     private void UpdatePill_UpdateRequested(object? sender, EventArgs e) => CheckForUpdatesFromShell();
