@@ -405,12 +405,11 @@ public sealed class TrayIconService : IDisposable
         _starItem = new MenuItem { Icon = CreatePathIcon("M 12 3 L 14.8 8.7 L 21 9.6 L 16.5 14 L 17.6 20.2 L 12 17.3 L 6.4 20.2 L 7.5 14 L 3 9.6 L 9.2 8.7 Z") };
         if (miStyle != null) _starItem.Style = miStyle;
         _starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
-        _helpMenuItem.Items.Add(_starItem);
-        _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
         _helpMenuItem.Items.Add(_subHelpItem);
         _helpMenuItem.Items.Add(_subShortcutsItem);
         _helpMenuItem.Items.Add(_subFaqItem);
         _helpMenuItem.Items.Add(_subChangelogItem);
+        _helpMenuItem.Items.Add(_starItem);
         _helpMenuItem.Items.Add(_subWebsiteItem);
         _helpMenuItem.Items.Add(_subDonateItem);
         _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
