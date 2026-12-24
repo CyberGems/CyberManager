@@ -19,7 +19,9 @@
   <ItemGroup>
     <Resource Include="Assets\CyberManager.ico" />
     <Resource Include="Assets\CyberManager.png" />
+    <Resource Include="Assets\cybergems-logo.png" />
     <Resource Include="Assets\Suite\*.png" />
+    <EmbeddedResource Include="Assets\Suite\suite.json" />
     <None Update="Assets\CyberManager.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

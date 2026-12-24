@@ -436,7 +436,7 @@ foreach ($code in $catalogs.Keys) {
 # Keys composed at runtime (for example "GitHubStar$result") are not written
 # literally anywhere, so a prefix is the only honest reference to look for.
 # "Priority{enum}" composes the priority column's keys the same way.
-$dynamicKeyPrefixes = @('GitHubStar', 'Priority')
+$dynamicKeyPrefixes = @('GitHubStar', 'Priority', 'SuitePitch')
 
 # ---------------------------------------------------------------------------
 # Dead keys.
@@ -461,7 +461,7 @@ if (Test-Path -LiteralPath $srcDir) {
                 $key = $_
                 $dynamic = @($dynamicKeyPrefixes | Where-Object {
                         $key.StartsWith($_, [System.StringComparison]::Ordinal) -and
-                        $corpus.Contains('"' + $_ + '{')
+                        ($corpus.Contains('"' + $_ + '{') -or $corpus.Contains('"' + $_ + '_" + '))
                     }).Count -gt 0
                 -not $dynamic -and
                 $corpus -notmatch ('"' + [regex]::Escape($key) + '"') -and
