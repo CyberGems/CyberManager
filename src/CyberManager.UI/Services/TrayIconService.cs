@@ -460,6 +460,17 @@ public sealed class TrayIconService : IDisposable
         };
         if (menuItemStyle != null) suiteMenu.Style = menuItemStyle;
 
+        var headerItem = new MenuItem
+        {
+            Icon = CreateSuiteBrandIcon(),
+            Header = "CyberGems",
+            Tag = "suite-home"
+        };
+        if (menuItemStyle != null) headerItem.Style = menuItemStyle;
+        headerItem.Click += (_, _) => OpenUrl("https://cybergems.org");
+        suiteMenu.Items.Add(headerItem);
+        suiteMenu.Items.Add(new Separator { Style = separatorStyle });
+
         foreach (var app in SuiteCatalog.Others)
         {
             var appMenuItem = new MenuItem
@@ -509,38 +520,50 @@ public sealed class TrayIconService : IDisposable
         return header;
     }
 
-    private static Image CreateSuiteMenuIcon(SuiteApp app)
+    private static UIElement CreateSuiteBrandIcon() => CreateSuiteImage("cybergems-logo.png");
+
+    private static UIElement CreateSuiteMenuIcon(SuiteApp app) =>
+        CreateSuiteImage($"Suite/{app.Slug}.png");
+
+    private static UIElement CreateSuiteImage(string relativePath)
     {
-        var image = new Image
-        {
-            Width = 18,
-            Height = 18,
-            Stretch = Stretch.Uniform
-        };
         try
         {
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
-            bitmap.UriSource = new Uri($"pack://application:,,,/Assets/Suite/{app.Slug}.png", UriKind.Absolute);
+            bitmap.UriSource = new Uri($"pack://application:,,,/Assets/{relativePath}", UriKind.Absolute);
             bitmap.CacheOption = BitmapCacheOption.OnLoad;
             bitmap.EndInit();
             bitmap.Freeze();
-            image.Source = bitmap;
+            var image = new Image
+            {
+                Width = 18,
+                Height = 18,
+                Stretch = Stretch.Uniform,
+                Source = bitmap
+            };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            return image;
         }
         catch
         {
-            // Keep the labeled entry available if an optional suite icon cannot be decoded.
+            // Fall back to the diamond path icon the suite entry uses, so a
+            // failed decode never leaves a blank, unlabeled-looking row.
+            return CreatePathIcon("M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 10 3 L 8 9 L 12 21 L 16 9 L 14 3");
         }
-
-        return image;
     }
 
     private static void OpenUrl(string url)
     {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return;
+        }
+
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
         }
         catch { }
     }
