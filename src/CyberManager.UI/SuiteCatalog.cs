@@ -16,7 +16,7 @@ internal sealed record SuiteApp(string Slug, string Name, string Site)
     /// catalog is the reference, so the pitch is never empty for a shipped slug.
     /// </summary>
     internal string PitchFor(Lang language) =>
-        Strings.Get($"SuitePitch_{Slug}", language) ?? Strings.Get($"SuitePitch_{Slug}");
+        Strings.Get("SuitePitch_" + Slug, language) ?? Strings.Get("SuitePitch_" + Slug);
 }
 
 internal static class SuiteCatalog
