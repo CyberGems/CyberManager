@@ -510,12 +510,19 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager tray widget switch row');
 
-  // The tray menu opens at the pointer through WPF's own monitor-aware placement. Converting
+  // The tray menu opens at the pointer through WPF's own placement, anchored to a hidden window
+  // on the monitor under the cursor so WPF builds the popup at that monitor's DPI. Converting
   // GetCursorPos device pixels with the owner window's DPI misplaces it when the window and the
   // notification area sit on monitors with different scaling, so that conversion must not return.
   const trayMenuStart = traySource.indexOf('private void ShowContextMenu()');
-  const trayMenuBlock = trayMenuStart >= 0 ? traySource.slice(trayMenuStart, trayMenuStart + 900) : '';
-  if (!trayMenuBlock.includes('PlacementMode.MousePoint') || trayMenuBlock.includes('TransformFromDevice')) {
+  const trayMenuBlock = trayMenuStart >= 0 ? traySource.slice(trayMenuStart, trayMenuStart + 1900) : '';
+  if (
+    !trayMenuBlock.includes('AttachPlacementAnchor()') ||
+    !trayMenuBlock.includes('PlacementMode.AbsolutePoint') ||
+    !trayMenuBlock.includes('anchor.ToAnchorUnits(cursor.X)') ||
+    !trayMenuBlock.includes('PlacementMode.MousePoint') ||
+    trayMenuBlock.includes('TransformFromDevice')
+  ) {
     console.error('SMOKE FAIL CyberManager - the tray menu must open at the pointer without manual DPI conversion');
     process.exit(1);
   }
