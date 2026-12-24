@@ -538,6 +538,7 @@ if (APP === 'CyberManager') {
     '_subFaqItem',
     '_subChangelogItem',
     '_subReportIssueItem',
+    '_subCopyDiagnosticsItem',
     'new Separator { Style = sepStyle }',
     '_starItem',
     '_subWebsiteItem',
@@ -557,12 +558,14 @@ if (APP === 'CyberManager') {
     '_subFaqItem.Header = Strings.T("Faq")',
     '_subChangelogItem.Header = Strings.T("Changelog")',
     '_subReportIssueItem.Header = Strings.T("ReportIssue")',
+    '_subCopyDiagnosticsItem.Header = Strings.T("DiagnosticInfo")',
     '_subWebsiteItem.Header = Strings.T("Website")',
     '_subTrayPinItem.Header = Strings.T("TrayMenuPinTip")',
     '_subCheckUpdateItem.Header = Strings.T("CheckForUpdates")',
     '_subAboutItem.Header = Strings.T("AboutCyberManager")',
     '_subChangelogItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/blob/main/CHANGELOG.md");',
     '_subReportIssueItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/issues");',
+    '_subCopyDiagnosticsItem.Click += (_, _) => DiagnosticReport.TryCopy(_ownerWindow);',
   ];
   if (!trayHelpFragments.every(fragment => traySource.includes(fragment))) {
     console.error('SMOKE FAIL CyberManager - tray Help submenu labels or destinations drifted');

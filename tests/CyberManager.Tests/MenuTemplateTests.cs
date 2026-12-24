@@ -80,6 +80,7 @@ public class MenuTemplateTests
         "Faq",
         "Changelog",
         "ReportIssue",
+        "DiagnosticInfo",
         "GitHubStar",
         "Website",
         "Donate",
@@ -91,7 +92,7 @@ public class MenuTemplateTests
     private static readonly string[] ExpectedMoreHelpRows =
     [
         "MoreShortcutsItem", "MoreDocsItem", "MoreFaqItem", "MoreChangelogItem", "MoreReportIssueItem",
-        "Separator", "MoreStarItem", "MoreWebsiteItem", "Separator", "MoreTrayPinItem", "Separator",
+        "MoreCopyDiagnosticsItem", "Separator", "MoreStarItem", "MoreWebsiteItem", "Separator", "MoreTrayPinItem", "Separator",
         "MoreCheckUpdatesItem", "MoreAboutItem",
     ];
 
@@ -129,6 +130,7 @@ public class MenuTemplateTests
             ["MoreFaqItem"] = "Faq",
             ["MoreChangelogItem"] = "Changelog",
             ["MoreReportIssueItem"] = "ReportIssue",
+            ["MoreCopyDiagnosticsItem"] = "DiagnosticInfo",
             ["MoreStarItem"] = "GitHubStar",
             ["MoreWebsiteItem"] = "Website",
             ["MoreTrayPinItem"] = "TrayMenuPinTip",
@@ -166,6 +168,7 @@ public class MenuTemplateTests
         Assert.Equal("FAQ", catalogs["en"]["Faq"]);
         Assert.Equal("Changelog", catalogs["en"]["Changelog"]);
         Assert.Equal("Report an issue", catalogs["en"]["ReportIssue"]);
+        Assert.Equal("Copy diagnostic info", catalogs["en"]["DiagnosticInfo"]);
         Assert.Equal("Star on GitHub", catalogs["en"]["GitHubStar"]);
         Assert.Equal("Official website", catalogs["en"]["Website"]);
         Assert.Equal("Donate", catalogs["en"]["Donate"]);
@@ -179,6 +182,7 @@ public class MenuTemplateTests
         Assert.Equal("Preguntas frecuentes", catalogs["es"]["Faq"]);
         Assert.Equal("Registro de cambios", catalogs["es"]["Changelog"]);
         Assert.Equal("Reportar un problema", catalogs["es"]["ReportIssue"]);
+        Assert.Equal("Copiar info de diagnóstico", catalogs["es"]["DiagnosticInfo"]);
         Assert.Equal("Dar una estrella en GitHub", catalogs["es"]["GitHubStar"]);
         Assert.Equal("Sitio web oficial", catalogs["es"]["Website"]);
         Assert.Equal("Donar", catalogs["es"]["Donate"]);

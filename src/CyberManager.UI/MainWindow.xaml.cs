@@ -2273,6 +2273,9 @@ public partial class MainWindow : Window
     private void MoreReportIssue_Click(object sender, RoutedEventArgs e)
         => OpenExternalUrl("https://github.com/CyberGems/CyberManager/issues");
 
+    private void MoreCopyDiagnostics_Click(object sender, RoutedEventArgs e)
+        => DiagnosticReport.TryCopy(this);
+
     private void MoreWebsite_Click(object sender, RoutedEventArgs e)
         => OpenExternalUrl("https://cybergems.org");
 
@@ -2948,6 +2951,7 @@ public partial class MainWindow : Window
                 MoreFaqItem.Header = Strings.T("Faq");
                 MoreChangelogItem.Header = Strings.T("Changelog");
                 MoreReportIssueItem.Header = Strings.T("ReportIssue");
+                MoreCopyDiagnosticsItem.Header = Strings.T("DiagnosticInfo");
                 MoreWebsiteItem.Header = Strings.T("Website");
                 MoreTrayPinItem.Header = Strings.T("TrayMenuPinTip");
                 MoreCheckUpdatesItem.Header = Strings.T("CheckForUpdates");
