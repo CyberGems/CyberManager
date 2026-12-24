@@ -224,7 +224,8 @@ public class AdaptiveBrandingTests
 
         var aboutCodeBehind = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Views", "AboutView.xaml.cs"));
         Assert.Contains("Assets/Suite/{app.Slug}.png", aboutCodeBehind);
-        Assert.Contains("Assets/Suite/{app.Slug}.png", trayService);
+        Assert.Contains("Assets/{relativePath}", trayService);
+        Assert.Contains("Suite/{app.Slug}.png", trayService);
     }
 
     [Fact]
