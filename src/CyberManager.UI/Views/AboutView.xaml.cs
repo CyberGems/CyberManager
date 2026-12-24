@@ -94,6 +94,20 @@ public partial class AboutView : UserControl
         ApplySuiteVisibility();
     }
 
+    /// <summary>
+    /// Runs the update check as if the About button had been clicked. The menu rows open About
+    /// and call this once it has loaded, so the result lands in the inline status.
+    /// </summary>
+    public void CheckUpdatesNow()
+    {
+        if (_checkingForUpdates) return;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            if (!_checkingForUpdates)
+                UpdateCheckButton_Click(UpdateBtn, new RoutedEventArgs());
+        });
+    }
+
     private async void UpdateCheckButton_Click(object sender, RoutedEventArgs e)
     {
         if (_checkingForUpdates || OwnerWindow?.Owner is not MainWindow main) return;

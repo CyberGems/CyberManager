@@ -10,10 +10,11 @@ public partial class MainWindow
 {
     private AboutWindow? _aboutWindow;
 
-    private void ShowAboutDialog()
+    private void ShowAboutDialog(bool checkUpdatesNow = false)
     {
         if (_aboutWindow is not null)
         {
+            if (checkUpdatesNow) _aboutWindow.AboutContent.CheckUpdatesNow();
             _aboutWindow.Activate();
             return;
         }
@@ -33,6 +34,9 @@ public partial class MainWindow
             dialog.Top = Math.Clamp(dialog.Top, area.Top + 16, area.Bottom - dialog.ActualHeight - 16);
             _updateNotice?.EnsureAboveAbout();
         };
+        // "Check for updates" opens About and runs the check in place, like CyberWall:
+        // the result shows in About's inline status and an available update raises its notice.
+        if (checkUpdatesNow) dialog.Loaded += (_, _) => dialog.AboutContent.CheckUpdatesNow();
         var surface = (UIElement)Content;
         var effect = surface.Effect;
         var opacity = surface.Opacity;
