@@ -141,6 +141,13 @@ public class MenuTemplateTests
             Assert.Contains($"[{key}]", (string?)row.Attribute("Header") ?? "");
         }
 
+        // The website row shares the suite diamond glyph used by More from CyberGems.
+        var websiteRow = helpRows.Single(e => (string?)e.Attribute(Xaml + "Name") == "MoreWebsiteItem");
+        var websitePath = websiteRow.Descendants(Presentation + "Path").First();
+        Assert.Equal(
+            "M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 10 3 L 8 9 L 12 21 L 16 9 L 14 3",
+            (string?)websitePath.Attribute("Data"));
+
         // Language switches relabel the rows through code-behind, so the same keys must be used there.
         var shell = File.ReadAllText(FindRepositoryFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml.cs")));
         foreach (var (name, key) in expectedBindings.Where(pair => pair.Key != "MoreShortcutsItem"))
