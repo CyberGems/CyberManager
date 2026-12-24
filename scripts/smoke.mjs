@@ -561,6 +561,12 @@ if (APP === 'CyberManager') {
     console.error('SMOKE FAIL CyberManager - tray Help submenu labels or destinations drifted');
     process.exit(1);
   }
+  const websiteItemStart = traySource.indexOf('_subWebsiteItem = new MenuItem');
+  const websiteItemBlock = websiteItemStart >= 0 ? traySource.slice(websiteItemStart, websiteItemStart + 400) : '';
+  if (!websiteItemBlock.includes('CreatePathIcon("M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 10 3 L 8 9 L 12 21 L 16 9 L 14 3")')) {
+    console.error('SMOKE FAIL CyberManager - the website Help row must use the suite diamond icon');
+    process.exit(1);
+  }
   const moreStarIndex = mainXamlSource.indexOf('x:Name="MoreStarItem"');
   const moreHelpIndex = mainXamlSource.indexOf('x:Name="MoreHelpItem"');
   if (moreStarIndex === -1 || moreHelpIndex === -1 || moreStarIndex < moreHelpIndex) {

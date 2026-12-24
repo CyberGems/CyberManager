@@ -374,7 +374,7 @@ public sealed class TrayIconService : IDisposable
         // Submenu: Official website
         _subWebsiteItem = new MenuItem
         {
-            Icon = CreatePathIcon("M 12 2 A 10 10 0 1 0 12 22 A 10 10 0 0 0 12 2 M 2 12 H 22 M 12 2 A 15 15 0 0 0 12 22 A 15 15 0 0 0 12 2")
+            Icon = CreatePathIcon("M 6 3 H 18 L 22 9 L 12 21 L 2 9 Z M 2 9 H 22 M 10 3 L 8 9 L 12 21 L 16 9 L 14 3")
         };
         if (miStyle != null) _subWebsiteItem.Style = miStyle;
         _subWebsiteItem.Click += (_, _) => OpenUrl("https://cybergems.org");
