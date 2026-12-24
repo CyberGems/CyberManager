@@ -108,6 +108,7 @@ public sealed class TrayIconService : IDisposable
     private uint _taskbarCreatedMessage;
 
     private ContextMenu? _contextMenu;
+    private TrayMenuPlacementAnchor? _menuPlacementAnchor;
     private MenuItem? _headerMenuItem;
     private MenuItem? _showMenuItem;
     private MenuItem? _sysInfoMenuItem;
@@ -237,6 +238,9 @@ public sealed class TrayIconService : IDisposable
     private void BuildContextMenu()
     {
         _contextMenu = new ContextMenu();
+        // The placement anchor only lives while the menu is open; drop it as soon as the menu
+        // closes so a hidden window never outlives the surface that needed it.
+        _contextMenu.Closed += (_, _) => DetachPlacementAnchor();
         // Dedicated tray styles: the menu floats over the desktop, where the app's glass tint
         // reads as too transparent. Declared in App.xaml so the root menu and its submenus are
         // guaranteed to use the near-opaque surface.
@@ -833,13 +837,48 @@ public sealed class TrayIconService : IDisposable
         UpdateLocalization();
 
         SetForegroundWindow(_hwnd);
-        // Let WPF place the menu at the pointer. Converting the cursor from device pixels with
-        // the owner window's DPI breaks when the window and the notification area sit on
-        // monitors with different scaling: the offsets were scaled twice and the menu opened
-        // near the middle of the screen. MousePoint uses the monitor under the pointer and
-        // keeps the style's shadow-margin offsets, so the visible border lands on the cursor.
-        _contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        // WPF creates the popup window on the monitor of the menu's placement target. With no
+        // target the popup is built at (0,0), on the primary monitor, and the DPI change that
+        // arrives when it opens elsewhere is ignored while the popup is visible: on a mixed-DPI
+        // desktop the root menu kept the primary monitor's scale and looked smaller than its
+        // submenus. A hidden anchor on the cursor's monitor gives WPF the right target monitor.
+        AttachPlacementAnchor();
+        var anchor = _menuPlacementAnchor;
+        if (anchor != null && GetCursorPos(out var cursor))
+        {
+            // Position the menu at the cursor in the anchor's device-independent units. Absolute
+            // placement keeps the popup on the anchor's monitor without asking WPF to convert
+            // the mouse position through whichever window last received mouse input, which is
+            // stale when the pointer sits on the taskbar. The style's shadow margins stay inside
+            // the popup, so the visible border lands on the cursor and flips at screen edges.
+            _contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.AbsolutePoint;
+            _contextMenu.HorizontalOffset = anchor.ToAnchorUnits(cursor.X);
+            _contextMenu.VerticalOffset = anchor.ToAnchorUnits(cursor.Y);
+        }
+        else
+        {
+            _contextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+        }
         _contextMenu.IsOpen = true;
+    }
+
+    private void AttachPlacementAnchor()
+    {
+        DetachPlacementAnchor();
+        if (_contextMenu == null || !GetCursorPos(out var cursor)) return;
+
+        _menuPlacementAnchor = TrayMenuPlacementAnchor.CreateForDevicePoint(cursor.X, cursor.Y);
+        if (_menuPlacementAnchor != null)
+        {
+            _contextMenu.PlacementTarget = _menuPlacementAnchor.Target;
+        }
+    }
+
+    private void DetachPlacementAnchor()
+    {
+        if (_contextMenu != null) _contextMenu.PlacementTarget = null;
+        _menuPlacementAnchor?.Dispose();
+        _menuPlacementAnchor = null;
     }
 
     private static IntPtr ExtractAppIcon()
@@ -892,6 +931,8 @@ public sealed class TrayIconService : IDisposable
 
     public void Dispose()
     {
+        DetachPlacementAnchor();
+
         if (_isAdded)
         {
             Shell_NotifyIcon(NIM_DELETE, ref _nid);

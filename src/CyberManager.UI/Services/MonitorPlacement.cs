@@ -197,6 +197,25 @@ public static class MonitorPlacement
     }
 
     /// <summary>
+    /// Top-left corner of the monitor containing a physical-pixel point, in physical pixels.
+    /// WPF creates a popup window on the monitor of its placement target; creating a hidden
+    /// placement target at this origin makes the popup open at that monitor's DPI instead of
+    /// the primary monitor's.
+    /// </summary>
+    public static (int X, int Y)? GetMonitorOriginForDevicePoint(int deviceX, int deviceY)
+    {
+        var monitor = MonitorFromPoint(
+            new NativePoint { X = deviceX, Y = deviceY },
+            MonitorDefaultToNearest);
+        if (monitor == IntPtr.Zero) return null;
+
+        var monitorInfo = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref monitorInfo)) return null;
+
+        return (monitorInfo.Monitor.Left, monitorInfo.Monitor.Top);
+    }
+
+    /// <summary>
     /// Work area of the monitor containing a physical-pixel point, in device-independent units.
     /// Used when the point comes from Win32, such as the tray icon rectangle.
     /// </summary>
