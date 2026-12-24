@@ -122,6 +122,7 @@ public sealed class TrayIconService : IDisposable
     private MenuItem? _subFaqItem;
     private MenuItem? _subChangelogItem;
     private MenuItem? _subReportIssueItem;
+    private MenuItem? _subCopyDiagnosticsItem;
     private MenuItem? _subWebsiteItem;
     private MenuItem? _subDonateItem;
     private MenuItem? _subAboutItem;
@@ -375,6 +376,14 @@ public sealed class TrayIconService : IDisposable
         if (miStyle != null) _subReportIssueItem.Style = miStyle;
         _subReportIssueItem.Click += (_, _) => OpenUrl("https://github.com/CyberGems/CyberManager/issues");
 
+        // Submenu: Copy diagnostic info
+        _subCopyDiagnosticsItem = new MenuItem
+        {
+            Icon = CreatePathIcon("M 9 2 H 15 A 1 1 0 0 1 16 3 V 5 A 1 1 0 0 1 15 6 H 9 A 1 1 0 0 1 8 5 V 3 A 1 1 0 0 1 9 2 Z M 16 4 H 18 A 2 2 0 0 1 20 6 V 20 A 2 2 0 0 1 18 22 H 6 A 2 2 0 0 1 4 20 V 6 A 2 2 0 0 1 6 4 H 8 M 8 11 H 16 M 8 15 H 14")
+        };
+        if (miStyle != null) _subCopyDiagnosticsItem.Style = miStyle;
+        _subCopyDiagnosticsItem.Click += (_, _) => DiagnosticReport.TryCopy(_ownerWindow);
+
         // Submenu: Official website
         _subWebsiteItem = new MenuItem
         {
@@ -423,6 +432,7 @@ public sealed class TrayIconService : IDisposable
         _helpMenuItem.Items.Add(_subFaqItem);
         _helpMenuItem.Items.Add(_subChangelogItem);
         _helpMenuItem.Items.Add(_subReportIssueItem);
+        _helpMenuItem.Items.Add(_subCopyDiagnosticsItem);
         _helpMenuItem.Items.Add(new Separator { Style = sepStyle });
         _helpMenuItem.Items.Add(_starItem);
         _helpMenuItem.Items.Add(_subWebsiteItem);
@@ -741,6 +751,7 @@ public sealed class TrayIconService : IDisposable
         if (_subFaqItem != null) _subFaqItem.Header = Strings.T("Faq");
         if (_subChangelogItem != null) _subChangelogItem.Header = Strings.T("Changelog");
         if (_subReportIssueItem != null) _subReportIssueItem.Header = Strings.T("ReportIssue");
+        if (_subCopyDiagnosticsItem != null) _subCopyDiagnosticsItem.Header = Strings.T("DiagnosticInfo");
         if (_subWebsiteItem != null) _subWebsiteItem.Header = Strings.T("Website");
         if (_subDonateItem != null) _subDonateItem.Header = Strings.T("Donate");
         if (_subAboutItem != null) _subAboutItem.Header = Strings.T("AboutCyberManager");

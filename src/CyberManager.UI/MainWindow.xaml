@@ -878,6 +878,14 @@
                                         </MenuItem.Icon>
                                     </MenuItem>
 
+                                    <MenuItem x:Name="MoreCopyDiagnosticsItem" Header="{Binding [DiagnosticInfo], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="MoreCopyDiagnostics_Click">
+                                        <MenuItem.Icon>
+                                            <Path Data="M 9 2 H 15 A 1 1 0 0 1 16 3 V 5 A 1 1 0 0 1 15 6 H 9 A 1 1 0 0 1 8 5 V 3 A 1 1 0 0 1 9 2 Z M 16 4 H 18 A 2 2 0 0 1 20 6 V 20 A 2 2 0 0 1 18 22 H 6 A 2 2 0 0 1 4 20 V 6 A 2 2 0 0 1 6 4 H 8 M 8 11 H 16 M 8 15 H 14"
+                                                  Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                  Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Transparent"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+
                                     <Separator Style="{StaticResource ModernMenuSeparator}"/>
 
                                     <MenuItem x:Name="MoreStarItem" Header="{Binding [GitHubStar], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource ModernMenuItem}" Click="MoreStar_Click">
