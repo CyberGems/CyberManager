@@ -66,6 +66,43 @@ public class TrayPinTipWindowTests
         }
     });
 
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task TrayPinTip_PrimaryActionAndCheckedCheckboxUseWhiteInkOnDeepAccent(AppTheme theme) => OnSta(() =>
+    {
+        var tip = new TrayPinTipWindow(automatic: true, _ => { });
+        try
+        {
+            ThemeManager.FillResources(tip.Resources, theme, AccentTints.DefaultId);
+            var expectedFill = Assert.IsType<SolidColorBrush>(tip.Resources["AccentDeepBrush"]).Color;
+            var expectedInk = Assert.IsType<SolidColorBrush>(tip.Resources["AccentDeepFgBrush"]).Color;
+            Assert.Equal(Colors.White, expectedInk);
+
+            var openSettingsBtn = Assert.IsType<Button>(tip.FindName("OpenSettingsBtn"));
+            var dontShowCheck = Assert.IsType<CheckBox>(tip.FindName("DontShowCheck"));
+            dontShowCheck.IsChecked = true;
+            openSettingsBtn.ApplyTemplate();
+            dontShowCheck.ApplyTemplate();
+
+            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(openSettingsBtn.Background).Color);
+            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(openSettingsBtn.BorderBrush).Color);
+            Assert.Equal(expectedInk, Assert.IsType<SolidColorBrush>(openSettingsBtn.Foreground).Color);
+
+            var checkBorder = Assert.IsType<Border>(dontShowCheck.Template.FindName("CheckBoxBorder", dontShowCheck));
+            var checkMark = Assert.IsType<System.Windows.Shapes.Path>(dontShowCheck.Template.FindName("CheckMark", dontShowCheck));
+            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(checkBorder.Background).Color);
+            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(checkBorder.BorderBrush).Color);
+            Assert.Equal(expectedInk, Assert.IsType<SolidColorBrush>(checkMark.Stroke).Color);
+            Assert.Equal(Visibility.Visible, checkMark.Visibility);
+        }
+        finally
+        {
+            tip.Close();
+        }
+    });
+
     private static Task OnSta(Action action)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
