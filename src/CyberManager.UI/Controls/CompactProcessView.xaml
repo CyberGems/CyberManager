@@ -397,6 +397,8 @@
                 <!-- Same affordance as the full titlebar branding: hover fades in a soft pill and a
                      plain click opens the About dialog, while a drag moves the window. -->
                 <Border x:Name="BrandingPanel"
+                        Grid.Column="1"
+                        HorizontalAlignment="Center"
                         Background="Transparent"
                         CornerRadius="6"
                         Padding="6,2"

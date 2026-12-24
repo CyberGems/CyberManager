@@ -654,8 +654,12 @@
                     <!-- The branding opens the About dialog while a drag still moves
                          the window: the titlebar handlers decide
                          which. Hover fades in a soft pill; no active tint, the branding is not
-                         a selected-state control. -->
+                         a selected-state control. The branding sits centered in the
+                         second row so the window title reads at the center of the bar. -->
                     <Border x:Name="FullBrandingPanel"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Center"
                             Background="Transparent"
                             CornerRadius="8"
                             Padding="6,4"
@@ -699,8 +703,8 @@
                         </Border.Triggers>
                     </Border>
 
-                    <!-- Center: GlassWire-Style Navigation Tab Bar -->
-                    <Border x:Name="NavTabBarBorder" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    <!-- Top row: GlassWire-Style Navigation Tab Bar, left aligned -->
+                    <Border x:Name="NavTabBarBorder" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center"
                             Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1" CornerRadius="10" Padding="3">
                         <StackPanel Orientation="Horizontal">

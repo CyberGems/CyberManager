@@ -462,8 +462,7 @@ public sealed class TrayIconService : IDisposable
 
         var headerItem = new MenuItem
         {
-            Icon = CreateSuiteBrandIcon(),
-            Header = "CyberGems",
+            Header = CreateSuiteBrandHeader(),
             Tag = "suite-home"
         };
         if (menuItemStyle != null) headerItem.Style = menuItemStyle;
@@ -520,7 +519,32 @@ public sealed class TrayIconService : IDisposable
         return header;
     }
 
-    private static UIElement CreateSuiteBrandIcon() => CreateSuiteImage("cybergems-logo.png");
+    /// <summary>
+    /// Suite brand header: logo + wordmark aligned to the right edge of the
+    /// flyout in a neutral foreground, not the accent. A StackPanel header
+    /// keeps the pair together; WPF's MenuItem.Icon slot is always left.
+    /// </summary>
+    private static UIElement CreateSuiteBrandHeader()
+    {
+        var header = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        header.Children.Add(CreateSuiteImage("cybergems-logo.png"));
+        var wordmark = new TextBlock
+        {
+            Text = "CyberGems",
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(6, 0, 0, 0)
+        };
+        wordmark.SetResourceReference(TextBlock.ForegroundProperty, "SubTextBrush");
+        header.Children.Add(wordmark);
+        return header;
+    }
 
     private static UIElement CreateSuiteMenuIcon(SuiteApp app) =>
         CreateSuiteImage($"Suite/{app.Slug}.png");
