@@ -26,7 +26,17 @@ public partial class AboutView : UserControl
 
     private const double SuiteIdleOpacity = 0.7;
 
+    private enum InlineUpdateState
+    {
+        None,
+        Checking,
+        UpToDate,
+        UpdateAvailable,
+        CheckError
+    }
+
     private bool _checkingForUpdates;
+    private InlineUpdateState _inlineState;
     private UpdateCheckResult? _lastUpdateCheck;
     private bool _suiteBuilt;
     private DispatcherTimer? _diagTipTimer;
@@ -64,6 +74,7 @@ public partial class AboutView : UserControl
         AboutVersionText.Text = $"{Strings.T("Version")} {currentVerLabel}";
         AboutDescriptionText.Text = Strings.T("Description");
         UpdatesSectionLbl.Text = Strings.T("UpdatesAndMaintenance");
+        CheckUpdateDescLbl.Text = Strings.T("CheckUpdatesDesc");
         RefreshUpdateStatus();
         AboutFooterCopyright.Text = Strings.T("Copyright");
         AboutFooterCopyright.ToolTip = Strings.T("Website");
@@ -131,26 +142,82 @@ public partial class AboutView : UserControl
 
     private void RefreshUpdateStatus()
     {
-        var checking = Strings.T("CheckingUpdates");
         UpdateBtn.IsEnabled = !_checkingForUpdates;
-        UpdateBtn.Content = _checkingForUpdates ? checking : Strings.T("CheckUpdates");
-        var hasResult = !_checkingForUpdates && _lastUpdateCheck is not null;
-        UpdateStatusBorder.SetResourceReference(Border.BackgroundProperty, hasResult ? "CardSecondaryBrush" : "BgBrush");
-        UpdateStatusBorder.SetResourceReference(Border.BorderBrushProperty, hasResult
-            ? _lastUpdateCheck!.IsUpToDate ? "SuccessBorderBrush" : _lastUpdateCheck.IsUpdateAvailable ? "AccentBrush" : "WarningBorderBrush"
-            : "BgBrush");
-        if (_checkingForUpdates)
+        UpdateBtn.Content = _checkingForUpdates ? Strings.T("CheckingUpdates") : Strings.T("CheckUpdates");
+        _inlineState = _checkingForUpdates ? InlineUpdateState.Checking
+            : _lastUpdateCheck is null ? InlineUpdateState.None
+            : _lastUpdateCheck.IsUpdateAvailable ? InlineUpdateState.UpdateAvailable
+            : _lastUpdateCheck is { StatusKey: "UpToDate" } ? InlineUpdateState.UpToDate
+            : InlineUpdateState.CheckError;
+        RenderInlineUpdateState();
+    }
+
+    private void RenderInlineUpdateState()
+    {
+        if (_inlineState == InlineUpdateState.None)
         {
-            CheckUpdateDescLbl.Text = checking;
+            UpdateStatusBanner.Visibility = Visibility.Collapsed;
+            return;
         }
-        else if (_lastUpdateCheck is { StatusKey: "UpToDate" } upToDate)
+
+        UpdateStatusBanner.Visibility = Visibility.Visible;
+
+        switch (_inlineState)
         {
-            CheckUpdateDescLbl.Text = $"{Strings.T("UpToDateHeadline")}{Environment.NewLine}{upToDate.StatusMessage}";
+            case InlineUpdateState.Checking:
+                SetBannerStyle("CardSecondaryBrush", "BorderBrush", "SelectionBgBrush", "BorderBrush", "AccentBrush", "TextBrush",
+                    "M 4 4 V 9 H 9 M 20 20 V 15 H 15 M 20 9 A 9 9 0 0 0 5.64 5.64 L 4 9 M 4 15 A 9 9 0 0 0 18.36 18.36 L 20 15");
+                UpdateStatusTitle.Text = Strings.T("CheckingUpdates");
+                SetDetail(null);
+                break;
+
+            case InlineUpdateState.UpToDate:
+                // The success face mirrors CyberWall: a green panel with a check tile and the
+                // headline in the success ink, so the result reads at a glance.
+                SetBannerStyle("SuccessSoftBrush", "SuccessBorderBrush", "CardBrush", "SuccessBorderBrush", "SuccessBrush", "SuccessBrush",
+                    "M 5 13 L 10 18 L 19 7");
+                UpdateStatusTitle.Text = Strings.T("UpToDateHeadline");
+                SetDetail(Strings.T("UpToDate", _lastUpdateCheck?.LatestVersionLabel ?? UpdateService.GetCurrentVersionLabel()));
+                break;
+
+            case InlineUpdateState.UpdateAvailable:
+                SetBannerStyle("SelectionBgBrush", "AccentBrush", "CardBrush", "AccentBrush", "AccentBrush", "AccentBrush",
+                    "M 12 4 V 15 M 7 10 L 12 15 L 17 10 M 5 20 H 19");
+                UpdateStatusTitle.Text = Strings.T("UpdateAvailable", _lastUpdateCheck?.LatestVersionLabel ?? "");
+                SetDetail(null);
+                break;
+
+            case InlineUpdateState.CheckError:
+                SetBannerStyle("WarningSoftBrush", "WarningBorderBrush", "CardBrush", "WarningBorderBrush", "WarningBrush", "WarningBrush",
+                    "M 12 3 L 22 20 H 2 Z M 12 10 V 14 M 12 17 V 17.5");
+                UpdateStatusTitle.Text = _lastUpdateCheck?.StatusMessage ?? Strings.T("UpdateCheckFailed");
+                SetDetail(null);
+                break;
         }
-        else
-        {
-            CheckUpdateDescLbl.Text = _lastUpdateCheck?.StatusMessage ?? Strings.T("CheckUpdatesDesc");
-        }
+    }
+
+    private void SetBannerStyle(
+        string bannerBgKey,
+        string bannerBorderKey,
+        string iconBoxBgKey,
+        string iconBoxBorderKey,
+        string iconStrokeKey,
+        string titleFgKey,
+        string pathData)
+    {
+        UpdateStatusBanner.SetResourceReference(Border.BackgroundProperty, bannerBgKey);
+        UpdateStatusBanner.SetResourceReference(Border.BorderBrushProperty, bannerBorderKey);
+        UpdateStatusIconBox.SetResourceReference(Border.BackgroundProperty, iconBoxBgKey);
+        UpdateStatusIconBox.SetResourceReference(Border.BorderBrushProperty, iconBoxBorderKey);
+        UpdateStatusIconPath.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, iconStrokeKey);
+        UpdateStatusTitle.SetResourceReference(TextBlock.ForegroundProperty, titleFgKey);
+        UpdateStatusIconPath.Data = Geometry.Parse(pathData);
+    }
+
+    private void SetDetail(string? text)
+    {
+        UpdateStatusDetail.Text = text ?? "";
+        UpdateStatusDetail.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void SuiteMoreBtn_Click(object sender, RoutedEventArgs e) => OpenUrl(WebsiteUrl);

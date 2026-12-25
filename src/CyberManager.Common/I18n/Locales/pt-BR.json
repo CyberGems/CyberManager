@@ -141,7 +141,7 @@
   "CheckUpdates": "Verificar agora",
   "CheckingUpdates": "Verificando...",
   "UpToDateHeadline": "O CyberManager está atualizado",
-  "UpToDate": "Você está atualizado com a versão {0}",
+  "UpToDate": "Última versão: {0}",
   "UpdateAvailable": "Atualização {0} disponível",
   "UpdateAvailableTitleBar": "Atualização disponível: v{0}",
   "UpdateAvailableTitle": "Atualização disponível",
