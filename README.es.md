@@ -102,7 +102,7 @@ Cuando el PC va lento, el Administrador de tareas es lo primero que abres, y muc
 <p align="center">
   <img src="./docs/screenshots/settings-es.png" alt="Vista de Configuración de CyberManager con idioma, tarjetas de tema, tintes de acento y preferencias generales" />
 </p>
-<p align="center"><em>Configuración con el selector de idioma, las tres vistas previas de tema, los tintes de acento y la guía de bienvenida.</em></p>
+<p align="center"><em>Configuración con el selector de idioma, las tres vistas previas de tema, los tintes de acento y la configuración rápida.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/tray-es.png" alt="Menú del área de notificación de CyberManager con versión, acciones rápidas e interruptor del widget" />
