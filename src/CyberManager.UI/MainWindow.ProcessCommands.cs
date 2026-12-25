@@ -32,14 +32,24 @@ namespace CyberManager.UI;
 public partial class MainWindow
 {
     private bool CanEndProcessSelection(ProcessInfo? process) =>
-        process is not null && !ProcessCommandPolicy.IncludesCurrentProcess(process) &&
-        !GetActiveSelection().Any(ProcessCommandPolicy.IncludesCurrentProcess);
+        process is not null && !ProcessCommandPolicy.BlocksAction(process) &&
+        !GetActiveSelection().Any(ProcessCommandPolicy.BlocksAction);
 
-    private bool RejectSelfProcessAction(ProcessInfo process)
+    private bool RejectBlockedProcessAction(ProcessInfo process)
     {
-        if (!ProcessCommandPolicy.IncludesCurrentProcess(process)) return false;
-        SetStatus(Strings.T("ProcessSelfActionUnavailable"));
-        return true;
+        if (ProcessCommandPolicy.IncludesCurrentProcess(process))
+        {
+            SetStatus(Strings.T("ProcessSelfActionUnavailable"));
+            return true;
+        }
+
+        if (ProcessCommandPolicy.IsProtectedSystemProcess(process))
+        {
+            SetStatus(Strings.T("ProcessProtectedSystemUnavailable"));
+            return true;
+        }
+
+        return false;
     }
 
     private void NewTask_Click(object sender, RoutedEventArgs e)
@@ -93,7 +103,7 @@ public partial class MainWindow
 
         var s = GetActionTarget(sender);
         if (s == null || s.IsTerminating || s.Status == "Exited") return;
-        if (RejectSelfProcessAction(s)) return;
+        if (RejectBlockedProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {
@@ -122,7 +132,7 @@ public partial class MainWindow
     /// </summary>
     private async Task KillSelectionAsync(List<ProcessInfo> selection)
     {
-        if (selection.Any(RejectSelfProcessAction)) return;
+        if (selection.Any(RejectBlockedProcessAction)) return;
         var pids = ResolveSelectionPids(selection);
         if (pids.Count == 0) return;
 
@@ -177,14 +187,12 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null || s.IsTerminating || s.Status == "Exited") return;
-        if (RejectSelfProcessAction(s)) return;
+        if (RejectBlockedProcessAction(s)) return;
         if (ConfirmDialog.ShowProcess(this, Strings.T("KillTree"), Strings.T("KillTreeConfirm", s.Name), s.ExePath, Strings.T("KillTree"), Strings.T("Cancel"), isDanger: true, confirmationKey: "process.kill-tree"))
         {
-            int rootPid = s.Pid;
-            var pidsToKill = s.IsGroupParent && s.Children.Count > 0 ? s.Children.Select(c => c.Pid).ToList() : new List<int> { rootPid };
-            if (!pidsToKill.Contains(rootPid)) pidsToKill.Add(rootPid);
-            var result = await Task.Run(() => ProcessActions.TryKillTree(rootPid), _lifetimeCts.Token);
-            var results = pidsToKill.ToDictionary(pid => pid, _ => result);
+            var roots = ProcessCommandPolicy.ResolveKillTreeRoots(s);
+            var results = await RunProcessActionsAsync(roots, ProcessActions.TryKillTree);
+            ProcessCommandPolicy.ExpandKillTreeResults(s, roots, results);
             ApplyActionResults(results);
         }
     }
@@ -196,7 +204,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
-        if (RejectSelfProcessAction(s)) return;
+        if (RejectBlockedProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {
@@ -208,7 +216,7 @@ public partial class MainWindow
                 {
                     if (results.TryGetValue(c.Pid, out var result) && result.Succeeded)
                     {
-                        c.Status = "Suspended";
+                        SetProcessSuspended(c, suspended: true);
                     }
                 }
                 s.Status = s.Children.All(c => c.Status == "Suspended") ? "Suspended" : "Running";
@@ -224,8 +232,7 @@ public partial class MainWindow
             var result = await Task.Run(() => ProcessActions.TrySuspend(s.Pid), _lifetimeCts.Token);
             if (result.Succeeded)
             {
-                s.Status = "Suspended";
-                s.DimWhenSuspended = App.Settings.ShowSuspended;
+                SetProcessSuspended(s, suspended: true);
             }
             else ShowActionFailures(new[] { result });
         }
@@ -238,7 +245,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
-        if (RejectSelfProcessAction(s)) return;
+        if (RejectBlockedProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {
@@ -250,12 +257,11 @@ public partial class MainWindow
                 {
                     if (results.TryGetValue(c.Pid, out var result) && result.Succeeded)
                     {
-                        c.Status = "Running";
-                        c.DimWhenSuspended = false;
+                        SetProcessSuspended(c, suspended: false);
                     }
                 }
-                s.Status = "Running";
-                s.DimWhenSuspended = false;
+                s.Status = s.Children.Any(c => c.Status == "Running") ? "Running" : "Suspended";
+                s.DimWhenSuspended = App.Settings.ShowSuspended && s.Status == "Suspended";
                 ApplySortingAndFilter();
                 ShowActionFailures(results.Values);
             }
@@ -267,10 +273,25 @@ public partial class MainWindow
             var result = await Task.Run(() => ProcessActions.TryResume(s.Pid), _lifetimeCts.Token);
             if (result.Succeeded)
             {
-                s.Status = "Running";
-                s.DimWhenSuspended = false;
+                SetProcessSuspended(s, suspended: false);
             }
             else ShowActionFailures(new[] { result });
+        }
+    }
+
+    private void SetProcessSuspended(ProcessInfo process, bool suspended)
+    {
+        if (suspended) _suspendedProcesses.Mark(process);
+        else _suspendedProcesses.Clear(process);
+
+        process.Status = suspended ? "Suspended" : "Running";
+        process.DimWhenSuspended = suspended && App.Settings.ShowSuspended;
+
+        var inAll = _all.FirstOrDefault(x => x.Pid == process.Pid && x.StartTime == process.StartTime);
+        if (inAll != null && !ReferenceEquals(inAll, process))
+        {
+            inAll.Status = process.Status;
+            inAll.DimWhenSuspended = process.DimWhenSuspended;
         }
     }
 
@@ -281,7 +302,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null) return;
-        if (RejectSelfProcessAction(s)) return;
+        if (RejectBlockedProcessAction(s)) return;
 
         if (IsPackagedApp(s.ExePath))
         {
@@ -341,6 +362,7 @@ public partial class MainWindow
         // plain informative tooltip in that case.
         if (process == null) return null;
         if (ProcessCommandPolicy.IncludesCurrentProcess(process)) return Strings.T("ProcessSelfActionUnavailable");
+        if (ProcessCommandPolicy.IsProtectedSystemProcess(process)) return Strings.T("ProcessProtectedSystemUnavailable");
         if (string.IsNullOrWhiteSpace(process.ExePath)) return Strings.T("RestartHintNoPath");
         if (IsPackagedApp(process.ExePath)) return Strings.T("RestartHintPackaged");
         if (IsSuspended(process)) return Strings.T("RestartHintSuspended");
@@ -426,6 +448,7 @@ public partial class MainWindow
     {
         var s = GetActionTarget(source);
         if (s == null) return;
+        if (RejectBlockedProcessAction(s)) return;
 
         if (s.IsGroupParent && s.InstanceCount > 1)
         {

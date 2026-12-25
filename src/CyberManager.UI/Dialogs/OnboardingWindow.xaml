@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:CyberManager.UI.Controls"
         xmlns:services="clr-namespace:CyberManager.UI.Services"
-        Title="Welcome to CyberManager"
+        Title="{Binding [OnboardingTitle], Source={x:Static i18n:Loc.Instance}}"
         Width="600" Height="550" SizeToContent="Manual"
         MinHeight="430"
         WindowStartupLocation="CenterOwner"

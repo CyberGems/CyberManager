@@ -164,7 +164,7 @@
                                 <TextBlock x:Name="CpuHistoryTitle" Text="{Binding [CpuHistory], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CpuLegend" Text="{Binding [CpuLegend], Source={x:Static i18n:Loc.Instance}}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <controls:LargeHistoryGraphControl x:Name="SummaryCpuGraph" Grid.Row="1" Title="CPU" UnitSuffix="%" PrimaryColor="{DynamicResource CpuColor}" SecondaryColor="{DynamicResource CpuSecondaryColor}"/>
+                            <controls:LargeHistoryGraphControl x:Name="SummaryCpuGraph" Grid.Row="1" Title="{Binding [Cpu], Source={x:Static i18n:Loc.Instance}}" UnitSuffix="%" PrimaryColor="{DynamicResource CpuColor}" SecondaryColor="{DynamicResource CpuSecondaryColor}"/>
                         </Grid>
                     </Border>
 
@@ -183,7 +183,7 @@
                                 <TextBlock x:Name="MemHistoryTitle" Text="{Binding [MemoryHistory], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="MemLegend" Text="{Binding [MemoryLegend], Source={x:Static i18n:Loc.Instance}}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <controls:LargeHistoryGraphControl x:Name="SummaryMemGraph" Grid.Row="1" Title="RAM" UnitSuffix="%" PrimaryColor="{DynamicResource RamColor}" SecondaryColor="{DynamicResource RamSecondaryColor}"/>
+                            <controls:LargeHistoryGraphControl x:Name="SummaryMemGraph" Grid.Row="1" Title="{Binding [Ram], Source={x:Static i18n:Loc.Instance}}" UnitSuffix="%" PrimaryColor="{DynamicResource RamColor}" SecondaryColor="{DynamicResource RamSecondaryColor}"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -264,7 +264,7 @@
                                       Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="FullCpuHistoryTitle" Text="{Binding [CpuActivityHistory], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <controls:LargeHistoryGraphControl x:Name="FullCpuGraph" Grid.Row="1" Title="CPU %" UnitSuffix="%" PrimaryColor="{DynamicResource CpuColor}" SecondaryColor="{DynamicResource CpuSecondaryColor}"/>
+                        <controls:LargeHistoryGraphControl x:Name="FullCpuGraph" Grid.Row="1" Title="{Binding [Cpu], Source={x:Static i18n:Loc.Instance}, StringFormat={}{0} %}" UnitSuffix="%" PrimaryColor="{DynamicResource CpuColor}" SecondaryColor="{DynamicResource CpuSecondaryColor}"/>
                     </Grid>
                 </Border>
 
@@ -315,7 +315,7 @@
                                       Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="FullMemHistoryTitle" Text="{Binding [PhysicalMemoryCommitHistory], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <controls:LargeHistoryGraphControl x:Name="FullMemGraph" Grid.Row="1" Title="RAM %" UnitSuffix="%" PrimaryColor="{DynamicResource RamColor}" SecondaryColor="{DynamicResource RamSecondaryColor}"/>
+                        <controls:LargeHistoryGraphControl x:Name="FullMemGraph" Grid.Row="1" Title="{Binding [Ram], Source={x:Static i18n:Loc.Instance}, StringFormat={}{0} %}" UnitSuffix="%" PrimaryColor="{DynamicResource RamColor}" SecondaryColor="{DynamicResource RamSecondaryColor}"/>
                     </Grid>
                 </Border>
 

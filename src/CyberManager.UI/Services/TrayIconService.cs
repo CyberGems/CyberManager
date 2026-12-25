@@ -93,6 +93,9 @@ public sealed class TrayIconService : IDisposable
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    [DllImport("user32.dll")]
+    private static extern uint GetDoubleClickTime();
+
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT
     {
@@ -133,6 +136,8 @@ public sealed class TrayIconService : IDisposable
 
     private Window? _ownerWindow;
     private Action? _onToggleShow;
+    private Action? _onShow;
+    private long _suppressLeftUpUntil;
     private Action? _onOpenSystemInfo;
     private Action? _onRefresh;
     private Action? _onToggleWidget;
@@ -159,10 +164,12 @@ public sealed class TrayIconService : IDisposable
         Action onCheckForUpdates,
         Action onExit,
         Action? onOpenTrayPinTip = null,
-        Action? onOpenShortcuts = null)
+        Action? onOpenShortcuts = null,
+        Action? onShow = null)
     {
         _ownerWindow = ownerWindow;
         _onToggleShow = onToggleShow;
+        _onShow = onShow ?? onToggleShow;
         _onOpenSystemInfo = onOpenSystemInfo;
         _onRefresh = onRefresh;
         _onToggleWidget = onToggleWidget;
@@ -828,10 +835,19 @@ public sealed class TrayIconService : IDisposable
         if (msg == WM_TRAYICON)
         {
             var eventCode = lParam.ToInt32();
-            if (eventCode == WM_LBUTTONUP || eventCode == WM_LBUTTONDBLCLK)
+            if (eventCode == WM_LBUTTONUP)
             {
                 handled = true;
-                _onToggleShow?.Invoke();
+                // The trailing button-up of a double click arrives after WM_LBUTTONDBLCLK;
+                // ignoring it keeps the double click from undoing the show it just triggered.
+                if (Environment.TickCount64 >= _suppressLeftUpUntil)
+                    _onToggleShow?.Invoke();
+            }
+            else if (eventCode == WM_LBUTTONDBLCLK)
+            {
+                handled = true;
+                _suppressLeftUpUntil = Environment.TickCount64 + GetDoubleClickTime();
+                _onShow?.Invoke();
             }
             else if (eventCode == WM_RBUTTONUP)
             {
