@@ -25,7 +25,7 @@ public sealed record UpdateCheckResult(
     public bool IsUpToDate => LatestVersion is { } latest && latest <= CurrentVersion;
     public string StatusMessage => StatusKey switch
     {
-        "UpToDate" => Strings.T(StatusKey, UpdateService.GetCurrentVersionLabel()),
+        "UpToDate" => Strings.T(StatusKey, LatestVersionLabel),
         "UpdateAvailable" or "UpdateTagUnrecognized" => Strings.T(StatusKey, LatestVersionLabel),
         _ => Strings.T(StatusKey)
     };

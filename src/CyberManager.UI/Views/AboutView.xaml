@@ -151,10 +151,36 @@
                         </DataTemplate>
                     </Button.ContentTemplate>
                 </Button>
-                <Border x:Name="UpdateStatusBorder" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent"
-                        Padding="12,10" Margin="0,10,0,0">
-                    <TextBlock x:Name="CheckUpdateDescLbl" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"
-                               FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" LineHeight="20"/>
+                <TextBlock x:Name="CheckUpdateDescLbl" TextWrapping="Wrap" TextAlignment="Center"
+                           FontSize="12" Foreground="{DynamicResource SubTextBrush}" Margin="8,10,8,0"/>
+                <!-- Inline update status, laid out like CyberWall's About banner: a state-coloured
+                     panel with an icon tile, a bold headline and an optional detail line. -->
+                <Border x:Name="UpdateStatusBanner" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"
+                        CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                        Padding="14,10" Margin="0,12,0,2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="UpdateStatusIconBox" Width="30" Height="30" CornerRadius="8"
+                                Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <Path x:Name="UpdateStatusIconPath"
+                                  Data="M 5 13 L 10 18 L 19 7"
+                                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Width="14" Height="14" Stretch="Uniform" Fill="Transparent"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="UpdateStatusTitle" FontWeight="SemiBold" FontSize="13.5"
+                                       Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="UpdateStatusDetail" FontSize="13"
+                                       Foreground="{DynamicResource TextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <StackPanel x:Name="SuiteSection" Margin="0,24,0,0">
                     <Grid Margin="0,0,0,14">
