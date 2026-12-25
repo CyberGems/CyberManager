@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using CyberManager.Common.Models;
 
 namespace CyberManager.Core.Engine;
 
@@ -9,6 +10,25 @@ public static class ProcessActions
 {
     private static ActionResult SelfActionUnavailable() =>
         Failure("Use Exit CyberManager to close this application.", EngineErrorCodes.SelfActionUnavailable);
+
+    private static ActionResult ProtectedSystemUnavailable() =>
+        Failure("Windows protects this system process.", EngineErrorCodes.ProtectedSystemUnavailable);
+
+    private static bool IsProtectedProcess(int pid) =>
+        ProcessProtection.IsProtected(pid, pid is 0 or 4 ? null : ResolveProcessName(pid));
+
+    private static string? ResolveProcessName(int pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            return process.ProcessName;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     // ErrorCode and ErrorArg are optional: ErrorCode names an EngineErrorCodes catalog
     // key the UI localizes, and ErrorArg is the single value that key's {0} formats with.
@@ -43,6 +63,7 @@ public static class ProcessActions
     {
         if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();
 
         try
         {
@@ -75,6 +96,7 @@ public static class ProcessActions
     {
         if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();
 
         try
         {
@@ -106,6 +128,7 @@ public static class ProcessActions
     {
         if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();
         try
         {
             var h = OpenProcess(0x0800, false, pid);
@@ -133,6 +156,7 @@ public static class ProcessActions
     {
         if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();
         try
         {
             var h = OpenProcess(0x0800, false, pid);
@@ -193,6 +217,7 @@ public static class ProcessActions
     {
         if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();
         if (string.IsNullOrWhiteSpace(exePath)) return Failure("The process executable path is unavailable.", EngineErrorCodes.ExecutablePathUnavailable);
 
         // Packaged (UWP / Microsoft Store) apps cannot be relaunched by executing their image:
@@ -241,7 +266,9 @@ public static class ProcessActions
 
     public static ActionResult TrySetPriority(int pid, ProcessPriorityClass priority)
     {
+        if (pid == Environment.ProcessId) return SelfActionUnavailable();
         if (pid <= 0) return Failure("Invalid process ID.", EngineErrorCodes.InvalidProcessId);
+        if (IsProtectedProcess(pid)) return ProtectedSystemUnavailable();
         try
         {
             // PROCESS_SET_INFORMATION = 0x0200

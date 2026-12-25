@@ -11,6 +11,7 @@ public static class EngineErrorCodes
 {
     public const string InvalidProcessId = "InvalidProcessId";
     public const string SelfActionUnavailable = "ProcessSelfActionUnavailable";
+    public const string ProtectedSystemUnavailable = "ProcessProtectedSystemUnavailable";
     public const string ExecutablePathUnavailable = "ProcessExecutablePathUnavailable";
     public const string ExecutableNotFound = "ProcessExecutableNotFound";
     public const string TreeTerminationFallback = "ProcessTreeTerminationFallback";

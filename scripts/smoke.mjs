@@ -469,9 +469,9 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager pending process termination');
   const selfActionSource = fs.readFileSync('src/CyberManager.Core/Engine/ProcessActions.cs', 'utf8');
-  if ((selfActionSource.match(/if \(pid == Environment\.ProcessId\) return SelfActionUnavailable\(\);/g) ?? []).length !== 5 ||
+  if ((selfActionSource.match(/if \(pid == Environment\.ProcessId\) return SelfActionUnavailable\(\);/g) ?? []).length !== 6 ||
       !mainSource.includes('ContextExitSelfItem.Visibility = isSelf ? Visibility.Visible : Visibility.Collapsed') ||
-      !mainSource.includes('!selection.Any(ProcessCommandPolicy.IncludesCurrentProcess)')) {
+      !mainSource.includes('!selection.Any(ProcessCommandPolicy.BlocksAction)')) {
     console.error('SMOKE FAIL CyberManager - own-process lifecycle actions must be guarded and expose normal app exit');
     process.exit(1);
   }
@@ -742,6 +742,51 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager keyboard shortcuts sheet');
+
+  // Operations-center audit regressions.
+  const processProtectionSource = fs.readFileSync('src/CyberManager.Common/Models/ProcessProtection.cs', 'utf8');
+  const processPolicySource = fs.readFileSync('src/CyberManager.UI/Services/ProcessCommandPolicy.cs', 'utf8');
+  const suspendedTrackerSource = fs.readFileSync('src/CyberManager.UI/Services/SuspendedProcessTracker.cs', 'utf8');
+  const gpuSummarySource = fs.readFileSync('src/CyberManager.UI/Views/GpuSummaryView.xaml.cs', 'utf8');
+  const closeDialogXaml = fs.readFileSync('src/CyberManager.UI/Dialogs/CloseWindowDialog.xaml', 'utf8');
+  const onboardingXamlSource = fs.readFileSync('src/CyberManager.UI/Dialogs/OnboardingWindow.xaml', 'utf8');
+  const performanceXaml = fs.readFileSync('src/CyberManager.UI/Views/PerformanceView.xaml', 'utf8');
+  const buildProps = fs.readFileSync('Directory.Build.props', 'utf8');
+  if (!mainSource.includes('ProcessCommandPolicy.ResolveKillTreeRoots(s)') ||
+      !mainSource.includes('ProcessCommandPolicy.ExpandKillTreeResults(s, roots, results)') ||
+      !processPolicySource.includes('internal static List<int> ResolveKillTreeRoots(ProcessInfo process)') ||
+      !mainSource.includes('if (!_isCompactMode && CurrentTab == MainTab.Settings && SettingsTabContent.IsCapturingHotkey) return;') ||
+      !mainSource.includes('_suspendedProcesses.Apply(liveProcesses)') ||
+      !mainSource.includes('SetProcessSuspended(') ||
+      !suspendedTrackerSource.includes('internal sealed class SuspendedProcessTracker') ||
+      !mainSource.includes('StartupTabContent.Visibility = Visibility.Collapsed') ||
+      !mainSource.includes('PerformanceTabContent.Deactivate()') ||
+      !mainSource.includes('!_isCompactMode && CurrentTab == MainTab.Performance') ||
+      !traySource.includes('_onShow?.Invoke()') ||
+      !traySource.includes('GetDoubleClickTime()') ||
+      traySource.includes('eventCode == WM_LBUTTONUP || eventCode == WM_LBUTTONDBLCLK') ||
+      !mainSource.includes('onShow: ShowFromTray') ||
+      !settingsSearchView.includes('RestoreFactorySettingsConfirm') ||
+      !settingsSearchView.includes('autoStartApplied') ||
+      !settingsSearchView.includes('_toastTimer.Stop()') ||
+      settingsSearchView.includes('new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) }') ||
+      !gpuSummarySource.includes('AdapterRows.ItemsSource = _rows') ||
+      gpuSummarySource.includes('AdapterRows.ItemsSource = ready') ||
+      !gpuSummarySource.includes('sameAdapters') ||
+      !processProtectionSource.includes('"csrss", "lsass", "services", "smss", "wininit"') ||
+      !processPolicySource.includes('ProcessProtection.IsProtected(process)') ||
+      !processPolicySource.includes('internal static bool BlocksAction(ProcessInfo process)') ||
+      (selfActionSource.match(/if \(IsProtectedProcess\(pid\)\) return ProtectedSystemUnavailable\(\);/g) ?? []).length !== 6 ||
+      !closeDialogXaml.includes('Title="{Binding [CloseWindowTitle]') ||
+      !onboardingXamlSource.includes('Title="{Binding [OnboardingTitle]') ||
+      !performanceXaml.includes('Title="{Binding [Cpu]') ||
+      !performanceXaml.includes('Title="{Binding [Ram]') ||
+      performanceXaml.includes('Title="CPU %"') ||
+      !buildProps.includes('<TreatWarningsAsErrors>true</TreatWarningsAsErrors>')) {
+    console.error('SMOKE FAIL CyberManager - operations-center audit regressions');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager operations-center audit regressions');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

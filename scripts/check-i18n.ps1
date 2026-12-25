@@ -546,7 +546,8 @@ else {
 # Every attribute that renders text to the user must read the catalog. A literal
 # here ships the same words in every language, which is exactly the state the
 # migration removes. Accessibility names count: they are what a screen reader
-# announces, so a literal there is user-visible text.
+# announces, so a literal there is user-visible text. Window and control titles
+# count as well: they appear in the taskbar, Alt+Tab and screen readers.
 $allowedLiterals = @(
     '^[^A-Za-zÀ-ÿ]*$',
     '^(CyberManager|CyberGems|Cyber|Manager|PID|CPU|RAM|INFO|EN|ES|DE|FR|IT|PT-BR)$',
@@ -565,7 +566,7 @@ $allowedLiterals = @(
 )
 # Keys composed at runtime (for example "GitHubStar$result") are not written
 # literally anywhere, so a prefix is the only honest reference to look for.
-$literalPattern = "\b(Text|Content|Header|ToolTip|Caption|Watermark|AutomationProperties\.Name|AutomationProperties\.HelpText)=(?<q>""|')(?<value>[^""']*)(\k<q>)"
+$literalPattern = "\b(Text|Content|Header|ToolTip|Title|Caption|Watermark|AutomationProperties\.Name|AutomationProperties\.HelpText)=(?<q>""|')(?<value>[^""']*)(\k<q>)"
 
 if (Test-Path -LiteralPath $srcDir) {
     $literals = @()
@@ -604,11 +605,12 @@ if (Test-Path -LiteralPath $srcDir) {
 # ---------------------------------------------------------------------------
 
 # The XAML rule applies to code-behind as well: a user-facing Text/Content/Header/
-# ToolTip/Caption/Watermark assignment, or an AutomationProperties name/help-text call,
+# ToolTip/Title/Caption/Watermark assignment, or an AutomationProperties name/help-text call,
 # that keeps a literal string ships the same words in every language. Strings.T calls
 # and interpolated values do not match these patterns.
 $codeLiteralPatterns = @(
     '\.(?:Text|Content|Header|ToolTip|Caption|Watermark)\s*=\s*"(?<value1>[^"]*)"',
+    '(?<![A-Za-z0-9_])Title\s*=\s*"(?<value1>[^"]*)"',
     'AutomationProperties\.Set(?:Name|HelpText)\(\s*[^,()]+,\s*"(?<value2>[^"]*)"'
 )
 

@@ -76,6 +76,11 @@ public partial class MainWindow
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var modifiers = Keyboard.Modifiers;
 
+        // A shortcut recorder owns the whole keyboard while it is capturing: tunneling runs
+        // through the window before the focused recorder box sees the key, so every global
+        // shortcut would otherwise consume it first.
+        if (!_isCompactMode && CurrentTab == MainTab.Settings && SettingsTabContent.IsCapturingHotkey) return;
+
         if (modifiers == ModifierKeys.Control && key == Key.N)
         {
             e.Handled = true;
@@ -93,7 +98,6 @@ public partial class MainWindow
 
         if (modifiers == ModifierKeys.Control && (key == Key.OemQuestion || key == Key.Divide))
         {
-            if (!_isCompactMode && CurrentTab == MainTab.Settings && SettingsTabContent.IsCapturingHotkey) return;
             e.Handled = true;
             ShowKeyboardShortcutsDialog();
             return;

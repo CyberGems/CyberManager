@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.UI.Controls;
+using CyberManager.UI.Dialogs;
 using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Views;
@@ -34,6 +35,7 @@ public partial class SettingsView : UserControl
     private string _committedHotkey = DefaultGlobalHotkey;
     private string _committedWidgetHotkey = DefaultWidgetHotkey;
     private readonly DispatcherTimer _saveDebounceTimer = new();
+    private readonly DispatcherTimer _toastTimer = new();
     private bool _suppressSearchChange;
     private string _searchQuery = string.Empty;
 
@@ -48,6 +50,22 @@ public partial class SettingsView : UserControl
         {
             _saveDebounceTimer.Stop();
             await App.Settings.SaveAsync();
+        };
+
+        _toastTimer.Interval = TimeSpan.FromSeconds(2.5);
+        _toastTimer.Tick += (_, _) =>
+        {
+            _toastTimer.Stop();
+            if (SystemParameters.ClientAreaAnimation)
+            {
+                var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(400));
+                ToastText.BeginAnimation(OpacityProperty, fadeOut);
+            }
+            else
+            {
+                ToastText.BeginAnimation(OpacityProperty, null);
+                ToastText.Opacity = 0;
+            }
         };
 
         ConfirmationPreferences.PreferencesChanged += (_, _) => SaveAndNotify();
@@ -299,6 +317,17 @@ public partial class SettingsView : UserControl
 
     private void ResetBtn_Click(object sender, RoutedEventArgs e)
     {
+        if (!ConfirmDialog.Show(
+                Window.GetWindow(this),
+                Strings.T("RestoreFactorySettings"),
+                Strings.T("RestoreFactorySettingsConfirm"),
+                Strings.T("Restore"),
+                Strings.T("Cancel"),
+                isDanger: true))
+        {
+            return;
+        }
+
         _initializing = true;
         var previousHotkey = App.Settings.GlobalHotkey;
         var previousWidgetHotkey = App.Settings.WidgetHotkey;
@@ -318,11 +347,15 @@ public partial class SettingsView : UserControl
             ShowToast(Strings.T("GlobalHotkeyUnavailable"));
         }
 
-        StartupManager.SetAutoStart(App.Settings.StartWithWindows, requestElevation: true);
+        var autoStartApplied = StartupManager.SetAutoStart(App.Settings.StartWithWindows, requestElevation: true);
+        if (!autoStartApplied)
+        {
+            App.Settings.StartWithWindows = StartupManager.IsAutoStartEnabled();
+        }
         LoadCurrentSettings();
         DefaultsReset?.Invoke();
         SaveAndNotify();
-        ShowToast(Strings.T("SettingsSaved"));
+        ShowToast(Strings.T(autoStartApplied ? "SettingsSaved" : "AutoStartFailed"));
     }
 
     private void SaveAndNotify()
@@ -335,8 +368,7 @@ public partial class SettingsView : UserControl
     private void ShowToast(string message)
     {
         ToastText.Text = message;
-        var animate = SystemParameters.ClientAreaAnimation;
-        if (animate)
+        if (SystemParameters.ClientAreaAnimation)
         {
             var anim = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200));
             ToastText.BeginAnimation(OpacityProperty, anim);
@@ -347,21 +379,8 @@ public partial class SettingsView : UserControl
             ToastText.Opacity = 1;
         }
 
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
-        timer.Tick += (_, _) =>
-        {
-            timer.Stop();
-            if (animate)
-            {
-                var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(400));
-                ToastText.BeginAnimation(OpacityProperty, fadeOut);
-            }
-            else
-            {
-                ToastText.Opacity = 0;
-            }
-        };
-        timer.Start();
+        _toastTimer.Stop();
+        _toastTimer.Start();
     }
 
     private void HotkeyBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)

@@ -15,12 +15,30 @@ public class ProcessSelfActionTests
         [
             ProcessActions.TryKill(pid), ProcessActions.TryKillTree(pid),
             ProcessActions.TrySuspend(pid), ProcessActions.TryResume(pid),
-            ProcessActions.TryRestart(pid, "")
+            ProcessActions.TryRestart(pid, ""),
+            ProcessActions.TrySetPriority(pid, System.Diagnostics.ProcessPriorityClass.Normal)
         ];
         Assert.All(results, result =>
         {
             Assert.False(result.Succeeded);
             Assert.Equal(EngineErrorCodes.SelfActionUnavailable, result.ErrorCode);
+        });
+    }
+
+    [Fact]
+    public void ProtectedSystemProcessesAreRefusedByEveryAction()
+    {
+        ProcessActions.ActionResult[] results =
+        [
+            ProcessActions.TryKill(4), ProcessActions.TryKillTree(4),
+            ProcessActions.TrySuspend(4), ProcessActions.TryResume(4),
+            ProcessActions.TryRestart(4, ""),
+            ProcessActions.TrySetPriority(4, System.Diagnostics.ProcessPriorityClass.Normal)
+        ];
+        Assert.All(results, result =>
+        {
+            Assert.False(result.Succeeded);
+            Assert.Equal(EngineErrorCodes.ProtectedSystemUnavailable, result.ErrorCode);
         });
     }
 

@@ -303,3 +303,33 @@ test('refuses to call an empty scan clean', (t) => {
   assert.match(result.output, /registry not found/);
   assert.match(result.output, /Guard coverage/);
 });
+
+test('reports a hardcoded window or control title', (t) => {
+  const root = makeFixture(t, ({ write }) =>
+    write(
+      'src/CyberManager.UI/Views/Extra.xaml',
+      '<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Close window">\n</Window>\n',
+    ),
+  );
+
+  const result = runGuard(root);
+
+  assert.equal(result.status, 1);
+  assert.match(result.output, /1 hardcoded XAML literal\(s\): Extra\.xaml: Title="Close window"/);
+  assert.match(result.output, /Hardcoded XAML text/);
+});
+
+test('reports a hardcoded title assignment in code-behind', (t) => {
+  const root = makeFixture(t, ({ write }) =>
+    write(
+      'src/CyberManager.UI/Views/Extra.xaml.cs',
+      'internal class Extra { internal void Set() { Title = "Close window"; } }\n',
+    ),
+  );
+
+  const result = runGuard(root);
+
+  assert.equal(result.status, 1);
+  assert.match(result.output, /1 hardcoded code-behind literal\(s\): Extra\.xaml\.cs: "Close window"/);
+  assert.match(result.output, /Hardcoded code-behind text/);
+});

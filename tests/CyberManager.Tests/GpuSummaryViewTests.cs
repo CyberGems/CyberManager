@@ -7,6 +7,7 @@ using CyberManager.Common.Models;
 using CyberManager.Common.Settings;
 using CyberManager.Core.Engine;
 using CyberManager.UI;
+using CyberManager.UI.Controls;
 using CyberManager.UI.Services;
 using CyberManager.UI.Views;
 using Xunit;
@@ -141,6 +142,58 @@ public class GpuSummaryViewTests
             view.SelectSubTab("Summary");
             Assert.False(view.IsGpuSummaryActive);
             Assert.True(changes >= 10);
+        }
+        finally { settings.SetValue(null, original); }
+    });
+
+    [Fact]
+    public Task RepeatedUpdatesReuseRowsAndItemsSource() => OnSta(() =>
+    {
+        var view = new GpuSummaryView();
+        var rows = (ItemsControl)view.FindName("AdapterRows");
+        var adapter = new GpuAdapterMeasurement("0x0_0x1", 0, GpuUsage.Idle)
+        {
+            Hardware = new(1, "CyberGems GPU", 6UL * 1024 * 1024 * 1024),
+            DedicatedVideoMemoryUsedBytes = 2UL * 1024 * 1024 * 1024
+        };
+        var snapshot = new GpuTelemetrySnapshot(
+            GpuMetricsStatus.Ready,
+            Stopwatch.GetTimestamp(),
+            new Dictionary<int, GpuProcessMeasurement>());
+        view.UpdateMetrics(snapshot with { Adapters = [adapter] });
+
+        var source = rows.ItemsSource;
+        var first = rows.Items[0];
+        var usage = new GpuUsage(new Dictionary<GpuEngineId, double>
+        {
+            [new GpuEngineId("0x0_0x1", 0, 2, "3D")] = 62.5
+        });
+        view.UpdateMetrics(snapshot with
+        {
+            Timestamp = Stopwatch.GetTimestamp(),
+            Adapters = [adapter with { Usage = usage }]
+        });
+
+        Assert.Same(source, rows.ItemsSource);
+        Assert.Same(first, rows.Items[0]);
+        Assert.Equal($"{62.5:F1}%", ReadRow(rows, 0, "Percent"));
+    });
+
+    [Fact]
+    public Task PerformanceGraphTitlesResolveFromCatalog() => OnSta(() =>
+    {
+        var settings = typeof(App).GetProperty(nameof(App.Settings), BindingFlags.Static | BindingFlags.Public)!;
+        var original = settings.GetValue(null);
+        settings.SetValue(null, new AppSettings());
+        try
+        {
+            var view = new PerformanceView();
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(
+                () => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Assert.Equal(Strings.T("Cpu"), ((LargeHistoryGraphControl)view.FindName("SummaryCpuGraph")).Title);
+            Assert.Equal(Strings.T("Ram"), ((LargeHistoryGraphControl)view.FindName("SummaryMemGraph")).Title);
+            Assert.Equal($"{Strings.T("Cpu")} %", ((LargeHistoryGraphControl)view.FindName("FullCpuGraph")).Title);
+            Assert.Equal($"{Strings.T("Ram")} %", ((LargeHistoryGraphControl)view.FindName("FullMemGraph")).Title);
         }
         finally { settings.SetValue(null, original); }
     });

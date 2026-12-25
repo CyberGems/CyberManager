@@ -162,6 +162,7 @@ public partial class MainWindow : Window
     private readonly ProcessListViewModel _processList = new();
     private readonly HashSet<string> _expandedGroups = new(StringComparer.OrdinalIgnoreCase);
     private readonly TerminatedProcessTracker _terminatedProcesses = new();
+    private readonly SuspendedProcessTracker _suspendedProcesses = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<ProcessIdentity, DateTime> _newProcessHighlights = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<ProcessIdentity, (ProcessInfo Info, DateTime Expires)> _exitingProcesses = new();
     private readonly HashSet<ProcessIdentity> _knownProcesses = new();
@@ -380,7 +381,8 @@ public partial class MainWindow : Window
                 CheckForUpdatesFromShell,
                 ExitApplication,
                 () => ShowTrayPinTip(automatic: false),
-                OpenKeyboardShortcutsFromTray);
+                OpenKeyboardShortcutsFromTray,
+                onShow: ShowFromTray);
 
             // Single instance: a second launch broadcasts a wake-up that lands on this
             // window's message loop. Surfacing through the shared entry point keeps the
@@ -626,8 +628,10 @@ public partial class MainWindow : Window
             FullTitleBar.Visibility = Visibility.Collapsed;
             ProcessesTabContent.Visibility = Visibility.Collapsed;
             PerformanceTabContent.Visibility = Visibility.Collapsed;
+            StartupTabContent.Visibility = Visibility.Collapsed;
             ServicesTabContent.Visibility = Visibility.Collapsed;
             SettingsTabContent.Visibility = Visibility.Collapsed;
+            PerformanceTabContent.Deactivate();
             CompactViewHost.Visibility = Visibility.Visible;
         }
         else
@@ -1042,6 +1046,7 @@ public partial class MainWindow : Window
 
                 var data = await _collector.CollectAsync(cancellationToken);
                 var liveProcesses = _terminatedProcesses.FilterSnapshot(data);
+                _suspendedProcesses.Apply(liveProcesses);
 
                 if (!_hasInitializedKnownProcesses)
                 {
@@ -1146,7 +1151,7 @@ public partial class MainWindow : Window
             RamSparkline.UpdateHistory(ramPctHistory, null, sysMetrics, _timer.Interval);
             RamSparklineText.Text = $"{sysMetrics.MemoryLoadPercent:F1}%";
 
-            if (CurrentTab == MainTab.Performance && IsVisible && WindowState != WindowState.Minimized)
+            if (!_isCompactMode && CurrentTab == MainTab.Performance && IsVisible && WindowState != WindowState.Minimized)
                 PerformanceTabContent.UpdateMetrics();
 
             _lastUsedRamGb = sysMetrics.UsedRamGb;
@@ -1890,6 +1895,8 @@ public partial class MainWindow : Window
     private void UpdateContextMenuAvailability(ProcessInfo process)
     {
         var isSelf = ProcessCommandPolicy.IncludesCurrentProcess(process);
+        var isProtected = ProcessCommandPolicy.IsProtectedSystemProcess(process);
+        var protectedTooltip = isProtected ? Strings.T("ProtectedSystemProcess") : null;
         ContextExitSelfItem.Visibility = isSelf ? Visibility.Visible : Visibility.Collapsed;
         var lifecycleVisibility = isSelf ? Visibility.Collapsed : Visibility.Visible;
         ContextKillItem.Visibility = lifecycleVisibility;
@@ -1909,7 +1916,7 @@ public partial class MainWindow : Window
             : !IsSuspended(process);
         var hasExecutablePath = !string.IsNullOrWhiteSpace(process.ExePath);
 
-        ContextKillItem.IsEnabled = !isExiting && process.Pid > 0;
+        ContextKillItem.IsEnabled = !isExiting && process.Pid > 0 && !isProtected;
 
         // Derive the batch state from the same grid the menu was opened on (the compact grid is
         // also mirrored into the full grid, so either one is authoritative). Using the visible
@@ -1920,7 +1927,7 @@ public partial class MainWindow : Window
         ContextServicesItem.IsEnabled = !isExiting && !batch && !hasProcessTree && process.Pid > 0;
         ContextServicesItem.ToolTip = batch || hasProcessTree ? Strings.T("SingleProcessOnly") : null;
         ContextKillSelectionItem.Visibility = batch ? Visibility.Visible : Visibility.Collapsed;
-        ContextKillSelectionItem.IsEnabled = batch && !selection.Any(ProcessCommandPolicy.IncludesCurrentProcess);
+        ContextKillSelectionItem.IsEnabled = batch && !selection.Any(ProcessCommandPolicy.BlocksAction);
         ContextExitSelfItem.IsEnabled = !batch;
         if (batch)
         {
@@ -1930,17 +1937,17 @@ public partial class MainWindow : Window
         ContextPropertiesItem.IsEnabled = !isExiting && !batch && (process.Pid > 0 || hasExecutablePath);
         ContextPropertiesItem.ToolTip = batch ? Strings.T("SingleProcessOnly") : null;
 
-        ContextKillTreeItem.IsEnabled = !isExiting && !batch && hasProcessTree;
+        ContextKillTreeItem.IsEnabled = !isExiting && !batch && hasProcessTree && !isProtected;
         var restartReason = GetRestartDisabledReason(process);
         ContextRestartItem.IsEnabled = !isExiting && !batch && restartReason == null;
         ContextRestartItem.ToolTip = batch ? Strings.T("SingleProcessOnly") : restartReason;
-        ContextSuspendItem.IsEnabled = !isExiting && !batch && hasRunningProcesses;
-        ContextResumeItem.IsEnabled = !isExiting && !batch && hasSuspendedProcesses;
+        ContextSuspendItem.IsEnabled = !isExiting && !batch && hasRunningProcesses && !isProtected;
+        ContextResumeItem.IsEnabled = !isExiting && !batch && hasSuspendedProcesses && !isProtected;
 
         // The remaining actions each open a dialog or a shell window for exactly one process.
         // Running them against a batch would fire off several windows at once, which is both
         // confusing and hard to undo, so they are single-selection only as well.
-        ContextSetPriorityItem.IsEnabled = !isExiting && !batch && process.Pid > 0;
+        ContextSetPriorityItem.IsEnabled = !isExiting && !batch && process.Pid > 0 && !isProtected;
         ContextCopyPathItem.IsEnabled = !batch && hasExecutablePath;
         ContextOpenFolderItem.IsEnabled = !batch && hasExecutablePath;
         ContextSearchOnlineItem.IsEnabled = !batch && !string.IsNullOrWhiteSpace(process.Name);
@@ -1960,10 +1967,11 @@ public partial class MainWindow : Window
         }
         else
         {
-            ContextKillTreeItem.ToolTip = null;
-            ContextSuspendItem.ToolTip = null;
-            ContextResumeItem.ToolTip = null;
-            ContextSetPriorityItem.ToolTip = null;
+            ContextKillItem.ToolTip = protectedTooltip;
+            ContextKillTreeItem.ToolTip = protectedTooltip;
+            ContextSuspendItem.ToolTip = protectedTooltip;
+            ContextResumeItem.ToolTip = protectedTooltip;
+            ContextSetPriorityItem.ToolTip = protectedTooltip;
             ContextCopyPathItem.ToolTip = null;
             ContextOpenFolderItem.ToolTip = null;
             ContextSearchOnlineItem.ToolTip = null;
