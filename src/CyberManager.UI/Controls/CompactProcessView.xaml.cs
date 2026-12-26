@@ -123,16 +123,32 @@ public partial class CompactProcessView : UserControl
         if (barWidth <= 0) return;
 
         var abbreviated = barWidth < CompactHeaderFullCaptionMinWidth;
+        var labelsChanged = false;
         if (_headerAbbreviated != abbreviated)
         {
             _headerAbbreviated = abbreviated;
             ApplyMetricLabels();
+            labelsChanged = true;
         }
 
-        var showTitle = ShouldShowBrandTitle(barWidth);
-        if (_brandTitleVisible == showTitle) return;
-        _brandTitleVisible = showTitle;
-        CompactBrandTitle.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed;
+        // Caption changes resize the metric pills; wait for the layout pass to measure
+        // them before deciding whether the wordmark fits, otherwise the wordmark could
+        // appear against stale pill widths and disappear again on the next layout pass.
+        if (labelsChanged)
+        {
+            SetBrandTitleVisible(false);
+            return;
+        }
+
+        var showTitle = !abbreviated && ShouldShowBrandTitle(barWidth);
+        SetBrandTitleVisible(showTitle);
+    }
+
+    private void SetBrandTitleVisible(bool visible)
+    {
+        if (_brandTitleVisible == visible) return;
+        _brandTitleVisible = visible;
+        CompactBrandTitle.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private const double CompactBrandTitleMinGap = 10;
@@ -162,7 +178,10 @@ public partial class CompactProcessView : UserControl
             new Typeface(family, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal), size, Brushes.Black, dpi);
         var suffix = new FormattedText("Manager", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, Brushes.Black, dpi);
-        _brandTitleWidth = Math.Ceiling(prefix.WidthIncludingTrailingWhitespace + suffix.WidthIncludingTrailingWhitespace);
+        // Round up plus a pixel so the hidden estimate never understates the laid-out text
+        // width across DPI and font rounding; an optimistic estimate would show the wordmark
+        // briefly and hide it again on the next resize step.
+        _brandTitleWidth = Math.Ceiling(prefix.WidthIncludingTrailingWhitespace + suffix.WidthIncludingTrailingWhitespace) + 1;
         return _brandTitleWidth;
     }
 

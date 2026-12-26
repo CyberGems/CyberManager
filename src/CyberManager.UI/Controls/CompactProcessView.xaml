@@ -427,10 +427,7 @@
                                        FontSize="13"
                                        TextWrapping="NoWrap"
                                        TextTrimming="None"
-                                       Visibility="Collapsed">
-                                <Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/>
-                                <Run Text="Manager" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/>
-                            </TextBlock>
+                                       Visibility="Collapsed"><Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/><Run Text="Manager" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/></TextBlock>
                         </StackPanel>
                     </Grid>
                     <Border.Triggers>

@@ -799,8 +799,9 @@ if (APP === 'CyberManager') {
       !servicesView.includes('if (recovered) StatusText.Text = string.Empty;') ||
       !compactLayout.includes('x:Name="CompactBrandTitle"') ||
       !compactLayout.includes('TextTrimming="None"') ||
-      !compactLayoutSource.includes('ShouldShowBrandTitle(') ||
-      !compactLayoutSource.includes('CompactBrandTitle.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed')) {
+      !compactLayoutSource.includes('var showTitle = !abbreviated && ShouldShowBrandTitle(barWidth);') ||
+      !compactLayoutSource.includes('if (labelsChanged)') ||
+      !compactLayoutSource.includes('CompactBrandTitle.Visibility = visible ? Visibility.Visible : Visibility.Collapsed')) {
     console.error('SMOKE FAIL CyberManager - audit follow-ups or compact wordmark wiring missing');
     process.exit(1);
   }

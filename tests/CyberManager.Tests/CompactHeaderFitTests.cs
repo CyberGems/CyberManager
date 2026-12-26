@@ -138,6 +138,97 @@ public class CompactHeaderFitTests
         }
     });
 
+    [Fact]
+    public Task TitleVisibilityDoesNotFlickerWhileWidening() => OnSta(() =>
+    {
+        var previousLanguage = Strings.Current;
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            var resources = new ResourceDictionary
+            {
+                ["SuiteFocusVisual"] = new Style(typeof(Control)),
+                ["BoolToVisConverter"] = new BooleanToVisibilityConverter()
+            };
+            ThemeManager.FillResources(resources, AppTheme.CyberManager, AccentTints.DefaultId);
+            var view = new CompactProcessView(resources) { FontFamily = new FontFamily("Segoe UI") };
+            var disk = (DiskMetricDisplay)view.FindName("DiskMetricChip");
+            var updatePill = (UpdateAvailableButton)view.FindName("UpdatePill");
+            var title = (TextBlock)view.FindName("CompactBrandTitle");
+            var branding = (FrameworkElement)view.FindName("BrandingPanel");
+            var metrics = (FrameworkElement)view.FindName("CompactMetricsPanel");
+
+            void ApplyMetrics()
+            {
+                view.SetSystemMetrics(100, 100, 16, "CyberGems", 32);
+                disk.UpdateMetrics(new DiskTelemetrySnapshot
+                {
+                    Status = DiskMetricsStatus.Ready,
+                    Combined = new DiskMetrics { ActivePercent = 100 }
+                });
+            }
+
+            Rect Bounds(FrameworkElement element) =>
+                element.TransformToAncestor(view).TransformBounds(new Rect(element.RenderSize));
+
+            foreach (var language in Languages.All)
+            {
+                using var languageScope = Strings.UseLanguage(language);
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language.Code);
+                view.ApplyLanguage();
+                disk.RefreshLocalization();
+
+                foreach (var showUpdate in UpdateStates)
+                {
+                    updatePill.SetUpdate(showUpdate ? "9.9.9" : null);
+                    bool? previousVisible = null;
+                    double previousWidth = 0;
+                    var sawVisible = false;
+                    for (double width = 560; width <= 720; width += 2)
+                    {
+                        ApplyMetrics();
+                        view.Width = width;
+                        view.Measure(new Size(width, 400));
+                        view.Arrange(new Rect(0, 0, width, 400));
+                        view.UpdateLayout();
+
+                        var visible = title.Visibility == Visibility.Visible;
+                        if (visible)
+                        {
+                            sawVisible = true;
+                            var brandBounds = Bounds(branding);
+                            var metricsBounds = Bounds(metrics);
+                            var titleLayoutWidth = title.ActualWidth + title.Margin.Left + title.Margin.Right;
+                            Assert.True(titleLayoutWidth >= title.DesiredSize.Width - 0.5,
+                                $"{language.Code} update={showUpdate} width={width}: title is clipped");
+                            Assert.Equal(TextTrimming.None, title.TextTrimming);
+                            Assert.True(brandBounds.Right + 10 <= metricsBounds.Left + 0.5,
+                                $"{language.Code} update={showUpdate} width={width}: title is glued to the metrics");
+                        }
+                        if (!visible && previousVisible == true)
+                        {
+                            var bar = (FrameworkElement)view.FindName("CompactTitleBar");
+                            var actions = (FrameworkElement)view.FindName("CompactTitleBarActions");
+                            Assert.Fail(
+                                $"{language.Code} update={showUpdate} width={width}: title disappeared after appearing at width={previousWidth} " +
+                                $"(bar={bar.ActualWidth:F1}, brand={branding.ActualWidth:F1}, metrics={metrics.ActualWidth:F1}, actions={actions.ActualWidth:F1}, titleActual={title.ActualWidth:F1}, titleDesired={title.DesiredSize.Width:F1})");
+                        }
+
+                        previousVisible = visible;
+                        previousWidth = width;
+                    }
+                    Assert.True(sawVisible,
+                        $"{language.Code} update={showUpdate}: title never appeared across the width sweep");
+                }
+            }
+        }
+        finally
+        {
+            Strings.Current = previousLanguage;
+            CultureInfo.CurrentCulture = previousCulture;
+        }
+    });
+
     private static Task OnSta(Action action)
     {
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
