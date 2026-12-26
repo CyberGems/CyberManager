@@ -174,6 +174,61 @@ public class ServicesViewTests
         }
         finally { window.Close(); }
     });
+    [Fact]
+    public Task SuccessfulSampleAfterLeavingTheTabClearsThePreviousLoadError() => OnSta(() =>
+    {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+        using var source = new ScriptedServiceSource();
+        var view = new ServicesView(source);
+        view.ConfigureMeasurement(false);
+        var window = new Window { Content = view, Width = 1000, Height = 600, Left = -10000, Top = -10000, ShowActivated = false, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (view.SampleCount == 0 && DateTime.UtcNow < deadline) Pump(50);
+            var status = (TextBlock)view.FindName("StatusText");
+            Assert.Equal(string.Empty, status.Text);
+
+            source.Fail = true;
+            view.RefreshNow();
+            deadline = DateTime.UtcNow.AddSeconds(5);
+            while (status.Text == string.Empty && DateTime.UtcNow < deadline) Pump(50);
+            Assert.Equal(Strings.T("ServicesFailed", ScriptedServiceSource.ErrorMessage), status.Text);
+
+            source.Fail = false;
+            source.Block = true;
+            var pending = view.LoadAsync();
+            view.Visibility = Visibility.Collapsed;
+            source.Release.Set();
+            deadline = DateTime.UtcNow.AddSeconds(5);
+            while (!pending.IsCompleted && DateTime.UtcNow < deadline) Pump(50);
+            Assert.True(pending.IsCompleted);
+            Pump(50);
+            Assert.Equal(string.Empty, status.Text);
+        }
+        finally { view.Shutdown(); window.Close(); }
+    });
+
+    private sealed class ScriptedServiceSource : IWindowsServiceSource, IDisposable
+    {
+        internal const string ErrorMessage = "CyberGems service source failed";
+        private readonly ManualResetEventSlim _release = new(false);
+        public bool Fail { get; set; }
+        public bool Block { get; set; }
+        public ManualResetEventSlim Release => _release;
+        public IReadOnlyList<WindowsServiceEntry> Collect()
+        {
+            if (Block) _release.Wait(TimeSpan.FromSeconds(5));
+            if (Fail) throw new InvalidOperationException(ErrorMessage);
+            return [new WindowsServiceEntry("CyberGemsTest", "CyberGems Test Service", ServiceState.Running, 1234, true, 3, false, "")];
+        }
+        public WindowsServiceDetails GetDetails(string name) => new("CyberGems.exe", "LocalSystem", [], []);
+        public WindowsServiceEntry GetStatus(string name) => new("CyberGemsTest", "CyberGems Test Service", ServiceState.Running, 1234, true, 3, false, "");
+        public void Send(string name, ServiceAction action) { }
+        public void Dispose() => _release.Dispose();
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("active", true)]

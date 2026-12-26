@@ -261,6 +261,54 @@ public class ProcessListViewModelTests
     }
 
     [Fact]
+    public void Grouping_DoesNotAdoptSiblingDirectoryWithSharedNamePrefix()
+    {
+        var processes = new[]
+        {
+            new ProcessInfo
+            {
+                Pid = 100,
+                ParentPid = 1,
+                Name = "app.exe",
+                ExePath = @"C:\Apps\MyApp\app.exe",
+                MainWindowTitle = "MyApp"
+            },
+            new ProcessInfo
+            {
+                Pid = 101,
+                ParentPid = 100,
+                Name = "sibling.exe",
+                ExePath = @"C:\Apps\MyApp2\sibling.exe"
+            },
+            new ProcessInfo
+            {
+                Pid = 102,
+                ParentPid = 100,
+                Name = "plugin.exe",
+                ExePath = @"C:\Apps\MyApp\plugins\plugin.exe"
+            }
+        };
+
+        var query = new ProcessListQuery(
+            Search: "",
+            ShowIdleProcess: true,
+            GroupProcesses: true,
+            DimSuspended: true,
+            SortColumn: "Name",
+            SortDirection: ListSortDirection.Ascending,
+            ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+
+        var result = ProcessListViewModel.Build(processes, query);
+
+        var group = Assert.Single(result, process => process.IsGroupParent);
+        Assert.Equal("app.exe", group.Name);
+        Assert.Equal(2, group.InstanceCount);
+        Assert.Contains(group.Children, child => child.Name == "plugin.exe");
+        Assert.Contains(result, process => process.Name == "sibling.exe" && !process.IsGroupParent);
+        Assert.DoesNotContain(group.Children, child => child.Name == "sibling.exe");
+    }
+
+    [Fact]
     public void Grouping_DoesNotAdoptUnrelatedAppsFromLaunchers()
     {
         var processes = new[]
