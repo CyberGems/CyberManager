@@ -74,6 +74,7 @@ public partial class CompactProcessView : UserControl
 
     private readonly MetricToolTipContent _cpuTip;
     private readonly MetricToolTipContent _ramTip;
+    private readonly double? _pixelsPerDipOverride;
 
     // Left-button press on the branding: About opens only if the pointer does not move beyond
     // the drag threshold, so dragging the window from the branding keeps working.
@@ -83,8 +84,9 @@ public partial class CompactProcessView : UserControl
 
     public CompactProcessView() : this(null) { }
 
-    internal CompactProcessView(ResourceDictionary? resources)
+    internal CompactProcessView(ResourceDictionary? resources, double? pixelsPerDipOverride = null)
     {
+        _pixelsPerDipOverride = pixelsPerDipOverride;
         if (resources is not null) Resources = resources;
         InitializeComponent();
         ApplyRowFontSizeLayout();
@@ -153,6 +155,9 @@ public partial class CompactProcessView : UserControl
 
     private const double CompactBrandTitleMinGap = 10;
 
+    // Tests exercise another DPI scale without a physical monitor at that scale.
+    private double PixelsPerDip => _pixelsPerDipOverride ?? VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
     private bool ShouldShowBrandTitle(double barWidth)
     {
         var titleShift = CompactBrandTitle.Margin.Left + CompactBrandTitle.Margin.Right + BrandTitleWidth();
@@ -171,7 +176,7 @@ public partial class CompactProcessView : UserControl
     private double BrandTitleWidth()
     {
         if (_brandTitleWidth > 0) return _brandTitleWidth;
-        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var dpi = PixelsPerDip;
         var family = CompactBrandTitle.FontFamily;
         var size = CompactBrandTitle.FontSize;
         var prefix = new FormattedText("Cyber", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
@@ -342,7 +347,7 @@ public partial class CompactProcessView : UserControl
             typeface,
             ContextHintText.FontSize,
             Brushes.Transparent,
-            VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            PixelsPerDip);
         // 8px margin on each side of the hint plus a small gap before the zoom control.
         var needed = StatusText.DesiredSize.Width + Math.Ceiling(hint.WidthIncludingTrailingWhitespace) + 16
             + CompactZoomPanel.DesiredSize.Width + 4;
