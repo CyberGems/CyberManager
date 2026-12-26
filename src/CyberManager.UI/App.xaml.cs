@@ -53,15 +53,29 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(System.Windows.ExitEventArgs e)
     {
-        try
-        {
-            Settings.Save();
-        }
-        catch (Exception ex)
-        {
-            // Losing the settings silently made exit-time failures invisible; keep a trail.
-            System.Diagnostics.Debug.WriteLine($"Settings save on exit failed: {ex}");
-        }
+        CleanupOnExit(Settings, SingleInstance);
         base.OnExit(e);
+    }
+
+    /// <summary>
+    /// Releases session resources on exit. A losing second instance shuts down before
+    /// loading settings, so both arguments may be absent there.
+    /// </summary>
+    internal static void CleanupOnExit(AppSettings? settings, CyberManager.UI.Services.SingleInstance? singleInstance)
+    {
+        if (settings is not null)
+        {
+            try
+            {
+                settings.Save();
+            }
+            catch (Exception ex)
+            {
+                // Losing the settings silently made exit-time failures invisible; keep a trail.
+                System.Diagnostics.Debug.WriteLine($"Settings save on exit failed: {ex}");
+            }
+        }
+
+        singleInstance?.Dispose();
     }
 }

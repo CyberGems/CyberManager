@@ -56,6 +56,8 @@ public partial class CompactProcessView : UserControl
     private bool _syncingGroupToggle;
     private bool _syncingSystemFilter;
     private bool _headerAbbreviated;
+    private bool _brandTitleVisible;
+    private double _brandTitleWidth;
     private string? _widgetToggleLabel;
     private string? _widgetToggleShortcut;
     private bool _listFitQueued;
@@ -90,6 +92,8 @@ public partial class CompactProcessView : UserControl
         // the window as well; a plain click still opens disk performance.
         DiskMetricChip.InteractionButton.EnableWindowDrag(() => { }, () => { });
         CompactTitleBar.SizeChanged += (_, _) => UpdateHeaderFit();
+        CompactTitleBarActions.SizeChanged += (_, _) => UpdateHeaderFit();
+        CompactMetricsPanel.SizeChanged += (_, _) => UpdateHeaderFit();
         SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton,
             () => SearchHistoryRequested?.Invoke(CompactSearchBar, EventArgs.Empty),
             () => SearchHistoryDismissRequested?.Invoke(), SearchBox.Clear);
@@ -110,15 +114,56 @@ public partial class CompactProcessView : UserControl
 
     /// <summary>
     /// Abbreviates the compact metric pill captions (C / R / D) when the title bar is too narrow
-    /// for the full localized labels, so the pills never get clipped or push the actions out.
+    /// for the full localized labels, and shows the app wordmark only when the remaining space
+    /// fits it completely with breathing room on both sides.
     /// </summary>
     internal void UpdateHeaderFit()
     {
-        if (CompactTitleBar.ActualWidth <= 0) return;
-        var abbreviated = CompactTitleBar.ActualWidth < CompactHeaderFullCaptionMinWidth;
-        if (_headerAbbreviated == abbreviated) return;
-        _headerAbbreviated = abbreviated;
-        ApplyMetricLabels();
+        var barWidth = CompactTitleBar.ActualWidth;
+        if (barWidth <= 0) return;
+
+        var abbreviated = barWidth < CompactHeaderFullCaptionMinWidth;
+        if (_headerAbbreviated != abbreviated)
+        {
+            _headerAbbreviated = abbreviated;
+            ApplyMetricLabels();
+        }
+
+        var showTitle = ShouldShowBrandTitle(barWidth);
+        if (_brandTitleVisible == showTitle) return;
+        _brandTitleVisible = showTitle;
+        CompactBrandTitle.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private const double CompactBrandTitleMinGap = 10;
+
+    private bool ShouldShowBrandTitle(double barWidth)
+    {
+        var titleShift = CompactBrandTitle.Margin.Left + CompactBrandTitle.Margin.Right + BrandTitleWidth();
+        // When the title is visible, BrandingPanel includes it; subtract that shift so the
+        // decision always compares against the icon-only width and cannot oscillate.
+        var brandSlot = LayoutWidth(BrandingPanel) - (_brandTitleVisible ? titleShift : 0);
+        var actionsSlot = LayoutWidth(CompactTitleBarActions);
+        var metricsSlot = LayoutWidth(CompactMetricsPanel);
+        var free = barWidth - (brandSlot + titleShift + actionsSlot + metricsSlot);
+        return free >= 2 * CompactBrandTitleMinGap;
+    }
+
+    private static double LayoutWidth(FrameworkElement element) =>
+        element.ActualWidth + element.Margin.Left + element.Margin.Right;
+
+    private double BrandTitleWidth()
+    {
+        if (_brandTitleWidth > 0) return _brandTitleWidth;
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var family = CompactBrandTitle.FontFamily;
+        var size = CompactBrandTitle.FontSize;
+        var prefix = new FormattedText("Cyber", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(family, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal), size, Brushes.Black, dpi);
+        var suffix = new FormattedText("Manager", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(family, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), size, Brushes.Black, dpi);
+        _brandTitleWidth = Math.Ceiling(prefix.WidthIncludingTrailingWhitespace + suffix.WidthIncludingTrailingWhitespace);
+        return _brandTitleWidth;
     }
 
     private void ApplyMetricLabels()
@@ -366,6 +411,7 @@ public partial class CompactProcessView : UserControl
         ApplyWidgetToggleHint();
         PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CompactPinHint"), KeyboardShortcuts.TogglePin);
         ApplyMetricLabels();
+        UpdateHeaderFit();
         UpdateMetricToolTips();
         ModeButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("FullMode"), KeyboardShortcuts.ToggleCompact);
         AutomationProperties.SetName(ModeButton, Strings.T("FullMode"));

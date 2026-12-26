@@ -86,6 +86,9 @@ public partial class ServicesView : UserControl
         {
             var entries = await Task.Run(_source.Collect);
             SampleCount++;
+            var recovered = _loadFailed;
+            _loadFailed = false;
+            if (recovered) StatusText.Text = string.Empty;
             if (generation != _sampleGeneration || !CanSample) return;
             var changed = false;
             var displayChanged = false;
@@ -110,8 +113,7 @@ public partial class ServicesView : UserControl
                     view.SortDescriptions.Any(sort => sort.PropertyName is not (nameof(WindowsServiceRow.Name) or nameof(WindowsServiceRow.DisplayName))))) view.Refresh();
             }
             ServicesGrid.ItemsSource ??= _rows;
-            if (!_loadedOnce || _loadFailed) StatusText.Text = string.Empty;
-            _loadFailed = false;
+            if (!_loadedOnce) StatusText.Text = string.Empty;
             _loadedOnce = true;
             UpdateCount(); UpdateButtons();
         }

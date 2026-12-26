@@ -411,14 +411,27 @@
                         MouseEnter="InteractiveControl_MouseEnter"
                         MouseLeave="InteractiveControl_MouseLeave">
                     <Grid>
-                        <!-- The plate bleeds past the icon: it used to be exactly the icon's 24px box
-                             and sat behind an opaque bitmap, so the fade-in painted nothing the user
-                             could see. The negative margin keeps it inside the 30px title bar. -->
+                        <!-- Hover plate bleeds past the mark and title: it used to be exactly the
+                             icon's 24px box and sat behind an opaque bitmap, so the fade-in
+                             painted nothing the user could see. The negative margin keeps it inside
+                             the 30px title bar. -->
                         <Border x:Name="BrandingHoverOverlay" Background="{DynamicResource HeaderBgBrush}" CornerRadius="6" Margin="-5,-2" Opacity="0" IsHitTestVisible="False"/>
-                        <!-- Icon-only branding: the compact bar keeps just the mark. It stays the
-                             same click target for About (and a drag handle), so the wordmark and the
-                             engine badge, which the full titlebar still shows, are dropped here. -->
-                        <controls:BrandIcon Width="24" Height="24"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <controls:BrandIcon Width="24" Height="24"/>
+                            <!-- The wordmark is shown only when the compact bar has room for it at
+                                 full width plus breathing room; UpdateHeaderFit collapses it as a
+                                 whole instead of truncating it. -->
+                            <TextBlock x:Name="CompactBrandTitle"
+                                       Margin="7,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="13"
+                                       TextWrapping="NoWrap"
+                                       TextTrimming="None"
+                                       Visibility="Collapsed">
+                                <Run Text="Cyber" FontWeight="Medium" Foreground="{DynamicResource BrandWordmarkPrefixBrush}"/>
+                                <Run Text="Manager" FontWeight="SemiBold" Foreground="{DynamicResource BrandWordmarkSuffixBrush}"/>
+                            </TextBlock>
+                        </StackPanel>
                     </Grid>
                     <Border.Triggers>
                         <EventTrigger RoutedEvent="MouseEnter">

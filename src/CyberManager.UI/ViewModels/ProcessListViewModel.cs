@@ -456,10 +456,14 @@ public sealed class ProcessListViewModel
             try
             {
                 var parentDir = Path.GetDirectoryName(parent.ExePath);
-                if (!string.IsNullOrEmpty(parentDir) &&
-                    child.ExePath.StartsWith(parentDir, StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(parentDir))
                 {
-                    return true;
+                    var parentPrefix = parentDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                        + Path.DirectorySeparatorChar;
+                    if (child.ExePath.StartsWith(parentPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
                 }
             }
             catch

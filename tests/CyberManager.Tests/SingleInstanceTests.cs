@@ -1,3 +1,4 @@
+using CyberManager.UI;
 using CyberManager.UI.Services;
 using Xunit;
 
@@ -38,5 +39,20 @@ public class SingleInstanceTests
         first.Release();
 
         Assert.True(new SingleInstance(name).TryAcquire());
+    }
+
+    [Fact]
+    public void AppExitCleanupToleratesMissingSettingsAndReleasesTheInstance()
+    {
+        var name = FreshName();
+        var owner = new SingleInstance(name);
+        Assert.True(owner.TryAcquire());
+        var probe = new SingleInstance(name);
+        Assert.False(probe.TryAcquire());
+
+        App.CleanupOnExit(settings: null, owner);
+
+        Assert.True(probe.TryAcquire());
+        probe.Dispose();
     }
 }
