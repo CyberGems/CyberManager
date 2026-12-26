@@ -787,6 +787,24 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager operations-center audit regressions');
+
+  // Audit follow-ups: process grouping directory boundaries, stale service errors,
+  // exit-time cleanup without settings, and the compact wordmark shown only when it fits.
+  const appSource = fs.readFileSync('src/CyberManager.UI/App.xaml.cs', 'utf8');
+  const processListVmSource = fs.readFileSync('src/CyberManager.UI/ViewModels/ProcessListViewModel.cs', 'utf8');
+  if (!appSource.includes('CleanupOnExit(Settings, SingleInstance)') ||
+      !appSource.includes('singleInstance?.Dispose()') ||
+      !processListVmSource.includes('parentDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)') ||
+      !servicesView.includes('var recovered = _loadFailed;') ||
+      !servicesView.includes('if (recovered) StatusText.Text = string.Empty;') ||
+      !compactLayout.includes('x:Name="CompactBrandTitle"') ||
+      !compactLayout.includes('TextTrimming="None"') ||
+      !compactLayoutSource.includes('ShouldShowBrandTitle(') ||
+      !compactLayoutSource.includes('CompactBrandTitle.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed')) {
+    console.error('SMOKE FAIL CyberManager - audit follow-ups or compact wordmark wiring missing');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager audit follow-ups and compact wordmark');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

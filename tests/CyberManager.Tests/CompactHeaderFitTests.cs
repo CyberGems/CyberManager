@@ -70,6 +70,7 @@ public class CompactHeaderFitTests
                         var actions = (FrameworkElement)view.FindName("CompactTitleBarActions");
                         var cpu = (FrameworkElement)view.FindName("CompactCpuMetricHost");
                         var ram = (FrameworkElement)view.FindName("CompactRamMetricHost");
+                        var title = (TextBlock)view.FindName("CompactBrandTitle");
 
                         Rect Bounds(FrameworkElement element) =>
                             element.TransformToAncestor(view).TransformBounds(new Rect(element.RenderSize));
@@ -99,6 +100,25 @@ public class CompactHeaderFitTests
                         Assert.True(metricsBounds.Left >= barBounds.Left - 0.5 && metricsBounds.Right <= barBounds.Right + 0.5,
                             $"{label}: metrics overflow the title bar");
                         Assert.True(actionsBounds.Right <= barBounds.Right + 0.5, $"{label}: actions overflow the title bar");
+
+                        // The wordmark appears only where the bar has room for it at full width;
+                        // narrow widths collapse it instead of clipping or squeezing the metrics.
+                        if (width >= 700)
+                        {
+                            Assert.Equal(Visibility.Visible, title.Visibility);
+                            // DesiredSize includes the TextBlock margin, so compare against the
+                            // rendered text width plus that margin to detect any clipping.
+                            var titleLayoutWidth = title.ActualWidth + title.Margin.Left + title.Margin.Right;
+                            Assert.True(titleLayoutWidth >= title.DesiredSize.Width - 0.5,
+                                $"{label}: title is clipped (actual={title.ActualWidth:F1}, desired={title.DesiredSize.Width:F1}, bar={bar.ActualWidth:F1}, brand={brandBounds.Width:F1}, metrics={metricsBounds.Width:F1}, actions={actionsBounds.Width:F1})");
+                            Assert.Equal(TextTrimming.None, title.TextTrimming);
+                            Assert.True(brandBounds.Right + 10 <= metricsBounds.Left + 0.5, $"{label}: title is glued to the metrics");
+                        }
+                        else
+                        {
+                            Assert.Equal(Visibility.Collapsed, title.Visibility);
+                            Assert.Equal(0, title.ActualWidth);
+                        }
 
                         foreach (var pill in new FrameworkElement[] { cpu, ram, disk })
                         {
