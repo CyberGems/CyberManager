@@ -18,14 +18,25 @@ Adds searchable Settings, a dedicated keyboard shortcuts sheet, and a compact zo
 
 ### ✨ Key Features & Highlights
 
+**New features**
+
 - 🔍 **Settings search**: press `Ctrl+F` to filter every setting from a pinned search row, with a live result count, an empty state, layered Escape handling and a short description for each section.
 - ⌨️ **Keyboard shortcuts sheet**: a dedicated window lists every shortcut, and the Keyboard Everywhere pilot extends keyboard navigation across the app.
 - 🎛️ **Footer zoom control**: Compact mode gains a compact zoom slider and the footer scale label becomes a magnifier, keeping the row text size easy to read and adjust.
+
+**Improvements**
+
 - 🧰 **One action bar**: Compact and Full now share the same toolbar order and colors, plus a titlebar widget toggle.
 - 🎨 **Theme and icon refresh**: a new app icon with a crisp taskbar outline, a Silver accent tint, and a distinct coral replacing the near-duplicate teal.
 - 🪟 **Compact and widget polish**: reliable window dragging, a header that fits the minimum width, correct menu placement, cleaner pills, logo outline and pin glyph, and widget corners that stay smooth at scaled DPI.
 - 🖱️ **More responsive surfaces**: full-mode metric cards get the button hover, widget metrics are subtly interactive and draggable, the pause control has clearer wording, and kill items use the stop glyph.
+
+**Fixes**
+
 - 🧹 **Steadier details**: restored search focus no longer reopens the history, and service confirmations sit behind the modal backdrop.
+
+**Maintenance**
+
 - ⚙️ **Installer and docs**: scheduled task commands and quoting are fixed, an isolated installer startup test prints its logs on failure, system requirements are documented, and the release notes footer links to donations.
 
 <details>
@@ -41,14 +52,25 @@ Añade Configuración con búsqueda, una hoja dedicada de atajos de teclado y un
 
 ### ✨ Novedades destacadas
 
+**Funciones nuevas**
+
 - 🔍 **Búsqueda en Configuración**: pulsa `Ctrl+F` para filtrar todos los ajustes desde una fila fija, con contador en vivo, estado vacío, Escape por capas y una descripción breve de cada sección.
 - ⌨️ **Hoja de atajos de teclado**: una ventana dedicada lista todos los atajos, y el piloto Keyboard Everywhere amplía la navegación por teclado en toda la app.
 - 🎛️ **Zoom en el pie**: el modo Compacto estrena un control de zoom compacto y la etiqueta de escala pasa a ser una lupa, manteniendo legible y fácil de ajustar el tamaño del texto de las filas.
+
+**Mejoras**
+
 - 🧰 **Una sola barra de acciones**: Compacto y Completo comparten ahora el mismo orden y colores en la barra, además del botón de widget en la barra de título.
 - 🎨 **Tema e icono renovados**: nuevo icono de la app con contorno nítido en la barra de tareas, acento Plata y un coral distinto en lugar del verde azulado casi duplicado.
 - 🪟 **Pulido de Compacto y widget**: arrastre fiable de la ventana, cabecera que encaja en el ancho mínimo, menús bien colocados, píldoras, contorno del logo y glifo de fijar más limpios, y esquinas del widget suaves con DPI escalado.
 - 🖱️ **Superficies más reactivas**: las tarjetas de métricas del modo completo reciben el hover de botón, las métricas del widget son sutilmente interactivas y arrastrables, el control de pausa usa un texto más claro y los elementos de finalizar muestran el glifo de detener.
+
+**Correcciones**
+
 - 🧹 **Detalles más firmes**: el foco restaurado en la búsqueda ya no reabre el historial y las confirmaciones de servicios quedan tras el fondo modal.
+
+**Mantenimiento**
+
 - ⚙️ **Instalador y documentación**: se corrigen los comandos y comillas de las tareas programadas, una prueba de arranque aislada del instalador imprime sus registros al fallar, se documentan los requisitos de sistema y el pie de las notas incluye el enlace de donaciones.
 
 ### ℹ️ Antes de instalar
