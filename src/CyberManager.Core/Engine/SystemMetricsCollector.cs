@@ -54,6 +54,7 @@ public sealed class SystemMetricsCollector
 
     private readonly object _lock = new();
     private const int HistoryCapacity = 60;
+    private const int FirstSampleWaitMs = 60;
 
     private readonly float[] _cpuTotalHistory = new float[HistoryCapacity];
     private readonly float[] _cpuKernelHistory = new float[HistoryCapacity];
@@ -69,6 +70,7 @@ public sealed class SystemMetricsCollector
     private long _prevKernelTime;
     private long _prevUserTime;
     private bool _hasPrevTimes;
+    private bool _hasCpuReading;
 
     private readonly int _logicalProcessors;
     private int _physicalCores;
@@ -81,6 +83,32 @@ public sealed class SystemMetricsCollector
     {
         _logicalProcessors = Math.Max(1, Environment.ProcessorCount);
         InitTopology();
+        PrimeCpuTimes();
+    }
+
+    private void PrimeCpuTimes()
+    {
+        if (ReadCpuTimes(out _prevIdleTime, out _prevKernelTime, out _prevUserTime))
+        {
+            _hasPrevTimes = true;
+        }
+    }
+
+    private static bool ReadCpuTimes(out long idle, out long kernel, out long user)
+    {
+        idle = 0;
+        kernel = 0;
+        user = 0;
+        if (!GetSystemTimes(out var idleFt, out var kernelFt, out var userFt))
+        {
+            Debug.WriteLine($"[SystemMetricsCollector] GetSystemTimes failed (Win32 error {Marshal.GetLastWin32Error()}).");
+            return false;
+        }
+
+        idle = FileTimeToLong(idleFt);
+        kernel = FileTimeToLong(kernelFt);
+        user = FileTimeToLong(userFt);
+        return true;
     }
 
     private void InitTopology()
@@ -89,7 +117,11 @@ public sealed class SystemMetricsCollector
         {
             _cpuModelName = Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", null)?.ToString()?.Trim() ?? "";
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SystemMetricsCollector] Failed to read the CPU model from the registry: {ex.Message}");
+            _cpuModelName = "";
+        }
 
         if (string.IsNullOrEmpty(_cpuModelName))
         {
@@ -106,7 +138,10 @@ public sealed class SystemMetricsCollector
             if (coreCount > 0) _physicalCores = coreCount;
             if (socketCount > 0) _sockets = socketCount;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[SystemMetricsCollector] Failed to read processor topology, using the logical-count estimate: {ex.Message}");
+        }
     }
 
     public SystemMetricsSnapshot Sample(int fallbackProcessCount = 0)
@@ -120,19 +155,35 @@ public sealed class SystemMetricsCollector
         };
 
         // 1. CPU Times (User vs Kernel)
-        if (GetSystemTimes(out var idleFt, out var kernelFt, out var userFt))
+        if (ReadCpuTimes(out long idle, out long kernel, out long user))
         {
-            long idle = FileTimeToLong(idleFt);
-            long kernel = FileTimeToLong(kernelFt);
-            long user = FileTimeToLong(userFt);
-
             if (_hasPrevTimes)
             {
                 long idleDelta = idle - _prevIdleTime;
                 long kernelDelta = kernel - _prevKernelTime;
                 long userDelta = user - _prevUserTime;
-
                 long totalDelta = kernelDelta + userDelta;
+
+                if (totalDelta <= 0 && !_hasCpuReading)
+                {
+                    // The constructor prime and the first sample can land inside the same
+                    // system timing tick, which used to force the opening reading to 0%.
+                    // Wait briefly for the next tick so the first sample is a real interval.
+                    var clock = Stopwatch.StartNew();
+                    while (totalDelta <= 0 && clock.ElapsedMilliseconds < FirstSampleWaitMs)
+                    {
+                        Thread.Sleep(4);
+                        if (!ReadCpuTimes(out var nextIdle, out var nextKernel, out var nextUser)) break;
+                        idle = nextIdle;
+                        kernel = nextKernel;
+                        user = nextUser;
+                        idleDelta = idle - _prevIdleTime;
+                        kernelDelta = kernel - _prevKernelTime;
+                        userDelta = user - _prevUserTime;
+                        totalDelta = kernelDelta + userDelta;
+                    }
+                }
+
                 if (totalDelta > 0)
                 {
                     // Total CPU = (1 - idleDelta / totalDelta)
@@ -145,6 +196,7 @@ public sealed class SystemMetricsCollector
                     snap.CpuTotalPercent = Math.Clamp(totalPct, 0.0, 100.0);
                     snap.CpuKernelPercent = Math.Clamp(kernelPct, 0.0, snap.CpuTotalPercent);
                     snap.CpuUserPercent = Math.Clamp(userPct, 0.0, 100.0);
+                    _hasCpuReading = true;
                 }
             }
 
@@ -272,7 +324,11 @@ public sealed class SystemMetricsCollector
         sockets = 0;
         uint returnLength = 0;
         GetLogicalProcessorInformation(IntPtr.Zero, ref returnLength);
-        if (returnLength == 0) return;
+        if (returnLength == 0)
+        {
+            Debug.WriteLine($"[SystemMetricsCollector] GetLogicalProcessorInformation returned no topology size (Win32 error {Marshal.GetLastWin32Error()}).");
+            return;
+        }
 
         int structSize = Marshal.SizeOf<SYSTEM_LOGICAL_PROCESSOR_INFORMATION>();
         int count = (int)(returnLength / structSize);
@@ -294,6 +350,10 @@ public sealed class SystemMetricsCollector
                         sockets++;
                     }
                 }
+            }
+            else
+            {
+                Debug.WriteLine($"[SystemMetricsCollector] GetLogicalProcessorInformation failed (Win32 error {Marshal.GetLastWin32Error()}).");
             }
         }
         finally

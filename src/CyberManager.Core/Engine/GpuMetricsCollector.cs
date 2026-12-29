@@ -76,7 +76,9 @@ public sealed partial class GpuMetricsCollector : IDisposable
                 processes[pid] = new(start, rates.TryGetValue(pid, out var engines) ? new(engines) : GpuUsage.Idle);
             }
         }
-        _previous = new Dictionary<int, DateTime>(identities);
+        // Adapter-only samples pass no process identities; keeping the last process baseline
+        // lets a switch back to the process tab attribute rows on the first sample.
+        if (identities.Count > 0) _previous = new Dictionary<int, DateTime>(identities);
         var memory = includeAdapters ? ReadMemory(frame.DedicatedMemory) : new Dictionary<(ulong, int), ulong?>();
         return new(frame.Status, timestamp, processes, frame.Values.Count, frame.ErrorCode)
         {

@@ -161,6 +161,21 @@ public class GpuMetricsTests
         Assert.Equal(35, collector.Sample(Identities()).Processes[42].Usage.Percent);
     }
 
+    [Fact]
+    public void AdapterOnlySamplesPreserveTheProcessBaselineAcrossTabSwitches()
+    {
+        using var collector = new GpuMetricsCollector(new FakeSource(
+            new(GpuMetricsStatus.Ready, [new(Instance(42), 35)]),
+            new(GpuMetricsStatus.Ready, [new(Instance(43), 90)]),
+            new(GpuMetricsStatus.Ready, [new(Instance(42), 50)])));
+        Assert.Empty(collector.Sample(Identities()).Processes);
+        var adapters = collector.Sample(new Dictionary<int, DateTime>(), includeAdapters: true);
+        Assert.Empty(adapters.Processes);
+        Assert.Equal(90, adapters.Adapters[0].Usage!.Percent);
+        var processes = collector.Sample(Identities());
+        Assert.Equal(50, processes.Processes[42].Usage.Percent);
+    }
+
     private sealed class FakeSource(params GpuCounterFrame[] frames) : IGpuCounterSource
     {
         private int _index;
