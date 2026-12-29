@@ -19,8 +19,6 @@ public class AdaptiveBrandingTests
         BrandPalettes.IconBaseBrushKey,
         BrandPalettes.IconMidBrushKey,
         BrandPalettes.IconBrightBrushKey,
-        BrandPalettes.IconTabBrushKey,
-        BrandPalettes.IconLineBrushKey,
         BrandPalettes.WordmarkPrefixBrushKey,
         BrandPalettes.WordmarkSuffixBrushKey,
     ];
@@ -49,8 +47,6 @@ public class AdaptiveBrandingTests
                 Assert.True(IsHex(palette.Base), $"{theme}/{tint.Id} base invalid: {palette.Base}");
                 Assert.True(IsHex(palette.Mid), $"{theme}/{tint.Id} mid invalid: {palette.Mid}");
                 Assert.True(IsHex(palette.Bright), $"{theme}/{tint.Id} bright invalid: {palette.Bright}");
-                Assert.True(IsHex(palette.Tab), $"{theme}/{tint.Id} tab invalid: {palette.Tab}");
-                Assert.True(IsHex(palette.Line), $"{theme}/{tint.Id} line invalid: {palette.Line}");
             }
         }
 
@@ -58,8 +54,6 @@ public class AdaptiveBrandingTests
         Assert.True(IsMonochrome(graySilver.Base));
         Assert.True(IsMonochrome(graySilver.Mid));
         Assert.True(IsMonochrome(graySilver.Bright));
-        Assert.True(IsMonochrome(graySilver.Tab));
-        Assert.True(IsMonochrome(graySilver.Line));
 
         // Unknown tint ids resolve to default cyan
         Assert.Equal(BrandPalettes.Resolve(AppTheme.CyberManager, "cyan"), BrandPalettes.Resolve(AppTheme.CyberManager, "unknown"));

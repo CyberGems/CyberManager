@@ -168,6 +168,7 @@ public static class ThemeManager
         Set("CpuBrush", p.Cpu);
         Set("CpuFillBrush", p.CpuFill); Set("CpuSecondaryBrush", p.CpuSecondary);
         Set("CpuSecondaryFillBrush", p.CpuSecondaryFill);
+        Set("RamSecondaryBrush", p.RamSecondary);
         Set("MenuGlassBgBrush", p.MenuGlassBg); Set("MenuGlassBorderBrush", p.MenuGlassBorder);
         var submenuColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.MenuGlassBg)!;
         submenuColor.A = byte.MaxValue;

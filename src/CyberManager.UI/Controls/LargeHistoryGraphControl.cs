@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using CyberManager.Common.I18n;
 
 namespace CyberManager.UI.Controls;
 
@@ -385,7 +386,7 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
                     string tipText = secondary != null && SecondarySeriesLabel != null
                         ? $"{PrimarySeriesLabel}: {val:F1} {UnitSuffix}\n{SecondarySeriesLabel}: {secV:F1} {UnitSuffix}"
                         : UnitSuffix == "%"
-                        ? $"{(secondary != null ? $"Total: {val:F1}%\nKernel: {secV:F1}%" : $"{val:F1}%")}"
+                        ? $"{(secondary != null ? $"{Strings.T("TotalMemory")}: {val:F1}%\n{Strings.T("KernelLabel")}: {secV:F1}%" : $"{val:F1}%")}"
                         : $"{val:F1} {UnitSuffix}";
 
                     var tipFt = new FormattedText(
