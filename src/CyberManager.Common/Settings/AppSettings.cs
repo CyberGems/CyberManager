@@ -278,6 +278,7 @@ public sealed class AppSettings
 
     public bool TrySave()
     {
+        var temporaryPath = "";
         try
         {
             SaveGate.Wait();
@@ -286,7 +287,7 @@ public sealed class AppSettings
                 Normalize();
                 var directory = System.IO.Path.GetDirectoryName(SettingsPath)!;
                 Directory.CreateDirectory(directory);
-                var temporaryPath = CreateTemporaryPath(directory);
+                temporaryPath = CreateTemporaryPath(directory);
                 File.WriteAllText(temporaryPath, JsonSerializer.Serialize(this, JsonOptions), Encoding.UTF8);
                 ReplaceAtomically(temporaryPath);
                 return true;
@@ -294,6 +295,10 @@ public sealed class AppSettings
             finally
             {
                 SaveGate.Release();
+                if (!string.IsNullOrEmpty(temporaryPath))
+                {
+                    try { File.Delete(temporaryPath); } catch (IOException) { }
+                }
             }
         }
         catch (Exception ex)
@@ -387,6 +392,8 @@ public sealed class AppSettings
         CompactWindowTop = NormalizeCoordinate(CompactWindowTop);
         WidgetLeft = NormalizeCoordinate(WidgetLeft);
         WidgetTop = NormalizeCoordinate(WidgetTop);
+        if (!Enum.IsDefined(Theme)) Theme = AppTheme.CyberManager;
+        if (!Enum.IsDefined(CategoryFilter)) CategoryFilter = ProcessCategoryFilter.All;
         if (WidgetLayoutMode is { } layout && !Enum.IsDefined(layout)) WidgetLayoutMode = null;
         WidgetLayoutByMonitor ??= new(StringComparer.Ordinal);
         WidgetLayoutByScreenSize ??= new(StringComparer.Ordinal);

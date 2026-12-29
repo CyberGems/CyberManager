@@ -806,6 +806,24 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager audit follow-ups and compact wordmark');
+
+  // Startup repair and settings validation audit fixes: opted-in autostart is restored
+  // without prompting, both registrations are cleaned independently and unknown
+  // persisted enums fall back instead of crashing ThemeManager at startup.
+  const startupManagerSource = fs.readFileSync('src/CyberManager.UI/Services/StartupManager.cs', 'utf8');
+  const appSettingsSource = fs.readFileSync('src/CyberManager.Common/Settings/AppSettings.cs', 'utf8');
+  if (!startupManagerSource.includes('RepairAndReconcile(AppSettings settings)') ||
+      !startupManagerSource.includes('EnsureAutoStart(enable: true)') ||
+      !startupManagerSource.includes('DeleteScheduledTaskAndRunEntry') ||
+      !startupManagerSource.includes('WaitForExitOrKill') ||
+      !appSource.includes('StartupManager.RepairAndReconcile(Settings)') ||
+      !appSettingsSource.includes('if (!Enum.IsDefined(Theme)) Theme = AppTheme.CyberManager;') ||
+      !appSettingsSource.includes('if (!Enum.IsDefined(CategoryFilter)) CategoryFilter = ProcessCategoryFilter.All;') ||
+      startupManagerSource.includes('DeleteScheduledTask(requestElevation) && DeleteRunEntry()')) {
+    console.error('SMOKE FAIL CyberManager - startup repair or settings normalization guard missing');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager startup repair and settings normalization');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });

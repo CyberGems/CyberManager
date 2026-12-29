@@ -25,7 +25,7 @@ public static class StartupManager
     {
         if (!enable)
         {
-            return DeleteScheduledTask(requestElevation) && DeleteRunEntry();
+            return DeleteScheduledTaskAndRunEntry(requestElevation);
         }
 
         var executablePath = GetExecutablePath();
@@ -33,13 +33,15 @@ public static class StartupManager
 
         if (IsScheduledTaskConfigured(executablePath))
         {
-            return DeleteRunEntry();
+            _ = DeleteRunEntry();
+            return true;
         }
 
         _ = DeleteScheduledTask(requestElevation);
         if (TryCreateScheduledTask(executablePath, startMinimized: true, requestElevation))
         {
-            return DeleteRunEntry();
+            _ = DeleteRunEntry();
+            return true;
         }
 
         // A per-user Run entry keeps startup functional when UAC is denied or
@@ -56,7 +58,7 @@ public static class StartupManager
     {
         if (!enable)
         {
-            return DeleteScheduledTask(requestElevation: false) && DeleteRunEntry();
+            return DeleteScheduledTaskAndRunEntry(requestElevation: false);
         }
 
         var executablePath = GetExecutablePath();
@@ -70,6 +72,24 @@ public static class StartupManager
 
         _ = DeleteScheduledTask(requestElevation: false);
         return SetRunEntry(executablePath, startMinimized);
+    }
+
+    /// <summary>
+    /// Restores an opted-in startup registration that went missing, then aligns the
+    /// stored preference with what Windows reports. A profile that opted out never
+    /// removes anything here: <see cref="Reconcile"/> lets the OS state win instead.
+    /// </summary>
+    public static bool RepairAndReconcile(AppSettings settings)
+    {
+        if (settings.StartWithWindows) EnsureAutoStart(enable: true);
+        return Reconcile(settings);
+    }
+
+    private static bool DeleteScheduledTaskAndRunEntry(bool requestElevation)
+    {
+        var taskRemoved = DeleteScheduledTask(requestElevation);
+        var runRemoved = DeleteRunEntry();
+        return taskRemoved && runRemoved;
     }
 
     /// <summary>
@@ -263,7 +283,7 @@ public static class StartupManager
                 RedirectStandardError = true
             });
             if (process == null) return false;
-            process.WaitForExit(3000);
+            if (!WaitForExitOrKill(process, 3000)) return false;
             return process.ExitCode == 0;
         }
         catch
@@ -368,8 +388,8 @@ public static class StartupManager
 
             using var process = Process.Start(processInfo);
             if (process == null) return false;
-            process.WaitForExit(15000);
-            return process.HasExited && process.ExitCode == 0;
+            if (!WaitForExitOrKill(process)) return false;
+            return process.ExitCode == 0;
         }
         catch
         {
@@ -430,12 +450,24 @@ public static class StartupManager
 
             using var process = Process.Start(processInfo);
             if (process == null) return false;
-            process.WaitForExit(15000);
-            return process.HasExited && process.ExitCode == 0;
+            if (!WaitForExitOrKill(process)) return false;
+            return process.ExitCode == 0;
         }
         catch
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// Waits for a short-lived helper process and kills it when it hangs, so its
+    /// temporary inputs are never deleted while the child still has them open.
+    /// </summary>
+    private static bool WaitForExitOrKill(Process process, int timeoutMs = 15000)
+    {
+        if (process.WaitForExit(timeoutMs)) return true;
+        try { process.Kill(entireProcessTree: true); } catch { }
+        try { process.WaitForExit(1000); } catch { }
+        return false;
     }
 }

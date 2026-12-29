@@ -137,7 +137,7 @@ public partial class SettingsView : UserControl
         };
 
         // System Settings
-        if (!AppSettings.UsesIsolatedProfile && StartupManager.Reconcile(App.Settings))
+        if (!AppSettings.UsesIsolatedProfile && StartupManager.RepairAndReconcile(App.Settings))
         {
             App.Settings.Save();
         }
