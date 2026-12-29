@@ -1,10 +1,10 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.UI;
@@ -150,6 +150,30 @@ public class SettingsSearchTests
             AccentTints.All.Select(item => item.Id).OrderBy(id => id, StringComparer.Ordinal),
             tint.OptionKeys!.OrderBy(id => id, StringComparer.Ordinal));
     }
+
+    [Fact]
+    public void EveryRegistryEntryIsConsumedByApplySearchAndViceVersa()
+    {
+        var source = File.ReadAllText(Path.Combine(RepoRoot, "src", "CyberManager.UI", "Views", "SettingsView.xaml.cs"));
+        var start = source.IndexOf("private void ApplySearch()", StringComparison.Ordinal);
+        Assert.True(start >= 0, "SettingsView.xaml.cs must define ApplySearch().");
+        var end = source.IndexOf("private void RefreshThemeCards()", start, StringComparison.Ordinal);
+        Assert.True(end > start, "ApplySearch() must precede RefreshThemeCards().");
+
+        var consumed = Regex.Matches(source[start..end], "\\b[MV]\\(\"([^\"]+)\"\\)")
+            .Cast<Match>()
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        var registered = SettingsSearch.Entries.Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
+
+        var missing = registered.Except(consumed).OrderBy(id => id, StringComparer.Ordinal).ToArray();
+        var unknown = consumed.Except(registered).OrderBy(id => id, StringComparer.Ordinal).ToArray();
+        Assert.True(missing.Length == 0, $"Registry ids without an ApplySearch branch: {string.Join(", ", missing)}");
+        Assert.True(unknown.Length == 0, $"ApplySearch ids missing from SettingsSearch.Entries: {string.Join(", ", unknown)}");
+    }
+
+    private static string RepoRoot =>
+        Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
 }
 
 [Collection(WpfDesktopSequential.Name)]
@@ -166,8 +190,9 @@ public class SettingsSearchViewTests
         var status = Find<TextBlock>(view, "SettingsSearchStatusLbl");
         var empty = Find<Border>(view, "SettingsSearchEmptyPanel");
 
-        fixture.Window.Activate();
+        WpfTestFocus.Activate(fixture.Window);
         view.FocusSearch();
+        WpfTestFocus.WaitUntil(() => search.IsKeyboardFocusWithin, "settings search focus");
         Drain();
 
         Assert.True(search.IsKeyboardFocusWithin);
@@ -314,8 +339,11 @@ public class SettingsSearchViewTests
         Drain();
         Assert.Equal("1 setting matches", Find<TextBlock>(view, "SettingsSearchStatusLbl").Text);
 
-        fixture.Window.Activate();
+        WpfTestFocus.Activate(fixture.Window);
         view.FocusSearch();
+        WpfTestFocus.WaitUntil(
+            () => search.IsKeyboardFocusWithin && search.SelectionLength == search.Text.Length,
+            "search focus and selection after opening Settings");
         Drain();
         Assert.True(search.IsKeyboardFocusWithin);
         Assert.Equal(search.Text.Length, search.SelectionLength);
@@ -324,6 +352,7 @@ public class SettingsSearchViewTests
         Assert.True(clearArgs.Handled);
         Assert.Equal(string.Empty, search.Text);
         Assert.Equal(0, closed);
+        WpfTestFocus.WaitUntil(() => search.IsKeyboardFocusWithin, "search focus after Escape cleared the query");
         Assert.True(search.IsKeyboardFocusWithin);
         Assert.Equal(Visibility.Visible, Find<Border>(view, "GeneralCard").Visibility);
 
@@ -336,7 +365,7 @@ public class SettingsSearchViewTests
         Drain();
         Assert.Equal(Visibility.Visible, Find<Border>(view, "GlobalHotkeyCard").Visibility);
         hotkey.Focus();
-        Drain();
+        WpfTestFocus.WaitUntil(() => hotkey.IsKeyboardFocusWithin, "shortcut recorder focus");
         Assert.True(view.IsCapturingHotkey);
         Assert.True(hotkey.IsKeyboardFocusWithin);
         Assert.False(view.TryHandleEscapeKey());
@@ -348,6 +377,9 @@ public class SettingsSearchViewTests
         Drain();
         Assert.False(view.IsCapturingHotkey);
         Assert.True(view.FocusSearch());
+        WpfTestFocus.WaitUntil(
+            () => search.IsKeyboardFocusWithin && search.SelectionLength == search.Text.Length,
+            "search focus and selection after closing the shortcut recorder");
         Assert.Equal(search.Text.Length, search.SelectionLength);
     });
 
@@ -415,8 +447,9 @@ public class SettingsSearchViewTests
         var placeholder = Find<TextBlock>(view, "SettingsSearchPlaceholderLbl");
         var field = Find<Border>(view, "SettingsSearchFieldBorder");
 
-        fixture.Window.Activate();
+        WpfTestFocus.Activate(fixture.Window);
         view.FocusSearch();
+        WpfTestFocus.WaitUntil(() => search.IsKeyboardFocusWithin, "settings search focus");
         Settle(fixture.Window);
 
         var placeholderCenter = CenterIn(placeholder, field);
@@ -446,8 +479,9 @@ public class SettingsSearchViewTests
         var placeholder = Find<TextBlock>(view, "SettingsSearchPlaceholderLbl");
         var input = Find<TextBox>(view, "SettingsSearchBox");
 
-        fixture.Window.Activate();
+        WpfTestFocus.Activate(fixture.Window);
         view.FocusSearch();
+        WpfTestFocus.WaitUntil(() => input.IsKeyboardFocusWithin, "settings search focus");
         Drain();
         Assert.True(input.IsKeyboardFocusWithin);
         Assert.Equal(((SolidColorBrush)view.Resources["CardBrush"]).Color, ((SolidColorBrush)field.Background).Color);
@@ -479,7 +513,7 @@ public class SettingsSearchViewTests
     private static T Find<T>(FrameworkElement root, string name) where T : FrameworkElement =>
         Assert.IsType<T>(root.FindName(name));
 
-    private static void Drain() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    private static void Drain() => WpfTestFocus.Drain();
 
     /// <summary>
     /// Pumps pending dispatcher work and forces a full window layout pass. A single
@@ -554,6 +588,7 @@ public class SettingsSearchViewTests
             Window.Show();
             Window.UpdateLayout();
             Drain();
+            WpfTestFocus.Activate(Window);
             View.Activate();
             Window.UpdateLayout();
             Drain();
