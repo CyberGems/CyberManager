@@ -44,17 +44,17 @@ jobs:
         with:
           dotnet-version: |
             10.0.x
-            9.0.x
 
       - name: Restore Dependencies
-        run: dotnet restore CyberManager.slnx
+        run: dotnet restore CyberManager.slnx --locked-mode
 
       - name: Test Coverage Gate Script
         run: node --test scripts/check-coverage.checks.mjs
 
       - name: Run Tests
-        # WPF UI code-behind is covered by UI validation, while Common and Core remain under the
-        # unit-test coverage gate. Coverage comes from the Coverlet collector rather than the
+        # The UI assembly is covered by UI validation and the desktop E2E run, while Common,
+        # Core and the UI assembly all stay under the unit-test coverage gate with a lower UI
+        # threshold. Coverage comes from the Coverlet collector rather than the
         # msbuild integration: that one rewrites the assemblies in place, and on .NET 10 the test
         # host can exit before a rewritten module flushes its hits, which once reported Core at 0%
         # on a docs-only change. The gate is per module and lives in scripts/check-coverage.mjs.
@@ -125,17 +125,16 @@ jobs:
         with:
           dotnet-version: |
             10.0.x
-            9.0.x
 
       - name: Restore Dependencies
-        run: dotnet restore CyberManager.slnx
+        run: dotnet restore CyberManager.slnx --locked-mode
 
       - name: Build Solution
         run: dotnet build CyberManager.slnx --configuration Release --no-restore -p:TreatWarningsAsErrors=true
 
       - name: Publish Win-x64 Application
         run: |
-          dotnet publish src/CyberManager.UI/CyberManager.UI.csproj -c Release -r win-x64 --self-contained true -o ./publish-win64
+          dotnet publish src/CyberManager.UI/CyberManager.UI.csproj -c Release -r win-x64 --self-contained true -o ./publish-win64 -p:DebugSymbols=false -p:DebugType=none
 
       - name: Copy Extra Assets
         shell: powershell
