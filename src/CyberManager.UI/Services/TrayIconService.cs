@@ -17,6 +17,9 @@ namespace CyberManager.UI.Services;
 
 public sealed class TrayIconService : IDisposable
 {
+#if DEBUG
+    private static System.Drawing.Icon? _devTrayIcon;
+#endif
     private const int WM_USER = 0x0400;
     private const int WM_TRAYICON = WM_USER + 101;
 
@@ -808,6 +811,33 @@ public sealed class TrayIconService : IDisposable
         text.Inlines.Add(prefix);
         text.Inlines.Add(suffix);
         text.Inlines.Add(versionRun);
+#if DEBUG
+        var isLight = System.Windows.Application.Current?.TryFindResource("BgBrush") is SolidColorBrush bg
+            && bg.Color.R > 180 && bg.Color.G > 180 && bg.Color.B > 180;
+        var devText = Color.FromRgb(255, 183, 77);
+        var devBorder = Color.FromArgb(102, 255, 183, 77);
+        if (isLight)
+        {
+            devText = Color.FromRgb(180, 83, 9);
+            devBorder = Color.FromArgb(90, 180, 83, 9);
+        }
+        var devChip = new Border
+        {
+            Margin = new Thickness(6, 0, 0, 0),
+            Padding = new Thickness(5, 1, 5, 1),
+            CornerRadius = new CornerRadius(4),
+            BorderThickness = new Thickness(1),
+            BorderBrush = new SolidColorBrush(devBorder),
+            Child = new TextBlock
+            {
+                Text = "Dev",
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(devText)
+            }
+        };
+        text.Inlines.Add(new InlineUIContainer(devChip));
+#endif
         return text;
     }
 
@@ -915,7 +945,12 @@ public sealed class TrayIconService : IDisposable
             var icon = AppIconHelper.CreateManagerIcon(32);
             if (icon != null && icon.Handle != IntPtr.Zero)
             {
+#if DEBUG
+                _devTrayIcon = DevTrayBadge.Apply(icon);
+                return _devTrayIcon.Handle;
+#else
                 return icon.Handle;
+#endif
             }
         }
         catch { }
