@@ -151,7 +151,9 @@ public class SearchHistoryInputTests
         {
             if (hideToTray) fixture.Window.Show();
             else fixture.Window.WindowState = WindowState.Normal;
-            fixture.Window.Activate();
+            // Pump activation without draining ApplicationIdle, so the restore gate is still
+            // active when the focus call runs and the fresh-click step later stays meaningful.
+            WpfTestFocus.Activate(fixture.Window, runIdle: false);
             fixture.Box.Focus();
         }
         Minimize(); Restore(); Drain();
