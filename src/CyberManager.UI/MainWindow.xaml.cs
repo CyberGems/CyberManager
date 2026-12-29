@@ -350,6 +350,7 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         _isLoaded = true;
+        StartResourceAlerts();
         try
         {
             PrepareServicesMeasurement();
@@ -466,6 +467,8 @@ public partial class MainWindow : Window
 
             _isClosed = true;
             ServicesTabContent.Shutdown();
+            _alertTimer.Stop();
+            _alertWindow?.Close();
             _timer.Stop();
             StopGpuSampling();
             _diskTimer.Stop();

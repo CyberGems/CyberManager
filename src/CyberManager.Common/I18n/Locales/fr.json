@@ -1,4 +1,12 @@
 {
+  "ResourceAlerts": "Alertes de ressources",
+  "AlertCpu": "Processeur élevé pendant 1 minute",
+  "AlertRam": "Mémoire vive élevée pendant 1 minute",
+  "AlertSpace": "Espace disque faible",
+  "AlertFree": "{0:N1} Go libres",
+  "AlertOffline": "Déconnecté",
+  "AlertProcesses": "Voir les processus",
+  "AlertGB": "Go",
   "GitHubStar": "Ajouter une étoile sur GitHub",
   "GitHubStarBusy": "Ajout en cours…",
   "GitHubStarStarred": "Étoile ajoutée, merci",

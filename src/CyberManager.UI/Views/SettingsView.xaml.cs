@@ -154,6 +154,7 @@ public partial class SettingsView : UserControl
 
         RefreshLocalization();
         _initializing = false;
+        BuildAlertRows();
     }
 
     private void UpdateNotificationsToggle_Click(object sender, RoutedEventArgs e)
@@ -213,6 +214,7 @@ public partial class SettingsView : UserControl
             App.Settings.Language = newLang;
             Strings.Current = newLang;
             RefreshLocalization();
+            BuildAlertRows();
             SaveAndNotify();
         }
     }
@@ -746,6 +748,7 @@ public partial class SettingsView : UserControl
         Visibility V(string id) => M(id) ? Visibility.Visible : Visibility.Collapsed;
         static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
+        AlertCard.Visibility = V("alerts");
         // General & Appearance
         bool lang = M("general.language");
         bool theme = M("general.theme");

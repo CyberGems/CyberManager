@@ -12,8 +12,25 @@ public enum WidgetLayout { Expanded, Compact, Minimal }
 
 public enum AppTheme { CyberManager, Gray, Light }
 
+public sealed class DriveLimit
+{
+    public bool Enabled { get; set; }
+    public int Minimum { get; set; } = 10;
+    public bool InGigabytes { get; set; }
+
+    public bool IsLow(long free, long total) =>
+        Enabled && total > 0 && free >= 0 &&
+        (InGigabytes ? free < Minimum * 1073741824L : free * 100d / total < Minimum);
+}
+
 public sealed class AppSettings
 {
+    public bool CpuAlert { get; set; }
+    public bool RamAlert { get; set; }
+    public int CpuLimit { get; set; } = 90;
+    public int RamLimit { get; set; } = 85;
+    public Dictionary<string, DriveLimit>? DriveAlerts { get; set; }
+
     public const string DefaultSortColumn = "CpuPercent";
     public const int MaxRecentTasks = 20;
     public const int MaxRecentSearches = 10;
@@ -422,6 +439,10 @@ public sealed class AppSettings
         // has already seen onboarding, and the welcome guide can replay it from Settings.
         var defaults = new AppSettings();
 
+        CpuAlert = RamAlert = false;
+        CpuLimit = defaults.CpuLimit;
+        RamLimit = defaults.RamLimit;
+        DriveAlerts = null;
         Language = defaults.Language;
         Theme = defaults.Theme;
         AccentTint = defaults.AccentTint;

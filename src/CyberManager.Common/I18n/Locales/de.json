@@ -1,4 +1,12 @@
 {
+  "ResourceAlerts": "Ressourcenwarnungen",
+  "AlertCpu": "Hohe CPU-Auslastung für 1 Minute",
+  "AlertRam": "Hohe RAM-Auslastung für 1 Minute",
+  "AlertSpace": "Wenig Speicherplatz",
+  "AlertFree": "{0:N1} GB frei",
+  "AlertOffline": "Getrennt",
+  "AlertProcesses": "Prozesse anzeigen",
+  "AlertGB": "GB",
   "GitHubStar": "Auf GitHub mit Stern markieren",
   "GitHubStarBusy": "Wird markiert…",
   "GitHubStarStarred": "Markiert, vielen Dank",

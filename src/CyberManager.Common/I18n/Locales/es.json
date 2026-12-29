@@ -1,4 +1,12 @@
 {
+  "ResourceAlerts": "Avisos de recursos",
+  "AlertCpu": "CPU alta durante 1 minuto",
+  "AlertRam": "RAM alta durante 1 minuto",
+  "AlertSpace": "Poco espacio en disco",
+  "AlertFree": "{0:N1} GB libres",
+  "AlertOffline": "Desconectado",
+  "AlertProcesses": "Ver procesos",
+  "AlertGB": "GB",
   "GitHubStar": "Dar una estrella en GitHub",
   "GitHubStarBusy": "Enviando estrella…",
   "GitHubStarStarred": "Estrella añadida, gracias",

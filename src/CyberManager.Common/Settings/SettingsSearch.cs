@@ -25,6 +25,7 @@ public static class SettingsSearch
 {
     public static readonly IReadOnlyList<SettingsSearchEntry> Entries =
     [
+        new("alerts", "ResourceAlerts", ["AlertCpu", "AlertRam", "AlertSpace"]),
         new("general.language", "GeneralSettings",
             ["Language", "LanguageDesc"]),
         new("general.theme", "GeneralSettings",
