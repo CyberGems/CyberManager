@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "cybermanager.common": {
+        "type": "Project"
+      },
+      "cybermanager.core": {
+        "type": "Project",
+        "dependencies": {
+          "CyberManager.Common": "[1.13.0, )"
+        }
+      }
+    }
+  }
+}

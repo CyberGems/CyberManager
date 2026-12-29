@@ -14,11 +14,19 @@ import { join, resolve } from 'node:path';
 // keeps a couple of points of margin; raise it again as Core gains tests.
 export const THRESHOLD_PERCENT = 65;
 
-// Modules under the gate. The WPF UI assembly is excluded on purpose: its
-// behaviour is covered by UI validation, not by unit tests.
-export const GATED_MODULES = ['CyberManager.Common', 'CyberManager.Core'];
+// The WPF UI assembly is measured too, with a lower gate: a large part of its
+// behaviour depends on rendered windows and is covered by UI validation and the
+// desktop E2E run, while its pure view-model and helper code is unit tested.
+export const UI_THRESHOLD_PERCENT = 35;
 
-const EXCLUDED_MODULES = new Set(['CyberManager']);
+// Modules under the gate, each with its own threshold.
+export const GATED_THRESHOLDS = Object.freeze({
+  'CyberManager.Common': THRESHOLD_PERCENT,
+  'CyberManager.Core': THRESHOLD_PERCENT,
+  'CyberManager': UI_THRESHOLD_PERCENT,
+});
+
+export const GATED_MODULES = Object.keys(GATED_THRESHOLDS);
 
 const DEFAULT_ROOT = 'tests/CyberManager.Tests/TestResults/coverage';
 
@@ -62,20 +70,21 @@ export function evaluateCoverage(packages) {
   const errors = [];
 
   for (const module of GATED_MODULES) {
+    const threshold = GATED_THRESHOLDS[module];
     const rate = packages.get(module);
     if (rate === undefined) {
-      rows.push({ module, rate: null, gated: true });
+      rows.push({ module, rate: null, gated: true, threshold });
       errors.push(`${module} is missing from the coverage report, so the gate cannot be measured.`);
       continue;
     }
-    rows.push({ module, rate, gated: true });
-    if (rate < THRESHOLD_PERCENT) {
-      errors.push(`${module} line coverage is ${rate.toFixed(2)}%, below the ${THRESHOLD_PERCENT}% gate.`);
+    rows.push({ module, rate, gated: true, threshold });
+    if (rate < threshold) {
+      errors.push(`${module} line coverage is ${rate.toFixed(2)}%, below the ${threshold}% gate.`);
     }
   }
 
   const others = [...packages.entries()]
-    .filter(([name]) => !GATED_MODULES.includes(name) && !EXCLUDED_MODULES.has(name))
+    .filter(([name]) => !GATED_MODULES.includes(name))
     .map(([module, rate]) => ({ module, rate, gated: false }));
 
   // A gated module with no hits while the run produced data elsewhere means the
@@ -102,7 +111,7 @@ function printReport(reportPath, result) {
   console.log('| ------------------- | ------- | ------ |');
   for (const row of [...result.rows, ...result.others]) {
     const rate = row.rate === null ? 'missing' : `${row.rate.toFixed(2)}%`;
-    const gate = row.gated ? `${THRESHOLD_PERCENT}%` : 'not gated';
+    const gate = row.gated ? `${row.threshold}%` : 'not gated';
     console.log(`| ${row.module.padEnd(19)} | ${rate.padEnd(7)} | ${gate.padEnd(6)} |`);
   }
   console.log('');
@@ -128,7 +137,7 @@ export function run(roots) {
     return 1;
   }
 
-  console.log(`Coverage gate passed: every gated module is at or above ${THRESHOLD_PERCENT}%.`);
+  console.log('Coverage gate passed: every gated module is at or above its threshold.');
   return 0;
 }
 

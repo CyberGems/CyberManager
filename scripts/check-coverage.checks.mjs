@@ -1,5 +1,5 @@
 // Guards the coverage gate itself: the script must fail for the right reasons and
-// pass only when every gated module clears the threshold.
+// pass only when every gated module clears its threshold.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import {
   GATED_MODULES,
   THRESHOLD_PERCENT,
+  UI_THRESHOLD_PERCENT,
   evaluateCoverage,
   readPackages,
 } from './check-coverage.mjs';
@@ -43,7 +44,7 @@ function cleanup(t, root) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
 }
 
-const good = [['CyberManager.Common', 0.895], ['CyberManager.Core', 0.68]];
+const good = [['CyberManager.Common', 0.895], ['CyberManager.Core', 0.68], ['CyberManager', 0.45]];
 
 test('passes when every gated module clears the threshold', (t) => {
   const { root } = makeRun(good);
@@ -59,10 +60,12 @@ test('passes exactly at the threshold and fails one tenth below it', (t) => {
   const atGate = makeRun([
     ['CyberManager.Common', THRESHOLD_PERCENT / 100],
     ['CyberManager.Core', THRESHOLD_PERCENT / 100],
+    ['CyberManager', UI_THRESHOLD_PERCENT / 100],
   ]);
   const belowGate = makeRun([
     ['CyberManager.Common', 0.895],
     ['CyberManager.Core', (THRESHOLD_PERCENT - 0.1) / 100],
+    ['CyberManager', 0.45],
   ]);
   cleanup(t, atGate.root);
   cleanup(t, belowGate.root);
@@ -73,6 +76,29 @@ test('passes exactly at the threshold and fails one tenth below it', (t) => {
   assert.match(below.stderr, new RegExp(`below the ${THRESHOLD_PERCENT}% gate`));
 });
 
+test('gates the WPF UI assembly at its own lower threshold', (t) => {
+  const atGate = makeRun([
+    ['CyberManager.Common', 0.895],
+    ['CyberManager.Core', 0.68],
+    ['CyberManager', UI_THRESHOLD_PERCENT / 100],
+  ]);
+  const belowGate = makeRun([
+    ['CyberManager.Common', 0.895],
+    ['CyberManager.Core', 0.68],
+    ['CyberManager', (UI_THRESHOLD_PERCENT - 0.1) / 100],
+  ]);
+  cleanup(t, atGate.root);
+  cleanup(t, belowGate.root);
+
+  const passing = runGate(atGate.root);
+  assert.equal(passing.status, 0, passing.stderr);
+  assert.match(passing.stdout, /\| CyberManager\s+\|/);
+
+  const below = runGate(belowGate.root);
+  assert.equal(below.status, 1);
+  assert.match(below.stderr, new RegExp(`CyberManager line coverage is .* below the ${UI_THRESHOLD_PERCENT}% gate`));
+});
+
 test('fails when a gated module is missing from the report', (t) => {
   const { root } = makeRun([['CyberManager.Common', 0.895]]);
   cleanup(t, root);
@@ -81,10 +107,11 @@ test('fails when a gated module is missing from the report', (t) => {
 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /CyberManager\.Core is missing/);
+  assert.match(result.stderr, /CyberManager is missing/);
 });
 
 test('calls a 0% module next to measured data an instrumentation failure', (t) => {
-  const { root } = makeRun([['CyberManager.Common', 0.895], ['CyberManager.Core', 0]]);
+  const { root } = makeRun([['CyberManager.Common', 0.895], ['CyberManager.Core', 0], ['CyberManager', 0.45]]);
   cleanup(t, root);
 
   const result = runGate(root);
@@ -107,12 +134,12 @@ test('reads the newest run when several reports exist', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'cm-coverage-multi-'));
   cleanup(t, root);
   const now = Date.now() / 1000;
-  makeRun([['CyberManager.Common', 0.9], ['CyberManager.Core', 0.9]], {
+  makeRun([['CyberManager.Common', 0.9], ['CyberManager.Core', 0.9], ['CyberManager', 0.45]], {
     root,
     folder: 'run-old',
     modified: new Date((now - 600) * 1000),
   });
-  makeRun([['CyberManager.Common', 0.9], ['CyberManager.Core', 0.2]], {
+  makeRun([['CyberManager.Common', 0.9], ['CyberManager.Core', 0.2], ['CyberManager', 0.45]], {
     root,
     folder: 'run-new',
     modified: new Date(now * 1000),
@@ -122,16 +149,6 @@ test('reads the newest run when several reports exist', (t) => {
 
   assert.equal(result.status, 1, 'the newer report must win');
   assert.match(result.stdout, /run-new/);
-});
-
-test('never gates the WPF UI assembly', (t) => {
-  const { root } = makeRun([...good, ['CyberManager', 0]]);
-  cleanup(t, root);
-
-  const result = runGate(root);
-
-  assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stdout, /\| CyberManager\s+\|/);
 });
 
 test('reads package attributes in any order', (t) => {
@@ -148,11 +165,12 @@ test('reads package attributes in any order', (t) => {
   assert.equal(packages.get('CyberManager.Core'), 71);
 });
 
-test('evaluates both gated modules without printing', () => {
+test('evaluates every gated module without printing', () => {
   const result = evaluateCoverage(
     new Map([
       ['CyberManager.Common', 90],
       ['CyberManager.Core', 70],
+      ['CyberManager', 45],
     ]),
   );
 

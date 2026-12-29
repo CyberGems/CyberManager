@@ -6,6 +6,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CyberManager.Desktop.E2E/CyberManager.Desktop.E2E.csproj" />
+    <Project Path="tests/CyberManager.GpuProbe/CyberManager.GpuProbe.csproj" />
+    <Project Path="tests/CyberManager.Keyboard.Smoke/CyberManager.Keyboard.Smoke.csproj" />
     <Project Path="tests/CyberManager.Tests/CyberManager.Tests.csproj" />
   </Folder>
 </Solution>
