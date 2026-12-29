@@ -430,6 +430,11 @@ public partial class SettingsView : UserControl
         var candidate = GlobalHotkeyService.FormatHotkey(modifiers, key);
         box.Text = candidate;
         if (modifiers == ModifierKeys.None) return;
+        if (!GlobalHotkeyService.HasRequiredModifiers(candidate))
+        {
+            ShowToast(Strings.T("GlobalHotkeyNeedsTwoModifiers"));
+            return;
+        }
 
         TryApplyHotkey(box, candidate);
         Keyboard.ClearFocus();
@@ -492,6 +497,12 @@ public partial class SettingsView : UserControl
 
     private bool TryApplyHotkey(TextBox box, string hotkey)
     {
+        if (!string.IsNullOrWhiteSpace(hotkey) && !GlobalHotkeyService.HasRequiredModifiers(hotkey))
+        {
+            ShowToast(Strings.T("GlobalHotkeyNeedsTwoModifiers"));
+            return false;
+        }
+
         var isWidget = ReferenceEquals(box, WidgetHotkeyBox);
         var requested = isWidget ? WidgetHotkeyChangeRequested : HotkeyChangeRequested;
 

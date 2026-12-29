@@ -183,6 +183,19 @@ public sealed class GlobalHotkeyService : IDisposable
         return modifiers != 0 && hasKey;
     }
 
+    /// <summary>
+    /// Global shortcuts use at least two modifiers so they cannot collide with the
+    /// single-modifier local shortcuts the focused window owns.
+    /// </summary>
+    public static bool HasRequiredModifiers(string? hotkey) =>
+        TryParseHotkey(hotkey, out var modifiers, out _) && CountModifiers(modifiers) >= 2;
+
+    private static int CountModifiers(uint modifiers) =>
+        ((modifiers & MOD_CONTROL) != 0 ? 1 : 0) +
+        ((modifiers & MOD_ALT) != 0 ? 1 : 0) +
+        ((modifiers & MOD_SHIFT) != 0 ? 1 : 0) +
+        ((modifiers & MOD_WIN) != 0 ? 1 : 0);
+
     public static ModifierKeys GetModifier(Key key) => key switch
     {
         Key.LeftCtrl or Key.RightCtrl => ModifierKeys.Control,

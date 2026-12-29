@@ -390,13 +390,16 @@ public partial class MainWindow : Window
             App.SingleInstance.Attach(this);
             App.SingleInstance.ActivationRequested += () => Dispatcher.BeginInvoke(ShowFromTray);
 
-            // Register Global Hotkeys. The widget shortcut is best-effort: failing to claim it
-            // must not stop the app, so unlike the main one it does not report a status.
+            // Register Global Hotkeys. Both failures surface the existing unavailable status
+            // so a duplicate or reserved widget shortcut never fails silently.
             if (!_hotkeyService.Register(this, GlobalHotkeyService.MainHotkeyId, App.Settings.GlobalHotkey))
             {
                 SetStatus(Strings.T("GlobalHotkeyUnavailable"));
             }
-            _hotkeyService.Register(this, GlobalHotkeyService.WidgetHotkeyId, App.Settings.WidgetHotkey);
+            if (!_hotkeyService.Register(this, GlobalHotkeyService.WidgetHotkeyId, App.Settings.WidgetHotkey))
+            {
+                SetStatus(Strings.T("GlobalHotkeyUnavailable"));
+            }
             _hotkeyService.HotkeyPressed += OnGlobalHotkeyPressed;
 
             // Restore the floating widget when it was left open.
