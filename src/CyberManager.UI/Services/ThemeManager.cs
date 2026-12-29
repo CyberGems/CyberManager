@@ -153,6 +153,13 @@ public static class ThemeManager
         void Set(string k, string hex) => res[k] = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex)!);
         Set("BgBrush", p.Bg); Set("CardBrush", p.Card); Set("CardSecondaryBrush", p.CardSecondary);
         Set("SelectionBgBrush", p.SelectionBg); Set("BorderBrush", p.Border); Set("BorderLightBrush", p.BorderLight);
+        // A full surface fill stays visible over both the card and the input background.
+        var card = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Card)!;
+        var ink = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(p.Text)!;
+        static byte HoverChannel(byte surface, byte text) => (byte)Math.Round(surface * 0.84 + text * 0.16);
+        res["ControlHoverBrush"] = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(
+            HoverChannel(card.R, ink.R), HoverChannel(card.G, ink.G), HoverChannel(card.B, ink.B)));
+
         Set("TextBrush", p.Text); Set("SubTextBrush", p.SubText); Set("AccentBrush", p.Accent);
         Set("AccentGlowBrush", p.AccentGlow); Set("AccentFgBrush", p.AccentFg); Set("GridAltBrush", p.GridAlt);
         Set("HeaderBgBrush", p.HeaderBg); Set("SearchBgBrush", p.SearchBg); Set("InputBgBrush", p.InputBg);

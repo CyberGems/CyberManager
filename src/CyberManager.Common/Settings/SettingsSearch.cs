@@ -33,7 +33,7 @@ public static class SettingsSearch
         new("general.tint", "GeneralSettings",
             ["AccentTintLabel", "AccentTintDesc"],
             OptionKeys: ["cyan", "blue", "violet", "pink", "rose", "red", "coral", "amber", "green", "silver"]),
-        new("general.welcomeGuide", "GeneralSettings",
+        new("general.welcomeGuide", "SettingsMore",
             ["SettingsWelcomeGuideTitle", "SettingsWelcomeGuideDesc", "SettingsWelcomeGuideBtn"]),
 
         new("process.showIdle", "ProcessViewSettings",
@@ -73,10 +73,10 @@ public static class SettingsSearch
 
         new("confirmations.list", "ConfirmationsTitle",
             ["ConfirmationsTitle", "ConfirmationsDescription", "ConfirmationsOnlyOmitted",
-             "ReactivateConfirmation"]),
+             "ReactivateConfirmation", "AskAllAgain", "ShowPromptList", "HidePromptList"]),
 
-        new("reset.factory", "FactoryDefaultsTitle",
-            ["RestoreFactorySettings"])
+        new("reset.factory", "SettingsMore",
+            ["FactoryDefaultsTitle", "RestoreFactorySettings"])
     ];
 
     /// <summary>

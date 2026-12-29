@@ -309,6 +309,34 @@ public class SettingsSearchViewTests
     });
 
     [Fact]
+    public Task MoreGroupsBothActionsAndBulkRestorePreservesUnknownChoices() => OnSta(() =>
+    {
+        using var fixture = new ViewFixture();
+        var view = fixture.View;
+        var search = Find<TextBox>(view, "SettingsSearchBox");
+        search.Text = Strings.T("SettingsMore");
+        Assert.Equal(Visibility.Visible, Find<Expander>(view, "MoreGroup").Visibility);
+        Assert.Equal(Visibility.Visible, Find<Grid>(view, "WelcomeGuideRow").Visibility);
+        Assert.Equal(Visibility.Visible, Find<Grid>(view, "ResetDefaultsRow").Visibility);
+        Assert.Equal(Visibility.Collapsed, Find<Border>(view, "GeneralCard").Visibility);
+
+        search.Clear();
+        var settings = App.Settings;
+        settings.SetConfirmationSuppressed("startup.disable", true);
+        settings.SetConfirmationSuppressed("process.kill", true);
+        settings.SetConfirmationSuppressed("future.action", true);
+        view.RefreshLocalization();
+        var details = Find<StackPanel>(view, "ConfirmationDetails");
+        var restore = Find<Button>(view, "AskAllBtn");
+        Assert.Equal(Visibility.Collapsed, details.Visibility);
+        Assert.True(restore.IsEnabled);
+        restore.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.All(ConfirmationPreferences.All, prompt => Assert.False(prompt.IsSuppressed(settings)));
+        Assert.True(settings.IsConfirmationSuppressed("future.action"));
+        Assert.False(restore.IsEnabled);
+    });
+
+    [Fact]
     public Task SearchFiltersDynamicConfirmationsWhilePreservingOnlyOmitted() => OnSta(() =>
     {
         using var fixture = new ViewFixture();

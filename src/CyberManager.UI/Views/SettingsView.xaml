@@ -26,7 +26,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.9"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDeepFgBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.75"/>
@@ -56,7 +60,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBrush}"/>
@@ -79,7 +83,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <ContentPresenter/>
+                        <Border x:Name="PreviewSurface" CornerRadius="12" Padding="6" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PreviewSurface" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -92,7 +103,7 @@
             <Setter Property="CornerRadius" Value="10"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                 </Trigger>
                 <Trigger Property="IsKeyboardFocusWithin" Value="True">
                     <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
@@ -117,7 +128,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -156,7 +167,7 @@
                                                 </Setter>
                                             </Trigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -172,6 +183,14 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="ShortcutField" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -292,21 +311,21 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <RadioButton x:Name="ThemeCyberManagerRadio" Grid.Column="0" GroupName="AppThemeGroup" Style="{StaticResource ThemeCardRadioStyle}" Click="ThemeRadio_Click" Margin="10,0">
+                                                <RadioButton x:Name="ThemeCyberManagerRadio" Grid.Column="0" GroupName="AppThemeGroup" Style="{StaticResource ThemeCardRadioStyle}" Click="ThemeRadio_Click" Margin="4,0">
                                                     <StackPanel>
                                                         <Border x:Name="ThemeCyberManagerPreview" Width="150" Height="84" CornerRadius="10" BorderThickness="1" Background="{DynamicResource BgBrush}"/>
                                                         <TextBlock x:Name="ThemeCyberManagerNameText" Text="CyberManager" FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                                                     </StackPanel>
                                                 </RadioButton>
 
-                                                <RadioButton x:Name="ThemeGrayRadio" Grid.Column="1" GroupName="AppThemeGroup" Style="{StaticResource ThemeCardRadioStyle}" Click="ThemeRadio_Click" Margin="10,0">
+                                                <RadioButton x:Name="ThemeGrayRadio" Grid.Column="1" GroupName="AppThemeGroup" Style="{StaticResource ThemeCardRadioStyle}" Click="ThemeRadio_Click" Margin="4,0">
                                                     <StackPanel>
                                                         <Border x:Name="ThemeGrayPreview" Width="150" Height="84" CornerRadius="10" BorderThickness="1" Background="{DynamicResource BgBrush}"/>
                                                         <TextBlock x:Name="ThemeGrayNameText" Text="{Binding [ThemeGray], Source={x:Static i18n:Loc.Instance}}" FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                                                     </StackPanel>
                                                 </RadioButton>
 
-                                                <RadioButton x:Name="ThemeLightRadio" Grid.Column="2" GroupName="AppThemeGroup" Style="{StaticResource ThemeCardRadioStyle}" Click="ThemeRadio_Click" Margin="10,0">
+                                                <RadioButton x:Name="ThemeLightRadio" Grid.Column="2" GroupName="AppThemeGroup" Style="{StaticResource ThemeCardRadioStyle}" Click="ThemeRadio_Click" Margin="4,0">
                                                     <StackPanel>
                                                         <Border x:Name="ThemeLightPreview" Width="150" Height="84" CornerRadius="10" BorderThickness="1" Background="{DynamicResource BgBrush}"/>
                                                         <TextBlock x:Name="ThemeLightNameText" Text="{Binding [ThemeLight], Source={x:Static i18n:Loc.Instance}}" FontSize="13" HorizontalAlignment="Center" Margin="0,8,0,0"/>
@@ -329,20 +348,6 @@
                                     </Border>
                                 </StackPanel>
 
-                                <Border x:Name="ThemeSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
-
-                                <!-- WELCOME GUIDE REPLAY -->
-                                <Grid x:Name="WelcomeGuideRow" Margin="0,2,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                                        <TextBlock x:Name="WelcomeGuideTitleLbl" Text="{Binding [SettingsWelcomeGuideTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
-                                        <TextBlock x:Name="WelcomeGuideDescLbl" Text="{Binding [SettingsWelcomeGuideDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                    <Button x:Name="WelcomeGuideBtn" Grid.Column="1" Content="{Binding [SettingsWelcomeGuideBtn], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryActionBtn}" VerticalAlignment="Center" Click="WelcomeGuideBtn_Click"/>
-                                </Grid>
                             </StackPanel>
                         </Border>
 
@@ -639,7 +644,7 @@
                                     <TextBlock x:Name="HotkeyDescLbl" Text="{Binding [GlobalHotkeyDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Background="{DynamicResource HeaderBgBrush}"
+                                    <Border Style="{StaticResource ShortcutField}"
                                             BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="1"
                                             CornerRadius="6"
@@ -717,7 +722,7 @@
                                     <TextBlock x:Name="WidgetHotkeyDescLbl" Text="{Binding [WidgetHotkeyDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Background="{DynamicResource HeaderBgBrush}"
+                                    <Border Style="{StaticResource ShortcutField}"
                                             BorderBrush="{DynamicResource BorderBrush}"
                                             BorderThickness="1"
                                             CornerRadius="6"
@@ -789,25 +794,43 @@
                         <TextBlock Text="{Binding [ConfirmationsTitle], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}" FontSize="14" FontWeight="SemiBold"/>
                     </Expander.Header>
                     <StackPanel>
-                        <Grid x:Name="ConfirmationsHeader" Margin="0,0,0,8">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock Text="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <CheckBox Style="{DynamicResource SuiteToggleSwitch}" IsChecked="{Binding OnlyOmitted, ElementName=ConfirmationPreferences, Mode=TwoWay}"
-                                          AutomationProperties.Name="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Grid>
                         <Border x:Name="ConfirmationsCard" CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="{Binding [ConfirmationsDescription], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                                <controls:ConfirmationPreferencesControl x:Name="ConfirmationPreferences"/>
-                                <TextBlock x:Name="ConfirmationsNoOmittedText" Text="{Binding [ConfirmationsNoOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,4,0,4">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Style.Triggers><DataTrigger Binding="{Binding HasVisibleRows, ElementName=ConfirmationPreferences}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                                <Grid x:Name="ConfirmationsHeader">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <TextBlock x:Name="ConfirmationSummary" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock Text="{Binding [ConfirmationsDescription], Source={x:Static i18n:Loc.Instance}}"
+                                                   Foreground="{DynamicResource SubTextBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                    <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <Button x:Name="ConfirmationDetailsBtn" Style="{StaticResource SecondaryActionBtn}"
+                                                Click="ConfirmationDetails_Click" Margin="0,0,8,0"/>
+                                        <Button x:Name="AskAllBtn" Style="{StaticResource PrimaryActionBtn}"
+                                                Content="{Binding [AskAllAgain], Source={x:Static i18n:Loc.Instance}}" Click="AskAll_Click"/>
+                                    </WrapPanel>
+                                </Grid>
+                                <StackPanel x:Name="ConfirmationDetails" Visibility="Collapsed" Margin="0,10,0,0">
+                                    <Grid Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <CheckBox Style="{DynamicResource SuiteToggleSwitch}" IsChecked="{Binding OnlyOmitted, ElementName=ConfirmationPreferences, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{Binding [ConfirmationsOnlyOmitted], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <controls:ConfirmationPreferencesControl x:Name="ConfirmationPreferences"/>
+                                    <TextBlock x:Name="ConfirmationsNoOmittedText" Text="{Binding [ConfirmationsNoOmitted], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" TextWrapping="Wrap" Margin="0,4,0,4">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding HasVisibleRows, ElementName=ConfirmationPreferences}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -827,22 +850,45 @@
                     </StackPanel>
                 </Expander>
 
-                <Expander x:Name="ResetGroup" Style="{StaticResource SettingsSection}"
+                <Expander x:Name="MoreGroup" Style="{StaticResource SettingsSection}"
                           Expanded="SectionChanged" Collapsed="SectionChanged">
                     <Expander.Header>
-                        <TextBlock Text="{Binding [FactoryDefaultsTitle], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding [SettingsMore], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}" FontSize="14" FontWeight="SemiBold"/>
                     </Expander.Header>
                     <StackPanel>
-                        <Grid x:Name="ResetDefaultsRow" Margin="0,0,0,16">
-                            <TextBlock x:Name="ToastText"
+                        <Border CornerRadius="12" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" Padding="16,12" Margin="0,0,0,16">
+                            <StackPanel>
+                                <Grid x:Name="WelcomeGuideRow" Margin="0,2,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock x:Name="WelcomeGuideTitleLbl" Text="{Binding [SettingsWelcomeGuideTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
+                                        <TextBlock x:Name="WelcomeGuideDescLbl" Text="{Binding [SettingsWelcomeGuideDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button x:Name="WelcomeGuideBtn" Grid.Column="1" Content="{Binding [SettingsWelcomeGuideBtn], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryActionBtn}" VerticalAlignment="Center" Click="WelcomeGuideBtn_Click"/>
+                                </Grid>
+                                <Border x:Name="MoreSep" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12"/>
+                                <Grid x:Name="ResetDefaultsRow">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,12,0" Text="{Binding [FactoryDefaultsTitle], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" x:Name="ResetBtn" Content="{Binding [RestoreFactorySettings], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryActionBtn}" HorizontalAlignment="Right" Click="ResetBtn_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="ToastText"
                                        Text=""
                                        Foreground="{DynamicResource AccentBrush}"
                                        FontWeight="SemiBold"
                                        FontSize="13.5"
                                        VerticalAlignment="Center"
                                        Opacity="0"/>
-                            <Button x:Name="ResetBtn" Content="{Binding [RestoreFactorySettings], Source={x:Static i18n:Loc.Instance}}" Style="{StaticResource SecondaryActionBtn}" HorizontalAlignment="Right" Click="ResetBtn_Click"/>
-                        </Grid>
+
                     </StackPanel>
                 </Expander>
 
@@ -867,7 +913,7 @@
                     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
                     <Style.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                         </Trigger>
                     </Style.Triggers>
                 </Style>

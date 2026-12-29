@@ -1,4 +1,9 @@
 {
+  "SettingsMore": "Plus",
+  "AskAllAgain": "Tout réactiver",
+  "ShowPromptList": "Voir les détails",
+  "HidePromptList": "Masquer les détails",
+  "ConfirmationSummary": "Confirmations actives : {0} sur {1}",
   "FactoryDefaultsTitle": "Paramètres d’usine",
   "ResourceAlerts": "Alertes de ressources",
   "AlertCpu": "Processeur élevé pendant 1 minute",
@@ -448,7 +453,7 @@
   "ConfirmationEndSelection": "Terminer les processus sélectionnés",
   "SettingsSubtitle": "Préférences • Comportement de l'interface • Options système",
   "GeneralSettings": "Général et apparence",
-  "GeneralSettingsDescription": "Langue, thème, teinte d’accent et la configuration rapide.",
+  "GeneralSettingsDescription": "Langue, thème et couleur d’accentuation.",
   "ProcessViewSettingsDescription": "Quels détails de processus sont listés et comment ils s’affichent.",
   "PerformanceSettingsDescription": "Intervalle de rafraîchissement et comportement du moteur.",
   "SystemSettingsDescription": "Démarrage avec Windows, comportement dans la barre d’état et intégration système.",

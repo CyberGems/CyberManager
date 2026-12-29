@@ -25,6 +25,15 @@ public sealed class ConfirmationPreferencesControl : StackPanel
     public bool HasVisibleRows => (bool)GetValue(HasVisibleRowsProperty);
     public event EventHandler? PreferencesChanged;
 
+    public void AskAllAgain()
+    {
+        if (_settings is null) return;
+        foreach (var preference in ConfirmationPreferences.All)
+            preference.AskAgain(_settings);
+        LoadPreferences(_settings);
+        PreferencesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void LoadPreferences(AppSettings settings)
     {
         Children.Clear();

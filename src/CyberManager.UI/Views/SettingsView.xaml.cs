@@ -69,6 +69,7 @@ public partial class SettingsView : UserControl
         };
 
         ConfirmationPreferences.PreferencesChanged += (_, _) => SaveAndNotify();
+        ConfirmationPreferences.PreferencesChanged += (_, _) => RefreshConfirmationSummary();
         Loaded += (_, _) => LoadCurrentSettings();
     }
 
@@ -481,6 +482,31 @@ public partial class SettingsView : UserControl
         AboutRequested?.Invoke(this, new RoutedEventArgs());
     }
 
+    private bool _showConfirmationDetails;
+
+    private void ConfirmationDetails_Click(object sender, RoutedEventArgs e)
+    {
+        _showConfirmationDetails = !_showConfirmationDetails;
+        RefreshConfirmationSummary();
+    }
+
+    private void AskAll_Click(object sender, RoutedEventArgs e)
+    {
+        ConfirmationPreferences.AskAllAgain();
+    }
+
+    private void RefreshConfirmationSummary()
+    {
+        var prompts = Services.ConfirmationPreferences.All;
+        var skipped = prompts.Count(prompt => prompt.IsSuppressed(App.Settings));
+        ConfirmationSummary.Text = Strings.T("ConfirmationSummary", prompts.Count - skipped, prompts.Count);
+        AskAllBtn.IsEnabled = skipped > 0;
+        var searching = SettingsSearch.Tokenize(_searchQuery).Count > 0;
+        ConfirmationDetails.Visibility = searching || _showConfirmationDetails ? Visibility.Visible : Visibility.Collapsed;
+        ConfirmationDetailsBtn.Visibility = searching ? Visibility.Collapsed : Visibility.Visible;
+        ConfirmationDetailsBtn.Content = Strings.T(_showConfirmationDetails ? "HidePromptList" : "ShowPromptList");
+    }
+
     private void WelcomeGuideBtn_Click(object sender, RoutedEventArgs e)
     {
         WelcomeGuideRequested?.Invoke();
@@ -587,6 +613,7 @@ public partial class SettingsView : UserControl
         RefreshThemeCards();
 
         ConfirmationPreferences.LoadPreferences(App.Settings);
+        RefreshConfirmationSummary();
 
         // Performance
         RefreshRateTitleLbl.Text = Strings.T("RefreshIntervalTitle");
@@ -754,6 +781,9 @@ public partial class SettingsView : UserControl
             Strings.T("ConfirmationsTitle"),
             Strings.T("ConfirmationsDescription"),
             Strings.T("ConfirmationsOnlyOmitted"),
+            Strings.T("AskAllAgain"),
+            Strings.T("ShowPromptList"),
+            Strings.T("HidePromptList"),
             Strings.T("ReactivateConfirmation")
         ];
         var confirmationSectionMatched = !active || SettingsSearch.Matches(_searchQuery, confirmationSectionTexts);
@@ -780,12 +810,11 @@ public partial class SettingsView : UserControl
         TintSep.Visibility = Show(theme && tint);
         ThemeSection.Visibility = Show(theme || tint);
         WelcomeGuideRow.Visibility = Show(welcome);
-        bool generalAny = lang || theme || tint || welcome;
+        bool generalAny = lang || theme || tint;
         GeneralCard.Visibility = Show(generalAny);
         SecGeneralLbl.Visibility = Show(generalAny);
         SecGeneralDescLbl.Visibility = SecGeneralLbl.Visibility;
-        LangSep.Visibility = Show(lang && (theme || tint || welcome));
-        ThemeSep.Visibility = Show(welcome && (theme || tint));
+        LangSep.Visibility = Show(lang && (theme || tint));
 
         // Process List
         ShowIdleRow.Visibility = V("process.showIdle");
@@ -845,9 +874,11 @@ public partial class SettingsView : UserControl
         ConfirmationsHeader.Visibility = Show(confirmations);
         ConfirmationsCard.Visibility = Show(confirmations);
         ConfirmationPreferences.ApplySearch(tokens, confirmationSectionMatched);
+        RefreshConfirmationSummary();
 
-        // Factory reset
+        // More
         ResetDefaultsRow.Visibility = V("reset.factory");
+        MoreSep.Visibility = Show(welcome && M("reset.factory"));
 
         _syncingSections = true;
         try
@@ -864,7 +895,7 @@ public partial class SettingsView : UserControl
             UpdateSection(HotkeysGroup, Show(M("hotkeys.global") || M("hotkeys.widget")));
             UpdateSection(ConfirmationsGroup, ConfirmationsCard.Visibility);
             UpdateSection(AlertsGroup, AlertCard.Visibility);
-            UpdateSection(ResetGroup, ResetDefaultsRow.Visibility);
+            UpdateSection(MoreGroup, Show(welcome || M("reset.factory")));
         }
         finally
         {
