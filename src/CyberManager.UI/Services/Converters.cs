@@ -85,13 +85,13 @@ public sealed class RoundedClipConverter : IMultiValueConverter
 /// </summary>
 internal static class HeatRamp
 {
-    private static readonly Color TopColor = Color.FromRgb(0xEF, 0x44, 0x44);
+    private static readonly Color FallbackTopColor = Color.FromRgb(0xEF, 0x44, 0x44);
     private static readonly double[] AccentAlphas = { 0.16, 0.32, 0.50 };
     private static readonly Color FallbackCpu = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color FallbackRam = Color.FromRgb(0x24, 0xA6, 0xB5);
     private const double TopAlpha = 0.60;
 
-    private sealed record Entry(Color CpuAccent, Color RamAccent, SolidColorBrush[] CpuBrushes, SolidColorBrush[] RamBrushes);
+    private sealed record Entry(Color CpuAccent, Color RamAccent, Color TopColor, SolidColorBrush[] CpuBrushes, SolidColorBrush[] RamBrushes);
 
     private static Entry? _entry;
 
@@ -107,12 +107,14 @@ internal static class HeatRamp
         {
             var cpuAccent = ResolveAccent("CpuColor", FallbackCpu);
             var ramAccent = ResolveAccent("RamColor", FallbackRam);
+            var topColor = ResolveBrushColor("DangerBrush", FallbackTopColor);
             var entry = _entry;
-            if (entry is not null && entry.CpuAccent == cpuAccent && entry.RamAccent == ramAccent) return entry;
+            if (entry is not null && entry.CpuAccent == cpuAccent && entry.RamAccent == ramAccent && entry.TopColor == topColor)
+                return entry;
 
             // A single reference assignment keeps both ramps consistent for readers,
             // which avoids taking a lock on a path that runs once per rendered cell.
-            var built = new Entry(cpuAccent, ramAccent, Build(cpuAccent), Build(ramAccent));
+            var built = new Entry(cpuAccent, ramAccent, topColor, Build(cpuAccent, topColor), Build(ramAccent, topColor));
             _entry = built;
             return built;
         }
@@ -121,13 +123,16 @@ internal static class HeatRamp
     private static Color ResolveAccent(string key, Color fallback) =>
         Application.Current?.TryFindResource(key) is Color accent ? accent : fallback;
 
-    private static SolidColorBrush[] Build(Color accent) => new[]
+    private static Color ResolveBrushColor(string key, Color fallback) =>
+        Application.Current?.TryFindResource(key) is SolidColorBrush brush ? brush.Color : fallback;
+
+    private static SolidColorBrush[] Build(Color accent, Color topColor) => new[]
     {
         System.Windows.Media.Brushes.Transparent,
         Blend(accent, AccentAlphas[0]),
         Blend(accent, AccentAlphas[1]),
         Blend(accent, AccentAlphas[2]),
-        Blend(TopColor, TopAlpha)
+        Blend(topColor, TopAlpha)
     };
 
     private static SolidColorBrush Blend(Color color, double alpha)
@@ -173,7 +178,7 @@ internal static class HeatmapThresholds
 /// </summary>
 public static class UsageHeat
 {
-    private static readonly Color HotColor = Color.FromRgb(0xEF, 0x44, 0x44);
+    private static readonly Color FallbackHotColor = Color.FromRgb(0xEF, 0x44, 0x44);
 
     /// <summary>Usage at which the hue flips to red. Opacity stays continuous across the flip.</summary>
     private const double HotFrom = 0.80;
@@ -181,6 +186,9 @@ public static class UsageHeat
     private const double MinAlpha = 0.06;
     private const double MaxAlpha = 0.58;
     private const double Curve = 1.8;
+
+    private static Color HotColor =>
+        Application.Current?.TryFindResource("DangerBrush") is SolidColorBrush brush ? brush.Color : FallbackHotColor;
 
     public static double Alpha(double percent)
     {

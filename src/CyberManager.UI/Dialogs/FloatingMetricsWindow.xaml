@@ -265,6 +265,7 @@
                     <controls:SparklineControl x:Name="CpuSparkline"
                                                Grid.Column="1"
                                                Height="34"
+                                               GridLinesBrush="{DynamicResource GraphGridBrush}"
                                                StrokeBrush="{DynamicResource CpuBrush}"
                                                FillBrush="{DynamicResource CpuFillBrush}"
                                                SecondaryStrokeBrush="{DynamicResource CpuSecondaryBrush}"
@@ -298,6 +299,7 @@
                     <controls:SparklineControl x:Name="RamSparkline"
                                                Grid.Column="1"
                                                Height="34"
+                                               GridLinesBrush="{DynamicResource GraphGridBrush}"
                                                StrokeBrush="{DynamicResource RamBrush}"
                                                FillBrush="{DynamicResource RamFillBrush}"/>
                 </Grid>
