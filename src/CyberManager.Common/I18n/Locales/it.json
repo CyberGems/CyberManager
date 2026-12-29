@@ -1,4 +1,5 @@
 {
+  "FactoryDefaultsTitle": "Impostazioni di fabbrica",
   "ResourceAlerts": "Avvisi sulle risorse",
   "AlertCpu": "CPU elevata per 1 minuto",
   "AlertRam": "RAM elevata per 1 minuto",

@@ -1,4 +1,5 @@
 {
+  "FactoryDefaultsTitle": "Paramètres d’usine",
   "ResourceAlerts": "Alertes de ressources",
   "AlertCpu": "Processeur élevé pendant 1 minute",
   "AlertRam": "Mémoire vive élevée pendant 1 minute",

@@ -180,6 +180,29 @@ public class SettingsSearchTests
 public class SettingsSearchViewTests
 {
     [Fact]
+    public Task SearchTemporarilyExpandsBothShortcutsAndRestoresCollapsedSections() => OnSta(() =>
+    {
+        using var fixture = new ViewFixture();
+        var view = fixture.View;
+        var section = Find<Expander>(view, "HotkeysGroup");
+        var search = Find<TextBox>(view, "SettingsSearchBox");
+        section.IsExpanded = false;
+        Assert.Contains(section.Name, App.Settings.CollapsedSettingsSections);
+
+        search.Text = Strings.T("ShortcutsSheetTitle");
+        Assert.True(section.IsExpanded);
+        Assert.Equal(Visibility.Visible, Find<Border>(view, "GlobalHotkeyCard").Visibility);
+        Assert.Equal(Visibility.Visible, Find<Border>(view, "WidgetHotkeyCard").Visibility);
+        Assert.Equal(Visibility.Collapsed, Find<Expander>(view, "AlertsGroup").Visibility);
+
+        search.Clear();
+        Assert.False(section.IsExpanded);
+        Assert.Equal(Visibility.Visible, Find<Expander>(view, "AlertsGroup").Visibility);
+        section.IsExpanded = true;
+        Assert.DoesNotContain(section.Name, App.Settings.CollapsedSettingsSections);
+    });
+
+    [Fact]
     public Task SearchFiltersRealControlsCountsResultsAndClearRestoresTheView() => OnSta(() =>
     {
         using var fixture = new ViewFixture();

@@ -1,4 +1,5 @@
 {
+  "FactoryDefaultsTitle": "Factory defaults",
   "ResourceAlerts": "Resource alerts",
   "AlertCpu": "High CPU for 1 minute",
   "AlertRam": "High RAM for 1 minute",
