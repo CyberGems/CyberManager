@@ -43,7 +43,7 @@ public partial class App : System.Windows.Application
         {
             _ = Task.Run(() =>
             {
-                if (StartupManager.Reconcile(Settings)) Settings.Save();
+                if (StartupManager.RepairAndReconcile(Settings)) Settings.Save();
             });
         }
         var w = new MainWindow();

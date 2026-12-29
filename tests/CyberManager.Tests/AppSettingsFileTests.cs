@@ -65,6 +65,25 @@ public class AppSettingsFileTests : IDisposable
         if (json != "{}") Assert.Equal(16, loaded.RowFontSize);
     }
 
+    [Theory]
+    [InlineData("""{"Theme":99,"CategoryFilter":99}""")]
+    [InlineData("""{"Theme":-1,"CategoryFilter":-1}""")]
+    public void UnknownThemeAndCategoryFilterLoadAsDefaults(string json)
+    {
+        File.WriteAllText(SettingsFile, json);
+        var loaded = AppSettings.Load();
+        Assert.Equal(AppTheme.CyberManager, loaded.Theme);
+        Assert.Equal(ProcessCategoryFilter.All, loaded.CategoryFilter);
+    }
+
+    [Fact]
+    public void TrySave_FailureAfterWritingTheTemporaryFileLeavesNoOrphan()
+    {
+        Directory.CreateDirectory(SettingsFile);
+        Assert.False(new AppSettings().TrySave());
+        Assert.Empty(Directory.GetFiles(_root, "settings.*.tmp"));
+    }
+
     [Fact]
     public void LegacyColumnPreferencesKeepGpuColumnsHiddenWithoutResettingOtherColumns()
     {
