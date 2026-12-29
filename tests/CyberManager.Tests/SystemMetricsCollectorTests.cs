@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using CyberManager.Core.Engine;
 using Xunit;
 
@@ -37,6 +38,21 @@ public class SystemMetricsCollectorTests
         Assert.InRange(sample2.CpuKernelPercent, 0.0, 100.0);
         Assert.InRange(sample2.CpuUserPercent, 0.0, 100.0);
         Assert.InRange(sample2.MemoryLoadPercent, 0.0, 100.0);
+    }
+
+    [Fact]
+    public void ConstructorPrimesCpuCountersAndTheFirstSampleMeasuresAnInterval()
+    {
+        var collector = new SystemMetricsCollector();
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        var hasPrevTimes = typeof(SystemMetricsCollector).GetField("_hasPrevTimes", flags)!;
+        var hasCpuReading = typeof(SystemMetricsCollector).GetField("_hasCpuReading", flags)!;
+
+        Assert.True((bool)hasPrevTimes.GetValue(collector)!);
+        Assert.False((bool)hasCpuReading.GetValue(collector)!);
+
+        _ = collector.Sample(100);
+        Assert.True((bool)hasCpuReading.GetValue(collector)!);
     }
 
     [Fact]
@@ -82,7 +98,7 @@ public class SystemMetricsCollectorTests
         while (clock.ElapsedMilliseconds < timeoutMs &&
                current.TotalProcessorTime - before < TimeSpan.FromMilliseconds(5))
         {
-            Thread.Sleep(10);
+            Thread.SpinWait(1_000_000);
             current.Refresh();
         }
     }
