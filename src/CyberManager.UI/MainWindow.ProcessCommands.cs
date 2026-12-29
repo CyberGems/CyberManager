@@ -633,7 +633,14 @@ public partial class MainWindow
     {
         var s = GetActionTarget(sender);
         if (s == null || string.IsNullOrEmpty(s.ExePath)) return;
-        try { Process.Start("explorer.exe", $"/select,\"{s.ExePath}\""); } catch { }
+        try
+        {
+            var startInfo = new ProcessStartInfo { FileName = "explorer.exe" };
+            startInfo.ArgumentList.Add("/select,");
+            startInfo.ArgumentList.Add(s.ExePath);
+            Process.Start(startInfo)?.Dispose();
+        }
+        catch { }
     }
 
     private void SearchOnline_Click(object sender, RoutedEventArgs e)

@@ -848,12 +848,18 @@ execFileSync(process.execPath, ['--test', 'scripts/keyboard-inventory.checks.mjs
 // not be offered, and the download must not fall back to an Authenticode
 // check that no CyberManager build carries.
 const updateService = fs.readFileSync('src/CyberManager.UI/Services/UpdateService.cs', 'utf8');
+const processCommandsSource = fs.readFileSync('src/CyberManager.UI/MainWindow.ProcessCommands.cs', 'utf8');
 if (updateService.includes('CreateFromSignedFile') ||
-    !updateService.includes('isAvailable = newerVersion && downloadUrl != null && IsSha256(sha256)')) {
-  console.error('SMOKE FAIL CyberManager updater must require the asset digest, with no Authenticode fallback');
+    !updateService.includes('isAvailable = newerVersion && downloadUrl != null && IsSha256(sha256)') ||
+    !updateService.includes('Timeout = Timeout.InfiniteTimeSpan') ||
+    !updateService.includes('DownloadAssetAsync(DownloadHttp') ||
+    !updateService.includes('psi.ArgumentList.Add') ||
+    processCommandsSource.includes('Process.Start("explorer.exe"') ||
+    !processCommandsSource.includes('startInfo.ArgumentList.Add(s.ExePath)')) {
+  console.error('SMOKE FAIL CyberManager updater must require the asset digest, keep an unbounded download client and pass arguments safely');
   process.exit(1);
 }
-console.log('SMOKE PASS CyberManager updater requires the asset digest, no Authenticode fallback');
+console.log('SMOKE PASS CyberManager updater requires the asset digest, uses an unbounded download client and safe arguments');
 
 // The keyboard smoke exe is WPF: it only builds and runs on Windows (the
 // Linux smoke job would fail NETSDK1100). CI covers it in the Windows

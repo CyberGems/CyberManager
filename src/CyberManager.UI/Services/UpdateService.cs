@@ -100,10 +100,21 @@ public static class UpdateService
         Timeout = TimeSpan.FromSeconds(15)
     };
 
+    // The installer is tens of megabytes: its request must not inherit the API's short
+    // timeout. The caller already owns the user-facing cancellation token.
+    private static readonly HttpClient DownloadHttp = new()
+    {
+        Timeout = Timeout.InfiniteTimeSpan
+    };
+
+    internal static HttpClient ApiClient => GitHubHttp;
+    internal static HttpClient DownloadClient => DownloadHttp;
+
     static UpdateService()
     {
         GitHubHttp.DefaultRequestHeaders.UserAgent.ParseAdd("CyberManager");
         GitHubHttp.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        DownloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd("CyberManager");
     }
 
     public static async Task<UpdateCheckResult> CheckForUpdatesAsync(CancellationToken ct = default)
@@ -279,7 +290,7 @@ public static class UpdateService
             uri.Scheme != Uri.UriSchemeHttps || !IsAllowedDownloadHost(uri.Host))
             throw new InvalidDataException("The update URL is not a trusted HTTPS GitHub download.");
 
-        return DownloadAssetAsync(GitHubHttp, uri, destinationPath, progress, expectedSha256, ct);
+        return DownloadAssetAsync(DownloadHttp, uri, destinationPath, progress, expectedSha256, ct);
     }
 
     internal static async Task DownloadAssetAsync(HttpClient client, Uri uri, string destinationPath,
@@ -339,14 +350,26 @@ public static class UpdateService
             throw new InvalidDataException("The downloaded update is not an installable CyberManager package.");
         }
 
+        var isMsi = extension.Equals(".msi", StringComparison.OrdinalIgnoreCase);
         var psi = new ProcessStartInfo
         {
-            FileName = extension.Equals(".msi", StringComparison.OrdinalIgnoreCase) ? "msiexec.exe" : installerPath,
-            Arguments = extension.Equals(".msi", StringComparison.OrdinalIgnoreCase)
-                ? $"/i \"{installerPath}\" /quiet /norestart"
-                : "/SILENT /SP- /SUPPRESSMSGBOXES /NORESTART",
+            FileName = isMsi ? "msiexec.exe" : installerPath,
             UseShellExecute = true
         };
+        if (isMsi)
+        {
+            psi.ArgumentList.Add("/i");
+            psi.ArgumentList.Add(installerPath);
+            psi.ArgumentList.Add("/quiet");
+            psi.ArgumentList.Add("/norestart");
+        }
+        else
+        {
+            psi.ArgumentList.Add("/SILENT");
+            psi.ArgumentList.Add("/SP-");
+            psi.ArgumentList.Add("/SUPPRESSMSGBOXES");
+            psi.ArgumentList.Add("/NORESTART");
+        }
         using var installer = Process.Start(psi) ?? throw new InvalidOperationException("The installer could not start.");
     }
 
