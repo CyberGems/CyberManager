@@ -697,9 +697,24 @@ if (APP === 'CyberManager') {
   const settingsSearchView = fs.readFileSync('src/CyberManager.UI/Views/SettingsView.xaml.cs', 'utf8');
   const settingsSearchConfirmation = fs.readFileSync('src/CyberManager.UI/Controls/ConfirmationPreferencesControl.cs', 'utf8');
   const settingsSearchShortcuts = fs.readFileSync('src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs', 'utf8');
+  // Every registry id must have a real ApplySearch branch, and no branch may outlive
+  // its registry entry: counting both sides catches an id that only inflates the count.
+  const settingsSearchIds = new Set(
+    [...settingsSearchCs.matchAll(/\bnew\("([^"]+)"/g)].map(match => match[1]));
+  const applySearchStart = settingsSearchView.indexOf('private void ApplySearch()');
+  const applySearchEnd = settingsSearchView.indexOf('private void RefreshThemeCards()', applySearchStart);
+  const applySearchBody = applySearchStart >= 0 && applySearchEnd > applySearchStart
+    ? settingsSearchView.slice(applySearchStart, applySearchEnd)
+    : '';
+  const applySearchIds = new Set(
+    [...applySearchBody.matchAll(/\b[MV]\("([^"]+)"\)/g)].map(match => match[1]));
+  const missingApplySearchIds = [...settingsSearchIds].filter(id => !applySearchIds.has(id));
+  const unknownApplySearchIds = [...applySearchIds].filter(id => !settingsSearchIds.has(id));
   if (!settingsSearchCs.includes('public static class SettingsSearch') ||
-      !settingsSearchCs.includes('general.language') ||
-      !settingsSearchCs.includes('confirmations.list') ||
+      settingsSearchIds.size === 0 ||
+      applySearchIds.size === 0 ||
+      missingApplySearchIds.length > 0 ||
+      unknownApplySearchIds.length > 0 ||
       !settingsSearchXaml.includes('x:Name="SettingsSearchBox"') ||
       !settingsSearchXaml.includes('x:Name="SettingsSearchClearBtn"') ||
       !settingsSearchXaml.includes('x:Name="SettingsSearchEmptyPanel"') ||
@@ -712,10 +727,10 @@ if (APP === 'CyberManager') {
       !settingsSearchShortcuts.includes('SettingsTabContent.FocusSearch()') ||
       !settingsSearchShortcuts.includes('SettingsTabContent.IsCapturingHotkey') ||
       !shellSource.includes('SettingsTabContent.CloseRequested')) {
-    console.error('SMOKE FAIL CyberManager - settings search wiring, filtering or keyboard contract is incomplete');
+    console.error(`SMOKE FAIL CyberManager - settings search wiring, filtering or keyboard contract is incomplete (registry/ApplySearch drift: missing [${missingApplySearchIds.join(', ')}], unknown [${unknownApplySearchIds.join(', ')}])`);
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager settings search');
+  console.log(`SMOKE PASS CyberManager settings search (${settingsSearchIds.size} registry ids, ${applySearchIds.size} ApplySearch ids)`);
 
   // Keyboard shortcuts sheet: modeled from the existing shortcut constants and
   // live settings, modal over the shared backdrop, searchable, and reachable

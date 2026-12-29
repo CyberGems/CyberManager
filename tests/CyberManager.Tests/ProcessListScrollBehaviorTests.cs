@@ -19,7 +19,7 @@ public class ProcessListScrollBehaviorTests
     public Task ChevronMotionKeepsPixelVirtualizationAndSelection(double rowHeight) => OnDispatcher(async () =>
     {
         using var fixture = new ScrollFixture(rowHeight);
-        await Task.Delay(150);
+        await WaitUntil(() => fixture.Grid.IsArrangeValid && fixture.Viewer.ScrollableHeight > 300.5);
         var offsets = new List<double>();
         var collectionChanges = 0;
         fixture.Viewer.ScrollChanged += (_, args) =>
@@ -31,7 +31,8 @@ public class ProcessListScrollBehaviorTests
         fixture.Grid.SelectedItem = selected;
 
         ScrollBar.LineDownCommand.Execute(null, fixture.Bar);
-        await Task.Delay(200);
+        await WaitUntil(() => fixture.Viewer.VerticalOffset > 0);
+        await WaitUntil(() => IsAtRest(fixture));
 
         Assert.Equal(16, fixture.Viewer.VerticalOffset, 2);
         if (SystemParameters.ClientAreaAnimation)
@@ -44,7 +45,8 @@ public class ProcessListScrollBehaviorTests
         Assert.InRange(Descendants<DataGridRow>(fixture.Grid).Count(), 1, 50);
 
         ScrollBar.LineUpCommand.Execute(null, fixture.Bar);
-        await Task.Delay(200);
+        await WaitUntil(() => fixture.Viewer.VerticalOffset < 16);
+        await WaitUntil(() => IsAtRest(fixture));
         Assert.Equal(0, fixture.Viewer.VerticalOffset, 2);
     });
 
@@ -52,7 +54,7 @@ public class ProcessListScrollBehaviorTests
     public Task RepeatedChevronCommandsAccumulateWithoutBackwardJumps() => OnDispatcher(async () =>
     {
         using var fixture = new ScrollFixture(30);
-        await Task.Delay(150);
+        await WaitUntil(() => fixture.Grid.IsArrangeValid && fixture.Viewer.ScrollableHeight > 300.5);
         var offsets = new List<double>();
         fixture.Viewer.ScrollChanged += (_, args) =>
         {
@@ -64,7 +66,8 @@ public class ProcessListScrollBehaviorTests
             ScrollBar.LineDownCommand.Execute(null, fixture.Bar);
             await Task.Delay(33);
         }
-        await Task.Delay(200);
+        await WaitUntil(() => fixture.Viewer.VerticalOffset > 0);
+        await WaitUntil(() => IsAtRest(fixture));
 
         Assert.Equal(96, fixture.Viewer.VerticalOffset, 2);
         Assert.True(offsets.SequenceEqual(offsets.OrderBy(offset => offset)));
@@ -79,7 +82,8 @@ public class ProcessListScrollBehaviorTests
     {
         using var native = new ScrollFixture(30, smooth: false);
         using var smooth = new ScrollFixture(30, smooth: smoothChevrons);
-        await Task.Delay(150);
+        await WaitUntil(() => native.Grid.IsArrangeValid && smooth.Grid.IsArrangeValid &&
+            native.Viewer.ScrollableHeight > 300.5 && smooth.Viewer.ScrollableHeight > 300.5);
 
         var animates = smoothChevrons && SystemParameters.ClientAreaAnimation;
         // Without animation, WPF queues the line command until layout. Replay that

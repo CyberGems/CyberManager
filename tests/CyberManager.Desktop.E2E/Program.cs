@@ -107,7 +107,7 @@ internal static class Program
             var light = WaitForElement(automation, () => ResolveWindow(automation, app.ProcessId, "CyberManager"),
                 LightCardName, TimeSpan.FromSeconds(30));
             ClickCard(window, light);
-            Thread.Sleep(1500); // the settings write is debounced
+            WaitForTheme(profile, 2, TimeSpan.FromSeconds(10));
             var selected = WaitForElement(automation, () => ResolveWindow(automation, app.ProcessId, "CyberManager"),
                 LightCardName, TimeSpan.FromSeconds(10));
             Assert(IsSelected(selected), "The Light theme card should be selected after clicking it.");
@@ -200,6 +200,45 @@ internal static class Program
         return document.RootElement.GetProperty("Theme").GetInt32();
     }
 
+    /// <summary>
+    /// The settings write is debounced, so wait for the expected value to reach disk instead
+    /// of sleeping a fixed interval that can be too short under load.
+    /// </summary>
+    private static void WaitForTheme(string directory, int expectedTheme, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                if (ReadTheme(directory) == expectedTheme)
+                    return;
+            }
+            catch (IOException)
+            {
+                // The file may be mid-replace while the app flushes the debounced write.
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // A partially written document is simply retried on the next pass.
+            }
+            Thread.Sleep(100);
+        }
+
+        int actual;
+        try
+        {
+            actual = ReadTheme(directory);
+        }
+        catch (Exception ex)
+        {
+            throw new TimeoutException(
+                $"settings.json did not store Theme {expectedTheme} within {timeout.TotalSeconds:0} s ({ex.Message}).");
+        }
+        throw new TimeoutException(
+            $"settings.json should store Theme {expectedTheme} but stores {actual} after {timeout.TotalSeconds:0} s.");
+    }
+
     private static bool IsSelected(AutomationElement element)
     {
         if (element.Patterns.SelectionItem.PatternOrDefault is { } item)
@@ -247,13 +286,31 @@ internal static class Program
     private static void ClickCard(Window window, AutomationElement card)
     {
         window.Focus();
-        SetForegroundWindow(window.Properties.NativeWindowHandle.ValueOrDefault);
-        Thread.Sleep(250);
+        var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+        SetForegroundWindow(handle);
+        if (!WaitUntil(() => GetForegroundWindow() == handle, TimeSpan.FromSeconds(2)))
+            throw new InvalidOperationException("The app window did not come to the foreground before clicking the theme card.");
         card.Click();
+    }
+
+    private static bool WaitUntil(Func<bool> condition, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        do
+        {
+            if (condition())
+                return true;
+            Thread.Sleep(25);
+        }
+        while (DateTime.UtcNow < deadline);
+        return condition();
     }
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 
     private static Window WaitForWindow(UIA3Automation automation, Application app, TimeSpan timeout, string titleFragment)
     {

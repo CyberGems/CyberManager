@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Threading;
 using CyberManager.UI.Services;
 using Xunit;
 
@@ -35,7 +34,9 @@ public class SearchHistoryInputTests
         {
             window.Show();
             window.UpdateLayout();
+            WpfTestFocus.Activate(window);
             box.Focus();
+            WpfTestFocus.WaitUntil(() => box.IsKeyboardFocusWithin, "compact search focus");
             box.RaiseEvent(MouseEvent(Mouse.PreviewMouseUpEvent));
             Drain();
             Assert.True(requests > 0);
@@ -172,11 +173,15 @@ public class SearchHistoryInputTests
     {
         using var fixture = new Fixture();
         fixture.Box.Text = "CyberGems query";
-        fixture.Window.Hide(); Drain(); fixture.Window.Show(); fixture.Window.Activate(); Drain();
+        fixture.Window.Hide(); Drain(); fixture.Window.Show();
+        WpfTestFocus.Activate(fixture.Window, runIdle: false);
         fixture.Other.Focus();
+        WpfTestFocus.WaitUntil(() => fixture.Other.IsKeyboardFocusWithin, "outside control focus");
         fixture.Window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(fixture.Window), Environment.TickCount, Key.Tab)
             { RoutedEvent = Keyboard.PreviewKeyDownEvent });
-        fixture.Box.Focus(); Drain();
+        fixture.Box.Focus();
+        WpfTestFocus.WaitUntil(() => fixture.Box.IsKeyboardFocusWithin, "search focus after Tab navigation");
+        Drain();
         Assert.True(fixture.Box.IsKeyboardFocusWithin);
         Assert.True(fixture.Popup.IsOpen);
     });
@@ -224,12 +229,13 @@ public class SearchHistoryInputTests
             _window.Show();
             _window.UpdateLayout();
             Drain();
+            WpfTestFocus.Activate(_window);
         }
 
         public void Dispose() { Popup.IsOpen = false; _window.Close(); }
     }
 
-    private static void Drain() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    private static void Drain() => WpfTestFocus.Drain();
 
     private static Task OnSta(Action action)
     {

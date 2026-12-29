@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CyberManager.Core.Engine;
 using Xunit;
 
@@ -30,7 +31,7 @@ public class SystemMetricsCollectorTests
         Assert.True(sample1.PhysicalCores > 0);
         Assert.True(sample1.TotalPhysicalBytes > 0);
 
-        Thread.Sleep(100);
+        WaitForCpuActivity();
         var sample2 = collector.Sample(100);
         Assert.InRange(sample2.CpuTotalPercent, 0.0, 100.0);
         Assert.InRange(sample2.CpuKernelPercent, 0.0, 100.0);
@@ -45,7 +46,6 @@ public class SystemMetricsCollectorTests
         for (int i = 0; i < 5; i++)
         {
             collector.Sample(100);
-            Thread.Sleep(20);
         }
 
         var (total, kernel) = collector.GetCpuHistory();
@@ -68,5 +68,22 @@ public class SystemMetricsCollectorTests
         Assert.NotEmpty(pct);
         Assert.True(gb[0] > 0);
         Assert.InRange(pct[0], 1, 100);
+    }
+
+    /// <summary>
+    /// The CPU percentage is a delta over a sample pair, so wait for the process's own CPU
+    /// time to advance instead of sleeping a fixed interval that a loaded runner can miss.
+    /// </summary>
+    private static void WaitForCpuActivity(int timeoutMs = 2000)
+    {
+        using var current = Process.GetCurrentProcess();
+        var before = current.TotalProcessorTime;
+        var clock = Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < timeoutMs &&
+               current.TotalProcessorTime - before < TimeSpan.FromMilliseconds(5))
+        {
+            Thread.Sleep(10);
+            current.Refresh();
+        }
     }
 }
