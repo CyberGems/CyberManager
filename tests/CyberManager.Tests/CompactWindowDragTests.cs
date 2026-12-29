@@ -134,6 +134,7 @@ public class CompactWindowDragTests
             };
             Window.Show();
             Window.UpdateLayout();
+            WpfTestFocus.Activate(Window);
             TitleBar = Assert.IsType<Grid>(View.FindName("CompactTitleBar"));
         }
 
