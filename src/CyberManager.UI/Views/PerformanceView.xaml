@@ -162,7 +162,7 @@
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                       Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CpuHistoryTitle" Text="{Binding [CpuHistory], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="CpuLegend" Text="{Binding [CpuLegend], Source={x:Static i18n:Loc.Instance}}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="CpuLegend" Text="{Binding [CpuLegend], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <controls:LargeHistoryGraphControl x:Name="SummaryCpuGraph" Grid.Row="1" Title="{Binding [Cpu], Source={x:Static i18n:Loc.Instance}}" UnitSuffix="%" PrimaryColor="{DynamicResource CpuColor}" SecondaryColor="{DynamicResource CpuSecondaryColor}"/>
                         </Grid>
@@ -181,7 +181,7 @@
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                       Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="MemHistoryTitle" Text="{Binding [MemoryHistory], Source={x:Static i18n:Loc.Instance}}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="MemLegend" Text="{Binding [MemoryLegend], Source={x:Static i18n:Loc.Instance}}" FontSize="10" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="MemLegend" Text="{Binding [MemoryLegend], Source={x:Static i18n:Loc.Instance}}" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <controls:LargeHistoryGraphControl x:Name="SummaryMemGraph" Grid.Row="1" Title="{Binding [Ram], Source={x:Static i18n:Loc.Instance}}" UnitSuffix="%" PrimaryColor="{DynamicResource RamColor}" SecondaryColor="{DynamicResource RamSecondaryColor}"/>
                         </Grid>

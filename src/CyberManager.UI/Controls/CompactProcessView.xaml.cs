@@ -445,7 +445,6 @@ public partial class CompactProcessView : UserControl
         SettingsButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Settings"), KeyboardShortcuts.SettingsTooltip);
         MoreButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("MoreOptions"), KeyboardShortcuts.More);
         CloseButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("Close"), KeyboardShortcuts.Close);
-        SearchBox.ToolTip = Strings.T("SearchPlaceholder");
         SearchHint.Text = Strings.T("SearchPlaceholder");
         ClearSearchButton.ToolTip = Strings.T("Clear");
         HeavyFilterToggle.ToolTip = Strings.T("ShowHeavyProcesses");

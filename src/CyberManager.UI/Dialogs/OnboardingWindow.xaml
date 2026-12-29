@@ -425,7 +425,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock x:Name="SkipBtnText" VerticalAlignment="Center"/>
                                 <Border Style="{DynamicResource DialogKeyHintStyle}" Margin="8,0,0,0">
-                                    <TextBlock Text="Esc" FontSize="10" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Esc" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </StackPanel>
                         </Button>

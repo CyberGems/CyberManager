@@ -89,4 +89,41 @@ public class ThemeTokenAuditTests
         Assert.DoesNotContain("Total: {val", source);
         Assert.DoesNotContain("Kernel: {secV", source);
     }
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void SubTextClearsFourPointFiveToOneOnEverySurface(AppTheme theme)
+    {
+        var palette = ThemeManager.Get(theme);
+        var subText = (byte[])[Convert.ToByte(palette.SubText.Substring(1, 2), 16),
+            Convert.ToByte(palette.SubText.Substring(3, 2), 16),
+            Convert.ToByte(palette.SubText.Substring(5, 2), 16)];
+        foreach (var hex in new[] { palette.Bg, palette.Card, palette.CardSecondary, palette.SelectionBg })
+        {
+            var surface = (byte[])[Convert.ToByte(hex.Substring(1, 2), 16),
+                Convert.ToByte(hex.Substring(3, 2), 16),
+                Convert.ToByte(hex.Substring(5, 2), 16)];
+            Assert.True(Contrast(subText, surface) >= 4.5,
+                $"{theme}: SubText {palette.SubText} on {hex} is {Contrast(subText, surface):F2}:1");
+        }
+    }
+
+    private static double Contrast(byte[] a, byte[] b)
+    {
+        static double Luminance(byte[] color)
+        {
+            static double Channel(byte value)
+            {
+                var channel = value / 255.0;
+                return channel <= 0.03928 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+            }
+            return 0.2126 * Channel(color[0]) + 0.7152 * Channel(color[1]) + 0.0722 * Channel(color[2]);
+        }
+
+        var high = Math.Max(Luminance(a), Luminance(b));
+        var low = Math.Min(Luminance(a), Luminance(b));
+        return (high + 0.05) / (low + 0.05);
+    }
 }

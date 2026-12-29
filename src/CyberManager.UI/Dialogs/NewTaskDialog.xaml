@@ -142,7 +142,7 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="CancelButton" Style="{StaticResource TaskButton}" MinWidth="110" IsCancel="True" Click="Cancel_Click" Margin="0,0,10,0" AutomationProperties.AcceleratorKey="Esc">
                         <StackPanel Orientation="Horizontal"><TextBlock x:Name="CancelLabel" VerticalAlignment="Center"/>
-                            <Border Style="{StaticResource DialogKeyHintStyle}" Margin="10,0,0,0"><TextBlock Text="Esc" FontSize="10" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <Border Style="{StaticResource DialogKeyHintStyle}" Margin="10,0,0,0"><TextBlock Text="Esc" FontSize="10.5" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                         </StackPanel>
                     </Button>
                     <Button x:Name="RunButton" Style="{StaticResource TaskButton}" Background="{DynamicResource AccentDeepBrush}" Foreground="{DynamicResource AccentDeepFgBrush}" BorderBrush="{DynamicResource AccentDeepBrush}"
