@@ -100,4 +100,12 @@ public class UpdateServiceTests
     {
         Assert.StartsWith("v", UpdateService.GetCurrentVersionLabel(), StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void UpdateDownloadsUseDedicatedClientWithoutSharedApiTimeout()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(15), UpdateService.ApiClient.Timeout);
+        Assert.Equal(Timeout.InfiniteTimeSpan, UpdateService.DownloadClient.Timeout);
+        Assert.NotSame(UpdateService.ApiClient, UpdateService.DownloadClient);
+    }
 }
