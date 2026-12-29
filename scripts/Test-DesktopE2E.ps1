@@ -2,8 +2,9 @@
 #
 # Starts the built app over a throwaway profile and drives its real window
 # through UI Automation (FlaUI): it opens Settings, picks the Light theme,
-# quits through the app's own close dialog, then proves the change reached
-# settings.json and survives a relaunch.
+# exercises the Startup and Services tabs, terminates an isolated process tree
+# through the app's own context menu, quits through the close dialog, then
+# proves the change reached settings.json and survives a relaunch.
 #
 # The run never touches the user's profile or their real autostart entry: the
 # isolated profile makes the app skip its startup autostart repair, and the

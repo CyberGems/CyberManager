@@ -1,8 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
@@ -17,7 +22,8 @@ namespace CyberManager.Desktop.E2E;
 ///
 /// It starts the real built application over a throwaway profile
 /// (<c>CYBERMANAGER_SETTINGS_DIR</c>), drives the window through UI Automation
-/// (FlaUI), switches the theme from Settings, quits through the app's own close
+/// (FlaUI), switches the theme from Settings, exercises the Startup and Services
+/// tabs, terminates an isolated process tree, quits through the app's own close
 /// dialog and then reads settings.json to prove the change reached disk. A
 /// second launch over the same profile proves the pick was read back.
 ///
@@ -69,7 +75,7 @@ internal static class Program
         {
             RunScenario(exePath, profile);
             AssertRunEntryUntouched(runEntryBefore);
-            Console.WriteLine("E2E PASS: isolated profile, theme changed through Settings, settings.json written, theme restored after a relaunch, real autostart entry untouched");
+            Console.WriteLine("E2E PASS: isolated profile, theme changed through Settings, startup and services tabs exercised, process tree terminated through the UI, settings.json written, theme restored after a relaunch, real autostart entry untouched");
             return 0;
         }
         catch (Exception ex)
@@ -100,21 +106,22 @@ internal static class Program
             Console.WriteLine("Opened: " + window.Title);
 
             // Real input: open Settings from the title bar, then click the Light card.
-            Click(WaitForElement(automation, () => ResolveWindow(automation, app.ProcessId, "CyberManager"), "Settings", TimeSpan.FromSeconds(30)));
+            Click(WaitForMainElement(automation, app.ProcessId, "Settings", TimeSpan.FromSeconds(30)));
 
             // The theme cards are the app's own radio buttons; their visible caption is
             // the localized card name, which the seeded English profile makes stable.
-            var light = WaitForElement(automation, () => ResolveWindow(automation, app.ProcessId, "CyberManager"),
-                LightCardName, TimeSpan.FromSeconds(30));
+            var light = WaitForMainElement(automation, app.ProcessId, LightCardName, TimeSpan.FromSeconds(30));
             ClickCard(window, light);
             WaitForTheme(profile, 2, TimeSpan.FromSeconds(10));
-            var selected = WaitForElement(automation, () => ResolveWindow(automation, app.ProcessId, "CyberManager"),
-                LightCardName, TimeSpan.FromSeconds(10));
+            var selected = WaitForMainElement(automation, app.ProcessId, LightCardName, TimeSpan.FromSeconds(10));
             Assert(IsSelected(selected), "The Light theme card should be selected after clicking it.");
 
-            // Quit through the real close dialog. The seeded profile has no remembered
-            // answer, so the dialog appears and its Exit option is exercised.
-            Click(WaitForElement(automation, () => ResolveWindow(automation, app.ProcessId, "CyberManager"), "Close", TimeSpan.FromSeconds(10)));
+            RunStartupTabScenario(automation, app, window);
+            RunServicesTabScenario(automation, app, window);
+            RunKillTreeScenario(automation, app, window, profile);
+
+            // Quit through the real close dialog. The seeded profile has no remembered            // answer, so the dialog appears and its Exit option is exercised.
+            Click(WaitForMainElement(automation, app.ProcessId, "Close", TimeSpan.FromSeconds(10)));
             var quit = WaitForElementInProcessWindows(automation, app.ProcessId, "Exit", TimeSpan.FromSeconds(15));
             Click(quit);
             WaitForExit(app, TimeSpan.FromSeconds(20));
@@ -151,6 +158,221 @@ internal static class Program
             if (!second.HasExited)
                 second.Kill();
         }
+    }
+
+    private static void RunStartupTabScenario(UIA3Automation automation, Application app, Window window)
+    {
+        SelectTab(automation, app.ProcessId, window, "Startup");
+
+        var countPattern = new Regex(@"^(\d+) entries$", RegexOptions.CultureInvariant);
+        var initialText = WaitForVisibleText(automation, app.ProcessId,
+            text => countPattern.IsMatch(text), "the startup entry count", TimeSpan.FromSeconds(20));
+        var initialCount = int.Parse(countPattern.Match(initialText).Groups[1].Value, CultureInfo.InvariantCulture);
+        if (initialCount > 0)
+        {
+            WaitForGridRows(automation, app.ProcessId, "Startup apps",
+                rows => rows.Count > 0, "startup rows", TimeSpan.FromSeconds(10));
+        }
+
+        var search = WaitForMainControl(automation, app.ProcessId, ControlType.Edit, "Search startup apps", TimeSpan.FromSeconds(10));
+        SetText(search, "zzzz-no-startup");
+        WaitForVisibleText(automation, app.ProcessId, text => text == "0 entries",
+            "zero startup entries after filtering", TimeSpan.FromSeconds(10));
+        var filteredRows = WaitForGridRows(automation, app.ProcessId, "Startup apps",
+            rows => rows.Count == 0, "no startup rows after filtering", TimeSpan.FromSeconds(10));
+        Assert(filteredRows.Count == 0, "The startup grid should be empty when the search matches nothing.");
+        var expectedEmpty = initialCount > 0 ? "No startup entries match these filters." : "No startup apps found";
+        WaitForVisibleText(automation, app.ProcessId, text => text == expectedEmpty,
+            "the startup empty state", TimeSpan.FromSeconds(10));
+
+        search = WaitForMainControl(automation, app.ProcessId, ControlType.Edit, "Search startup apps", TimeSpan.FromSeconds(10));
+        SetText(search, string.Empty);
+        WaitForVisibleText(automation, app.ProcessId, text => text == $"{initialCount} entries",
+            "the restored startup entry count", TimeSpan.FromSeconds(10));
+        Console.WriteLine($"Startup tab: {initialCount} entries, search filter and clear verified.");
+    }
+
+    private static void RunServicesTabScenario(UIA3Automation automation, Application app, Window window)
+    {
+        SelectTab(automation, app.ProcessId, window, "Services");
+
+        var countPattern = new Regex(@"^(\d+) of (\d+) services$", RegexOptions.CultureInvariant);
+        var initialText = WaitForVisibleText(automation, app.ProcessId,
+            text => countPattern.Match(text) is { Success: true } match &&
+                    int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) > 0,
+            "the services count", TimeSpan.FromSeconds(30));
+        var initialMatch = countPattern.Match(initialText);
+        var total = int.Parse(initialMatch.Groups[2].Value, CultureInfo.InvariantCulture);
+        Assert(total > 0, "The services tab should list at least one Windows service.");
+        WaitForGridRows(automation, app.ProcessId, "Services",
+            rows => rows.Count > 0, "service rows", TimeSpan.FromSeconds(10));
+
+        var search = WaitForMainControl(automation, app.ProcessId, ControlType.Edit, "Search name, description or PID", TimeSpan.FromSeconds(10));
+        SetText(search, "zzzz-no-service");
+        WaitForVisibleText(automation, app.ProcessId, text => text == $"0 of {total} services",
+            "zero services after filtering", TimeSpan.FromSeconds(10));
+        WaitForGridRows(automation, app.ProcessId, "Services",
+            rows => rows.Count == 0, "no service rows after filtering", TimeSpan.FromSeconds(10));
+        WaitForVisibleText(automation, app.ProcessId, text => text == "No services match these filters.",
+            "the services empty state", TimeSpan.FromSeconds(10));
+
+        search = WaitForMainControl(automation, app.ProcessId, ControlType.Edit, "Search name, description or PID", TimeSpan.FromSeconds(10));
+        SetText(search, string.Empty);
+        WaitForVisibleText(automation, app.ProcessId,
+            text => countPattern.Match(text) is { Success: true } match &&
+                    int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) > 0,
+            "the restored services count", TimeSpan.FromSeconds(10));
+        var rows = WaitForGridRows(automation, app.ProcessId, "Services",
+            found => found.Count > 0, "service rows after clearing the search", TimeSpan.FromSeconds(10));
+        var first = rows[0];
+        var selection = first.Patterns.SelectionItem.PatternOrDefault;
+        if (selection is not null)
+            selection.Select();
+        else
+        {
+            FocusWindow(window);
+            first.Click();
+        }
+        Assert(WaitUntil(() => IsSelected(first), TimeSpan.FromSeconds(5)),
+            "Selecting the first service row should select it.");
+        WaitForVisibleText(automation, app.ProcessId,
+            text => text.StartsWith("Executable:", StringComparison.Ordinal),
+            "the selected service details", TimeSpan.FromSeconds(15));
+        Console.WriteLine($"Services tab: {total} services, search filter, clear and details verified.");
+    }
+
+    private static void RunKillTreeScenario(UIA3Automation automation, Application app, Window window, string profile)
+    {
+        var id = Guid.NewGuid().ToString("N")[..8];
+        var helperBaseName = "CyberManagerE2eTree" + id;
+        var pingBaseName = "CyberManagerE2ePing" + id;
+        var helperDirectory = Path.Combine(profile, "tree");
+        Directory.CreateDirectory(helperDirectory);
+        var helperExe = Path.Combine(helperDirectory, helperBaseName + ".exe");
+        var pingExe = Path.Combine(helperDirectory, pingBaseName + ".exe");
+        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        File.Copy(Path.Combine(system, "cmd.exe"), helperExe, overwrite: false);
+        File.Copy(Path.Combine(system, "ping.exe"), pingExe, overwrite: false);
+
+        var roots = new List<Process>();
+        try
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                var startInfo = new ProcessStartInfo(helperExe)
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = helperDirectory,
+                };
+                var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                startInfo.Environment["PATH"] = helperDirectory + Path.PathSeparator + path;
+                startInfo.ArgumentList.Add("/c");
+                startInfo.ArgumentList.Add($"{pingBaseName}.exe -n 120 127.0.0.1");
+                roots.Add(Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start the process-tree helper."));
+            }
+
+            var childIds = new HashSet<int>();
+            var childrenStarted = WaitUntil(() =>
+            {
+                foreach (var childId in GetProcessIdsByName(pingBaseName))
+                    childIds.Add(childId);
+                return childIds.Count >= 2;
+            }, TimeSpan.FromSeconds(15));
+            Assert(childrenStarted && childIds.Count >= 2,
+                $"Expected two isolated child processes, saw {childIds.Count}.");
+            Assert(roots.All(root => !HasExited(root)),
+                "The process-tree helper roots exited before termination.");
+
+            SelectTab(automation, app.ProcessId, window, "Processes");
+            var search = WaitForMainControl(automation, app.ProcessId, ControlType.Edit, "Search processes", TimeSpan.FromSeconds(15));
+            SetText(search, helperBaseName);
+            var rows = WaitForGridRows(automation, app.ProcessId, "Process list",
+                found => found.Count == 1,
+                "one grouped helper row", TimeSpan.FromSeconds(20));
+            Assert(rows.Count == 1, "The process search should show one grouped helper row.");
+
+            var row = rows[0];
+            FocusWindow(window);
+            row.RightClick();
+            var menuItem = WaitForControlInProcessWindows(automation, app.ProcessId, ControlType.MenuItem,
+                "End Process Tree", TimeSpan.FromSeconds(10));
+            Assert(menuItem.IsEnabled, "End Process Tree should be enabled for the grouped helper process.");
+            Click(menuItem);
+            var confirm = WaitForControlInProcessWindows(automation, app.ProcessId, ControlType.Button,
+                "End Process Tree", TimeSpan.FromSeconds(10));
+            Click(confirm);
+
+            var terminated = WaitUntil(() =>
+                    roots.All(HasExited) &&
+                    childIds.All(childId => !IsProcessAlive(childId)) &&
+                    GetProcessIdsByName(pingBaseName).Count == 0,
+                TimeSpan.FromSeconds(20));
+            Assert(terminated, "End Process Tree did not terminate both roots and their child processes.");
+            Console.WriteLine($"Process tree: two {helperBaseName} roots and their children terminated through the UI.");
+        }
+        finally
+        {
+            foreach (var root in roots)
+            {
+                try
+                {
+                    if (!root.HasExited)
+                        root.Kill(entireProcessTree: true);
+                }
+                catch (Exception)
+                {
+                    // Best-effort cleanup; the test result already covers the real assertion.
+                }
+                root.Dispose();
+            }
+            foreach (var process in Process.GetProcessesByName(pingBaseName))
+            {
+                try { process.Kill(); }
+                catch (Exception) { }
+                finally { process.Dispose(); }
+            }
+        }
+    }
+
+    private static bool HasExited(Process process)
+    {
+        try
+        {
+            return process.HasExited;
+        }
+        catch (InvalidOperationException)
+        {
+            return true;
+        }
+    }
+
+    private static bool IsProcessAlive(int processId)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return !process.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private static HashSet<int> GetProcessIdsByName(string name)
+    {
+        var ids = new HashSet<int>();
+        foreach (var process in Process.GetProcessesByName(name))
+        {
+            try { ids.Add(process.Id); }
+            finally { process.Dispose(); }
+        }
+        return ids;
     }
 
     /// <summary>
@@ -285,12 +507,195 @@ internal static class Program
     /// </summary>
     private static void ClickCard(Window window, AutomationElement card)
     {
+        FocusWindow(window);
+        card.Click();
+    }
+
+    private static void FocusWindow(Window window)
+    {
         window.Focus();
         var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
         SetForegroundWindow(handle);
-        if (!WaitUntil(() => GetForegroundWindow() == handle, TimeSpan.FromSeconds(2)))
-            throw new InvalidOperationException("The app window did not come to the foreground before clicking the theme card.");
-        card.Click();
+        if (!WaitUntil(() => GetForegroundWindow() == handle, TimeSpan.FromSeconds(3)))
+            throw new InvalidOperationException("The app window did not come to the foreground.");
+    }
+
+    private static AutomationElement WaitForMainElement(UIA3Automation automation, int processId, string name, TimeSpan timeout) =>
+        WaitForElement(automation, () => ResolveWindow(automation, processId, "CyberManager"), name, timeout);
+
+    private static AutomationElement? FindMainControl(UIA3Automation automation, int processId, ControlType type, string name)
+    {
+        try
+        {
+            var root = ResolveWindow(automation, processId, "CyberManager");
+            return root?.FindFirstDescendant(cf => cf.ByControlType(type).And(cf.ByName(name)));
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static AutomationElement WaitForMainControl(UIA3Automation automation, int processId, ControlType type, string name, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            var element = FindMainControl(automation, processId, type, name);
+            if (element is not null)
+                return element;
+            Thread.Sleep(150);
+        }
+        throw new TimeoutException($"Control {type} '{name}' not found in the main window after {timeout.TotalSeconds:0} s.");
+    }
+
+    private static void SelectTab(UIA3Automation automation, int processId, Window window, string tabName)
+    {
+        var tab = WaitForMainControl(automation, processId, ControlType.RadioButton, tabName, TimeSpan.FromSeconds(10));
+        if (!IsSelected(tab))
+        {
+            try
+            {
+                if (tab.Patterns.SelectionItem.PatternOrDefault is { } selection)
+                    selection.Select();
+                else if (tab.Patterns.Toggle.PatternOrDefault is { } toggle)
+                    toggle.Toggle();
+            }
+            catch (Exception)
+            {
+                // Fall through to a real click below if the pattern invocation was rejected.
+            }
+
+            if (!WaitUntil(() =>
+                {
+                    var current = FindMainControl(automation, processId, ControlType.RadioButton, tabName);
+                    return current is not null && IsSelected(current);
+                }, TimeSpan.FromSeconds(2)))
+            {
+                tab = WaitForMainControl(automation, processId, ControlType.RadioButton, tabName, TimeSpan.FromSeconds(5));
+                FocusWindow(window);
+                tab.Click();
+            }
+        }
+
+        Assert(WaitUntil(() =>
+        {
+            var current = FindMainControl(automation, processId, ControlType.RadioButton, tabName);
+            return current is not null && IsSelected(current);
+        }, TimeSpan.FromSeconds(10)), $"The {tabName} tab should be selected.");
+    }
+
+    private static void SetText(AutomationElement element, string text)
+    {
+        var value = element.Patterns.Value.PatternOrDefault
+            ?? throw new InvalidOperationException("The text field does not expose a Value pattern.");
+        value.SetValue(text);
+    }
+
+    private static string WaitForVisibleText(
+        UIA3Automation automation,
+        int processId,
+        Func<string, bool> match,
+        string description,
+        TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        var seen = new List<string>();
+        while (DateTime.UtcNow < deadline)
+        {
+            seen = new List<string>();
+            try
+            {
+                var root = ResolveWindow(automation, processId, "CyberManager");
+                if (root is not null)
+                {
+                    foreach (var element in root.FindAllDescendants(cf => cf.ByControlType(ControlType.Text)))
+                    {
+                        try
+                        {
+                            var name = element.Name;
+                            if (string.IsNullOrWhiteSpace(name) || element.IsOffscreen)
+                                continue;
+                            if (seen.Count < 40 && !seen.Contains(name))
+                                seen.Add(name);
+                            if (match(name))
+                                return name;
+                        }
+                        catch (Exception)
+                        {
+                            // A text element that vanished mid-enumeration is retried next pass.
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // The window tree is still refreshing; retry next pass.
+            }
+            Thread.Sleep(150);
+        }
+        throw new TimeoutException(
+            $"Visible text matching {description} was not found within {timeout.TotalSeconds:0} s. Visible texts: {string.Join(" | ", seen)}");
+    }
+
+    private static List<AutomationElement> WaitForGridRows(
+        UIA3Automation automation,
+        int processId,
+        string gridName,
+        Func<List<AutomationElement>, bool> condition,
+        string description,
+        TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        var rows = new List<AutomationElement>();
+        while (DateTime.UtcNow < deadline)
+        {
+            rows = new List<AutomationElement>();
+            try
+            {
+                var grid = FindMainControl(automation, processId, ControlType.DataGrid, gridName);
+                if (grid is not null)
+                {
+                    foreach (var row in grid.FindAllDescendants(cf => cf.ByControlType(ControlType.DataItem)))
+                        rows.Add(row);
+                }
+                if (condition(rows))
+                    return rows;
+            }
+            catch (Exception)
+            {
+                // Rows may be rebuilding; retry on the next pass.
+            }
+            Thread.Sleep(150);
+        }
+        throw new TimeoutException(
+            $"Grid '{gridName}' did not reach '{description}' within {timeout.TotalSeconds:0} s (saw {rows.Count} rows). " +
+            $"Row text: {string.Join(" || ", rows.Take(5).Select(row => string.Join(" | ", DescribeRow(row))))}");
+    }
+
+    private static List<string> DescribeRow(AutomationElement row)
+    {
+        var names = new List<string>();
+        try
+        {
+            foreach (var descendant in row.FindAllDescendants())
+            {
+                try
+                {
+                    if (!string.IsNullOrWhiteSpace(descendant.Name))
+                        names.Add($"{descendant.ControlType}:{descendant.Name}");
+                }
+                catch (Exception)
+                {
+                    // Diagnostics only.
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // Diagnostics only.
+        }
+        return names.Take(40).ToList();
     }
 
     private static bool WaitUntil(Func<bool> condition, TimeSpan timeout)
@@ -484,6 +889,38 @@ internal static class Program
             Thread.Sleep(300);
         }
         throw new TimeoutException($"No window of the process exposes '{name}'.");
+    }
+
+    private static AutomationElement WaitForControlInProcessWindows(
+        UIA3Automation automation,
+        int processId,
+        ControlType type,
+        string name,
+        TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            foreach (var window in automation.GetDesktop().FindAllChildren())
+            {
+                try
+                {
+                    var handle = window.Properties.NativeWindowHandle.ValueOrDefault;
+                    _ = GetWindowThreadProcessId(handle, out var owner);
+                    if (owner != processId)
+                        continue;
+                    var element = window.FindFirstDescendant(cf => cf.ByControlType(type).And(cf.ByName(name)));
+                    if (element is not null && !element.IsOffscreen)
+                        return element;
+                }
+                catch (Exception)
+                {
+                    // A window that closed mid-enumeration is simply skipped.
+                }
+            }
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException($"No window of the process exposes visible {type} '{name}'.");
     }
 
     private static void WaitForExit(Application app, TimeSpan timeout)
