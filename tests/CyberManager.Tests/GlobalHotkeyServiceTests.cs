@@ -51,6 +51,19 @@ public class GlobalHotkeyServiceTests
         Assert.Equal((uint)0x7B, virtualKey);
     }
 
+    [Theory]
+    [InlineData("Alt+Shift+M", true)]
+    [InlineData("Ctrl + Alt + M", true)]
+    [InlineData("Ctrl+Shift+F12", true)]
+    [InlineData("Ctrl+M", false)]
+    [InlineData("Alt+F1", false)]
+    [InlineData("M", false)]
+    [InlineData("", false)]
+    public void HasRequiredModifiers_RequiresTwoModifiersAndAKey(string hotkey, bool expected)
+    {
+        Assert.Equal(expected, GlobalHotkeyService.HasRequiredModifiers(hotkey));
+    }
+
     [Fact]
     public void FormatHotkey_UsesStableModifierOrder()
     {

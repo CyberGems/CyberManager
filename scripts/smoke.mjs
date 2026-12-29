@@ -824,6 +824,22 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager startup repair and settings normalization');
+
+  // Hotkeys and onboarding: the onboarding tip names the real compact shortcut, a failed
+  // widget registration surfaces the existing status, and captures require two modifiers.
+  const mainWindowSource = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml.cs', 'utf8');
+  const hotkeyServiceSource = fs.readFileSync('src/CyberManager.UI/Services/GlobalHotkeyService.cs', 'utf8');
+  const localeFiles = fs.readdirSync('src/CyberManager.Common/I18n/Locales').filter(file => file.endsWith('.json'));
+  if (localeFiles.length !== 6 ||
+      localeFiles.some(file => fs.readFileSync(path.join('src/CyberManager.Common/I18n/Locales', file), 'utf8').includes('Ctrl+M')) ||
+      !mainWindowSource.includes('if (!_hotkeyService.Register(this, GlobalHotkeyService.WidgetHotkeyId, App.Settings.WidgetHotkey))') ||
+      !hotkeyServiceSource.includes('HasRequiredModifiers(string? hotkey)') ||
+      !settingsSearchView.includes('HasRequiredModifiers(candidate)') ||
+      !settingsSearchView.includes('GlobalHotkeyNeedsTwoModifiers')) {
+    console.error('SMOKE FAIL CyberManager - hotkey capture, widget failure status or onboarding shortcut is incomplete');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager hotkey capture and onboarding shortcut');
 }
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
