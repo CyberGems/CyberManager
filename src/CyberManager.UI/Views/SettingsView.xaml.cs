@@ -154,6 +154,7 @@ public partial class SettingsView : UserControl
 
         RefreshLocalization();
         _initializing = false;
+        ApplySearch();
         BuildAlertRows();
     }
 
@@ -726,6 +727,23 @@ public partial class SettingsView : UserControl
             yield return preference.DisplayName;
     }
 
+    private bool _syncingSections;
+
+    private void SectionChanged(object sender, RoutedEventArgs e)
+    {
+        if (_initializing || _syncingSections || sender is not Expander section || e.OriginalSource != section) return;
+        if (SettingsSearch.Tokenize(_searchQuery).Count > 0)
+        {
+            section.IsExpanded = true;
+            return;
+        }
+
+        if (section.IsExpanded) App.Settings.CollapsedSettingsSections.Remove(section.Name);
+        else App.Settings.CollapsedSettingsSections.Add(section.Name);
+        _saveDebounceTimer.Stop();
+        _saveDebounceTimer.Start();
+    }
+
     private void ApplySearch()
     {
         var tokens = SettingsSearch.Tokenize(_searchQuery);
@@ -830,6 +848,28 @@ public partial class SettingsView : UserControl
 
         // Factory reset
         ResetDefaultsRow.Visibility = V("reset.factory");
+
+        _syncingSections = true;
+        try
+        {
+            void UpdateSection(Expander section, Visibility visibility)
+            {
+                section.Visibility = visibility;
+                section.IsExpanded = active || !App.Settings.CollapsedSettingsSections.Contains(section.Name);
+            }
+            UpdateSection(GeneralGroup, GeneralCard.Visibility);
+            UpdateSection(ProcessViewGroup, ProcessViewCard.Visibility);
+            UpdateSection(PerfGroup, PerformanceCard.Visibility);
+            UpdateSection(SystemGroup, SystemCard.Visibility);
+            UpdateSection(HotkeysGroup, Show(M("hotkeys.global") || M("hotkeys.widget")));
+            UpdateSection(ConfirmationsGroup, ConfirmationsCard.Visibility);
+            UpdateSection(AlertsGroup, AlertCard.Visibility);
+            UpdateSection(ResetGroup, ResetDefaultsRow.Visibility);
+        }
+        finally
+        {
+            _syncingSections = false;
+        }
 
         FooterAboutBorder.Visibility = Show(!active);
         SettingsSearchEmptyPanel.Visibility = Show(active && matched.Count == 0);

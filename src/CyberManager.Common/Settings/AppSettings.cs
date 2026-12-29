@@ -29,6 +29,7 @@ public sealed class AppSettings
     public bool RamAlert { get; set; }
     public int CpuLimit { get; set; } = 90;
     public int RamLimit { get; set; } = 85;
+    public HashSet<string> CollapsedSettingsSections { get; set; } = [];
     public Dictionary<string, DriveLimit>? DriveAlerts { get; set; }
 
     public const string DefaultSortColumn = "CpuPercent";
@@ -397,6 +398,7 @@ public sealed class AppSettings
 
     private void Normalize()
     {
+        CollapsedSettingsSections ??= [];
         RefreshIntervalMs = Math.Clamp(RefreshIntervalMs, 500, 2000);
         RowFontSize = Math.Clamp(RowFontSize, 11, 17);
         MainWindowWidth = NormalizeDimension(MainWindowWidth, 900, 1100);
@@ -442,6 +444,7 @@ public sealed class AppSettings
         CpuAlert = RamAlert = false;
         CpuLimit = defaults.CpuLimit;
         RamLimit = defaults.RamLimit;
+        CollapsedSettingsSections = [];
         DriveAlerts = null;
         Language = defaults.Language;
         Theme = defaults.Theme;

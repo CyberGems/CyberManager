@@ -64,10 +64,10 @@ public static class SettingsSearch
         new("system.suiteSuggestions", "SystemSettings",
             ["SuiteSuggestionsTitle", "SuiteSuggestionsDesc"]),
 
-        new("hotkeys.global", "GlobalHotkeyTitle",
+        new("hotkeys.global", "ShortcutsSheetTitle",
             ["GlobalHotkeyTitle", "GlobalHotkeyDesc", "GlobalHotkeyCaptureHint",
              "GlobalHotkeyClear", "GlobalHotkeyReset", "GlobalHotkeyUnavailable"]),
-        new("hotkeys.widget", "WidgetHotkeyTitle",
+        new("hotkeys.widget", "ShortcutsSheetTitle",
             ["WidgetHotkeyTitle", "WidgetHotkeyDesc", "GlobalHotkeyCaptureHint",
              "GlobalHotkeyClear", "GlobalHotkeyReset", "GlobalHotkeyUnavailable"]),
 
@@ -75,7 +75,7 @@ public static class SettingsSearch
             ["ConfirmationsTitle", "ConfirmationsDescription", "ConfirmationsOnlyOmitted",
              "ReactivateConfirmation"]),
 
-        new("reset.factory", "RestoreFactorySettings",
+        new("reset.factory", "FactoryDefaultsTitle",
             ["RestoreFactorySettings"])
     ];
 
