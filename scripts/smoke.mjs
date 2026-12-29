@@ -375,7 +375,8 @@ if (APP === 'CyberManager') {
   // collection to a background task, and the synchronous form must stay gone.
   const startupCs = path.resolve('src/CyberManager.UI/Views/StartupView.xaml.cs');
   const startupSource = fs.existsSync(startupCs) ? fs.readFileSync(startupCs, 'utf8') : '';
-  if (!startupSource.includes('Task.Run(_collector.Collect)') || startupSource.includes('_entries = _collector.Collect();')) {
+  if (!startupSource.includes('Task.Run(_collectStartupApps)') ||
+      startupSource.includes('_entries = _collectStartupApps();')) {
     console.error('SMOKE FAIL CyberManager - StartupView does not collect startup apps in the background');
     process.exit(1);
   }

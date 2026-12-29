@@ -12,7 +12,8 @@ namespace CyberManager.UI.Views;
 
 public partial class StartupView : UserControl
 {
-    private readonly StartupAppsCollector _collector = new();
+    private readonly Func<IReadOnlyList<StartupAppInfo>> _collectStartupApps;
+    private readonly Func<StartupRemovalUndo?> _getLastRemoval;
     private readonly StartupRemovalController _removals = new();
     private StartupRemovalUndo? _lastRemoval;
     private bool _isChanging;
@@ -26,9 +27,14 @@ public partial class StartupView : UserControl
 
     public StartupView() : this(new StartupFileActions()) { }
 
-    internal StartupView(IStartupFileActions fileActions)
+    internal StartupView(
+        IStartupFileActions fileActions,
+        Func<IReadOnlyList<StartupAppInfo>>? collect = null,
+        Func<StartupRemovalUndo?>? getLastRemoval = null)
     {
         _fileActions = fileActions;
+        _collectStartupApps = collect ?? new StartupAppsCollector().Collect;
+        _getLastRemoval = getLastRemoval ?? _removals.GetLastRemoval;
         InitializeComponent();
         RefreshLocalization();
         IsVisibleChanged += (_, _) =>
@@ -67,8 +73,8 @@ public partial class StartupView : UserControl
         {
             var showProgress = !_hasLoaded;
             if (showProgress) StatusText.Text = Strings.T("StartupLoading");
-            var entries = await Task.Run(_collector.Collect);
-            _lastRemoval = await Task.Run(_removals.GetLastRemoval);
+            var entries = await Task.Run(_collectStartupApps);
+            _lastRemoval = await Task.Run(_getLastRemoval);
             ApplyEntries(entries);
             if (showProgress) StatusText.Text = string.Empty;
         }

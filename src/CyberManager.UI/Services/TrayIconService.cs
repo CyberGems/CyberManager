@@ -252,16 +252,16 @@ public sealed class TrayIconService : IDisposable
         // Dedicated tray styles: the menu floats over the desktop, where the app's glass tint
         // reads as too transparent. Declared in App.xaml so the root menu and its submenus are
         // guaranteed to use the near-opaque surface.
-        var cmStyle = Application.Current.TryFindResource("TrayContextMenu") as Style
-                      ?? Application.Current.TryFindResource("ModernContextMenu") as Style;
+        var cmStyle = Application.Current?.TryFindResource("TrayContextMenu") as Style
+                      ?? Application.Current?.TryFindResource("ModernContextMenu") as Style;
         if (cmStyle != null)
         {
             _contextMenu.Style = cmStyle;
         }
 
-        Style? miStyle = Application.Current.TryFindResource("TrayMenuItem") as Style
-                         ?? Application.Current.TryFindResource("ModernMenuItem") as Style;
-        Style? sepStyle = Application.Current.TryFindResource("ModernMenuSeparator") as Style;
+        Style? miStyle = Application.Current?.TryFindResource("TrayMenuItem") as Style
+                         ?? Application.Current?.TryFindResource("ModernMenuItem") as Style;
+        Style? sepStyle = Application.Current?.TryFindResource("ModernMenuSeparator") as Style;
 
         // 1. Branding Header Item: [Logo] CyberManager <current version>. Item headers are not
         // set here: UpdateLocalization, called at the end of the build, is the single source.
