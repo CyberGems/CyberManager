@@ -704,7 +704,7 @@
                             Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource BorderBrush}"
                             BorderThickness="1" CornerRadius="10" Padding="3">
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="TabProcessesBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" IsChecked="True" Click="TabClick" Checked="TabClick" Tag="Processes">
+                            <RadioButton x:Name="TabProcessesBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" IsChecked="True" Click="TabClick" Checked="TabClick" Tag="Processes" AutomationProperties.Name="{Binding [NavProcesses], Source={x:Static i18n:Loc.Instance}}">
                                 <!-- Tab icons follow the button's own Foreground so they share the
                                      idle, hover and selected colors of their labels. -->
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -715,14 +715,14 @@
                                 </StackPanel>
                             </RadioButton>
 
-                            <RadioButton x:Name="TabPerformanceBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" Click="TabClick" Checked="TabClick" Tag="Performance">
+                            <RadioButton x:Name="TabPerformanceBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" Click="TabClick" Checked="TabClick" Tag="Performance" AutomationProperties.Name="{Binding [NavPerformance], Source={x:Static i18n:Loc.Instance}}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <Path x:Name="TabPerformanceIcon" Data="M 2 13 L 6 13 L 9 5 L 13 19 L 16 11 L 18 13 L 22 13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="14" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" Fill="Transparent"/>
                                     <TextBlock x:Name="TabPerformanceText" Text="{Binding [NavPerformance], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
 
-                            <RadioButton x:Name="TabStartupBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" Click="TabClick" Checked="TabClick" Tag="Startup">
+                            <RadioButton x:Name="TabStartupBtn" GroupName="MainTabs" Style="{StaticResource GlassWireTabStyle}" Click="TabClick" Checked="TabClick" Tag="Startup" AutomationProperties.Name="{Binding [NavStartup], Source={x:Static i18n:Loc.Instance}}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <!-- Opposed switches represent enabled and disabled startup entries. -->
                                     <Path x:Name="TabStartupIcon" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
