@@ -1,4 +1,9 @@
 {
+  "SettingsMore": "More",
+  "AskAllAgain": "Ask again for all",
+  "ShowPromptList": "View details",
+  "HidePromptList": "Hide details",
+  "ConfirmationSummary": "Active prompts: {0} of {1}",
   "FactoryDefaultsTitle": "Factory defaults",
   "ResourceAlerts": "Resource alerts",
   "AlertCpu": "High CPU for 1 minute",
@@ -448,7 +453,7 @@
   "ConfirmationEndSelection": "End selected processes",
   "SettingsSubtitle": "Preferences • UI Behavior • System Options",
   "GeneralSettings": "General & Appearance",
-  "GeneralSettingsDescription": "Language, theme, accent tint, and the quick setup.",
+  "GeneralSettingsDescription": "Language, theme and accent color.",
   "ProcessViewSettingsDescription": "Which process details are listed and how they are displayed.",
   "PerformanceSettingsDescription": "Refresh interval and engine behavior.",
   "SystemSettingsDescription": "Windows startup, tray behavior, and system integration.",

@@ -1,4 +1,9 @@
 {
+  "SettingsMore": "Altro",
+  "AskAllAgain": "Riattiva tutte",
+  "ShowPromptList": "Mostra dettagli",
+  "HidePromptList": "Nascondi dettagli",
+  "ConfirmationSummary": "Conferme attive: {0} su {1}",
   "FactoryDefaultsTitle": "Impostazioni di fabbrica",
   "ResourceAlerts": "Avvisi sulle risorse",
   "AlertCpu": "CPU elevata per 1 minuto",
@@ -448,7 +453,7 @@
   "ConfirmationEndSelection": "Termina i processi selezionati",
   "SettingsSubtitle": "Preferenze • Comportamento interfaccia • Opzioni di sistema",
   "GeneralSettings": "Generale e aspetto",
-  "GeneralSettingsDescription": "Lingua, tema, tinta d’accento e la configurazione rapida.",
+  "GeneralSettingsDescription": "Lingua, tema e colore principale.",
   "ProcessViewSettingsDescription": "Quali dettagli dei processi vengono elencati e come sono mostrati.",
   "PerformanceSettingsDescription": "Intervallo di aggiornamento e comportamento del motore.",
   "SystemSettingsDescription": "Avvio con Windows, comportamento nella barra delle applicazioni e integrazione di sistema.",

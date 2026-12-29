@@ -116,7 +116,17 @@
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
                                 <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
                             </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
+                            <MultiTrigger>
+                        <MultiTrigger.Conditions>
+                            <Condition Property="IsEnabled" Value="True"/>
+                            <Condition Property="IsMouseOver" Value="True"/>
+                        </MultiTrigger.Conditions>
+                        <Setter TargetName="Thumb" Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                        <Setter TargetName="Thumb" Property="RenderTransform">
+                            <Setter.Value><ScaleTransform ScaleX="1.15" ScaleY="1.15"/></Setter.Value>
+                        </Setter>
+                    </MultiTrigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
                                 <!-- Accent, not the light border grey: the switch is the
                                      only control whose keyboard focus was near-invisible. -->
                                 <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -742,10 +752,10 @@
                         <Condition Property="IsEnabled" Value="True"/>
                         <Condition Property="IsMouseOver" Value="True"/>
                     </MultiTrigger.Conditions>
-                    <Setter TargetName="TemplateRoot" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                    <Setter TargetName="TemplateRoot" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                 </MultiTrigger>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter TargetName="TemplateRoot" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                    <Setter TargetName="TemplateRoot" Property="Background" Value="{DynamicResource SelectionBgBrush}"/>
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -800,7 +810,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Border" Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
