@@ -103,7 +103,7 @@ public class SettingsSearchTests
         static string Localize(string key) => Strings.T(key);
 
         var all = SettingsSearch.Filter("   \t ", Localize);
-        Assert.Equal(20, SettingsSearch.Entries.Count);
+        Assert.Equal(21, SettingsSearch.Entries.Count);
         Assert.Equal(SettingsSearch.Entries.Count, all.Count);
 
         Assert.Empty(SettingsSearch.Filter("zzzz-no-setting", Localize));

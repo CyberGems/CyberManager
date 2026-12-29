@@ -199,6 +199,12 @@
                       Padding="0,0,6,0">
             <StackPanel MaxWidth="1200" HorizontalAlignment="Stretch">
 
+                <Border x:Name="AlertCard" Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [ResourceAlerts], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource AccentBrush}" FontSize="16" FontWeight="SemiBold"/>
+                        <StackPanel x:Name="AlertRows"/>
+                    </StackPanel>
+                </Border>
                 <Border x:Name="SettingsSearchEmptyPanel" Visibility="Collapsed" CornerRadius="12"
                         Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1" Padding="20,18" Margin="0,0,0,16">
