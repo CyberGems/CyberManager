@@ -49,7 +49,7 @@
                 </Style.Triggers></Style></Grid.Style>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Width="{Binding ValueWidth, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <TextBlock x:Name="FullLabel" FontSize="9.5" FontWeight="Bold">
+                    <TextBlock x:Name="FullLabel" FontSize="10.5" FontWeight="Bold">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
@@ -71,7 +71,7 @@
                 <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
                     <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
                 </Style.Triggers></Style></StackPanel.Style>
-                <TextBlock x:Name="CompactLabel" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,3,0"/>
+                <TextBlock x:Name="CompactLabel" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,3,0"/>
                 <TextBlock x:Name="CompactValue" Width="44" TextAlignment="Right" Typography.NumeralAlignment="Tabular" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
             </StackPanel>
         </Grid>

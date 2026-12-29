@@ -223,7 +223,7 @@
                         <TextBlock Text="{Binding [Close], Source={x:Static i18n:Loc.Instance}}"
                                    VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <Border Style="{StaticResource ShortcutKeyChip}" Height="20" MinWidth="24" Padding="5,0">
-                            <TextBlock Text="Esc" FontSize="10" FontWeight="SemiBold"
+                            <TextBlock Text="Esc" FontSize="10.5" FontWeight="SemiBold"
                                        Foreground="{DynamicResource SubTextBrush}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>

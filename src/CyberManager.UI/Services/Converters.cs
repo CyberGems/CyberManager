@@ -12,7 +12,7 @@ public sealed class ChildIndentMarginConverter : IValueConverter
         return value is true ? new Thickness(18, 0, 0, 0) : new Thickness(0, 0, 0, 0);
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class ExpandedChevronConverter : IValueConverter
@@ -22,7 +22,7 @@ public sealed class ExpandedChevronConverter : IValueConverter
         return value is true ? "▼" : "▶";
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class ParentFontWeightConverter : IValueConverter
@@ -32,7 +32,7 @@ public sealed class ParentFontWeightConverter : IValueConverter
         return value is true ? FontWeights.SemiBold : FontWeights.Normal;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class WorkerBadgeVisibilityConverter : IValueConverter
@@ -42,7 +42,7 @@ public sealed class WorkerBadgeVisibilityConverter : IValueConverter
         return value is "Worker" ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 /// <summary>
@@ -68,7 +68,8 @@ public sealed class RoundedClipConverter : IMultiValueConverter
         return new RectangleGeometry(new Rect(0, 0, w, h), radius, radius);
     }
 
-    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
+        targetTypes.Select(_ => (object)Binding.DoNothing).ToArray();
 }
 
 /// <summary>
@@ -236,7 +237,7 @@ public sealed class CpuHeatmapBrushConverter : IValueConverter
         return value is double cpu ? ramp[HeatmapThresholds.CpuBucket(cpu)] : ramp[0];
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class MemoryHeatmapBrushConverter : IValueConverter
@@ -247,7 +248,7 @@ public sealed class MemoryHeatmapBrushConverter : IValueConverter
         return value is long bytes ? ramp[HeatmapThresholds.MemoryBucket(bytes)] : ramp[0];
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class HighCpuWeightConverter : IValueConverter
@@ -257,7 +258,7 @@ public sealed class HighCpuWeightConverter : IValueConverter
         return (value is double cpu && cpu > 5.0) ? FontWeights.SemiBold : FontWeights.Normal;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class HighMemoryWeightConverter : IValueConverter
@@ -267,7 +268,7 @@ public sealed class HighMemoryWeightConverter : IValueConverter
         return (value is long bytes && bytes > 700L * 1024 * 1024) ? FontWeights.SemiBold : FontWeights.Normal;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
 public sealed class SystemProcessIconConverter : IValueConverter
@@ -302,7 +303,7 @@ public sealed class SystemProcessIconConverter : IValueConverter
         return Generic;
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 
     private static Geometry CreateGeometry(string data)
     {
@@ -332,5 +333,5 @@ public sealed class ProcessDescriptionConverter : IValueConverter
         return CyberManager.Common.I18n.Strings.T("ProtectedSystemProcess");
     }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }

@@ -182,7 +182,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="CancelTextLbl" VerticalAlignment="Center"/>
                                 <Border Style="{StaticResource DialogKeyHintStyle}" Margin="10,0,0,0">
-                                    <TextBlock Text="Esc" Foreground="{DynamicResource SubTextBrush}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Esc" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </StackPanel>
                         </Button>

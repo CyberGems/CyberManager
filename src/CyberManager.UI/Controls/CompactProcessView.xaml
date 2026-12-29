@@ -473,7 +473,7 @@
                                 <TextBlock x:Name="CompactCpuLabel"
                                            Text="CPU"
                                            Foreground="{DynamicResource SubTextBrush}"
-                                           FontSize="10"
+                                           FontSize="10.5"
                                            FontWeight="SemiBold"
                                            Margin="0,0,3,0"/>
                                 <TextBlock x:Name="CompactCpuText"
@@ -500,7 +500,7 @@
                                 <TextBlock x:Name="CompactRamLabel"
                                            Text="RAM"
                                            Foreground="{DynamicResource SubTextBrush}"
-                                           FontSize="10"
+                                           FontSize="10.5"
                                            FontWeight="SemiBold"
                                            Margin="0,0,3,0"/>
                                 <TextBlock x:Name="CompactRamText"
@@ -596,9 +596,7 @@
                         Style="{DynamicResource CompactIconToggleButton}"
                         Click="WidgetToggleButton_Click"
                         MouseEnter="InteractiveControl_MouseEnter"
-                        MouseLeave="InteractiveControl_MouseLeave"
-                        ToolTip=""
-                        AutomationProperties.Name="">
+                        MouseLeave="InteractiveControl_MouseLeave">
                         <!-- Floating metrics widget: a small card with a pulse trace. -->
                         <Path Data="M 5 3.5 H 19 A 2 2 0 0 1 21 5.5 V 18.5 A 2 2 0 0 1 19 20.5 H 5 A 2 2 0 0 1 3 18.5 V 5.5 A 2 2 0 0 1 5 3.5 Z M 7 7 H 10 M 6.5 15 H 9 L 11 11 L 13 16 L 15 12.5 H 18"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
@@ -751,9 +749,7 @@
                               Margin="0,0,6,0"
                               Style="{DynamicResource CompactActionToggleButton}"
                               Checked="HeavyFilterToggle_Changed"
-                              Unchecked="HeavyFilterToggle_Changed"
-                              ToolTip=""
-                              AutomationProperties.Name="">
+                              Unchecked="HeavyFilterToggle_Changed">
                     <Path Data="M 4,20 V 13 H 8 V 20 Z M 10,20 V 8 H 14 V 20 Z M 16,20 V 3 H 20 V 20 Z"
                           Width="13"
                           Height="13"
@@ -768,9 +764,7 @@
                               Padding="0"
                               Style="{DynamicResource CompactActionToggleButton}"
                               Checked="GroupToggleButton_Changed"
-                              Unchecked="GroupToggleButton_Changed"
-                              ToolTip=""
-                              AutomationProperties.Name="">
+                              Unchecked="GroupToggleButton_Changed">
                     <!-- Stacked layers: group by application. -->
                     <Path Data="M 12,3 L 21,7.5 L 12,12 L 3,7.5 Z M 3,12 L 12,16.5 L 21,12 M 3,16.5 L 12,21 L 21,16.5"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
@@ -785,9 +779,7 @@
                               Padding="0"
                               Style="{DynamicResource CompactActionToggleButton}"
                               Checked="SystemFilterToggleButton_Changed"
-                              Unchecked="SystemFilterToggleButton_Changed"
-                              ToolTip=""
-                              AutomationProperties.Name="">
+                              Unchecked="SystemFilterToggleButton_Changed">
                     <!-- Crossed-out eye: hide system processes. -->
                     <Path Data="M 2.5,12 C 5,7.2 8.4,5 12,5 C 15.6,5 19,7.2 21.5,12 C 19,16.8 15.6,19 12,19 C 8.4,19 5,16.8 2.5,12 Z M 9,12 A 3,3 0 1 0 15,12 A 3,3 0 1 0 9,12 Z M 4,4 L 20,20"
                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
@@ -899,7 +891,7 @@
                         <TextBlock x:Name="SelectionCountText"
                                    AutomationProperties.AutomationId="SelectionCountText"
                                    Foreground="{DynamicResource AccentBrush}"
-                                   FontSize="10"
+                                   FontSize="10.5"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"/>
                         <Button x:Name="ClearSelectionButton"
@@ -1027,7 +1019,7 @@
                                                     VerticalAlignment="Center"
                                                     Visibility="{Binding IsGroupParent, Converter={StaticResource BoolToVisConverter}}">
                                                 <TextBlock Text="{Binding InstanceCount}"
-                                                           FontSize="9.5"
+                                                           FontSize="10.5"
                                                            FontWeight="Bold"
                                                            Foreground="{DynamicResource AccentBrush}"/>
                                             </Border>
@@ -1041,7 +1033,7 @@
                                                     ToolTip="{Binding MainWindowTitle}"
                                                     Visibility="{Binding HasWindow, Converter={StaticResource BoolToVisConverter}}">
                                                 <TextBlock Text="{Binding [ProcessKindUi], Source={x:Static i18n:Loc.Instance}}"
-                                                           FontSize="9"
+                                                           FontSize="10.5"
                                                            FontWeight="Bold"
                                                            Foreground="{DynamicResource AccentBrush}"/>
                                             </Border>
@@ -1053,7 +1045,7 @@
                                                     VerticalAlignment="Center"
                                                     Visibility="{Binding IsTerminating, Converter={StaticResource BoolToVisConverter}}">
                                                 <TextBlock Text="{Binding StatusFormatted}"
-                                                           FontSize="9"
+                                                           FontSize="10.5"
                                                            FontWeight="SemiBold"
                                                            Foreground="{DynamicResource DangerBrush}"/>
                                             </Border>
@@ -1125,13 +1117,13 @@
                 <TextBlock x:Name="StatusText"
                            Text="{Binding [Ready], Source={x:Static i18n:Loc.Instance}}"
                            Foreground="{DynamicResource SubTextBrush}"
-                           FontSize="10"
+                           FontSize="10.5"
                            VerticalAlignment="Center"/>
                 <TextBlock x:Name="ContextHintText"
                            Grid.Column="1"
                            Text="{Binding [CompactContextHint], Source={x:Static i18n:Loc.Instance}}"
                            Foreground="{DynamicResource SubTextBrush}"
-                           FontSize="10"
+                           FontSize="10.5"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
@@ -1152,7 +1144,7 @@
                             SmallChange="1" LargeChange="1" IsSnapToTickEnabled="True" TickFrequency="1"
                             Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}"
                             ValueChanged="CompactFontSizeSlider_ValueChanged"/>
-                    <TextBlock x:Name="CompactFontSizeLabel" Text="12px" Foreground="{DynamicResource SubTextBrush}" FontSize="10" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    <TextBlock x:Name="CompactFontSizeLabel" Text="12px" Foreground="{DynamicResource SubTextBrush}" FontSize="10.5" VerticalAlignment="Center" Margin="6,0,0,0"/>
                 </StackPanel>
             </Grid>
         </Grid>
