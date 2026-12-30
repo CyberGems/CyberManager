@@ -11,7 +11,7 @@ const DEFAULT_TEMPLATE = fileURLToPath(new URL('../release-template.md', import.
 const startMarker = '<!-- changelog-summary:start -->';
 const endMarker = '<!-- changelog-summary:end -->';
 
-export function validateReleaseSummary(template) {
+export function validateReleaseSummary(template, version = '0.0.0') {
   const errors = [];
 
   const count = (value, token) => value.split(token).length - 1;
@@ -78,20 +78,39 @@ for (const [label, heading] of [
   if (!bullets) errors.push(`${label} has no bullets.`);
 }
 
-  return { errors, words: words.length, summary };
+  // GitHub truncates release bodies around 10,000 characters in the releases list
+  // preview and can cut a link or table in half. Keep the rendered body below it.
+  const MAX_RENDERED_CHARS = 9700;
+  const rendered = template
+    .replace(/\{\{VERSION_NUM\}\}/g, version)
+    .replace(/\{\{VERSION\}\}/g, `v${version}`)
+    .replace(/\{\{INSTALLER_HASH\}\}/g, 'x'.repeat(64))
+    .replace(/\{\{PORTABLE_HASH\}\}/g, 'x'.repeat(64))
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\r\n/g, '\n')
+    .trim();
+  if (rendered.length > MAX_RENDERED_CHARS) {
+    errors.push(
+      `Rendered release notes are ${rendered.length} characters; keep them at ${MAX_RENDERED_CHARS} or fewer so GitHub does not truncate the preview and break the footer.`,
+    );
+  }
+
+  return { errors, words: words.length, summary, renderedLength: rendered.length, maxRenderedChars: MAX_RENDERED_CHARS };
 }
 
 function main(argv) {
   const path = argv[2] ? resolve(argv[2]) : DEFAULT_TEMPLATE;
   const template = readFileSync(path, 'utf8');
-  const { errors, words } = validateReleaseSummary(template);
+  const props = readFileSync(new URL('../../Directory.Build.props', import.meta.url), 'utf8');
+  const version = props.match(/<Version>([^<]+)<\/Version>/)?.[1] ?? '0.0.0';
+  const { errors, words, renderedLength, maxRenderedChars } = validateReleaseSummary(template, version);
 
   if (errors.length > 0) {
     for (const error of errors) console.error(`::error::${error}`);
     return 1;
   }
 
-  console.log(`Release summary valid: ${words} words.`);
+  console.log(`Release summary valid: ${words} words. Rendered notes ${renderedLength}/${maxRenderedChars} chars.`);
   return 0;
 }
 
