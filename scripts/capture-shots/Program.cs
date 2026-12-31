@@ -328,6 +328,11 @@ internal static class Program
         CaptureShortcuts(settings, WPath.Combine(outDir, $"shortcuts-{langCode}.png"));
         Console.WriteLine($"Saved shortcuts-{langCode}.png");
 
+        // 11b. onboarding (wiki illustration, transparent Pbgra32)
+        AssertLanguage(targetLang, "onboarding");
+        CaptureOnboarding(targetLang, WPath.Combine(outDir, $"onboarding-{langCode}.png"));
+        Console.WriteLine($"Saved onboarding-{langCode}.png");
+
         // 12. widget (9-card showcase: Expanded/Compact/Minimal x Default/Gray/Light)
         CaptureWidgetShowcase(settings, metrics, cpuTotalHist, cpuKernelHist, ramPctHist, diskSnapshot,
             WPath.Combine(outDir, $"widget-{langCode}.png"));
@@ -982,6 +987,69 @@ internal static class Program
         SavePng(TrimTransparent(bitmap, pad: 10), outPath);
         dlg.Close();
         PumpUi(40);
+    }
+
+    private static void CaptureOnboarding(Lang targetLang, string outPath)
+    {
+        var settings = new AppSettings
+        {
+            Language = targetLang,
+            Theme = AppTheme.CyberManager,
+            AccentTint = "cyan",
+            ColorIntensity = 100,
+            OnboardingCompleted = false
+        };
+        var dlg = new OnboardingWindow(
+            isReplay: false,
+            onLiveSettingsChanged: null,
+            settings: settings,
+            persist: false)
+        {
+            Left = -4000,
+            Top = 40,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            ShowActivated = false
+        };
+        dlg.Show();
+        PumpUi(220);
+        try
+        {
+            if (dlg.CurrentStep != 0)
+                throw new InvalidOperationException("Capture assertion failed: onboarding did not open on the welcome step.");
+            var themeSection = (TextBlock?)dlg.FindName("ThemeSectionText")
+                ?? throw new InvalidOperationException("Capture assertion failed: onboarding theme title is missing.");
+            var tintSection = (TextBlock?)dlg.FindName("TintSectionText")
+                ?? throw new InvalidOperationException("Capture assertion failed: onboarding tint title is missing.");
+            var themeDesc = (TextBlock?)dlg.FindName("ThemeDescText")
+                ?? throw new InvalidOperationException("Capture assertion failed: onboarding theme helper is missing.");
+            var tintDesc = (TextBlock?)dlg.FindName("TintDescText")
+                ?? throw new InvalidOperationException("Capture assertion failed: onboarding tint helper is missing.");
+            var host = (StackPanel?)dlg.FindName("TintSwatchHost")
+                ?? throw new InvalidOperationException("Capture assertion failed: onboarding tint swatches are missing.");
+            if (!ReferenceEquals(themeSection.Parent, tintSection.Parent) || !ReferenceEquals(host.Parent, tintSection.Parent))
+                throw new InvalidOperationException("Capture assertion failed: onboarding theme and tint must share one card.");
+            if (!string.Equals(themeSection.Text, Strings.T("OnboardingThemeLabel"), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"Capture assertion failed: onboarding theme title is '{themeSection.Text}'.");
+            if (themeDesc.Text != Strings.T("ThemeDesc") || tintDesc.Text != Strings.T("AccentTintDesc"))
+                throw new InvalidOperationException("Capture assertion failed: onboarding appearance helpers are not localized.");
+            if (host.Children.Count != AccentTints.All.Length)
+                throw new InvalidOperationException("Capture assertion failed: onboarding must show all ten accent swatches.");
+            var selected = host.Children.OfType<TintSwatchControl>().SingleOrDefault(s => s.IsChecked == true)
+                ?? throw new InvalidOperationException("Capture assertion failed: onboarding has no selected accent swatch.");
+            var checkVisible = (bool)(typeof(TintSwatchControl).GetProperty("IsCheckVisible", AnyInstance)?.GetValue(selected) ?? false);
+            if (!checkVisible)
+                throw new InvalidOperationException("Capture assertion failed: onboarding selected swatch must show its centered check.");
+            var root = (FrameworkElement)dlg.Content;
+            root.UpdateLayout();
+            PumpUi(80);
+            var bitmap = RenderVisualWithMargin(root, margin: 16);
+            SavePng(TrimTransparent(bitmap, pad: 10), outPath);
+        }
+        finally
+        {
+            dlg.Close();
+            PumpUi(60);
+        }
     }
 
     private static void CaptureWidgetShowcase(

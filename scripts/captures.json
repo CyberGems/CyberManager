@@ -14,7 +14,8 @@
     },
     "technicalNotes": [
       "All 13 website views publish at 1600x900 desktop-framed scenes with Windows 11 taskbar; raw unframed main-{lang}.png and main-light-{lang}.png feed the diagonal Dark/Light README featured banner.",
-      "Floating surfaces (widget, alerts, shortcuts, tray) render with Pbgra32 alpha and trim cleanly so captures.mjs stage composites them directly over desktop wallpapers without opaque boxes or baked headers."
+      "Floating surfaces (widget, alerts, shortcuts, tray) render with Pbgra32 alpha and trim cleanly so captures.mjs stage composites them directly over desktop wallpapers without opaque boxes or baked headers.",
+      "The capture host also emits raw onboarding-{lang}.png (transparent rounded quick setup window) for the wiki First run section."
     ]
   },
   "learned": [
