@@ -36,6 +36,9 @@ public partial class SettingsView : UserControl
     private string _committedWidgetHotkey = DefaultWidgetHotkey;
     private readonly DispatcherTimer _saveDebounceTimer = new();
     private readonly DispatcherTimer _toastTimer = new();
+    private readonly DispatcherTimer _intensityPreviewTimer = new();
+    private int _pendingAccentIntensity = AccentTints.DefaultIntensity;
+    private bool _intensityPreviewPending;
     private bool _suppressSearchChange;
     private string _searchQuery = string.Empty;
 
@@ -50,6 +53,16 @@ public partial class SettingsView : UserControl
         {
             _saveDebounceTimer.Stop();
             await App.Settings.SaveAsync();
+        };
+
+        // Coalesce re-themes while the intensity slider moves; the full commit
+        // (previews, persistence, settings event) waits for the release.
+        _intensityPreviewTimer.Interval = TimeSpan.FromMilliseconds(50);
+        _intensityPreviewTimer.Tick += (_, _) =>
+        {
+            _intensityPreviewTimer.Stop();
+            if (_intensityPreviewPending)
+                ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, _pendingAccentIntensity);
         };
 
         _toastTimer.Interval = TimeSpan.FromSeconds(2.5);
@@ -93,6 +106,7 @@ public partial class SettingsView : UserControl
 
     public void Deactivate()
     {
+        CommitAccentIntensity();
         _saveDebounceTimer.Stop();
         App.Settings.Save();
     }
@@ -100,6 +114,9 @@ public partial class SettingsView : UserControl
     public void LoadCurrentSettings()
     {
         _initializing = true;
+        _intensityPreviewTimer.Stop();
+        _intensityPreviewPending = false;
+        _pendingAccentIntensity = App.Settings.AccentIntensity;
 
         // Process View Settings
         ShowIdleSwitch.IsChecked = App.Settings.ShowIdleProcess;
@@ -311,10 +328,34 @@ public partial class SettingsView : UserControl
         var value = AccentTints.NormalizeIntensity((int)Math.Round(e.NewValue));
         if (AccentIntensityValueText is not null) AccentIntensityValueText.Text = $"{value}%";
         if (_initializing) return;
-        if (App.Settings.AccentIntensity == value) return;
+        if (value == App.Settings.AccentIntensity)
+        {
+            _intensityPreviewPending = false;
+            _intensityPreviewTimer.Stop();
+            ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, value);
+            return;
+        }
+        _pendingAccentIntensity = value;
+        _intensityPreviewPending = true;
+        if (!_intensityPreviewTimer.IsEnabled) _intensityPreviewTimer.Start();
+    }
 
-        App.Settings.AccentIntensity = value;
-        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, value);
+    private void AccentIntensitySlider_Release(object sender, RoutedEventArgs e)
+    {
+        CommitAccentIntensity();
+    }
+
+    /// <summary>
+    /// Applies the draft while the slider moves, coalesced by the preview timer,
+    /// then commits once on release: re-themes, refreshes previews and saves.
+    /// </summary>
+    private void CommitAccentIntensity()
+    {
+        _intensityPreviewTimer.Stop();
+        if (!_intensityPreviewPending) return;
+        _intensityPreviewPending = false;
+        App.Settings.AccentIntensity = _pendingAccentIntensity;
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
         RefreshThemeCards();
         SaveAndNotify();
     }

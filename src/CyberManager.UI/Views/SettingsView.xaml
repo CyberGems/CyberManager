@@ -351,18 +351,12 @@
                                             <StackPanel x:Name="IntensitySection">
                                             <TextBlock x:Name="IntensityTitleLbl" Text="{Binding [AccentIntensityLabel], Source={x:Static i18n:Loc.Instance}}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextBrush}"/>
                                             <TextBlock x:Name="IntensityDescLbl" Text="{Binding [AccentIntensityDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,10" TextWrapping="Wrap"/>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding [AccentIntensitySoft], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                                <Slider x:Name="AccentIntensitySlider" Grid.Column="1" Style="{DynamicResource SuiteScaleSlider}" Minimum="0" Maximum="100" SmallChange="5" LargeChange="5" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [AccentIntensityLabel], Source={x:Static i18n:Loc.Instance}}" ValueChanged="AccentIntensitySlider_ValueChanged"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding [AccentIntensityMax], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="10,0,10,0"/>
-                                                <TextBlock x:Name="AccentIntensityValueText" Grid.Column="3" Text="100%" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
-                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding [AccentIntensitySoft], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <Slider x:Name="AccentIntensitySlider" Style="{DynamicResource SuiteScaleSlider}" Width="210" Minimum="0" Maximum="100" SmallChange="5" LargeChange="5" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [AccentIntensityLabel], Source={x:Static i18n:Loc.Instance}}" ValueChanged="AccentIntensitySlider_ValueChanged" PreviewMouseUp="AccentIntensitySlider_Release" KeyUp="AccentIntensitySlider_Release" LostFocus="AccentIntensitySlider_Release"/>
+                                                <TextBlock Text="{Binding [AccentIntensityMax], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="10,0,10,0"/>
+                                                <TextBlock x:Name="AccentIntensityValueText" Text="100%" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
+                                            </StackPanel>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
