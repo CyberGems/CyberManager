@@ -4,7 +4,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 /**
- * Publish-dims gate: scripts/capture-views.json, the screenshots log in
+ * Publish-dims gate: scripts/captures.json, the screenshots log in
  * _Website and (optionally) freshly captured PNGs must agree on the published
  * dimensions. Weights are intentionally not gated: live metrics make them
  * drift on every capture, and verify-docs.mjs already checks the published
@@ -16,7 +16,10 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SLUG = 'cybermanager'
-const DIMS = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'capture-views.json'), 'utf8'))
+const MANIFEST = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'captures.json'), 'utf8'))
+const DIMS = Object.fromEntries(
+  Object.entries(MANIFEST.views).map(([view, spec]) => [view, { width: spec.width, height: spec.height }])
+)
 const LOG_URL = 'https://raw.githubusercontent.com/CyberGems/CyberGems.github.io/main/docs/screenshots-log.md'
 
 function parseArgs(argv) {
