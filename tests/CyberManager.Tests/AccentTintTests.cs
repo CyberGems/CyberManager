@@ -144,6 +144,64 @@ public class AccentTintTests
     }
 
     [Fact]
+    public void IntensityDefaultsToOneHundredAndOnlyMutes()
+    {
+        Assert.Equal(100, AccentTints.DefaultIntensity);
+        Assert.Equal(100, AccentTints.NormalizeIntensity(100));
+        Assert.Equal(60, AccentTints.NormalizeIntensity(62));
+        Assert.Equal(100, AccentTints.NormalizeIntensity(140));
+        Assert.Equal(0, AccentTints.NormalizeIntensity(-5));
+        foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+        {
+            foreach (var tint in AccentTints.All)
+            {
+                Assert.Equal(AccentTints.TextFor(theme, tint.Id), AccentTints.TextFor(theme, tint.Id, 100));
+                Assert.Equal(AccentTints.ForFill(theme, tint.Id), AccentTints.ForFill(theme, tint.Id, 100));
+                Assert.NotEqual(AccentTints.TextFor(theme, tint.Id), AccentTints.TextFor(theme, tint.Id, 0));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("dark")]
+    [InlineData("gray")]
+    [InlineData("light")]
+    public void EveryTintKeepsItsContrastAtEveryIntensity(string face)
+    {
+        var theme = face switch
+        {
+            "gray" => AppTheme.Gray,
+            "light" => AppTheme.Light,
+            _ => AppTheme.CyberManager,
+        };
+        var surfaces = (face switch
+        {
+            "gray" => GraySurfaces,
+            "light" => LightSurfaces,
+            _ => DarkSurfaces,
+        }).Select(Parse).ToArray();
+
+        foreach (var tint in AccentTints.All)
+        {
+            foreach (var intensity in new[] { 0, 50, 100 })
+            {
+                var text = Parse(AccentTints.TextFor(theme, tint.Id, intensity));
+                foreach (var surface in surfaces)
+                {
+                    var ratio = Contrast(text, surface);
+                    Assert.True(ratio >= 4.5, $"{tint.Id}/{intensity} on {face} is {ratio:F2}:1 as ink");
+                }
+                var (accentHex, inkHex) = AccentTints.ForFill(theme, tint.Id, intensity);
+                var label = Contrast(Parse(inkHex), Parse(accentHex));
+                Assert.True(label >= 4.5, $"{tint.Id}/{intensity} on {face} carries its label at {label:F2}:1");
+                var deep = Parse(AccentTints.DeepFill(AccentTints.TextFor(theme, tint.Id, intensity)));
+                var deepRatio = Contrast((255, 255, 255), deep);
+                Assert.True(deepRatio >= 4.5, $"{tint.Id}/{intensity} deep on {face} carries white at {deepRatio:F2}:1");
+            }
+        }
+    }
+
+    [Fact]
     public void TheThreeFacesUseDifferentValues()
     {
         // The same brightness over navy, charcoal and off-white cannot work, so
@@ -237,11 +295,20 @@ public class AccentTintTests
         {
             foreach (var tint in AccentTints.All)
             {
-                var resources = new ResourceDictionary();
-                ThemeManager.FillResources(resources, theme, tint.Id);
-                var deepBrush = Assert.IsType<SolidColorBrush>(resources["AccentDeepBrush"]);
-                var ratio = Contrast((255, 255, 255), (deepBrush.Color.R, deepBrush.Color.G, deepBrush.Color.B));
-                Assert.True(ratio >= 4.5, $"{tint.Id} deep on {theme} carries white at {ratio:F2}:1");
+                foreach (var intensity in new[] { 0, 50, 100 })
+                {
+                    var resources = new ResourceDictionary();
+                    ThemeManager.FillResources(resources, theme, tint.Id, intensity);
+                    var deepBrush = Assert.IsType<SolidColorBrush>(resources["AccentDeepBrush"]);
+                    var ratio = Contrast((255, 255, 255), (deepBrush.Color.R, deepBrush.Color.G, deepBrush.Color.B));
+                    Assert.True(ratio >= 4.5, $"{tint.Id}/{intensity} deep on {theme} carries white at {ratio:F2}:1");
+                    Assert.Equal(
+                        ColorConverter.ConvertFromString(AccentTints.TextFor(theme, tint.Id, intensity)),
+                        Assert.IsType<SolidColorBrush>(resources["AccentBrush"]).Color);
+                    Assert.Equal(
+                        ColorConverter.ConvertFromString(AccentTints.ForFill(theme, tint.Id, intensity).Fill),
+                        Assert.IsType<SolidColorBrush>(resources["AccentFillBrush"]).Color);
+                }
             }
         }
     }

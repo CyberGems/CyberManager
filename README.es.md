@@ -208,6 +208,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 ### 🎨 Personalización
 - **3 temas**: **CyberManager** (Obsidiana y Cyan Neón), **Gris** (carbón neutro) y **Claro** (Pizarra y cian) en una tarjeta Apariencia, con vistas previas que siguen el tinte de acento seleccionado
 - **10 tintes de acento**: Cian (predeterminado), Azul, Violeta, Fucsia, Rosa, Rojo, Coral, Ámbar, Verde y Plata recolorean resaltados, píldoras y controles en los tres temas. Plata ofrece un acento gris neutro; Rojo usa un relleno profundo con etiqueta blanca
+- **Intensidad de acento**: control deslizante de intensidad de color del 0 al 100 % bajo la fila de tintes; el 100 % mantiene el tinte certificado y los valores menores atenúan su saturación en todos los temas
 - **Tamaño de fuente de fila**: el deslizador con lupa de los pies de los modos Completo y Compacto ajusta el texto de las filas de 11 a 17 px con vista previa en vivo, y la elección se recuerda entre reinicios
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible

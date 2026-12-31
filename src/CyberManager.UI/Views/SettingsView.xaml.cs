@@ -128,6 +128,8 @@ public partial class SettingsView : UserControl
 
 
         BuildTintSwatches();
+        AccentIntensitySlider.Value = App.Settings.AccentIntensity;
+        AccentIntensityValueText.Text = $"{App.Settings.AccentIntensity}%";
 
         // Refresh Interval
         RefreshIntervalComboBox.SelectedIndex = App.Settings.RefreshIntervalMs switch
@@ -254,7 +256,7 @@ public partial class SettingsView : UserControl
         if (App.Settings.Theme != theme)
         {
             App.Settings.Theme = theme;
-            ThemeManager.Apply(theme, App.Settings.AccentTint);
+            ThemeManager.Apply(theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
             SaveAndNotify();
         }
 
@@ -297,9 +299,22 @@ public partial class SettingsView : UserControl
         if (string.Equals(id, App.Settings.AccentTint, StringComparison.OrdinalIgnoreCase)) return;
 
         App.Settings.AccentTint = id;
-        ThemeManager.Apply(App.Settings.Theme, id);
+        ThemeManager.Apply(App.Settings.Theme, id, App.Settings.AccentIntensity);
         // The theme cards paint the accent too, so they have to follow the tint
         // immediately instead of waiting for the next theme switch.
+        RefreshThemeCards();
+        SaveAndNotify();
+    }
+
+    private void AccentIntensitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        var value = AccentTints.NormalizeIntensity((int)Math.Round(e.NewValue));
+        if (AccentIntensityValueText is not null) AccentIntensityValueText.Text = $"{value}%";
+        if (_initializing) return;
+        if (App.Settings.AccentIntensity == value) return;
+
+        App.Settings.AccentIntensity = value;
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, value);
         RefreshThemeCards();
         SaveAndNotify();
     }
@@ -337,7 +352,7 @@ public partial class SettingsView : UserControl
         var previousWidgetHotkey = App.Settings.WidgetHotkey;
         App.Settings.ResetToDefaults();
         Strings.Current = App.Settings.Language;
-        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint);
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
 
         if (HotkeyChangeRequested?.Invoke(App.Settings.GlobalHotkey) == false)
         {
@@ -801,20 +816,23 @@ public partial class SettingsView : UserControl
         bool lang = M("general.language");
         bool theme = M("general.theme");
         bool tint = M("general.tint");
+        bool intensity = M("general.intensity");
         bool welcome = M("general.welcomeGuide");
         LangRow.Visibility = Show(lang);
-        // Theme and tint share one card: each block hides on its own and the
-        // separator only shows when both are on screen.
+        // Theme, tint and intensity share one card: each block hides on its own
+        // and a separator only shows when both neighbouring blocks are on screen.
         ThemeBlock.Visibility = Show(theme);
         TintSection.Visibility = Show(tint);
         TintSep.Visibility = Show(theme && tint);
-        ThemeSection.Visibility = Show(theme || tint);
+        IntensitySection.Visibility = Show(intensity);
+        IntensitySep.Visibility = Show(tint && intensity);
+        ThemeSection.Visibility = Show(theme || tint || intensity);
         WelcomeGuideRow.Visibility = Show(welcome);
-        bool generalAny = lang || theme || tint;
+        bool generalAny = lang || theme || tint || intensity;
         GeneralCard.Visibility = Show(generalAny);
         SecGeneralLbl.Visibility = Show(generalAny);
         SecGeneralDescLbl.Visibility = SecGeneralLbl.Visibility;
-        LangSep.Visibility = Show(lang && (theme || tint));
+        LangSep.Visibility = Show(lang && (theme || tint || intensity));
 
         // Process List
         ShowIdleRow.Visibility = V("process.showIdle");
@@ -946,7 +964,7 @@ public partial class SettingsView : UserControl
         AutomationProperties.SetName(card, themeName);
 
         var palette = ThemeManager.Get(theme);
-        FillPreview(preview, theme, App.Settings.AccentTint);
+        FillPreview(preview, theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
 
         var selected = card.IsChecked == true;
         name.FontWeight = selected ? FontWeights.Bold : FontWeights.Normal;
@@ -954,7 +972,7 @@ public partial class SettingsView : UserControl
 
         if (selected)
         {
-            var (accent, _) = AccentTints.ForFill(theme, App.Settings.AccentTint);
+            var (accent, _) = AccentTints.ForFill(theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
             preview.BorderBrush = PalBrush(accent);
             preview.Effect = new DropShadowEffect
             {
@@ -972,10 +990,10 @@ public partial class SettingsView : UserControl
     }
 
     /// <summary>Builds the mini mockup of a theme: accent dots, one bright line, two dim lines.</summary>
-    internal static void FillPreview(Border preview, AppTheme theme, string? tint)
+    internal static void FillPreview(Border preview, AppTheme theme, string? tint, int intensity = AccentTints.DefaultIntensity)
     {
         var palette = ThemeManager.Get(theme);
-        var (accent, _) = AccentTints.ForFill(theme, tint);
+        var (accent, _) = AccentTints.ForFill(theme, tint, intensity);
         preview.Background = PalBrush(palette.Bg);
         var grid = new Grid { Margin = new Thickness(14, 11, 14, 11) };
 

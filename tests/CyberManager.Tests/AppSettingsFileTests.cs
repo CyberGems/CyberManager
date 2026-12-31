@@ -193,12 +193,24 @@ public class AppSettingsFileTests : IDisposable
         Assert.Equal("rose", reloaded.AccentTint);
     }
 
+    [Theory]
+    [InlineData("{}", 100)]
+    [InlineData("""{"AccentIntensity":62}""", 60)]
+    [InlineData("""{"AccentIntensity":140}""", 100)]
+    [InlineData("""{"AccentIntensity":-10}""", 0)]
+    public void AccentIntensityLoadsWithFivePointRoundingAndClamping(string json, int expected)
+    {
+        File.WriteAllText(SettingsFile, json);
+        Assert.Equal(expected, AppSettings.Load().AccentIntensity);
+    }
+
     [Fact]
     public void ResetToDefaults_RestoresThePreferencesThatWereMissingFromTheReset()
     {
         var settings = new AppSettings
         {
             AccentTint = "rose",
+            AccentIntensity = 40,
             HighlightNewProcesses = false,
             CategoryFilter = ProcessCategoryFilter.Background,
             HiddenProcessColumns = "Pid,UserName",
@@ -208,6 +220,7 @@ public class AppSettingsFileTests : IDisposable
         settings.ResetToDefaults();
 
         Assert.Equal("cyan", settings.AccentTint);
+        Assert.Equal(100, settings.AccentIntensity);
         Assert.True(settings.HighlightNewProcesses);
         Assert.Equal(ProcessCategoryFilter.All, settings.CategoryFilter);
         Assert.Equal("", settings.HiddenProcessColumns);

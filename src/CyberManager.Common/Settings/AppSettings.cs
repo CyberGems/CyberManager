@@ -61,6 +61,11 @@ public sealed class AppSettings
     /// to the signature cyan instead of failing the whole deserialization.
     /// </summary>
     public string AccentTint { get; set; } = "cyan";
+    /// <summary>
+    /// Accent intensity, 0 to 100. 100 paints the certified tint unchanged and
+    /// lower values mute its saturation (see <c>AccentTints</c>).
+    /// </summary>
+    public int AccentIntensity { get; set; } = 100;
     public double RefreshIntervalMs { get; set; } = 800;
     public bool AlwaysOnTop { get; set; }
     public bool CompactAlwaysOnTop { get; set; }
@@ -412,6 +417,7 @@ public sealed class AppSettings
         WidgetLeft = NormalizeCoordinate(WidgetLeft);
         WidgetTop = NormalizeCoordinate(WidgetTop);
         if (!Enum.IsDefined(Theme)) Theme = AppTheme.CyberManager;
+        AccentIntensity = Math.Clamp((int)Math.Round(AccentIntensity / 5.0) * 5, 0, 100);
         if (!Enum.IsDefined(CategoryFilter)) CategoryFilter = ProcessCategoryFilter.All;
         if (WidgetLayoutMode is { } layout && !Enum.IsDefined(layout)) WidgetLayoutMode = null;
         WidgetLayoutByMonitor ??= new(StringComparer.Ordinal);
@@ -449,6 +455,7 @@ public sealed class AppSettings
         Language = defaults.Language;
         Theme = defaults.Theme;
         AccentTint = defaults.AccentTint;
+        AccentIntensity = defaults.AccentIntensity;
         RefreshIntervalMs = defaults.RefreshIntervalMs;
         AlwaysOnTop = defaults.AlwaysOnTop;
         CompactAlwaysOnTop = defaults.CompactAlwaysOnTop;

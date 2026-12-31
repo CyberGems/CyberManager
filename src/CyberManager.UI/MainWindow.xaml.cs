@@ -2893,7 +2893,7 @@ public partial class MainWindow : Window
 
     private void ApplyTheme()
     {
-        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint);
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
         _trayService.UpdateTheme();
 
         // Nothing to re-color on the tabs: their icons are bound to the tab Foreground,
