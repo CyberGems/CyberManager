@@ -130,7 +130,10 @@ public partial class MainWindow
             SyncSearchFromSettings();
         }
         ApplyTheme();
-        ApplyLanguage();
+        if (!string.Equals(_appliedLanguageCode, Strings.Current.Code, StringComparison.Ordinal))
+        {
+            ApplyLanguage();
+        }
         if (_isCompactMode != App.Settings.CompactMode)
         {
             ApplyViewMode(App.Settings.CompactMode, restoreBounds: false);

@@ -132,9 +132,30 @@
                 <WrapPanel HorizontalAlignment="Right">
                     <Button x:Name="GitHubButton" Margin="0,4,6,0" Style="{StaticResource NoticeButton}" Click="GitHub_Click"/>
                     <Button x:Name="SkipButton" Margin="0,4,6,0" Style="{StaticResource NoticeButton}" Click="Skip_Click"/>
-                    <Button x:Name="LaterButton" Margin="0,4,6,0" Style="{StaticResource NoticeButton}" Click="Dismiss_Click"/>
-                    <Button x:Name="CancelButton" Margin="0,4,0,0" Style="{StaticResource NoticeButton}" Click="Cancel_Click"/>
-                    <Button x:Name="PrimaryButton" Margin="0,4,0,0" Style="{StaticResource NoticePrimaryButton}" Click="Primary_Click"/>
+                    <Button x:Name="LaterButton" Margin="0,4,6,0" Style="{StaticResource NoticeButton}"
+                            AutomationProperties.AcceleratorKey="Esc" Click="Dismiss_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="LaterButtonText" VerticalAlignment="Center"/>
+                            <Border Style="{DynamicResource DialogKeyHintStyle}" Margin="8,0,0,0">
+                                <TextBlock Text="Esc" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SubTextBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="CancelButton" Margin="0,4,6,0" Style="{StaticResource NoticeButton}" Click="Cancel_Click"/>
+                    <Button x:Name="PrimaryButton" Margin="0,4,0,0" Style="{StaticResource NoticePrimaryButton}"
+                            IsDefault="True" AutomationProperties.AcceleratorKey="Enter" Click="Primary_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PrimaryButtonText" VerticalAlignment="Center"/>
+                            <Border Style="{DynamicResource DialogPrimaryKeyHintStyle}" Margin="8,0,0,0">
+                                <Path Data="{DynamicResource DialogEnterKeyGeometry}" Width="12" Height="12" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
                 </WrapPanel>
             </StackPanel>
         </ScrollViewer>

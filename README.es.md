@@ -100,9 +100,9 @@ Cuando el PC va lento, el Administrador de tareas es lo primero que abres, y muc
 <p align="center"><em>Modelo GPU y VRAM dedicada en el Resumen de Rendimiento, muestreados solo mientras la vista está visible.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/settings-es.png" alt="Vista de Configuración de CyberManager con idioma, tarjetas de tema, tintes de acento y preferencias generales" />
+  <img src="./docs/screenshots/settings-es.png" alt="Vista de Configuración de CyberManager con idioma, tarjetas de tema, muestras de acento, el deslizador de Intensidad de acento y preferencias generales" />
 </p>
-<p align="center"><em>Configuración con el selector de idioma, las tres vistas previas de tema, los tintes de acento y la configuración rápida.</em></p>
+<p align="center"><em>Configuración con el selector de idioma, las tres vistas previas de tema, diez muestras de acento con check centrado, el deslizador de Intensidad de acento, el pie de marca y la configuración rápida.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/tray-es.png" alt="Menú del área de notificación de CyberManager con versión, acciones rápidas e interruptor del widget" />
@@ -206,9 +206,9 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Consejo del pin en la bandeja**: explica el pin la primera vez que la ventana va al área de notificación
 
 ### 🎨 Personalización
-- **3 temas**: **CyberManager** (Obsidiana y Cyan Neón), **Gris** (carbón neutro) y **Claro** (Pizarra y cian) en una tarjeta Apariencia, con vistas previas que siguen el tinte de acento seleccionado
-- **10 tintes de acento**: Cian (predeterminado), Azul, Violeta, Fucsia, Rosa, Rojo, Coral, Ámbar, Verde y Plata recolorean resaltados, píldoras y controles en los tres temas. Plata ofrece un acento gris neutro; Rojo usa un relleno profundo con etiqueta blanca
-- **Intensidad de acento**: control deslizante de intensidad de color del 0 al 100 % bajo la fila de tintes; el 100 % mantiene el tinte certificado y los valores menores atenúan su saturación en todos los temas
+- **3 temas**: **CyberManager** (Obsidiana y Cyan Neón), **Gris** (carbón neutro) y **Claro** (Pizarra y cian) en una tarjeta Apariencia, con vistas previas que siguen el tinte y la intensidad de acento seleccionados
+- **10 tintes de acento**: Cian (predeterminado), Azul, Violeta, Fucsia, Rosa, Rojo, Coral, Ámbar, Verde y Plata recolorean resaltados, píldoras y controles en los tres temas, siguen la intensidad en vivo y muestran un check centrado en la muestra seleccionada. Plata ofrece un acento gris neutro; Rojo usa un relleno profundo con etiqueta blanca
+- **Intensidad de acento**: deslizador del 0 al 100 % bajo la fila de tintes dentro de la misma tarjeta Apariencia; al hacer clic en la pista salta directamente a ese valor, las vistas previas y las muestras se actualizan en vivo y al soltar se guarda. El 100 % mantiene el tinte certificado y los valores menores atenúan su saturación en todos los temas
 - **Tamaño de fuente de fila**: el deslizador con lupa de los pies de los modos Completo y Compacto ajusta el texto de las filas de 11 a 17 px con vista previa en vivo, y la elección se recuerda entre reinicios
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible

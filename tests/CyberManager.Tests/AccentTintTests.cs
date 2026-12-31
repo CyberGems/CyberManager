@@ -297,17 +297,32 @@ public class AccentTintTests
             {
                 foreach (var intensity in new[] { 0, 50, 100 })
                 {
-                    var resources = new ResourceDictionary();
-                    ThemeManager.FillResources(resources, theme, tint.Id, intensity);
-                    var deepBrush = Assert.IsType<SolidColorBrush>(resources["AccentDeepBrush"]);
-                    var ratio = Contrast((255, 255, 255), (deepBrush.Color.R, deepBrush.Color.G, deepBrush.Color.B));
-                    Assert.True(ratio >= 4.5, $"{tint.Id}/{intensity} deep on {theme} carries white at {ratio:F2}:1");
-                    Assert.Equal(
-                        ColorConverter.ConvertFromString(AccentTints.TextFor(theme, tint.Id, intensity)),
-                        Assert.IsType<SolidColorBrush>(resources["AccentBrush"]).Color);
-                    Assert.Equal(
-                        ColorConverter.ConvertFromString(AccentTints.ForFill(theme, tint.Id, intensity).Fill),
-                        Assert.IsType<SolidColorBrush>(resources["AccentFillBrush"]).Color);
+                var resources = new ResourceDictionary();
+                ThemeManager.FillResources(resources, theme, tint.Id, intensity);
+                var deepBrush = Assert.IsType<SolidColorBrush>(resources["AccentDeepBrush"]);
+                var ratio = Contrast((255, 255, 255), (deepBrush.Color.R, deepBrush.Color.G, deepBrush.Color.B));
+                Assert.True(ratio >= 4.5, $"{tint.Id}/{intensity} deep on {theme} carries white at {ratio:F2}:1");
+                Assert.Equal(
+                    ColorConverter.ConvertFromString(AccentTints.TextFor(theme, tint.Id, intensity)),
+                    Assert.IsType<SolidColorBrush>(resources["AccentBrush"]).Color);
+                var baseFill = (Color)ColorConverter.ConvertFromString(AccentTints.ForFill(theme, tint.Id, intensity).Fill);
+                Assert.Equal(baseFill, Assert.IsType<SolidColorBrush>(resources["AccentFillBrush"]).Color);
+
+                var hoverFill = Assert.IsType<SolidColorBrush>(resources["AccentFillHoverBrush"]).Color;
+                var baseLuminance = Luminance((baseFill.R, baseFill.G, baseFill.B));
+                var hoverLuminance = Luminance((hoverFill.R, hoverFill.G, hoverFill.B));
+                Assert.True(hoverLuminance >= baseLuminance - 1e-9,
+                    $"{tint.Id}/{intensity} hover fill on {theme} is darker than the base fill");
+                var ink = Assert.IsType<SolidColorBrush>(resources["AccentFgBrush"]).Color;
+                var hoverRatio = Contrast((hoverFill.R, hoverFill.G, hoverFill.B), (ink.R, ink.G, ink.B));
+                Assert.True(hoverRatio >= 4.5,
+                    $"{tint.Id}/{intensity} hover fill on {theme} carries its label at {hoverRatio:F2}:1");
+
+                // Switch controls follow the chosen tint but never mute with the slider.
+                var switchColor = Assert.IsType<SolidColorBrush>(resources["SwitchActiveBrush"]).Color;
+                Assert.Equal(
+                    ColorConverter.ConvertFromString(AccentTints.ForFill(theme, tint.Id, 100).Fill),
+                    switchColor);
                 }
             }
         }
@@ -331,15 +346,38 @@ public class AccentTintTests
 
         first.IsChecked = true;
         Assert.True(first.IsRingVisible, "the chosen swatch shows its ring");
+        Assert.True(first.IsCheckVisible, "the chosen swatch shows a check mark");
         Assert.False(second.IsRingVisible, "an unchosen swatch shows no ring");
+        Assert.False(second.IsCheckVisible, "an unchosen swatch hides its check mark");
 
         second.IsChecked = true;
         Assert.False(first.IsRingVisible, "the previous ring clears when another swatch is picked");
         Assert.True(second.IsRingVisible, "the newly chosen swatch shows its ring");
+        Assert.False(first.IsCheckVisible, "the previous check clears when another swatch is picked");
+        Assert.True(second.IsCheckVisible, "the newly chosen swatch shows its check mark");
 
         // And the group really is exclusive, so only one can end up checked.
         Assert.NotEqual(true, first.IsChecked);
         Assert.Equal(true, second.IsChecked);
+
+        // The check sits centered over the fill circle and the fill follows live intensity.
+        host.Measure(new Size(200, 60));
+        host.Arrange(new Rect(0, 0, 200, 60));
+        host.UpdateLayout();
+        var fillCenter = second.FillGlyph.TranslatePoint(
+            new Point(second.FillGlyph.ActualWidth / 2, second.FillGlyph.ActualHeight / 2), second);
+        var checkCenter = second.CheckGlyph.TranslatePoint(
+            new Point(second.CheckGlyph.ActualWidth / 2, second.CheckGlyph.ActualHeight / 2), second);
+        Assert.InRange(Math.Abs(fillCenter.X - checkCenter.X), 0, 0.5);
+        Assert.InRange(Math.Abs(fillCenter.Y - checkCenter.Y), 0, 0.5);
+
+        second.Refresh(AppTheme.CyberManager, 100);
+        var bright = second.FillColor;
+        second.Refresh(AppTheme.CyberManager, 0);
+        Assert.NotEqual(bright, second.FillColor);
+        Assert.Equal(
+            ColorConverter.ConvertFromString(AccentTints.ForFill(AppTheme.CyberManager, "rose", 0).Fill),
+            second.FillColor);
     });
 
     private static Task OnSta(Action action)

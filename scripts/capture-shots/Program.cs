@@ -261,9 +261,42 @@ internal static class Program
         SaveWindowPng(win, WPath.Combine(outDir, $"services-{langCode}.png"));
         Console.WriteLine($"Saved services-{langCode}.png ({servicesGrid.Items.Count} rows)");
 
-        // 8. settings
+        // 8. settings (taller than the working views so the whole Appearance card,
+        // including the accent intensity row, and the brand footer fit on screen).
         win.SelectTab(MainTab.Settings);
+        win.Height = 830;
         PumpUi(180);
+        var settingsView = (SettingsView)GetFieldValue(win, "SettingsTabContent");
+        var settingsSlider = (Slider?)settingsView.FindName("AccentIntensitySlider")
+            ?? throw new InvalidOperationException("Capture assertion failed: the accent intensity slider is missing.");
+        var settingsSwatches = (StackPanel?)settingsView.FindName("TintSwatchHost")
+            ?? throw new InvalidOperationException("Capture assertion failed: the tint swatch row is missing.");
+        var settingsFooter = (Button?)settingsView.FindName("FooterAboutButton")
+            ?? throw new InvalidOperationException("Capture assertion failed: the Settings brand footer is missing.");
+        var settingsTitle = (TextBlock?)settingsView.FindName("IntensityTitleLbl")
+            ?? throw new InvalidOperationException("Capture assertion failed: the accent intensity title is missing.");
+        if (settingsTitle.Text != Strings.T("AccentIntensityLabel"))
+            throw new InvalidOperationException($"Capture assertion failed: settings intensity title is '{settingsTitle.Text}'.");
+        if (settingsSwatches.Children.Count != AccentTints.All.Length)
+            throw new InvalidOperationException("Capture assertion failed: Settings must show all ten accent swatches.");
+        var selectedSwatch = settingsSwatches.Children.OfType<TintSwatchControl>().SingleOrDefault(s => s.IsChecked == true)
+            ?? throw new InvalidOperationException("Capture assertion failed: no selected accent swatch was found.");
+        var checkVisible = (bool)(typeof(TintSwatchControl).GetProperty("IsCheckVisible", AnyInstance)?.GetValue(selectedSwatch) ?? false);
+        if (!checkVisible)
+            throw new InvalidOperationException("Capture assertion failed: the selected swatch must show its centered check.");
+        Rect Bounds(FrameworkElement element) =>
+            element.TransformToAncestor(win).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+        var footerBounds = Bounds(settingsFooter);
+        var sliderBounds = Bounds(settingsSlider);
+        var hostBounds = Bounds(settingsSwatches);
+        if (sliderBounds.Bottom > footerBounds.Top - 4)
+            throw new InvalidOperationException(
+                $"Capture assertion failed: the accent intensity slider ({sliderBounds.Bottom:F0}) is clipped by the footer ({footerBounds.Top:F0}).");
+        if (hostBounds.Top < 0 || sliderBounds.Top < 0)
+            throw new InvalidOperationException("Capture assertion failed: the accent controls are outside the window.");
+        if (footerBounds.Width < settingsView.ActualWidth - 1)
+            throw new InvalidOperationException(
+                $"Capture assertion failed: the brand footer ({footerBounds.Width:F0}) does not span Settings ({settingsView.ActualWidth:F0}).");
         AssertLanguage(targetLang, "settings");
         SaveWindowPng(win, WPath.Combine(outDir, $"settings-{langCode}.png"));
         Console.WriteLine($"Saved settings-{langCode}.png");

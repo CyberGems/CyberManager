@@ -33,7 +33,7 @@ public partial class App : System.Windows.Application
 #endif
         Settings = AppSettings.Load();
         Strings.Current = Settings.Language;
-        ThemeManager.Apply(Settings.Theme, Settings.AccentTint, Settings.AccentIntensity);
+        ThemeManager.Apply(Settings.Theme, Settings.AccentTint, Settings.ColorIntensity);
         // Every text field gets the suite-styled context menu (see TextFieldContextMenu).
         TextFieldContextMenu.InstallGlobalHandler();
         // The installer owns the initial opt-in and Settings the permanent control.

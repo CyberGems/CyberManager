@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using CyberManager.Common.Settings;
 using CyberManager.UI.Services;
 using RadioButton = System.Windows.Controls.RadioButton;
 using WpfColor = System.Windows.Media.Color;
@@ -28,6 +29,21 @@ public sealed class TintSwatchControl : RadioButton
         Fill = Brushes.Transparent,
         Visibility = Visibility.Collapsed,
     };
+    private readonly Path _check = new()
+    {
+        Width = 11,
+        Height = 9,
+        Data = Geometry.Parse("M 1,4.5 L 4,7.5 L 10,1"),
+        Stretch = Stretch.Uniform,
+        StrokeThickness = 2,
+        StrokeStartLineCap = PenLineCap.Round,
+        StrokeEndLineCap = PenLineCap.Round,
+        StrokeLineJoin = PenLineJoin.Round,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        Visibility = Visibility.Collapsed,
+        IsHitTestVisible = false,
+    };
 
     public TintSwatchControl()
     {
@@ -39,6 +55,7 @@ public sealed class TintSwatchControl : RadioButton
         var host = new Grid { Width = Diameter + RingGap, Height = Diameter + RingGap };
         host.Children.Add(_ring);
         host.Children.Add(_fill);
+        host.Children.Add(_check);
         Content = host;
 
         // A bare presenter: the swatch is the circle, not a themed button.
@@ -50,7 +67,11 @@ public sealed class TintSwatchControl : RadioButton
         // after another one is picked, so every swatch ends up looking selected.
         Checked += (_, _) => Refresh();
         Unchecked += (_, _) => Refresh();
-        Loaded += (_, _) => Refresh();
+        Loaded += (_, _) =>
+        {
+            if (FocusVisualStyle == null) FocusVisualStyle = TryFindResource("SuiteFocusVisual") as Style;
+            Refresh();
+        };
     }
 
     /// <summary>The tint id this swatch paints, carried in Tag.</summary>
@@ -63,19 +84,39 @@ public sealed class TintSwatchControl : RadioButton
     /// </summary>
     internal bool IsRingVisible => _ring.Visibility == Visibility.Visible;
 
+    /// <summary>Whether the selected swatch shows its centered check mark.</summary>
+    internal bool IsCheckVisible => _check.Visibility == Visibility.Visible;
+
+    internal WpfColor? FillColor => (_fill.Fill as SolidColorBrush)?.Color;
+
+    internal FrameworkElement CheckGlyph => _check;
+
+    internal FrameworkElement FillGlyph => _fill;
+
     private static Brush RingBrush() =>
         Application.Current?.Resources["TextBrush"] as Brush ?? Brushes.White;
 
-    /// <summary>Repaints the swatch for the live theme and selection state.</summary>
-    internal void Refresh()
-    {
-        var (fill, _) = AccentTints.ForFill(ThemeManager.CurrentTheme, TintId);
-        var color = (WpfColor)ColorConverter.ConvertFromString(fill)!;
+    private static SolidColorBrush Brush(string hex) =>
+        new((WpfColor)ColorConverter.ConvertFromString(hex)!);
 
-        _fill.Fill = new SolidColorBrush(color);
+    /// <summary>Repaints the swatch for the live theme and selection state.</summary>
+    internal void Refresh() => Refresh(ThemeManager.CurrentTheme, ThemeManager.AccentIntensity);
+
+    /// <summary>
+    /// Repaints the swatch for the active theme and intensity. The selected
+    /// swatch keeps its ring and shows the centered check in the fill's ink.
+    /// </summary>
+    internal void Refresh(AppTheme theme, int intensity)
+    {
+        var (fill, ink) = AccentTints.ForFill(theme, TintId, intensity);
+        _fill.Fill = Brush(fill);
+        _check.Stroke = Brush(ink);
+
+        var selected = IsChecked == true;
         // The ring colour comes from the live theme, but the control must also
         // work before the application (and its resources) exists.
-        _ring.Stroke = IsChecked == true ? RingBrush() : Brushes.Transparent;
-        _ring.Visibility = IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        _ring.Stroke = selected ? RingBrush() : Brushes.Transparent;
+        _ring.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+        _check.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
     }
 }

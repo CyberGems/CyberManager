@@ -68,7 +68,7 @@ public class SettingsSearchTests
         var tint = SettingsSearch.Filter("violet", Localize);
         Assert.Contains("general.tint", Ids(tint));
 
-        var intensity = SettingsSearch.Filter("color intensity", Localize);
+        var intensity = SettingsSearch.Filter("accent intensity", Localize);
         Assert.Contains("general.intensity", Ids(intensity));
 
         var refreshOption = SettingsSearch.Filter("fast 500", Localize);
@@ -259,7 +259,7 @@ public class SettingsSearchViewTests
         Assert.Equal(Visibility.Collapsed, Find<Grid>(view, "ConfirmationsHeader").Visibility);
         Assert.Equal(Visibility.Collapsed, Find<Border>(view, "ConfirmationsCard").Visibility);
         Assert.Equal(Visibility.Collapsed, Find<Grid>(view, "ResetDefaultsRow").Visibility);
-        Assert.Equal(Visibility.Collapsed, Find<Border>(view, "FooterAboutBorder").Visibility);
+        Assert.Equal(Visibility.Visible, Find<Button>(view, "FooterAboutButton").Visibility);
         Assert.True(Find<CheckBox>(view, "MinimizeToTrayOnMinimizeSwitch").IsEnabled);
         Assert.True(Find<CheckBox>(view, "MinimizeToTrayOnCloseSwitch").IsEnabled);
         Assert.False(search.IsReadOnly);
@@ -287,7 +287,7 @@ public class SettingsSearchViewTests
         Assert.Equal(Visibility.Visible, Find<TextBlock>(view, "SettingsSearchEmptyLbl").Visibility);
         Assert.Equal(Strings.T("SettingsSearchEmpty"), Find<TextBlock>(view, "SettingsSearchEmptyLbl").Text);
         Assert.Equal(Visibility.Collapsed, Find<Border>(view, "SystemCard").Visibility);
-        Assert.Equal(Visibility.Collapsed, Find<Border>(view, "FooterAboutBorder").Visibility);
+        Assert.Equal(Visibility.Visible, Find<Button>(view, "FooterAboutButton").Visibility);
         Assert.True(search.IsEnabled);
 
         clear.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -307,7 +307,7 @@ public class SettingsSearchViewTests
         Assert.Equal(Visibility.Visible, Find<Grid>(view, "ConfirmationsHeader").Visibility);
         Assert.Equal(Visibility.Visible, Find<Border>(view, "ConfirmationsCard").Visibility);
         Assert.Equal(Visibility.Visible, Find<Grid>(view, "ResetDefaultsRow").Visibility);
-        Assert.Equal(Visibility.Visible, Find<Border>(view, "FooterAboutBorder").Visibility);
+        Assert.Equal(Visibility.Visible, Find<Button>(view, "FooterAboutButton").Visibility);
         Assert.True(search.IsKeyboardFocusWithin);
     });
 

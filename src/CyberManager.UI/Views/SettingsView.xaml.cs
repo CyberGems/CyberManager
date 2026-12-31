@@ -39,6 +39,7 @@ public partial class SettingsView : UserControl
     private readonly DispatcherTimer _intensityPreviewTimer = new();
     private int _pendingAccentIntensity = AccentTints.DefaultIntensity;
     private bool _intensityPreviewPending;
+    private bool _tintSwatchesBuilt;
     private bool _suppressSearchChange;
     private string _searchQuery = string.Empty;
 
@@ -61,8 +62,10 @@ public partial class SettingsView : UserControl
         _intensityPreviewTimer.Tick += (_, _) =>
         {
             _intensityPreviewTimer.Stop();
-            if (_intensityPreviewPending)
-                ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, _pendingAccentIntensity);
+            if (!_intensityPreviewPending) return;
+            ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, _pendingAccentIntensity);
+            RefreshThemeCards(_pendingAccentIntensity);
+            RefreshTintSwatches(_pendingAccentIntensity);
         };
 
         _toastTimer.Interval = TimeSpan.FromSeconds(2.5);
@@ -116,7 +119,7 @@ public partial class SettingsView : UserControl
         _initializing = true;
         _intensityPreviewTimer.Stop();
         _intensityPreviewPending = false;
-        _pendingAccentIntensity = App.Settings.AccentIntensity;
+        _pendingAccentIntensity = App.Settings.ColorIntensity;
 
         // Process View Settings
         ShowIdleSwitch.IsChecked = App.Settings.ShowIdleProcess;
@@ -145,8 +148,8 @@ public partial class SettingsView : UserControl
 
 
         BuildTintSwatches();
-        AccentIntensitySlider.Value = App.Settings.AccentIntensity;
-        AccentIntensityValueText.Text = $"{App.Settings.AccentIntensity}%";
+        AccentIntensitySlider.Value = App.Settings.ColorIntensity;
+        AccentIntensityValueText.Text = $"{App.Settings.ColorIntensity}%";
 
         // Refresh Interval
         RefreshIntervalComboBox.SelectedIndex = App.Settings.RefreshIntervalMs switch
@@ -273,14 +276,13 @@ public partial class SettingsView : UserControl
         if (App.Settings.Theme != theme)
         {
             App.Settings.Theme = theme;
-            ThemeManager.Apply(theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
+            ThemeManager.Apply(theme, App.Settings.AccentTint, App.Settings.ColorIntensity);
             SaveAndNotify();
         }
 
         RefreshThemeCards();
+        RefreshTintSwatches();
     }
-
-    private bool _tintSwatchesBuilt;
 
     /// <summary>
     /// Builds one radio swatch per tint. GroupName keeps them mutually exclusive
@@ -305,7 +307,23 @@ public partial class SettingsView : UserControl
             // The swatch shows the colour only, so the name lives in the tooltip.
             swatch.ToolTip = Strings.T(tint.Id);
             swatch.Checked += TintSwatch_Checked;
+            swatch.Refresh(App.Settings.Theme, App.Settings.ColorIntensity);
             TintSwatchHost.Children.Add(swatch);
+        }
+    }
+
+    /// <summary>Repaints the swatch row for the live theme and intensity.</summary>
+    private void RefreshTintSwatches(int? intensity = null)
+    {
+        var value = intensity ?? App.Settings.ColorIntensity;
+        foreach (var swatch in TintSwatchHost.Children.OfType<TintSwatchControl>())
+        {
+            if (swatch.Tag is string id)
+            {
+                swatch.ToolTip = Strings.T(id);
+                AutomationProperties.SetName(swatch, Strings.T(id));
+            }
+            swatch.Refresh(App.Settings.Theme, value);
         }
     }
 
@@ -316,7 +334,7 @@ public partial class SettingsView : UserControl
         if (string.Equals(id, App.Settings.AccentTint, StringComparison.OrdinalIgnoreCase)) return;
 
         App.Settings.AccentTint = id;
-        ThemeManager.Apply(App.Settings.Theme, id, App.Settings.AccentIntensity);
+        ThemeManager.Apply(App.Settings.Theme, id, App.Settings.ColorIntensity);
         // The theme cards paint the accent too, so they have to follow the tint
         // immediately instead of waiting for the next theme switch.
         RefreshThemeCards();
@@ -328,11 +346,13 @@ public partial class SettingsView : UserControl
         var value = AccentTints.NormalizeIntensity((int)Math.Round(e.NewValue));
         if (AccentIntensityValueText is not null) AccentIntensityValueText.Text = $"{value}%";
         if (_initializing) return;
-        if (value == App.Settings.AccentIntensity)
+        if (value == App.Settings.ColorIntensity)
         {
             _intensityPreviewPending = false;
             _intensityPreviewTimer.Stop();
             ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, value);
+            RefreshThemeCards(value);
+            RefreshTintSwatches(value);
             return;
         }
         _pendingAccentIntensity = value;
@@ -354,9 +374,10 @@ public partial class SettingsView : UserControl
         _intensityPreviewTimer.Stop();
         if (!_intensityPreviewPending) return;
         _intensityPreviewPending = false;
-        App.Settings.AccentIntensity = _pendingAccentIntensity;
-        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
+        App.Settings.ColorIntensity = _pendingAccentIntensity;
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.ColorIntensity);
         RefreshThemeCards();
+        RefreshTintSwatches();
         SaveAndNotify();
     }
 
@@ -393,7 +414,7 @@ public partial class SettingsView : UserControl
         var previousWidgetHotkey = App.Settings.WidgetHotkey;
         App.Settings.ResetToDefaults();
         Strings.Current = App.Settings.Language;
-        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
+        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.ColorIntensity);
 
         if (HotkeyChangeRequested?.Invoke(App.Settings.GlobalHotkey) == false)
         {
@@ -532,9 +553,10 @@ public partial class SettingsView : UserControl
         }
     }
 
-    private void FooterAboutBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void FooterAboutButton_Click(object sender, RoutedEventArgs e)
     {
-        e.Handled = true;
+        CommitAccentIntensity();
+        CloseRequested?.Invoke();
         AboutRequested?.Invoke(this, new RoutedEventArgs());
     }
 
@@ -566,18 +588,6 @@ public partial class SettingsView : UserControl
     private void WelcomeGuideBtn_Click(object sender, RoutedEventArgs e)
     {
         WelcomeGuideRequested?.Invoke();
-    }
-
-    private void FooterAboutBorder_MouseEnter(object sender, MouseEventArgs e)
-    {
-        FooterVersionText.SetResourceReference(TextBlock.ForegroundProperty, "AccentBrush");
-        FooterCopyrightText.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
-    }
-
-    private void FooterAboutBorder_MouseLeave(object sender, MouseEventArgs e)
-    {
-        FooterVersionText.SetResourceReference(TextBlock.ForegroundProperty, "SubTextBrush");
-        FooterCopyrightText.SetResourceReference(TextBlock.ForegroundProperty, "SubTextBrush");
     }
 
     private bool TryApplyHotkey(TextBox box, string hotkey)
@@ -705,8 +715,8 @@ public partial class SettingsView : UserControl
         AutomationProperties.SetName(HotkeyResetBtn, Strings.T("GlobalHotkeyReset"));
         FooterVersionText.Text = UpdateService.GetCurrentVersionLabel();
         FooterCopyrightText.Text = Strings.T("Copyright");
-        FooterAboutBorder.ToolTip = Strings.T("AboutCyberManager");
-        AutomationProperties.SetName(FooterAboutBorder, Strings.T("AboutCyberManager"));
+        FooterAboutButton.ToolTip = Strings.T("AboutCyberManager");
+        AutomationProperties.SetName(FooterAboutButton, Strings.T("AboutCyberManager"));
 
         // Search field and empty state
         SettingsSearchPlaceholderLbl.Text = Strings.T("SettingsSearchPlaceholder");
@@ -714,11 +724,7 @@ public partial class SettingsView : UserControl
         AutomationProperties.SetName(SettingsSearchBox, Strings.T("SettingsSearchLabel"));
         SettingsSearchClearBtn.ToolTip = Strings.T("SettingsSearchClear");
         AutomationProperties.SetName(SettingsSearchClearBtn, Strings.T("SettingsSearchClear"));
-        foreach (var swatch in TintSwatchHost.Children.OfType<TintSwatchControl>())
-        {
-            if (swatch.Tag is string id) AutomationProperties.SetName(swatch, Strings.T(id));
-        }
-
+        RefreshTintSwatches();
         if (RefreshIntervalComboBox.Items.Count >= 3)
         {
             ((ComboBoxItem)RefreshIntervalComboBox.Items[0]).Content = Strings.T("RefreshFast");
@@ -961,7 +967,6 @@ public partial class SettingsView : UserControl
             _syncingSections = false;
         }
 
-        FooterAboutBorder.Visibility = Show(!active);
         SettingsSearchEmptyPanel.Visibility = Show(active && matched.Count == 0);
         if (active)
         {
@@ -988,14 +993,16 @@ public partial class SettingsView : UserControl
     /// the selected card highlight. Runs on localization refresh and whenever the user
     /// picks a theme, because the selection visuals are code-driven.
     /// </summary>
-    private void RefreshThemeCards()
+    private void RefreshThemeCards() => RefreshThemeCards(App.Settings.ColorIntensity);
+
+    private void RefreshThemeCards(int intensity)
     {
-        ApplyThemeCard(ThemeCyberManagerRadio, ThemeCyberManagerNameText, ThemeCyberManagerPreview, "ThemeCyberManager", AppTheme.CyberManager);
-        ApplyThemeCard(ThemeGrayRadio, ThemeGrayNameText, ThemeGrayPreview, "ThemeGray", AppTheme.Gray);
-        ApplyThemeCard(ThemeLightRadio, ThemeLightNameText, ThemeLightPreview, "ThemeLight", AppTheme.Light);
+        ApplyThemeCard(ThemeCyberManagerRadio, ThemeCyberManagerNameText, ThemeCyberManagerPreview, "ThemeCyberManager", AppTheme.CyberManager, intensity);
+        ApplyThemeCard(ThemeGrayRadio, ThemeGrayNameText, ThemeGrayPreview, "ThemeGray", AppTheme.Gray, intensity);
+        ApplyThemeCard(ThemeLightRadio, ThemeLightNameText, ThemeLightPreview, "ThemeLight", AppTheme.Light, intensity);
     }
 
-    private static void ApplyThemeCard(RadioButton card, TextBlock name, Border preview, string key, AppTheme theme)
+    private static void ApplyThemeCard(RadioButton card, TextBlock name, Border preview, string key, AppTheme theme, int intensity)
     {
         var label = Strings.T(key);
         var separator = label.IndexOf(" \u2014 ", StringComparison.Ordinal);
@@ -1005,7 +1012,7 @@ public partial class SettingsView : UserControl
         AutomationProperties.SetName(card, themeName);
 
         var palette = ThemeManager.Get(theme);
-        FillPreview(preview, theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
+        FillPreview(preview, theme, App.Settings.AccentTint, intensity);
 
         var selected = card.IsChecked == true;
         name.FontWeight = selected ? FontWeights.Bold : FontWeights.Normal;
@@ -1013,7 +1020,7 @@ public partial class SettingsView : UserControl
 
         if (selected)
         {
-            var (accent, _) = AccentTints.ForFill(theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
+            var (accent, _) = AccentTints.ForFill(theme, App.Settings.AccentTint, intensity);
             preview.BorderBrush = PalBrush(accent);
             preview.Effect = new DropShadowEffect
             {

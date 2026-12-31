@@ -207,7 +207,7 @@
                 <!-- Copyright -->
                 <TextBlock x:Name="AboutFooterCopyright"
                            Grid.Column="0"
-                           Text="© CyberGems • 2026"
+                           Text="© 2026 CyberGems"
                            FontSize="11"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center" HorizontalAlignment="Left" Cursor="Hand"

@@ -38,6 +38,19 @@ public class ThemePreviewTests
                 Assert.Equal((Color)ColorConverter.ConvertFromString(palette.Text),
                     Assert.IsType<SolidColorBrush>(Assert.IsType<Border>(lines.Children[0]).Background).Color);
             }
+
+            SettingsView.FillPreview(preview, previewTheme, tint.Id, 100);
+            var gridAtFull = Assert.IsType<Grid>(preview.Child);
+            var fullDot = (Color)Assert.IsType<SolidColorBrush>(
+                gridAtFull.Children.OfType<System.Windows.Shapes.Ellipse>().First().Fill).Color;
+            SettingsView.FillPreview(preview, previewTheme, tint.Id, 0);
+            var gridAtSoft = Assert.IsType<Grid>(preview.Child);
+            var softDot = (Color)Assert.IsType<SolidColorBrush>(
+                gridAtSoft.Children.OfType<System.Windows.Shapes.Ellipse>().First().Fill).Color;
+            Assert.Equal(
+                ColorConverter.ConvertFromString(AccentTints.ForFill(previewTheme, tint.Id, 0).Fill),
+                softDot);
+            Assert.NotEqual(fullDot, softDot);
         }
     });
 

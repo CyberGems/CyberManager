@@ -153,6 +153,7 @@
                             Style="{StaticResource DialogCloseButton}"
                             HorizontalAlignment="Right"
                             Click="HeaderClose_Click"
+                            AutomationProperties.AcceleratorKey="Esc"
                             AutomationProperties.Name="{Binding [Close], Source={x:Static i18n:Loc.Instance}}">
                         <TextBlock Text="✕" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Button>
@@ -173,6 +174,7 @@
                             Margin="0,16,0,0"
                             Click="TrayOption_Click"
                             IsDefault="True"
+                            AutomationProperties.AcceleratorKey="Enter"
                             AutomationProperties.Name="{Binding [MinimizeToTray], Source={x:Static i18n:Loc.Instance}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -218,6 +220,7 @@
                             Style="{StaticResource OptionCardButton}"
                             Margin="0,10,0,0"
                             Click="QuitOption_Click"
+                            AutomationProperties.AcceleratorKey="Space"
                             AutomationProperties.Name="{Binding [Exit], Source={x:Static i18n:Loc.Instance}}">
                         <Grid>
                             <Grid.ColumnDefinitions>

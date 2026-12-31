@@ -100,9 +100,9 @@ When a PC slows down, Task Manager is the first thing you open — and often the
 <p align="center"><em>GPU model and dedicated VRAM in the Performance Summary, sampled only while the view is visible.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/settings-en.png" alt="CyberManager Settings view with language, theme cards, accent tints and general preferences" />
+  <img src="./docs/screenshots/settings-en.png" alt="CyberManager Settings view with language, theme cards, accent swatches, the Accent Intensity slider and general preferences" />
 </p>
-<p align="center"><em>Settings with the language picker, three theme previews, accent tints and the quick setup.</em></p>
+<p align="center"><em>Settings with the language picker, three theme previews, ten accent swatches with a centered check, the Accent Intensity slider, the brand footer and the quick setup.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/tray-en.png" alt="CyberManager notification-area menu with version header, quick actions and widget switch" />
@@ -205,9 +205,9 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Tray Pin Tip**: Explains the pin the first time the window goes to the notification area
 
 ### 🎨 Customization
-- **3 Themes**: **CyberManager** (Obsidian & Neon Cyan), **Gray** (neutral charcoal) and **Light** (Slate & Cyan) cards in one Appearance card, each previewing the selected accent tint
-- **10 Accent Tints**: Cyan (default), Blue, Violet, Pink, Rose, Red, Coral, Amber, Green and Silver recolor highlights, pills and controls across all three themes. Silver gives a neutral gray accent; Red uses a deep fill with a white label
-- **Accent Intensity**: Color intensity slider from 0 to 100% under the tint row; 100% keeps the certified tint and lower values mute its saturation in every theme
+- **3 Themes**: **CyberManager** (Obsidian & Neon Cyan), **Gray** (neutral charcoal) and **Light** (Slate & Cyan) cards in one Appearance card, each previewing the selected accent tint and intensity
+- **10 Accent Tints**: Cyan (default), Blue, Violet, Pink, Rose, Red, Coral, Amber, Green and Silver recolor highlights, pills and controls across all three themes, follow the live intensity and show a centered check on the selected swatch. Silver gives a neutral gray accent; Red uses a deep fill with a white label
+- **Accent Intensity**: Slider from 0 to 100% under the tint row inside the same Appearance card; clicking the track jumps straight to that value, previews and swatches update live, and releasing commits. 100% keeps the certified tint and lower values mute its saturation in every theme
 - **Row Font Size**: Magnifier slider in the Full and Compact footers scales row text from 11 to 17 px with live preview, and the choice is remembered across restarts
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions

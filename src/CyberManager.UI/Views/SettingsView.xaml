@@ -26,8 +26,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource AccentDeepFgBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentFillHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -192,6 +191,39 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!-- Settings brand footer: full-width bottom bar, 58 px, one top border. -->
+        <Style x:Key="BrandFooterButton" TargetType="Button">
+            <Setter Property="Height" Value="58"/>
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="IsTabStop" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource SuiteFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid Margin="0,4,0,0">
@@ -353,7 +385,7 @@
                                             <TextBlock x:Name="IntensityDescLbl" Text="{Binding [AccentIntensityDesc], Source={x:Static i18n:Loc.Instance}}" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,2,0,10" TextWrapping="Wrap"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="{Binding [AccentIntensitySoft], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                                <Slider x:Name="AccentIntensitySlider" Style="{DynamicResource SuiteScaleSlider}" Width="210" Minimum="0" Maximum="100" SmallChange="5" LargeChange="5" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [AccentIntensityLabel], Source={x:Static i18n:Loc.Instance}}" ValueChanged="AccentIntensitySlider_ValueChanged" PreviewMouseUp="AccentIntensitySlider_Release" KeyUp="AccentIntensitySlider_Release" LostFocus="AccentIntensitySlider_Release"/>
+                                                <Slider x:Name="AccentIntensitySlider" Style="{DynamicResource SuiteScaleSlider}" Width="210" Minimum="0" Maximum="100" SmallChange="5" LargeChange="5" TickFrequency="5" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" Focusable="True" IsTabStop="True" AutomationProperties.Name="{Binding [AccentIntensityLabel], Source={x:Static i18n:Loc.Instance}}" ValueChanged="AccentIntensitySlider_ValueChanged" PreviewMouseUp="AccentIntensitySlider_Release" KeyUp="AccentIntensitySlider_Release" LostFocus="AccentIntensitySlider_Release"/>
                                                 <TextBlock Text="{Binding [AccentIntensityMax], Source={x:Static i18n:Loc.Instance}}" FontSize="11" Foreground="{DynamicResource SubTextBrush}" VerticalAlignment="Center" Margin="10,0,10,0"/>
                                                 <TextBlock x:Name="AccentIntensityValueText" Text="100%" Foreground="{DynamicResource SubTextBrush}" FontSize="11" VerticalAlignment="Center" MinWidth="34" TextAlignment="Right"/>
                                             </StackPanel>
@@ -909,29 +941,13 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Footer / Version Card -->
-        <Border x:Name="FooterAboutBorder"
+        <!-- Brand footer: full-width bar anchored to the bottom of the Settings panel. -->
+        <Button x:Name="FooterAboutButton"
                 Grid.Row="3"
-                BorderThickness="1"
-                CornerRadius="10"
-                Padding="16,10"
-                Margin="0,10,0,0"
-                Cursor="Hand"
+                Style="{StaticResource BrandFooterButton}"
+                Margin="0,12,0,0"
                 ToolTip="{Binding [About], Source={x:Static i18n:Loc.Instance}}"
-                MouseEnter="FooterAboutBorder_MouseEnter"
-                MouseLeave="FooterAboutBorder_MouseLeave"
-                MouseLeftButtonUp="FooterAboutBorder_MouseLeftButtonUp">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
+                Click="FooterAboutButton_Click">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,2">
                     <controls:BrandIcon Width="16"
@@ -950,11 +966,10 @@
                 </StackPanel>
                 <TextBlock x:Name="FooterCopyrightText"
                            Text="© 2026 CyberGems"
-                           FontSize="12"
+                           FontSize="10.5"
                            Foreground="{DynamicResource SubTextBrush}"
-                           Opacity="0.75"
                            HorizontalAlignment="Center"/>
             </StackPanel>
-        </Border>
+        </Button>
     </Grid>
 </UserControl>

@@ -195,13 +195,26 @@ public class AppSettingsFileTests : IDisposable
 
     [Theory]
     [InlineData("{}", 100)]
+    [InlineData("""{"colorIntensity":62}""", 60)]
+    [InlineData("""{"colorIntensity":140}""", 100)]
+    [InlineData("""{"colorIntensity":-10}""", 0)]
     [InlineData("""{"AccentIntensity":62}""", 60)]
-    [InlineData("""{"AccentIntensity":140}""", 100)]
-    [InlineData("""{"AccentIntensity":-10}""", 0)]
-    public void AccentIntensityLoadsWithFivePointRoundingAndClamping(string json, int expected)
+    [InlineData("""{"colorIntensity":40,"AccentIntensity":80}""", 40)]
+    public void ColorIntensityLoadsWithFivePointRoundingClampingAndLegacyMigration(string json, int expected)
     {
         File.WriteAllText(SettingsFile, json);
-        Assert.Equal(expected, AppSettings.Load().AccentIntensity);
+        Assert.Equal(expected, AppSettings.Load().ColorIntensity);
+    }
+
+    [Fact]
+    public void ColorIntensityPersistsUnderTheSuiteKey()
+    {
+        var settings = new AppSettings { ColorIntensity = 40 };
+        settings.Save();
+
+        var json = File.ReadAllText(SettingsFile);
+        Assert.Contains("\"colorIntensity\": 40", json);
+        Assert.DoesNotContain("\"AccentIntensity\"", json);
     }
 
     [Fact]
@@ -210,7 +223,7 @@ public class AppSettingsFileTests : IDisposable
         var settings = new AppSettings
         {
             AccentTint = "rose",
-            AccentIntensity = 40,
+            ColorIntensity = 40,
             HighlightNewProcesses = false,
             CategoryFilter = ProcessCategoryFilter.Background,
             HiddenProcessColumns = "Pid,UserName",
@@ -220,7 +233,7 @@ public class AppSettingsFileTests : IDisposable
         settings.ResetToDefaults();
 
         Assert.Equal("cyan", settings.AccentTint);
-        Assert.Equal(100, settings.AccentIntensity);
+        Assert.Equal(100, settings.ColorIntensity);
         Assert.True(settings.HighlightNewProcesses);
         Assert.Equal(ProcessCategoryFilter.All, settings.CategoryFilter);
         Assert.Equal("", settings.HiddenProcessColumns);

@@ -63,9 +63,12 @@ public sealed class AppSettings
     public string AccentTint { get; set; } = "cyan";
     /// <summary>
     /// Accent intensity, 0 to 100. 100 paints the certified tint unchanged and
-    /// lower values mute its saturation (see <c>AccentTints</c>).
+    /// lower values mute its saturation (see <c>AccentTints</c>). Stored under
+    /// the suite-wide <c>colorIntensity</c> key; older profiles used
+    /// <c>AccentIntensity</c> and are migrated on load.
     /// </summary>
-    public int AccentIntensity { get; set; } = 100;
+    [JsonPropertyName("colorIntensity")]
+    public int ColorIntensity { get; set; } = 100;
     public double RefreshIntervalMs { get; set; } = 800;
     public bool AlwaysOnTop { get; set; }
     public bool CompactAlwaysOnTop { get; set; }
@@ -222,6 +225,7 @@ public sealed class AppSettings
                     rawJson,
                     JsonOptions) ?? new();
                 ApplyOnboardingDefault(settings, rawJson);
+                ApplyLegacyColorIntensity(rawJson, settings);
                 settings.Normalize();
                 // A profile still living in the legacy machine-wide location is migrated
                 // by giving the per-user location its own copy right away: from then on
@@ -401,6 +405,32 @@ public sealed class AppSettings
         }
     }
 
+    /// <summary>
+    /// Older profiles stored the slider under <c>AccentIntensity</c>. The new key
+    /// wins when both exist; otherwise the legacy value carries over and is
+    /// normalized before use.
+    /// </summary>
+    private static void ApplyLegacyColorIntensity(string rawJson, AppSettings settings)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(rawJson);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return;
+            if (doc.RootElement.TryGetProperty("colorIntensity", out _)) return;
+            foreach (var prop in doc.RootElement.EnumerateObject())
+            {
+                if (!string.Equals(prop.Name, "AccentIntensity", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (prop.Value.TryGetInt32(out var value)) settings.ColorIntensity = value;
+                return;
+            }
+        }
+        catch (JsonException)
+        {
+            // Deserialization already produced a default profile; nothing to migrate.
+        }
+    }
+
     private void Normalize()
     {
         CollapsedSettingsSections ??= [];
@@ -417,7 +447,7 @@ public sealed class AppSettings
         WidgetLeft = NormalizeCoordinate(WidgetLeft);
         WidgetTop = NormalizeCoordinate(WidgetTop);
         if (!Enum.IsDefined(Theme)) Theme = AppTheme.CyberManager;
-        AccentIntensity = Math.Clamp((int)Math.Round(AccentIntensity / 5.0) * 5, 0, 100);
+        ColorIntensity = Math.Clamp((int)Math.Round(ColorIntensity / 5.0) * 5, 0, 100);
         if (!Enum.IsDefined(CategoryFilter)) CategoryFilter = ProcessCategoryFilter.All;
         if (WidgetLayoutMode is { } layout && !Enum.IsDefined(layout)) WidgetLayoutMode = null;
         WidgetLayoutByMonitor ??= new(StringComparer.Ordinal);
@@ -455,7 +485,7 @@ public sealed class AppSettings
         Language = defaults.Language;
         Theme = defaults.Theme;
         AccentTint = defaults.AccentTint;
-        AccentIntensity = defaults.AccentIntensity;
+        ColorIntensity = defaults.ColorIntensity;
         RefreshIntervalMs = defaults.RefreshIntervalMs;
         AlwaysOnTop = defaults.AlwaysOnTop;
         CompactAlwaysOnTop = defaults.CompactAlwaysOnTop;
