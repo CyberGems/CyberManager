@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
+using System.Windows.Interop;
 using CyberManager.Common.I18n;
 using CyberManager.UI.Helpers;
 using CyberManager.UI.Services;
@@ -12,6 +13,11 @@ public partial class TrayPinTipWindow : Window
 {
     // Window inset from the work area; the card sits another 20 DIPs inside from the shadow buffer.
     private const double EdgeMargin = 8;
+    // Transparent buffer around the card in TrayPinTipWindow.xaml.
+    private const double CardBuffer = 20;
+    private const int WM_NCHITTEST = 0x0084;
+    private static readonly IntPtr HTTRANSPARENT = new(-1);
+    private HwndSource? _hwndSource;
     private readonly bool _automatic;
     private readonly Action<bool> _onMarkSeen;
     private Rect _workArea = SystemParameters.WorkArea;
@@ -36,6 +42,20 @@ public partial class TrayPinTipWindow : Window
         RefreshLanguage();
         SizeChanged += (_, _) => PositionBottomRight();
         KeyDown += OnKeyDown;
+        SourceInitialized += (_, _) =>
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd == IntPtr.Zero) return;
+            var source = HwndSource.FromHwnd(hwnd);
+            if (source == null) return;
+            _hwndSource = source;
+            source.AddHook(ClickThroughWndProc);
+        };
+        Closed += (_, _) =>
+        {
+            _hwndSource?.RemoveHook(ClickThroughWndProc);
+            _hwndSource = null;
+        };
     }
 
     public void Present(Int32Rect? trayIconRect = null)
@@ -84,6 +104,33 @@ public partial class TrayPinTipWindow : Window
         GotItBtn.Content = Strings.T("TrayPinGotIt");
         OpenSettingsBtn.Content = Strings.T("TrayPinOpenSettings");
         AutomationProperties.SetName(CloseBtn, Strings.T("TrayPinClose"));
+    }
+
+    // The transparent buffer only carries the shadow: let clicks on it reach the
+    // windows below (including tray icons) while the card itself stays interactive.
+    private IntPtr ClickThroughWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg != WM_NCHITTEST) return IntPtr.Zero;
+        try
+        {
+            long packed = lParam.ToInt64();
+            int screenX = unchecked((short)(packed & 0xFFFF));
+            int screenY = unchecked((short)((packed >> 16) & 0xFFFF));
+            var point = PointFromScreen(new Point(screenX, screenY));
+            bool onCard =
+                point.X >= CardBuffer && point.Y >= CardBuffer &&
+                point.X <= ActualWidth - CardBuffer && point.Y <= ActualHeight - CardBuffer;
+            if (!onCard)
+            {
+                handled = true;
+                return HTTRANSPARENT;
+            }
+        }
+        catch
+        {
+            // Fail open: the card stays clickable if hit testing cannot be resolved.
+        }
+        return IntPtr.Zero;
     }
 
     private void PositionBottomRight()
