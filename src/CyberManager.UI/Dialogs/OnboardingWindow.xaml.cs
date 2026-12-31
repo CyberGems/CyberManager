@@ -79,7 +79,7 @@ public partial class OnboardingWindow : Window
             _settings.Theme = theme;
             if (Application.Current != null)
             {
-                ThemeManager.Apply(theme, _settings.AccentTint);
+                ThemeManager.Apply(theme, _settings.AccentTint, _settings.AccentIntensity);
             }
             PersistLive();
             _onLiveSettingsChanged?.Invoke();
@@ -95,7 +95,7 @@ public partial class OnboardingWindow : Window
             _settings.AccentTint = resolved;
             if (Application.Current != null)
             {
-                ThemeManager.Apply(_settings.Theme, resolved);
+                ThemeManager.Apply(_settings.Theme, resolved, _settings.AccentIntensity);
             }
             PersistLive();
             _onLiveSettingsChanged?.Invoke();
@@ -383,7 +383,7 @@ public partial class OnboardingWindow : Window
         nameText.FontWeight = selected ? FontWeights.Bold : FontWeights.SemiBold;
 
         var palette = ThemeManager.Get(theme);
-        var (accent, _) = AccentTints.ForFill(theme, _settings.AccentTint);
+        var (accent, _) = AccentTints.ForFill(theme, _settings.AccentTint, _settings.AccentIntensity);
         preview.Background = PalBrush(palette.Bg);
         preview.BorderBrush = selected
             ? PalBrush(accent)

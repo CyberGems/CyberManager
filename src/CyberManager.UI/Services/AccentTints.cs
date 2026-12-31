@@ -91,27 +91,150 @@ public static class AccentTints
         return All[0];
     }
 
+    /// <summary>Intensity 100 paints the certified tints unchanged; lower values mute saturation.</summary>
+    public const int DefaultIntensity = 100;
+
+    /// <summary>Softest saturation multiplier at intensity 0. Provisional floor, pending visual review.</summary>
+    public const double MinIntensityMultiplier = 0.35;
+
+    public static int NormalizeIntensity(int intensity) =>
+        Math.Clamp((int)Math.Round(intensity / 5.0) * 5, 0, 100);
+
+    private static double IntensityMultiplier(int intensity) =>
+        MinIntensityMultiplier + (NormalizeIntensity(intensity) / 100.0) * (1 - MinIntensityMultiplier);
+
+    private static (byte R, byte G, byte B) ParseHex(string hex) => (
+        Convert.ToByte(hex.Substring(1, 2), 16),
+        Convert.ToByte(hex.Substring(3, 2), 16),
+        Convert.ToByte(hex.Substring(5, 2), 16));
+
+    private static string ToHex(byte r, byte g, byte b) => $"#{r:X2}{g:X2}{b:X2}";
+
+    private static double Luminance(byte r, byte g, byte b)
+    {
+        static double Channel(byte value)
+        {
+            var channel = value / 255.0;
+            return channel <= 0.03928 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * Channel(r) + 0.7152 * Channel(g) + 0.0722 * Channel(b);
+    }
+
+    private static double Contrast((byte R, byte G, byte B) a, (byte R, byte G, byte B) b)
+    {
+        var high = Math.Max(Luminance(a.R, a.G, a.B), Luminance(b.R, b.G, b.B));
+        var low = Math.Min(Luminance(a.R, a.G, a.B), Luminance(b.R, b.G, b.B));
+        return (high + 0.05) / (low + 0.05);
+    }
+
+    private static (double H, double S, double L) ToHsl(byte r, byte g, byte b)
+    {
+        double red = r / 255.0, green = g / 255.0, blue = b / 255.0;
+        var max = Math.Max(red, Math.Max(green, blue));
+        var min = Math.Min(red, Math.Min(green, blue));
+        var l = (max + min) / 2;
+        if (Math.Abs(max - min) < 1e-9) return (0, 0, l * 100);
+        var delta = max - min;
+        var s = l > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+        double h;
+        if (max == red) h = ((green - blue) / delta + (green < blue ? 6 : 0)) * 60;
+        else if (max == green) h = ((blue - red) / delta + 2) * 60;
+        else h = ((red - green) / delta + 4) * 60;
+        return (h, s * 100, l * 100);
+    }
+
+    private static (byte R, byte G, byte B) FromHsl(double h, double s, double l)
+    {
+        static double Channel(double t, double p, double q)
+        {
+            if (t < 0) t += 1;
+            if (t > 1) t -= 1;
+            if (t < 1.0 / 6) return p + (q - p) * 6 * t;
+            if (t < 0.5) return q;
+            if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
+            return p;
+        }
+        var hue = ((h % 360) + 360) % 360 / 360.0;
+        var sat = Math.Clamp(s, 0, 100) / 100.0;
+        var light = Math.Clamp(l, 0, 100) / 100.0;
+        if (sat == 0)
+        {
+            var grey = (byte)Math.Round(light * 255);
+            return (grey, grey, grey);
+        }
+        var q = light < 0.5 ? light * (1 + sat) : light + sat - light * sat;
+        var p = 2 * light - q;
+        return (
+            (byte)Math.Round(Channel(hue + 1.0 / 3, p, q) * 255),
+            (byte)Math.Round(Channel(hue, p, q) * 255),
+            (byte)Math.Round(Channel(hue - 1.0 / 3, p, q) * 255));
+    }
+
+    /// <summary>
+    /// Mutes a hex colour by scaling HSL saturation while keeping its relative
+    /// luminance. Contrast depends on luminance alone, so every certified text
+    /// and fill ratio survives any intensity unchanged.
+    /// </summary>
+    public static string MuteHex(string hex, int intensity)
+    {
+        if (NormalizeIntensity(intensity) == DefaultIntensity) return hex;
+        if (hex.Length != 7 || hex[0] != '#') return hex;
+        var rgb = ParseHex(hex);
+        var hsl = ToHsl(rgb.R, rgb.G, rgb.B);
+        if (hsl.S == 0) return hex;
+        var multiplier = IntensityMultiplier(intensity);
+        var newS = Math.Clamp(Math.Round(hsl.S * multiplier), 5, 100);
+        var target = Luminance(rgb.R, rgb.G, rgb.B);
+        double low = 0, high = 100;
+        for (var step = 0; step < 24; step++)
+        {
+            var middle = (low + high) / 2;
+            var candidate = FromHsl(hsl.H, newS, middle);
+            if (Luminance(candidate.R, candidate.G, candidate.B) < target) low = middle;
+            else high = middle;
+        }
+        var muted = FromHsl(hsl.H, newS, (low + high) / 2);
+        return ToHex(muted.R, muted.G, muted.B);
+    }
+
+    /// <summary>The deep fill for selected pills, darkened until white ink clears 4.5:1.</summary>
+    public static string DeepFill(string accentHex)
+    {
+        var rgb = ParseHex(accentHex);
+        for (var factor = 0.62; factor > 0; factor -= 0.04)
+        {
+            (byte R, byte G, byte B) candidate = (
+                (byte)Math.Round(rgb.R * factor),
+                (byte)Math.Round(rgb.G * factor),
+                (byte)Math.Round(rgb.B * factor));
+            if (Contrast(candidate, (255, 255, 255)) >= 4.5) return ToHex(candidate.R, candidate.G, candidate.B);
+        }
+        return "#000000";
+    }
+
     /// <summary>The accent as ink on a face's surfaces.</summary>
-    public static string TextFor(AppTheme theme, string? id)
+    public static string TextFor(AppTheme theme, string? id, int intensity = DefaultIntensity)
     {
         var tint = Resolve(id);
-        return theme switch
+        var hex = theme switch
         {
             AppTheme.Gray => tint.Gray,
             AppTheme.Light => tint.Light,
             _ => tint.Dark,
         };
+        return MuteHex(hex, intensity);
     }
 
     /// <summary>The accent as a fill, and the label ink painted on it.</summary>
-    public static (string Fill, string Ink) ForFill(AppTheme theme, string? id)
+    public static (string Fill, string Ink) ForFill(AppTheme theme, string? id, int intensity = DefaultIntensity)
     {
         var tint = Resolve(id);
-        return theme switch
+        var (fill, ink) = theme switch
         {
             AppTheme.Gray => (tint.GrayFill, tint.GrayInk),
             AppTheme.Light => (tint.LightFill, tint.LightInk),
             _ => (tint.DarkFill, tint.DarkInk),
         };
+        return (MuteHex(fill, intensity), ink);
     }
 }

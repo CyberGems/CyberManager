@@ -207,6 +207,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 ### 🎨 Customization
 - **3 Themes**: **CyberManager** (Obsidian & Neon Cyan), **Gray** (neutral charcoal) and **Light** (Slate & Cyan) cards in one Appearance card, each previewing the selected accent tint
 - **10 Accent Tints**: Cyan (default), Blue, Violet, Pink, Rose, Red, Coral, Amber, Green and Silver recolor highlights, pills and controls across all three themes. Silver gives a neutral gray accent; Red uses a deep fill with a white label
+- **Accent Intensity**: Color intensity slider from 0 to 100% under the tint row; 100% keeps the certified tint and lower values mute its saturation in every theme
 - **Row Font Size**: Magnifier slider in the Full and Compact footers scales row text from 11 to 17 px with live preview, and the choice is remembered across restarts
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions

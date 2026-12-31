@@ -68,6 +68,9 @@ public class SettingsSearchTests
         var tint = SettingsSearch.Filter("violet", Localize);
         Assert.Contains("general.tint", Ids(tint));
 
+        var intensity = SettingsSearch.Filter("color intensity", Localize);
+        Assert.Contains("general.intensity", Ids(intensity));
+
         var refreshOption = SettingsSearch.Filter("fast 500", Localize);
         Assert.Equal(["performance.refreshInterval"], Ids(refreshOption));
 
@@ -103,7 +106,7 @@ public class SettingsSearchTests
         static string Localize(string key) => Strings.T(key);
 
         var all = SettingsSearch.Filter("   \t ", Localize);
-        Assert.Equal(21, SettingsSearch.Entries.Count);
+        Assert.Equal(22, SettingsSearch.Entries.Count);
         Assert.Equal(SettingsSearch.Entries.Count, all.Count);
 
         Assert.Empty(SettingsSearch.Filter("zzzz-no-setting", Localize));

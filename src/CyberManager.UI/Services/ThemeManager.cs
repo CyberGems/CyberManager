@@ -128,18 +128,22 @@ public static class ThemeManager
     /// <summary>The accent tint currently painted. Gray still uses its own.</summary>
     public static string AccentTint { get; private set; } = AccentTints.DefaultId;
 
+    /// <summary>Current accent intensity, 0 to 100. 100 keeps the certified tint.</summary>
+    public static int AccentIntensity { get; private set; } = AccentTints.DefaultIntensity;
+
     /// <summary>
-    /// Applies a theme and an accent tint. The tint overrides the accent
-    /// positions of the palette, so one table decides the app's colour and the
-    /// rest are left exactly as the face defines them.
+    /// Applies a theme, an accent tint and its intensity. The tint overrides the
+    /// accent positions of the palette, so one table decides the app's colour
+    /// and the rest are left exactly as the face defines them.
     /// </summary>
-    public static void Apply(AppTheme theme, string? accentTint = null)
+    public static void Apply(AppTheme theme, string? accentTint = null, int? accentIntensity = null)
     {
         CurrentTheme = theme;
         var p = Palettes[theme];
         AccentTint = AccentTints.Resolve(accentTint ?? AccentTint).Id;
+        AccentIntensity = AccentTints.NormalizeIntensity(accentIntensity ?? AccentIntensity);
         var res = WApp.Current.Resources;
-        FillResources(res, theme, AccentTint);
+        FillResources(res, theme, AccentTint, AccentIntensity);
         if (WApp.Current.MainWindow != null) WApp.Current.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
     }
 
@@ -147,7 +151,7 @@ public static class ThemeManager
     /// Writes one theme's colours into a resource dictionary. Kept separate from
     /// <see cref="Apply"/> so the palette seed can be checked without a live Application.
     /// </summary>
-    internal static void FillResources(System.Windows.ResourceDictionary res, AppTheme theme, string? accentTint)
+    internal static void FillResources(System.Windows.ResourceDictionary res, AppTheme theme, string? accentTint, int accentIntensity = AccentTints.DefaultIntensity)
     {
         var p = Palettes[theme];
         void Set(string k, string hex) => res[k] = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex)!);
@@ -202,8 +206,8 @@ public static class ThemeManager
         // The tint owns the accent positions. Gray is monochrome for its palette
         // already, but the accent still has to follow what the user picked, so
         // every face takes its value from the same table.
-        var accent = AccentTints.TextFor(theme, accentTint);
-        var (accentFill, accentInk) = AccentTints.ForFill(theme, accentTint);
+        var accent = AccentTints.TextFor(theme, accentTint, accentIntensity);
+        var (accentFill, accentInk) = AccentTints.ForFill(theme, accentTint, accentIntensity);
         Set("AccentBrush", accent);
         // The fill is its own token: it is what pills, switches and the slider
         // paint, and it carries the ink. Most tints use the same value in both
@@ -223,12 +227,9 @@ public static class ThemeManager
         // the face values are tuned bright so they read as ink on dark surfaces,
         // which makes a fill look neon with a dark label on it. The deep shade
         // keeps the hue, drops the lightness, and carries a white label - the
-        // same pairing the Light face already used. Every tint deepened this
-        // way still clears 4.5:1 under white (AccentTintTests measures it).
-        var deepColor = System.Windows.Media.Color.FromRgb(
-            (byte)Math.Round(accentColor.R * 0.62),
-            (byte)Math.Round(accentColor.G * 0.62),
-            (byte)Math.Round(accentColor.B * 0.62));
+        // same pairing the Light face already used. DeepFill darkens until the
+        // white label clears 4.5:1 at any intensity (AccentTintTests measures it).
+        var deepColor = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(AccentTints.DeepFill(accent))!;
         res["AccentDeepBrush"] = new System.Windows.Media.SolidColorBrush(deepColor);
         res["AccentDeepFgBrush"] = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.White);
     }

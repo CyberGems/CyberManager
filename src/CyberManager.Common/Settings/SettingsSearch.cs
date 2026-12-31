@@ -33,6 +33,8 @@ public static class SettingsSearch
         new("general.tint", "GeneralSettings",
             ["AccentTintLabel", "AccentTintDesc"],
             OptionKeys: ["cyan", "blue", "violet", "pink", "rose", "red", "coral", "amber", "green", "silver"]),
+        new("general.intensity", "GeneralSettings",
+            ["AccentIntensityLabel", "AccentIntensityDesc", "AccentIntensitySoft", "AccentIntensityMax"]),
         new("general.welcomeGuide", "SettingsMore",
             ["SettingsWelcomeGuideTitle", "SettingsWelcomeGuideDesc", "SettingsWelcomeGuideBtn"]),
 
