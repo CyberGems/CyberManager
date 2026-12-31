@@ -102,8 +102,8 @@ public partial class CompactProcessView : UserControl
         CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
         ApplyLanguage();
-        Loaded += (_, _) => { QueueListFit(); UpdateHeaderFit(); QueueFooterFit(); };
-        IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); QueueFooterFit(); } };
+        Loaded += (_, _) => { QueueListFit(); UpdateHeaderFit(); };
+        IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); } };
     }
 
     // At the compact window's minimum width the title bar runs out of room for the three full
@@ -309,7 +309,6 @@ public partial class CompactProcessView : UserControl
                     column.Width = new DataGridLength(target);
             }
         }
-        QueueFooterFit();
     }
 
     private void CompactFontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -321,39 +320,6 @@ public partial class CompactProcessView : UserControl
         else
             CompactFontSizeLabel.Text = $"{size:F0}px";
         RowFontSizeChanged?.Invoke(this, size);
-    }
-
-    private void CompactFooter_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFooterFit();
-
-    private void QueueFooterFit()
-    {
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdateFooterFit));
-    }
-
-    /// <summary>
-    /// Hides the right-click hint when the footer cannot hold the status text, the hint and the
-    /// zoom control side by side (the compact minimum width of 500 DIP leaves no room for all
-    /// three). The zoom control always stays visible.
-    /// </summary>
-    private void UpdateFooterFit()
-    {
-        if (CompactFooter is null || CompactFooter.ActualWidth <= 0) return;
-        var typeface = new Typeface(ContextHintText.FontFamily, ContextHintText.FontStyle,
-            ContextHintText.FontWeight, ContextHintText.FontStretch);
-        var hint = new FormattedText(
-            ContextHintText.Text ?? string.Empty,
-            CultureInfo.CurrentUICulture,
-            FlowDirection.LeftToRight,
-            typeface,
-            ContextHintText.FontSize,
-            Brushes.Transparent,
-            PixelsPerDip);
-        // 8px margin on each side of the hint plus a small gap before the zoom control.
-        var needed = StatusText.DesiredSize.Width + Math.Ceiling(hint.WidthIncludingTrailingWhitespace) + 16
-            + CompactZoomPanel.DesiredSize.Width + 4;
-        ContextHintText.Visibility = CompactFooter.ActualWidth >= needed
-            ? Visibility.Visible
-            : Visibility.Collapsed;
     }
 
     public DataGrid ProcessGrid => CompactGrid;
@@ -460,8 +426,6 @@ public partial class CompactProcessView : UserControl
         AutomationProperties.SetName(HeavyFilterToggle, Strings.T("ShowHeavyProcesses"));
         AutomationProperties.SetName(EndTaskButton, Strings.T("Kill"));
         AutomationProperties.SetName(CompactGrid, Strings.T("Processes"));
-        ContextHintText.Text = Strings.T("CompactContextHint");
-        QueueFooterFit();
         EmptyStateText.Text = Strings.T("NoProcesses");
         LoaderOverlay.RefreshLocalization();
         // Localize by sort key instead of column index, so hiding or reordering columns
@@ -501,7 +465,7 @@ public partial class CompactProcessView : UserControl
         UpdateSearchVisuals();
     }
 
-    public void SetStatus(string value) { StatusText.Text = value; QueueFooterFit(); }
+    public void SetStatus(string value) { StatusText.Text = value; }
     public void SetStatusToolTip(string? value) => StatusText.ToolTip = value;
     public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskMetricChip.UpdateMetrics(snapshot);
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => DiskActivityRequested?.Invoke(this, e);
