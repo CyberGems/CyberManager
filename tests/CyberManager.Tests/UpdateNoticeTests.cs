@@ -45,6 +45,16 @@ public class UpdateNoticeTests
                 Assert.Equal("CyberManager", AutomationProperties.GetName(notice.BrandWordmark));
                 Assert.Equal(Strings.T("UpdateHighlights"), AutomationProperties.GetName(notice.NotesScroll));
                 Assert.Equal(40, notice.NotesList.Items.Count);
+                Assert.True(notice.PrimaryButton.IsDefault);
+                Assert.Equal("Enter", AutomationProperties.GetAcceleratorKey(notice.PrimaryButton));
+                Assert.Equal("Esc", AutomationProperties.GetAcceleratorKey(notice.LaterButton));
+                var laterHint = Assert.IsType<StackPanel>(notice.LaterButton.Content);
+                Assert.Contains(laterHint.Children.OfType<Border>(), chip =>
+                    chip.Child is TextBlock { Text: "Esc" });
+                var primaryHint = Assert.IsType<StackPanel>(notice.PrimaryButton.Content);
+                Assert.Contains(primaryHint.Children.OfType<Border>(), chip =>
+                    chip.Child is System.Windows.Shapes.Path);
+                Assert.Equal(Strings.T("UpdateNow"), notice.PrimaryButtonText.Text);
             }
 
             var root = notice.CardBorder;

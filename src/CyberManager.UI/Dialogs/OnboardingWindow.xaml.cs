@@ -79,7 +79,7 @@ public partial class OnboardingWindow : Window
             _settings.Theme = theme;
             if (Application.Current != null)
             {
-                ThemeManager.Apply(theme, _settings.AccentTint, _settings.AccentIntensity);
+                ThemeManager.Apply(theme, _settings.AccentTint, _settings.ColorIntensity);
             }
             PersistLive();
             _onLiveSettingsChanged?.Invoke();
@@ -95,7 +95,7 @@ public partial class OnboardingWindow : Window
             _settings.AccentTint = resolved;
             if (Application.Current != null)
             {
-                ThemeManager.Apply(_settings.Theme, resolved, _settings.AccentIntensity);
+                ThemeManager.Apply(_settings.Theme, resolved, _settings.ColorIntensity);
             }
             PersistLive();
             _onLiveSettingsChanged?.Invoke();
@@ -209,7 +209,9 @@ public partial class OnboardingWindow : Window
         WelcomeSubtitleText.Text = Strings.T("OnboardingWelcomeSubtitle");
         LanguageSectionText.Text = Strings.T("OnboardingLanguageLabel").ToUpperInvariant();
         ThemeSectionText.Text = Strings.T("OnboardingThemeLabel").ToUpperInvariant();
+        ThemeDescText.Text = Strings.T("ThemeDesc");
         TintSectionText.Text = Strings.T("AccentTintLabel").ToUpperInvariant();
+        TintDescText.Text = Strings.T("AccentTintDesc");
 
         BehaviorHeadingText.Text = Strings.T("OnboardingBehaviorHeading");
         BehaviorSubtitleText.Text = Strings.T("OnboardingBehaviorSubtitle");
@@ -237,7 +239,12 @@ public partial class OnboardingWindow : Window
         SaveErrorText.Text = Strings.T("OnboardingSaveError");
         foreach (var swatch in _tintSwatches)
         {
-            if (swatch.Tag is string id) AutomationProperties.SetName(swatch, Strings.T(id));
+            if (swatch.Tag is string id)
+            {
+                var name = Strings.T(id);
+                AutomationProperties.SetName(swatch, name);
+                swatch.ToolTip = name;
+            }
         }
 
         UpdateActionLabels();
@@ -317,6 +324,7 @@ public partial class OnboardingWindow : Window
             // The swatch shows the colour only, so the name lives in the tooltip.
             swatch.ToolTip = Strings.T(tint.Id);
             AutomationProperties.SetName(swatch, Strings.T(tint.Id));
+            swatch.Refresh(_settings.Theme, _settings.ColorIntensity);
             TintSwatchHost.Children.Add(swatch);
             _tintSwatches.Add(swatch);
         }
@@ -341,8 +349,10 @@ public partial class OnboardingWindow : Window
                 if (swatch.Tag is string id)
                 {
                     swatch.IsChecked = string.Equals(id, _settings.AccentTint, StringComparison.OrdinalIgnoreCase);
+                    swatch.ToolTip = Strings.T(id);
+                    AutomationProperties.SetName(swatch, Strings.T(id));
                 }
-                swatch.Refresh();
+                swatch.Refresh(_settings.Theme, _settings.ColorIntensity);
             }
         }
         finally
@@ -383,7 +393,7 @@ public partial class OnboardingWindow : Window
         nameText.FontWeight = selected ? FontWeights.Bold : FontWeights.SemiBold;
 
         var palette = ThemeManager.Get(theme);
-        var (accent, _) = AccentTints.ForFill(theme, _settings.AccentTint, _settings.AccentIntensity);
+        var (accent, _) = AccentTints.ForFill(theme, _settings.AccentTint, _settings.ColorIntensity);
         preview.Background = PalBrush(palette.Bg);
         preview.BorderBrush = selected
             ? PalBrush(accent)

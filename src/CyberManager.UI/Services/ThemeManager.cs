@@ -134,18 +134,42 @@ public static class ThemeManager
     /// <summary>
     /// Applies a theme, an accent tint and its intensity. The tint overrides the
     /// accent positions of the palette, so one table decides the app's colour
-    /// and the rest are left exactly as the face defines them.
+    /// and the rest are left exactly as the face defines them. Repeating the
+    /// same values on the same resource dictionary is a no-op, so a settings
+    /// change that does not touch colour never re-themes the chrome twice.
     /// </summary>
     public static void Apply(AppTheme theme, string? accentTint = null, int? accentIntensity = null)
     {
+        var resolvedTint = AccentTints.Resolve(accentTint ?? AccentTint).Id;
+        var normalizedIntensity = AccentTints.NormalizeIntensity(accentIntensity ?? AccentIntensity);
+        var app = WApp.Current;
+        if (app is null)
+        {
+            // Headless test hosts have no Application; keep the live state in sync
+            // without touching resources.
+            CurrentTheme = theme;
+            AccentTint = resolvedTint;
+            AccentIntensity = normalizedIntensity;
+            return;
+        }
+        var res = app.Resources;
+        if (ReferenceEquals(_appliedResources, res)
+            && CurrentTheme == theme
+            && string.Equals(AccentTint, resolvedTint, StringComparison.Ordinal)
+            && AccentIntensity == normalizedIntensity)
+        {
+            return;
+        }
+
         CurrentTheme = theme;
-        var p = Palettes[theme];
-        AccentTint = AccentTints.Resolve(accentTint ?? AccentTint).Id;
-        AccentIntensity = AccentTints.NormalizeIntensity(accentIntensity ?? AccentIntensity);
-        var res = WApp.Current.Resources;
+        AccentTint = resolvedTint;
+        AccentIntensity = normalizedIntensity;
         FillResources(res, theme, AccentTint, AccentIntensity);
-        if (WApp.Current.MainWindow != null) WApp.Current.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
+        _appliedResources = res;
+        if (app.MainWindow != null) app.MainWindow.Background = (System.Windows.Media.Brush)res["BgBrush"];
     }
+
+    private static System.Windows.ResourceDictionary? _appliedResources;
 
     /// <summary>
     /// Writes one theme's colours into a resource dictionary. Kept separate from
@@ -209,12 +233,15 @@ public static class ThemeManager
         var accent = AccentTints.TextFor(theme, accentTint, accentIntensity);
         var (accentFill, accentInk) = AccentTints.ForFill(theme, accentTint, accentIntensity);
         Set("AccentBrush", accent);
-        // The fill is its own token: it is what pills, switches and the slider
-        // paint, and it carries the ink. Most tints use the same value in both
-        // roles, red does not.
+        // The fill is its own token: it is what pills and the slider paint, and
+        // it carries the ink. Most tints use the same value in both roles, red
+        // does not.
         Set("AccentFillBrush", accentFill);
+        Set("AccentFillHoverBrush", AccentTints.HoverFill(theme, accentTint, accentIntensity));
         Set("AccentFgBrush", accentInk);
-        Set("SwitchActiveBrush", accentFill);
+        // Switches follow the selected tint but never mute with the slider:
+        // the suite contract keeps switch controls out of intensity scaling.
+        Set("SwitchActiveBrush", AccentTints.ForFill(theme, accentTint, AccentTints.DefaultIntensity).Fill);
         var brandAccent = AccentTints.TextFor(theme, AccentTints.DefaultId);
         Set("BrandAccentBrush", brandAccent);
         BrandPalettes.ApplyTo(res, theme, accentTint, p.Text);

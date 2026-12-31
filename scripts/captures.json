@@ -517,24 +517,26 @@
         "taskbar": true,
         "taskbarTheme": "dark"
       },
-      "seed": "Settings view showing language selector, 3 theme preview cards, 10 accent swatches and general options",
+      "seed": "Settings view showing language selector, 3 theme preview cards, 10 accent swatches with a centered check, the Accent Intensity slider, the full-width brand footer and general options",
       "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
       "outPattern": "settings-{lang}.png",
       "recipe": [
-        "Select Settings tab on AppTheme.CyberManager with Cyan accent tint.",
-        "Save raw settings-{lang}.png for README; stage onto landscape-aurora (1600x900) with dark taskbar."
+        "Select Settings tab on AppTheme.CyberManager with Cyan accent tint; size the window to 1280x830 so the whole Appearance card and the brand footer fit.",
+        "Assert the ten swatches, the selected swatch check, the Accent Intensity title, the slider above the footer and the footer width, then save raw settings-{lang}.png for README; stage onto landscape-aurora (1600x900) with dark taskbar."
       ],
       "scene": [
-        "CyberManager Settings tab with search bar, language picker, three theme previews and accent swatches over landscape-aurora."
+        "CyberManager Settings tab with search bar, language picker, three theme previews, ten accent swatches with a centered check, the Accent Intensity slider and the brand footer over landscape-aurora."
       ],
       "mustSee": [
-        "Search bar, language picker, 3 theme preview cards and 10 accent swatches."
+        "Search bar, language picker, 3 theme preview cards, 10 accent swatches with a centered check, the Accent Intensity slider and the full-width brand footer."
       ],
       "mustNotSee": [
         "Clipped cards or untranslated labels."
       ],
       "assertions": [
-        "SettingsTabContent visible"
+        "SettingsTabContent visible",
+        "Ten accent swatches with selected check",
+        "Accent intensity slider fits above the brand footer"
       ]
     },
     "shortcuts": {

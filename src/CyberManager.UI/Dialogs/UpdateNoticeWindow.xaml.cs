@@ -140,11 +140,11 @@ public partial class UpdateNoticeWindow : Window
         GitHubButton.Visibility = VisibleWhen(available);
         SkipButton.Content = Strings.T("UpdateSkipVersion");
         SkipButton.Visibility = VisibleWhen(available);
-        LaterButton.Content = Strings.T(downloading ? "UpdateDownloadBackground" : "Later");
+        LaterButtonText.Text = Strings.T(downloading ? "UpdateDownloadBackground" : "Later");
         CancelButton.Content = Strings.T("UpdateCancelDownload");
         CancelButton.Visibility = VisibleWhen(downloading);
         CancelButton.IsEnabled = !_cancelling;
-        PrimaryButton.Content = Strings.T(available ? "UpdateNow" :
+        PrimaryButtonText.Text = Strings.T(available ? "UpdateNow" :
             string.Equals(Path.GetExtension(release.AssetName), ".zip", StringComparison.OrdinalIgnoreCase)
                 ? "UpdateOpenDownloadFolder" : "UpdateRestart");
         PrimaryButton.Visibility = VisibleWhen(!downloading);

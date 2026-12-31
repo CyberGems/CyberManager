@@ -257,38 +257,45 @@
                         <!-- One compact card per shipped language, always in a single row. -->
                         <StackPanel x:Name="LanguageCardsHost" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16"/>
 
-                        <TextBlock x:Name="ThemeSectionText" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Button x:Name="ThemeDefaultBtn" Grid.Column="0" Style="{StaticResource OnbChoiceCardBtn}" Padding="10" Click="ThemeDefaultBtn_Click">
-                                <StackPanel>
-                                    <Border x:Name="ThemeDefaultPreview" Height="56" CornerRadius="7" BorderThickness="1" Margin="0,0,0,8"/>
-                                    <TextBlock x:Name="ThemeDefaultNameText" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="ThemeGrayBtn" Grid.Column="2" Style="{StaticResource OnbChoiceCardBtn}" Padding="10" Click="ThemeGrayBtn_Click">
-                                <StackPanel>
-                                    <Border x:Name="ThemeGrayPreview" Height="56" CornerRadius="7" BorderThickness="1" Margin="0,0,0,8"/>
-                                    <TextBlock x:Name="ThemeGrayNameText" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="ThemeLightBtn" Grid.Column="4" Style="{StaticResource OnbChoiceCardBtn}" Padding="10" Click="ThemeLightBtn_Click">
-                                <StackPanel>
-                                    <Border x:Name="ThemeLightPreview" Height="56" CornerRadius="7" BorderThickness="1" Margin="0,0,0,8"/>
-                                    <TextBlock x:Name="ThemeLightNameText" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </Grid>
+                        <!-- Theme and tint share one card, the same layout Settings uses. -->
+                        <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock x:Name="ThemeSectionText" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="ThemeDescText" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="ThemeDefaultBtn" Grid.Column="0" Style="{StaticResource OnbChoiceCardBtn}" Padding="10" Click="ThemeDefaultBtn_Click">
+                                        <StackPanel>
+                                            <Border x:Name="ThemeDefaultPreview" Height="56" CornerRadius="7" BorderThickness="1" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="ThemeDefaultNameText" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeGrayBtn" Grid.Column="2" Style="{StaticResource OnbChoiceCardBtn}" Padding="10" Click="ThemeGrayBtn_Click">
+                                        <StackPanel>
+                                            <Border x:Name="ThemeGrayPreview" Height="56" CornerRadius="7" BorderThickness="1" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="ThemeGrayNameText" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ThemeLightBtn" Grid.Column="4" Style="{StaticResource OnbChoiceCardBtn}" Padding="10" Click="ThemeLightBtn_Click">
+                                        <StackPanel>
+                                            <Border x:Name="ThemeLightPreview" Height="56" CornerRadius="7" BorderThickness="1" Margin="0,0,0,8"/>
+                                            <TextBlock x:Name="ThemeLightNameText" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
 
-                        <TextBlock x:Name="TintSectionText" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,8"/>
-                        <Border CornerRadius="10" Background="{DynamicResource CardSecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="12,10">
-                            <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,0,0,12"/>
+
+                                <TextBlock x:Name="TintSectionText" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="TintDescText" FontSize="11.5" Foreground="{DynamicResource SubTextBrush}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                                <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal" HorizontalAlignment="Center"/>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 

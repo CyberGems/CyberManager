@@ -188,6 +188,10 @@ public partial class MainWindow : Window
     private double _lastRamPercent;
     private double _lastCpuPercent;
     private string _lastCpuModel = "";
+    private AppTheme _trayTheme = (AppTheme)(-1);
+    private string _trayTint = string.Empty;
+    private int _trayIntensity = -1;
+    private string? _appliedLanguageCode;
 
     // Fallbacks for the theme colours: only used if the resource is missing (design time, tests).
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
@@ -2893,7 +2897,16 @@ public partial class MainWindow : Window
 
     private void ApplyTheme()
     {
-        ThemeManager.Apply(App.Settings.Theme, App.Settings.AccentTint, App.Settings.AccentIntensity);
+        var theme = App.Settings.Theme;
+        var tint = AccentTints.Resolve(App.Settings.AccentTint).Id;
+        var intensity = AccentTints.NormalizeIntensity(App.Settings.ColorIntensity);
+        var changed = _trayTheme != theme || _trayTint != tint || _trayIntensity != intensity;
+        ThemeManager.Apply(theme, tint, intensity);
+        if (!changed) return;
+
+        _trayTheme = theme;
+        _trayTint = tint;
+        _trayIntensity = intensity;
         _trayService.UpdateTheme();
 
         // Nothing to re-color on the tabs: their icons are bound to the tab Foreground,
@@ -3064,7 +3077,9 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"ApplyLanguage error: {ex}");
+            return;
         }
+        _appliedLanguageCode = Strings.Current.Code;
     }
 
 }

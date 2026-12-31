@@ -94,7 +94,7 @@ public static class AccentTints
     /// <summary>Intensity 100 paints the certified tints unchanged; lower values mute saturation.</summary>
     public const int DefaultIntensity = 100;
 
-    /// <summary>Softest saturation multiplier at intensity 0. Provisional floor, pending visual review.</summary>
+    /// <summary>Softest saturation multiplier at intensity 0: the reviewed suite floor.</summary>
     public const double MinIntensityMultiplier = 0.35;
 
     public static int NormalizeIntensity(int intensity) =>
@@ -236,5 +236,31 @@ public static class AccentTints
             _ => (tint.DarkFill, tint.DarkInk),
         };
         return (MuteHex(fill, intensity), ink);
+    }
+
+    /// <summary>
+    /// Hover fill for primary buttons: never darker than the base fill and
+    /// never below 4.5:1 under its label ink. Returns the base fill when no
+    /// lighter step keeps that contrast.
+    /// </summary>
+    public static string HoverFill(AppTheme theme, string? id, int intensity = DefaultIntensity)
+    {
+        var (fill, ink) = ForFill(theme, id, intensity);
+        var baseRgb = ParseHex(fill);
+        var inkRgb = ParseHex(ink);
+        var baseLuminance = Luminance(baseRgb.R, baseRgb.G, baseRgb.B);
+        for (var mix = 0.04; mix <= 0.40; mix += 0.02)
+        {
+            (byte R, byte G, byte B) candidate = (
+                (byte)Math.Round(baseRgb.R + (255 - baseRgb.R) * mix),
+                (byte)Math.Round(baseRgb.G + (255 - baseRgb.G) * mix),
+                (byte)Math.Round(baseRgb.B + (255 - baseRgb.B) * mix));
+            if (Luminance(candidate.R, candidate.G, candidate.B) >= baseLuminance
+                && Contrast(candidate, inkRgb) >= 4.5)
+            {
+                return ToHex(candidate.R, candidate.G, candidate.B);
+            }
+        }
+        return fill;
     }
 }
