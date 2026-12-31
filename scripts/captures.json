@@ -1,0 +1,629 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberManager",
+  "slug": "cybermanager",
+  "harness": {
+    "stack": "C# · WPF · .NET 10",
+    "publishMode": "publish-helper",
+    "defaultCommand": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+    "profileIsolation": "In-process WPF capture host (scripts/capture-shots/CyberManagerCapture.csproj) subclassing App to block OnStartup, pointing CYBERMANAGER_SETTINGS_DIR to a throwaway temp folder, and seeding deterministic in-memory processes, metrics, disks, GPU, startup entries and services with zero reads from %LOCALAPPDATA%\\CyberManager.",
+    "backdrop": {
+      "default": "#090d14",
+      "light": "#e0e9eb",
+      "gray": "#121214"
+    },
+    "technicalNotes": [
+      "All 13 website views publish at 1600x900 desktop-framed scenes with Windows 11 taskbar; raw unframed main-{lang}.png and main-light-{lang}.png feed the diagonal Dark/Light README featured banner.",
+      "Floating surfaces (widget, alerts, shortcuts, tray) render with Pbgra32 alpha and trim cleanly so captures.mjs stage composites them directly over desktop wallpapers without opaque boxes or baked headers."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERMANAGER_NO_USER_OR_DEV_LEAKS",
+      "date": "2026-12-30",
+      "scope": "all",
+      "rule": "Seed neutral Studio user account, C:\\Apps\\... paths, and AMD Ryzen 7 7800X3D / NVIDIA GeForce RTX 4070 hardware; never leak real machine usernames, bin\\Debug paths, or draft/private apps.",
+      "reason": "Old captures exposed real user folders, local IDE paths and non-public apps.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERMANAGER_FULL_HISTORY_GRAPHS",
+      "date": "2026-12-30",
+      "scope": "main,main-light,main-gray,performance,disks,widget",
+      "rule": "Seed all 60 CPU/RAM samples and all 120 disk samples so sparklines and Performance graphs span 100% of their plot width with zero empty left voids.",
+      "reason": "Old captures had mostly empty graph panels on the left because sampling had only just started.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERMANAGER_NO_DUPLICATE_GPU_SHOT",
+      "date": "2026-12-30",
+      "scope": "performance,disks",
+      "rule": "Show GPU (RTX 4070 + dedicated VRAM) directly inside performance (Summary) and dedicate the separate slot to disks (Performance -> Disks), keeping docs/screenshots/gpu-{lang}.png synced for README links without duplicating a WebP on the website.",
+      "reason": "Old performance and gpu WebPs were near-identical duplicates of the same Summary tab.",
+      "enforcedBy": "scripts/captures.json + scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERMANAGER_WIDGET_ALL_LAYOUTS",
+      "date": "2026-12-30",
+      "scope": "widget",
+      "rule": "Showcase all 3 FloatingMetricsWindow layouts (Expanded sparklines, Compact usage rings with disk LED, Minimal vertical bars) across all 3 themes (CyberManager, Gray, Light) — 9 cards total — with live non-zero telemetry.",
+      "reason": "Old widget capture showed 0.0% CPU with empty gray graphs and only one layout.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    },
+    {
+      "id": "CYBERMANAGER_TRAY_NO_DEV_BADGE",
+      "date": "2026-12-30",
+      "scope": "tray",
+      "rule": "Strip the #if DEBUG Dev InlineUIContainer from _headerMenuItem.Header and render the tray menu on the left with the Help submenu opening to its right aligned to the Help row.",
+      "reason": "Debug builds show a Dev chip that does not exist in release builds, and the suite standard fixes right-opening submenus.",
+      "enforcedBy": "scripts/capture-shots/Program.cs"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Processes (Default Dark)",
+        "es": "Procesos (Oscuro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "featured": {
+        "preset": "single",
+        "mainSrc": "CyberManager/docs/screenshots/main-{lang}.png",
+        "lightSrc": "CyberManager/docs/screenshots/main-light-{lang}.png"
+      },
+      "seed": "24 neutral processes under WORKSTATION\\Studio, full 60-sample CPU/RAM sparklines (28.4% CPU / 46.2% RAM), AMD Ryzen 7 7800X3D and 2 TB NVMe overview",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-{lang}.png",
+      "recipe": [
+        "Seed neutral processes, crisp synthetic icons, 60-sample CPU/RAM histories and 120-sample disk telemetry.",
+        "Render MainWindow on Processes tab (AppTheme.CyberManager) at 1280x740 DIP.",
+        "Save raw main-{lang}.png for README and featured banner; stage onto wave-bloom (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Processes view with full CPU and RAM sparklines, grouped rows, heatmap tinting and disk LED over wave-bloom."
+      ],
+      "mustSee": [
+        "Full-width sparklines, neutral Studio paths, crisp icons and active CPU/RAM heatmap."
+      ],
+      "mustNotSee": [
+        "Real usernames, bin\\Debug paths, draft apps or loading spinner."
+      ],
+      "assertions": [
+        "Process grid populated with seeded rows",
+        "Strings.Current matches target language"
+      ]
+    },
+    "main-light": {
+      "label": {
+        "en": "Processes (Light)",
+        "es": "Procesos (Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true,
+        "taskbarTheme": "light"
+      },
+      "seed": "Same seeded Processes view on AppTheme.Light",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-light-{lang}.png",
+      "recipe": [
+        "Apply AppTheme.Light and re-apply seeded metrics/sparklines.",
+        "Save raw main-light-{lang}.png (also feeds README featured split); stage onto landscape-coast (1600x900) with light taskbar."
+      ],
+      "scene": [
+        "CyberManager Processes view on the Light theme over landscape-coast."
+      ],
+      "mustSee": [
+        "High-contrast inks on pale tinted surfaces and full sparklines."
+      ],
+      "mustNotSee": [
+        "Washed-out text or real machine paths."
+      ],
+      "assertions": [
+        "AppTheme.Light applied"
+      ]
+    },
+    "main-gray": {
+      "label": {
+        "en": "Processes (Gray)",
+        "es": "Procesos (Gris)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "gray",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Same seeded Processes view on AppTheme.Gray",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-gray-{lang}.png",
+      "recipe": [
+        "Apply AppTheme.Gray and re-apply seeded metrics/sparklines.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Processes view on the sober Gray theme over landscape-dusk."
+      ],
+      "mustSee": [
+        "Neutral charcoal surfaces with readable rows and full sparklines."
+      ],
+      "mustNotSee": [
+        "Clipped chrome or real machine paths."
+      ],
+      "assertions": [
+        "AppTheme.Gray applied"
+      ]
+    },
+    "compact": {
+      "label": {
+        "en": "Compact Mode",
+        "es": "Modo Compacto"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Same seeded processes in Compact layout at 820x540 DIP",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "compact-{lang}.png",
+      "recipe": [
+        "Switch MainWindow to compact view at 820x540 DIP and push seeded metrics/disk telemetry.",
+        "Save raw compact-{lang}.png for README; stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Compact mode over wave-cobalt."
+      ],
+      "mustSee": [
+        "Search bar, category dropdown, heatmap rows, disk LED and row zoom slider."
+      ],
+      "mustNotSee": [
+        "Clipped toolbar controls or real user paths."
+      ],
+      "assertions": [
+        "CompactViewHost visible"
+      ]
+    },
+    "widget": {
+      "label": {
+        "en": "Floating Metrics Widget",
+        "es": "Widget flotante de métricas"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "All 3 FloatingMetricsWindow layouts (Expanded sparklines, Compact rings + disk LED, Minimal vertical bars) across Default, Gray, and Light themes (3x3 = 9 cards) with live 28.4% CPU, 46.2% RAM and active disk telemetry",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "widget-{lang}.png",
+      "recipe": [
+        "Render Expanded, Compact and Minimal FloatingMetricsWindow cards in CyberManager, Gray and Light themes as Pbgra32 transparent PNGs.",
+        "Composite 3x3 showcase grid (Default top row, Gray middle row, Light bottom row) onto transparent canvas.",
+        "Stage onto wave-cobalt (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "Nine floating widget cards showing all three layouts across Default, Gray and Light themes over wave-cobalt."
+      ],
+      "mustSee": [
+        "All 9 cards unclipped across Default, Gray and Light rows with non-zero CPU/RAM/disk values, filled sparklines, rings with disk LED and vertical bars."
+      ],
+      "mustNotSee": [
+        "0.0% flat gray graphs, missing Gray row, or opaque rectangular box backgrounds."
+      ],
+      "assertions": [
+        "All 9 widget cards rendered with seeded telemetry across 3 themes"
+      ]
+    },
+    "alerts": {
+      "label": {
+        "en": "System Resource Alerts",
+        "es": "Avisos de recursos del sistema"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true
+      },
+      "seed": "Real ShowResourceAlerts floating desktop toasts across Default, Gray, and Light themes showing High CPU, High RAM, and Low disk space alerts",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "alerts-{lang}.png",
+      "recipe": [
+        "Invoke MainWindow.ShowResourceAlerts across CyberManager, Gray and Light themes with localized High CPU, High RAM and Low disk space alerts.",
+        "Stop auto-dismiss timer, wait past 220ms fade-in so Opacity reaches 1.0, render frame with Pbgra32 alpha and trim margin.",
+        "Composite 3 alert cards side-by-side onto transparent canvas and stage onto landscape-dusk (1600x900) with dark taskbar and tray icon."
+      ],
+      "scene": [
+        "Three floating CyberManager resource alert cards (Default, Gray and Light) side-by-side over landscape-dusk."
+      ],
+      "mustSee": [
+        "Crisp localized High CPU, High RAM and Low disk space rows in all three themes at full opacity."
+      ],
+      "mustNotSee": [
+        "Faded mid-animation cards, clipped text or opaque outer boxes."
+      ],
+      "assertions": [
+        "All 3 ShowResourceAlerts theme cards rendered at full opacity"
+      ]
+    },
+    "performance": {
+      "label": {
+        "en": "Performance Summary & GPU",
+        "es": "Rendimiento (Resumen y GPU)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Full 60-sample CPU and Memory/Commit graphs plus NVIDIA GeForce RTX 4070 (3.84/12 GiB VRAM) and AMD Ryzen 7 7800X3D topology",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "performance-{lang}.png",
+      "recipe": [
+        "Select Performance -> Summary and push seeded CPU/RAM histories plus fresh GPU snapshot.",
+        "Save raw performance-{lang}.png (and copy to docs/screenshots/gpu-{lang}.png for README); stage onto wave-ribbon (1600x900)."
+      ],
+      "scene": [
+        "CyberManager Performance Summary showing full 60s CPU/Memory graphs, GPU adapter card and hardware topology over wave-ribbon."
+      ],
+      "mustSee": [
+        "Full-width CPU/Memory curves, NVIDIA GeForce RTX 4070 VRAM bar and topology cards."
+      ],
+      "mustNotSee": [
+        "Empty left graph void or Warming up / Unavailable GPU notice."
+      ],
+      "assertions": [
+        "GpuSummary visible with RTX 4070"
+      ]
+    },
+    "disks": {
+      "label": {
+        "en": "Performance Disks",
+        "es": "Rendimiento (Discos)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "2 physical NVMe drives (C:, D:) with 120-sample combined active time and read/write throughput histories",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "disks-{lang}.png",
+      "recipe": [
+        "Select Performance -> Disks and push seeded 120-sample DiskTelemetrySnapshot.",
+        "Stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Disks sub-tab showing full 120-sample activity and read/write throughput graphs over landscape-aurora."
+      ],
+      "mustSee": [
+        "Full-width NVMe activity and read/write curves, latency, queue length and session totals."
+      ],
+      "mustNotSee": [
+        "Warming up state or empty flat graphs."
+      ],
+      "assertions": [
+        "DiskPerformanceView Graphs visible"
+      ]
+    },
+    "startup": {
+      "label": {
+        "en": "Startup Manager",
+        "es": "Aplicaciones de inicio"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "12 neutral sign-in entries (enabled and disabled) from registry and startup folders",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "startup-{lang}.png",
+      "recipe": [
+        "Inject seeded StartupAppInfo collector delegate and select Startup tab.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Startup tab listing clean sign-in apps with toggles, publishers and sources over landscape-dusk."
+      ],
+      "mustSee": [
+        "12 rows mixing enabled and disabled states, clear publishers and backup notice."
+      ],
+      "mustNotSee": [
+        "Loading text or personal startup tools."
+      ],
+      "assertions": [
+        "StartupGrid populated with 12 rows"
+      ]
+    },
+    "services": {
+      "label": {
+        "en": "Windows Services",
+        "es": "Servicios de Windows"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "16 standard Windows services via SeededWindowsServiceSource with first running service selected and details loaded",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "services-{lang}.png",
+      "recipe": [
+        "Inject SeededWindowsServiceSource into ServicesTabContent, select Services tab and select AudioSrv so details load synchronously.",
+        "Save raw services-{lang}.png for README; stage onto wave-bloom (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Services tab with populated service list, state filters and populated detail pane over wave-bloom."
+      ],
+      "mustSee": [
+        "Clean services table, enabled action buttons and loaded detail pane."
+      ],
+      "mustNotSee": [
+        "Loading spinner or SCM error messages."
+      ],
+      "assertions": [
+        "ServicesGrid populated with 16 rows"
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Settings",
+        "es": "Configuración"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "Settings view showing language selector, 3 theme preview cards, 10 accent swatches and general options",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "settings-{lang}.png",
+      "recipe": [
+        "Select Settings tab on AppTheme.CyberManager with Cyan accent tint.",
+        "Save raw settings-{lang}.png for README; stage onto landscape-aurora (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager Settings tab with search bar, language picker, three theme previews and accent swatches over landscape-aurora."
+      ],
+      "mustSee": [
+        "Search bar, language picker, 3 theme preview cards and 10 accent swatches."
+      ],
+      "mustNotSee": [
+        "Clipped cards or untranslated labels."
+      ],
+      "assertions": [
+        "SettingsTabContent visible"
+      ]
+    },
+    "shortcuts": {
+      "label": {
+        "en": "Keyboard Shortcuts",
+        "es": "Atajos de teclado"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "taskbarTheme": "dark"
+      },
+      "seed": "KeyboardShortcutsWindow with search box and grouped key chips",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "shortcuts-{lang}.png",
+      "recipe": [
+        "Render KeyboardShortcutsWindow with Pbgra32 alpha and trim excess transparent margin.",
+        "Stage onto landscape-dusk (1600x900) with dark taskbar."
+      ],
+      "scene": [
+        "CyberManager searchable keyboard shortcuts sheet floating over landscape-dusk."
+      ],
+      "mustSee": [
+        "Search box, section headers and crisp key chips including global hotkeys."
+      ],
+      "mustNotSee": [
+        "Opaque black border box around rounded window corners."
+      ],
+      "assertions": [
+        "KeyboardShortcutsWindow rendered"
+      ]
+    },
+    "tray": {
+      "label": {
+        "en": "System Tray Menu",
+        "es": "Menú de bandeja del sistema"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true,
+        "taskbarTheme": "dark",
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "TrayIconService main menu on the left (Dev badge stripped, floating widget switch ON) with Help submenu open to its right",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
+      "outPattern": "tray-{lang}.png",
+      "recipe": [
+        "Build two TrayIconService menus, strip #if DEBUG Dev badge from header, toggle widget switch ON and host main menu on left with Help submenu on right.",
+        "Render with Pbgra32 alpha, trim margin and stage onto landscape-aurora (1600x900) aligned bottom with tray icon."
+      ],
+      "scene": [
+        "CyberManager notification-area menu anchored near the taskbar with Help submenu open to the right over landscape-aurora."
+      ],
+      "mustSee": [
+        "Version header without Dev badge, active widget toggle switch and right-opening Help submenu."
+      ],
+      "mustNotSee": [
+        "Dev badge chip, opaque outer box or left-opening submenu."
+      ],
+      "assertions": [
+        "No InlineUIContainer Dev badge in header",
+        "Submenu positioned to the right of main card"
+      ]
+    }
+  }
+}
