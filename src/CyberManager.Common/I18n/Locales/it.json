@@ -460,7 +460,6 @@
   "ProcessViewSettings": "Elenco processi",
   "CompactMode": "Modalità compatta",
   "FullMode": "Modalità completa",
-  "CompactContextHint": "Fai clic destro su un processo per le azioni",
   "PerformanceSettings": "Prestazioni e motore",
   "SystemSettings": "Sistema e integrazione",
   "ShowIdleProcessTitle": "Mostra processo System Idle (PID 0)",

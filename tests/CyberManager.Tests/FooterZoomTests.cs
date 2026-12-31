@@ -43,6 +43,8 @@ public class FooterZoomTests
         Assert.Contains("ToolTip=\"{Binding [RowTextSize]", footer);
         Assert.Contains("ValueChanged=\"CompactFontSizeSlider_ValueChanged\"", footer);
         Assert.Contains(MagnifierGlyph, footer);
+        Assert.DoesNotContain("ContextHintText", footer);
+        Assert.DoesNotContain("CompactContextHint", footer);
     }
 
     [Fact]
@@ -100,7 +102,7 @@ public class FooterZoomTests
     [Theory]
     [InlineData("en")]
     [InlineData("es")]
-    public Task CompactFooter_HidesHintWhenNarrowAndNeverOverlapsTheZoomControl(string languageCode) => OnSta(() =>
+    public Task CompactFooter_NeverOverlapsStatusAndZoomControl(string languageCode) => OnSta(() =>
     {
         var language = Languages.All.Single(l => l.Code == languageCode);
         var previousLanguage = Strings.Current;
@@ -123,7 +125,6 @@ public class FooterZoomTests
 
                 var footer = (FrameworkElement)view.FindName("CompactFooter");
                 var status = (TextBlock)view.FindName("StatusText");
-                var hint = (TextBlock)view.FindName("ContextHintText");
                 var zoom = (FrameworkElement)view.FindName("CompactZoomPanel");
                 var slider = (Slider)view.FindName("CompactFontSizeSlider");
                 Rect Bounds(FrameworkElement element) =>
@@ -139,32 +140,24 @@ public class FooterZoomTests
                 Assert.True(statusBounds.Right <= zoomBounds.Left + 0.5, $"{label}: status overlaps zoom");
                 Assert.True(zoomBounds.Right <= footerBounds.Right + 0.5, $"{label}: zoom overflows footer");
                 Assert.True(zoomBounds.Left >= footerBounds.Left - 0.5, $"{label}: zoom outside footer");
-
-                if (hint.Visibility == Visibility.Visible)
-                {
-                    var hintBounds = Bounds(hint);
-                    Assert.True(statusBounds.Right <= hintBounds.Left + 0.5, $"{label}: hint overlaps status");
-                    Assert.True(hintBounds.Right <= zoomBounds.Left + 0.5, $"{label}: hint overlaps zoom");
-                }
-
-                if (width >= 700) Assert.Equal(Visibility.Visible, hint.Visibility);
             }
 
-            // A long status leaves no room for the hint at the 500 DIP minimum: it must hide
-            // instead of squeezing the zoom control out of the footer.
+            // A long status at the 500 DIP minimum must truncate instead of squeezing the zoom
+            // control out of the footer.
             view.SetStatus("94 processes • Updated 22:23:52 • Filtering heavy processes only");
             view.Width = 500;
             view.Measure(new Size(500, 400));
             view.Arrange(new Rect(0, 0, 500, 400));
             view.UpdateLayout();
             Drain();
-            var narrowHint = (TextBlock)view.FindName("ContextHintText");
+            var narrowStatus = (TextBlock)view.FindName("StatusText");
             var narrowZoom = (FrameworkElement)view.FindName("CompactZoomPanel");
             var narrowFooter = (FrameworkElement)view.FindName("CompactFooter");
-            Assert.Equal(Visibility.Collapsed, narrowHint.Visibility);
-            var zoomRight = narrowZoom.TransformToAncestor(view).TransformBounds(new Rect(narrowZoom.RenderSize)).Right;
+            var statusRight = narrowStatus.TransformToAncestor(view).TransformBounds(new Rect(narrowStatus.RenderSize)).Right;
+            var narrowZoomBounds = narrowZoom.TransformToAncestor(view).TransformBounds(new Rect(narrowZoom.RenderSize));
             var footerRight = narrowFooter.TransformToAncestor(view).TransformBounds(new Rect(narrowFooter.RenderSize)).Right;
-            Assert.True(zoomRight <= footerRight + 0.5, "zoom overflows footer with long status");
+            Assert.True(statusRight <= narrowZoomBounds.Left + 0.5, "status overlaps zoom with long status");
+            Assert.True(narrowZoomBounds.Right <= footerRight + 0.5, "zoom overflows footer with long status");
         }
         finally
         {

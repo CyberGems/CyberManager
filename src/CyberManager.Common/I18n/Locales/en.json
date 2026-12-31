@@ -460,7 +460,6 @@
   "ProcessViewSettings": "Process List",
   "CompactMode": "Compact mode",
   "FullMode": "Full mode",
-  "CompactContextHint": "Right-click a process for actions",
   "PerformanceSettings": "Performance & Engine",
   "SystemSettings": "System & Integration",
   "ShowIdleProcessTitle": "Show System Idle Process (PID 0)",
