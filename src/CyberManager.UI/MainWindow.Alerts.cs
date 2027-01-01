@@ -5,6 +5,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Core.Engine;
+using CyberManager.UI.Controls;
 
 namespace CyberManager.UI;
 
@@ -76,7 +77,7 @@ public partial class MainWindow
         _sortColumn = column;
         _sortDirection = System.ComponentModel.ListSortDirection.Descending;
         foreach (var col in ProcGrid.Columns.Concat(CompactView.ProcessGrid.Columns))
-            col.SortDirection = col.SortMemberPath == column ? _sortDirection : null;
+            col.SortDirection = DiskHeaderMenu.ColumnShowsSort(col, column) ? _sortDirection : null;
         ApplySortingAndFilter();
     }
 

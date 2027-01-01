@@ -144,10 +144,10 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Search History** — Persistent recent queries available from both search bars
 - **Process Grouping** — Group by application with expandable tree hierarchy
 - **Resource Heatmap** — Adaptive CPU/RAM thermal tinting (green → yellow → red)
-- **Per-Process Disk Usage** — Full and Compact modes show a Disk column with each process's combined read and write throughput, read from the same NT process snapshot with no extra system query. Hover any rate for its read/write breakdown
+- **Per-Process Disk Usage** — Full and Compact modes show a Disk column with each process's combined read and write throughput, read from the same NT process snapshot with no extra system query. Hover any rate for its read/write breakdown, and right-click the Disk header to sort by combined, read or write throughput
 - **Heavy Process Filter** — Show the 10 processes with the highest combined CPU/RAM usage
 - **Column Visibility Menu** — Right-click a column header to show or hide columns; the layout is remembered
-- **Remembered Sorting** — The sorted column and direction persist between sessions
+- **Remembered Sorting** — The sorted column, including the Disk read and write sort modes, and direction persist between sessions
 - **Hide System Processes** — Filter out Windows system processes while keeping the desktop shell visible
 - **Pause Monitoring** — Pause the process list snapshot while CPU, RAM, and sparklines keep updating
 - **Status Column** — Live lifecycle state (Running, Exiting, Exited), with a fading highlight when a process ends
@@ -184,7 +184,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars.
   Size is remembered per display; double-click the background to cycle sizes. Click a metric to open its Performance section. Click the
   branding for About; drag the branding or any metric to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
-- **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) beside the DISK caption in the Full card, the Compact Disk column header and the widget's expanded graph, plus the widget's compact layout. The Compact header carries the system-wide disk total aligned with the CPU and RAM totals. Its own 100 ms probe keeps short bursts visible, and the tooltip names the current state. Click the Full card or widget LED or press `Ctrl+4` to open disk performance
+- **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) beside the DISK caption in the Full card, the Compact Disk column header and the widget's expanded graph, plus the widget's compact layout. The Compact header carries the system-wide CPU, RAM and disk totals one step above the row text. Its own 100 ms probe keeps short bursts visible, and the tooltip names the current state. Click the Full card, widget or Compact header LED, or press `Ctrl+4`, to open disk performance
 - **Persistent Update Notices** — Available updates stay visible from either title bar or the notification-area menu
 - **Performance View**: Integrated view with 5 tabs:
   - **Summary** — Dual sparklines, GPU model and dedicated VRAM, a shared hardware overview, system totals and hardware topology
@@ -209,7 +209,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **3 Themes**: **CyberManager** (Obsidian & Neon Cyan), **Gray** (neutral charcoal) and **Light** (Slate & Cyan) cards in one Appearance card, each previewing the selected accent tint and intensity
 - **10 Accent Tints**: Cyan (default), Blue, Violet, Pink, Rose, Red, Coral, Amber, Green and Silver recolor highlights, pills and controls across all three themes, follow the live intensity and show a centered check on the selected swatch. Silver gives a neutral gray accent; Red uses a deep fill with a white label
 - **Accent Intensity**: Slider from 0 to 100% under the tint row inside the same Appearance card; clicking the track jumps straight to that value, previews and swatches update live, and releasing commits. 100% keeps the certified tint and lower values mute its saturation in every theme
-- **Row Font Size**: Magnifier slider in the Full and Compact footers scales row text from 11 to 17 px with live preview, and the choice is remembered across restarts
+- **Row Font Size**: Magnifier slider in the Full and Compact footers scales row text from 11 to 17 px with live preview, and the choice is remembered across restarts. Compact header totals scale one step above the row text, and the column headers use a deeper surface in the CyberManager theme
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions
 - **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -140,6 +141,68 @@ public class CompactDiskColumnTests
         view.SetDiskActivity(default);
         Assert.Equal(DiskActivityState.Unavailable, header.ActivityState);
     });
+
+    [Fact]
+    public Task DiskLampAndHeaderMenuOpenDiskPerformanceAndSortByRate() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        view.ApplyLanguage();
+        view.ActiveSortColumn = DiskHeaderMenu.ReadSortColumn;
+        Layout(view, 560);
+        var grid = (DataGrid)view.FindName("CompactGrid");
+        var diskColumn = grid.Columns.Single(c => c.SortMemberPath == DiskHeaderMenu.CombinedSortColumn);
+        var header = Assert.IsType<DiskHeaderContent>(view.FindName("DiskHeader"));
+
+        var opened = 0;
+        view.DiskPerformanceRequested += (_, _) => opened++;
+        Assert.Equal(Strings.T("OpenDiskPerformance"), AutomationProperties.GetName(header.LedButton));
+        Assert.NotNull(header.LedButton.ToolTip);
+        header.LedButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(1, opened);
+
+        var menu = new ContextMenu();
+        view.PopulateHeaderMenu(menu, diskColumn);
+        var items = menu.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal(4, items.Length);
+        Assert.Equal(Strings.T("Process"), items[0].Header?.ToString());
+        Assert.Equal(Strings.T("Pid"), items[1].Header?.ToString());
+        Assert.Equal(Strings.T("SortBy"), items[2].Header?.ToString());
+        Assert.Equal(Strings.T("OpenDiskPerformance"), items[3].Header?.ToString());
+        Assert.IsType<Separator>(menu.Items[2]);
+        var sortMenu = items[2];
+        var choices = sortMenu.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal(Strings.T("DiskSortCombined"), choices[0].Header?.ToString());
+        Assert.Equal(Strings.T("DiskReadSpeed"), choices[1].Header?.ToString());
+        Assert.Equal(Strings.T("DiskWriteSpeed"), choices[2].Header?.ToString());
+        Assert.False(choices[0].IsChecked);
+        Assert.True(choices[1].IsChecked);
+        Assert.False(choices[2].IsChecked);
+
+        var requested = new List<string>();
+        view.SortColumnRequested += (_, key) => requested.Add(key);
+        choices[2].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Equal(new[] { DiskHeaderMenu.WriteSortColumn }, requested);
+
+        items[3].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Equal(2, opened);
+
+        var cpuMenu = new ContextMenu();
+        view.PopulateHeaderMenu(cpuMenu, grid.Columns.Single(c => c.SortMemberPath == "CpuPercent"));
+        Assert.DoesNotContain(cpuMenu.Items.OfType<MenuItem>(), item => Equals(item.Header, Strings.T("SortBy")));
+    });
+
+    [Fact]
+    public void DiskHeaderMenuKeysExistInEveryShippedLanguage()
+    {
+        foreach (var language in Languages.All)
+        {
+            foreach (var key in new[] { "SortBy", "DiskSortCombined", "DiskReadSpeed", "DiskWriteSpeed", "OpenDiskPerformance" })
+            {
+                var text = Strings.Get(key, language);
+                Assert.False(string.IsNullOrWhiteSpace(text), $"{language.Code}: {key} is missing");
+            }
+        }
+    }
 
     private static CompactProcessView CreateView(AppTheme theme)
     {

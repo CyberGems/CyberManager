@@ -171,6 +171,51 @@ public class CompactHeaderTotalsTests
         }
     });
 
+    [Theory]
+    [InlineData(11, 12)]
+    [InlineData(12, 13)]
+    [InlineData(13, 14)]
+    [InlineData(17, 18)]
+    public Task TotalsAreSlightlyLargerThanRowTextAndScaleWithZoom(double fontSize, double expectedTotal) => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        view.RowFontSize = fontSize;
+        view.SetSystemMetrics(100, 100, 8, "CyberGems", 16);
+        view.UpdateDiskMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Ready, Combined = new DiskMetrics { ActivePercent = 100 } });
+        var grid = (DataGrid)view.FindName("CompactGrid");
+        var totals = new (string SortPath, MetricHeaderContent Header)[]
+        {
+            ("CpuPercent", (MetricHeaderContent)view.FindName("CpuHeader")),
+            ("WorkingSetBytes", (MetricHeaderContent)view.FindName("RamHeader")),
+            ("DiskBytesPerSecond", (DiskHeaderContent)view.FindName("DiskHeader"))
+        };
+
+        foreach (var width in Widths)
+        {
+            foreach (var column in grid.Columns.Where(c => TotalColumns.Contains(c.SortMemberPath)))
+                column.SortDirection = System.ComponentModel.ListSortDirection.Descending;
+            Layout(view, width);
+            Assert.True(grid.ColumnHeaderHeight >= HeaderHeight, "the header band shrank beneath its base height");
+            foreach (var (sortPath, headerContent) in totals)
+            {
+                var label = $"{sortPath} size={fontSize} width={width}";
+                Assert.True(headerContent.TotalElement.FontSize > fontSize,
+                    $"{label}: total {headerContent.TotalElement.FontSize:F1}px is not larger than the row text");
+                Assert.Equal(expectedTotal, headerContent.TotalElement.FontSize, 1);
+                AssertInsideHeader(view, grid, headerContent, sortPath, label);
+                AssertFits(headerContent.TotalElement, label);
+                var header = HeaderOf(grid, sortPath);
+                var arrow = (System.Windows.Shapes.Path)header.Template.FindName("SortArrow", header);
+                Assert.True(Bounds(headerContent, view).Right + 0.5 <= Bounds(arrow, view).Left,
+                    $"{label}: total overlaps the sort arrow");
+                Assert.True(Bounds(arrow, view).Right <= Bounds(header, view).Right + 0.5,
+                    $"{label}: sort arrow is clipped");
+            }
+        }
+        if (fontSize >= 16)
+            Assert.True(grid.ColumnHeaderHeight > HeaderHeight, "the header band did not grow for the largest totals");
+    });
+
     [Fact]
     public Task TotalColumnsStayOutOfTheVisibilityMenu() => OnSta(() =>
     {

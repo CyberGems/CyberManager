@@ -8,7 +8,7 @@ public static class ThemeManager
     public record Palette(
         string Bg, string Card, string CardSecondary, string SelectionBg, string Border, string BorderLight,
         string Text, string SubText, string Accent, string AccentGlow, string AccentFg,
-        string GridAlt, string HeaderBg, string SearchBg, string InputBg, string SwitchActive, string SwitchTrack,
+        string GridAlt, string HeaderBg, string GridHeaderBg, string SearchBg, string InputBg, string SwitchActive, string SwitchTrack,
         string Ram, string RamFill, string Cpu,
         string CpuFill, string CpuSecondary, string CpuSecondaryFill, string RamSecondary, string TrayMenuBg,
         string MenuGlassBg, string MenuGlassBorder, string MenuSeparator, Semantic Sem);
@@ -48,7 +48,7 @@ public static class ThemeManager
             SelectionBg: "#20344A", Border: "#29394D", BorderLight: "#42566B",
             Text: "#F0F6FC", SubText: "#93A2B4",
             Accent: "#24A6B5", AccentGlow: "#3324A6B5", AccentFg: "#FFFFFF",
-            GridAlt: "#101824", HeaderBg: "#1B2737", SearchBg: "#111A27", InputBg: "#111A27",
+            GridAlt: "#101824", HeaderBg: "#1B2737", GridHeaderBg: "#0D1521", SearchBg: "#111A27", InputBg: "#111A27",
             SwitchActive: "#24A6B5", SwitchTrack: "#29394D",
             Ram: "#24A6B5", RamFill: "#2024A6B5",
             Cpu: "#10B981", CpuFill: "#2010B981", CpuSecondary: "#F37575", CpuSecondaryFill: "#40F37575",
@@ -63,7 +63,7 @@ public static class ThemeManager
             SelectionBg: "#282834", Border: "#2E2E38", BorderLight: "#424250",
             Text: "#EDEDF0", SubText: "#9E9EA8",
             Accent: "#6366F1", AccentGlow: "#336366F1", AccentFg: "#FFFFFF",
-            GridAlt: "#161619", HeaderBg: "#222229", SearchBg: "#16161A", InputBg: "#16161A",
+            GridAlt: "#161619", HeaderBg: "#222229", GridHeaderBg: "#222229", SearchBg: "#16161A", InputBg: "#16161A",
             SwitchActive: "#6366F1", SwitchTrack: "#2E2E38",
             Ram: "#00E5FF", RamFill: "#2000E5FF",
             Cpu: "#10B981", CpuFill: "#2010B981", CpuSecondary: "#F05555", CpuSecondaryFill: "#40F05555",
@@ -88,7 +88,7 @@ public static class ThemeManager
             SelectionBg: "#C0E3EC", Border: "#CCD4D6", BorderLight: "#A6B9BF",
             Text: "#1A1A1A", SubText: "#516267",
             Accent: "#0B6A84", AccentGlow: "#220B6A84", AccentFg: "#FFFFFF",
-            GridAlt: "#E0E9EB", HeaderBg: "#D7E2E5", SearchBg: "#EEF5F7", InputBg: "#EEF5F7",
+            GridAlt: "#E0E9EB", HeaderBg: "#D7E2E5", GridHeaderBg: "#D7E2E5", SearchBg: "#EEF5F7", InputBg: "#EEF5F7",
             SwitchActive: "#0B6A84", SwitchTrack: "#A6B9BF",
             Ram: "#155E75", RamFill: "#20155E75",
             Cpu: "#065F46", CpuFill: "#20065F46", CpuSecondary: "#991B1B", CpuSecondaryFill: "#40991B1B",
@@ -190,7 +190,7 @@ public static class ThemeManager
 
         Set("TextBrush", p.Text); Set("SubTextBrush", p.SubText); Set("AccentBrush", p.Accent);
         Set("AccentGlowBrush", p.AccentGlow); Set("AccentFgBrush", p.AccentFg); Set("GridAltBrush", p.GridAlt);
-        Set("HeaderBgBrush", p.HeaderBg); Set("SearchBgBrush", p.SearchBg); Set("InputBgBrush", p.InputBg);
+        Set("HeaderBgBrush", p.HeaderBg); Set("GridHeaderBgBrush", p.GridHeaderBg); Set("SearchBgBrush", p.SearchBg); Set("InputBgBrush", p.InputBg);
         Set("SwitchActiveBrush", p.SwitchActive); Set("SwitchTrackBrush", p.SwitchTrack);
         Set("RamBrush", p.Ram); Set("RamFillBrush", p.RamFill);
         var (disk, diskFill) = theme switch

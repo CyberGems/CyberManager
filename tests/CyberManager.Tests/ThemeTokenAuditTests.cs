@@ -110,6 +110,49 @@ public class ThemeTokenAuditTests
         }
     }
 
+    [Fact]
+    public void ColumnHeadersUseTheDedicatedGridHeaderSurface()
+    {
+        foreach (var theme in new[] { AppTheme.CyberManager, AppTheme.Gray, AppTheme.Light })
+        {
+            var resources = new ResourceDictionary();
+            ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+            var brush = Assert.IsType<SolidColorBrush>(resources["GridHeaderBgBrush"]);
+            var expected = (Color)ColorConverter.ConvertFromString(ThemeManager.Get(theme).GridHeaderBg)!;
+            Assert.Equal(expected, brush.Color);
+        }
+
+        var main = ReadUiFile("MainWindow.xaml");
+        Assert.Equal(2, Regex.Count(main, "Property=\"Background\" Value=\"\\{DynamicResource GridHeaderBgBrush\\}\""));
+        foreach (var file in new[]
+        {
+            Path.Combine("Controls", "CompactProcessView.xaml"),
+            Path.Combine("Views", "ServicesView.xaml"),
+            Path.Combine("Views", "StartupView.xaml"),
+            "App.xaml",
+        })
+        {
+            Assert.Contains("GridHeaderBgBrush", ReadUiFile(file));
+        }
+    }
+
+    [Fact]
+    public void DefaultGridHeaderIsDarkerThanTheGeneralHeaderSurface()
+    {
+        var palette = ThemeManager.Get(AppTheme.CyberManager);
+        static int Brightness(string hex) =>
+            Convert.ToInt32(hex.Substring(1, 2), 16) +
+            Convert.ToInt32(hex.Substring(3, 2), 16) +
+            Convert.ToInt32(hex.Substring(5, 2), 16);
+        Assert.True(Brightness(palette.GridHeaderBg) < Brightness(palette.HeaderBg),
+            "the default column header surface must be darker than the general header surface");
+        foreach (var theme in new[] { AppTheme.Gray, AppTheme.Light })
+        {
+            var unchanged = ThemeManager.Get(theme);
+            Assert.Equal(unchanged.HeaderBg, unchanged.GridHeaderBg);
+        }
+    }
+
     private static double Contrast(byte[] a, byte[] b)
     {
         static double Luminance(byte[] color)

@@ -1,4 +1,5 @@
 using System.Globalization;
+using CyberManager.UI.Controls;
 using Xunit;
 
 namespace CyberManager.Tests;
@@ -32,6 +33,25 @@ public class ProcessDiskColumnTests
         Assert.Contains("[\"DiskBytesPerSecond\"] = \"DiskLedLabel\"", source);
         Assert.Contains("or \"DiskBytesPerSecond\"", source);
         Assert.DoesNotContain("compactOnlyDiskFallback", source);
+        Assert.Contains("CompactView.DiskPerformanceRequested += (_, _) => OpenDiskPerformance()", source);
+        Assert.Contains("CompactView.SortColumnRequested += (_, sortColumn) => ApplyDiskSortColumn(sortColumn)", source);
+        Assert.Contains("DiskHeaderMenu.Populate(", source);
+        Assert.Contains("DiskHeaderMenu.ColumnShowsSort(", source);
+    }
+
+    [Fact]
+    public void DiskHeaderMenuKeepsDirectionalSortKeysAndHeaderArrow()
+    {
+        var column = new System.Windows.Controls.DataGridTextColumn { SortMemberPath = "DiskBytesPerSecond" };
+        Assert.True(DiskHeaderMenu.ColumnShowsSort(column, DiskHeaderMenu.CombinedSortColumn));
+        Assert.True(DiskHeaderMenu.ColumnShowsSort(column, DiskHeaderMenu.ReadSortColumn));
+        Assert.True(DiskHeaderMenu.ColumnShowsSort(column, DiskHeaderMenu.WriteSortColumn));
+        var cpu = new System.Windows.Controls.DataGridTextColumn { SortMemberPath = "CpuPercent" };
+        Assert.False(DiskHeaderMenu.ColumnShowsSort(cpu, DiskHeaderMenu.ReadSortColumn));
+        Assert.Equal("DiskBytesPerSecond", DiskHeaderMenu.DisplaySortColumn(DiskHeaderMenu.ReadSortColumn));
+        Assert.Equal("DiskBytesPerSecond", DiskHeaderMenu.DisplaySortColumn(DiskHeaderMenu.WriteSortColumn));
+        Assert.True(DiskHeaderMenu.IsDiskSortColumn(DiskHeaderMenu.ReadSortColumn));
+        Assert.False(DiskHeaderMenu.IsDiskSortColumn("CpuPercent"));
     }
 
     [Fact]
@@ -49,7 +69,7 @@ public class ProcessDiskColumnTests
     {
         var header = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "MetricHeaderContent.cs"));
         Assert.True(header.IndexOf("LabelRow.Children.Add(_label)", StringComparison.Ordinal) <
-                    header.IndexOf("LabelRow.Children.Add(Led)", StringComparison.Ordinal),
+                    header.IndexOf("LabelRow.Children.Add(_ledButton)", StringComparison.Ordinal),
             "the disk lamp must follow the DISK caption");
         var card = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "DiskMetricDisplay.xaml"));
         Assert.True(card.IndexOf("x:Name=\"FullLabel\"", StringComparison.Ordinal) <

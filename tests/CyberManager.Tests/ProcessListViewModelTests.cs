@@ -122,6 +122,35 @@ public class ProcessListViewModelTests
         Assert.Equal(ExpectedDiskOrder, result.Select(process => process.Pid));
     }
 
+    [Theory]
+    [InlineData("DiskReadBytesPerSecond", ListSortDirection.Descending, new[] { 30, 10, 20 })]
+    [InlineData("DiskReadBytesPerSecond", ListSortDirection.Ascending, new[] { 20, 10, 30 })]
+    [InlineData("DiskWriteBytesPerSecond", ListSortDirection.Descending, new[] { 20, 10, 30 })]
+    [InlineData("DiskWriteBytesPerSecond", ListSortDirection.Ascending, new[] { 30, 10, 20 })]
+    public void SortByDiskDirectionalRate_UsesOnlyThatDirection(
+        string sortColumn,
+        ListSortDirection direction,
+        int[] expectedOrder)
+    {
+        var processes = new[]
+        {
+            new ProcessInfo { Pid = 10, Name = "A.exe", DiskReadBytesPerSecond = 100, DiskWriteBytesPerSecond = 50 },
+            new ProcessInfo { Pid = 20, Name = "B.exe", DiskReadBytesPerSecond = 10, DiskWriteBytesPerSecond = 500 },
+            new ProcessInfo { Pid = 30, Name = "C.exe", DiskReadBytesPerSecond = 900, DiskWriteBytesPerSecond = 10 }
+        };
+        var query = new ProcessListQuery(
+            Search: "",
+            ShowIdleProcess: true,
+            GroupProcesses: false,
+            DimSuspended: false,
+            SortColumn: sortColumn,
+            SortDirection: direction,
+            ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+
+        var result = ProcessListViewModel.Build(processes, query);
+        Assert.Equal(expectedOrder, result.Select(process => process.Pid));
+    }
+
     [Fact]
     public void Grouping_SumsDiskRatesAcrossInstances()
     {
