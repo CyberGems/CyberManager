@@ -51,7 +51,11 @@ public partial class CompactProcessView : UserControl
     private const double BasePidColumnWidth = 62;
     private const double BaseCpuColumnWidth = 68;
     private const double BaseMemoryColumnWidth = 82;
+    // The disk rate column fits "999.9 MB/s" at the base size; its header ("DISQUE" in
+    // French) plus the sort arrow needs at least 72 DIP, so the column never shrinks past it.
+    private const double BaseDiskColumnWidth = 80;
     private const double MinCpuColumnWidth = 64;
+    private const double MinDiskColumnWidth = 72;
     private bool _syncingRowFontSize;
 
     private bool _syncingSearch;
@@ -280,14 +284,21 @@ public partial class CompactProcessView : UserControl
                     "Pid" => BasePidColumnWidth,
                     "CpuPercent" => BaseCpuColumnWidth,
                     "WorkingSetBytes" => BaseMemoryColumnWidth,
+                    "DiskBytesPerSecond" => BaseDiskColumnWidth,
                     _ => null
                 };
                 if (baseWidth is not double width) continue;
                 var target = Math.Round(width * scale);
                 if (double.IsNaN(column.Width.Value) || Math.Abs(column.Width.Value - target) > 0.01)
                     column.Width = new DataGridLength(target);
-                if (CarriesSystemTotal(column))
-                    column.MinWidth = Math.Max(target, column.SortMemberPath == "CpuPercent" ? MinCpuColumnWidth : 0);
+                var minWidth = column.SortMemberPath switch
+                {
+                    "CpuPercent" => MinCpuColumnWidth,
+                    "DiskBytesPerSecond" => MinDiskColumnWidth,
+                    _ => 0
+                };
+                if (CarriesSystemTotal(column) || minWidth > 0)
+                    column.MinWidth = Math.Max(target, minWidth);
             }
         }
     }
@@ -412,6 +423,9 @@ public partial class CompactProcessView : UserControl
         // never mislabels a header.
         LocalizeColumn("Name", "Process");
         LocalizeColumn("Pid", "Pid");
+        // The compact disk column reuses the short "DISK" caption from the footer chip: it is
+        // the only disk wording that fits the column in every locale.
+        LocalizeColumn("DiskBytesPerSecond", "DiskLedLabel");
         // The compact memory column is labelled RAM, like the total above it: the key reads
         // "RAM" in every shipped locale, while the full grid's "Memory" label (German
         // "Arbeitsspeicher") is wider than this column.

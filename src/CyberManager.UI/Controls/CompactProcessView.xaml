@@ -1033,6 +1033,10 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
+                    <!-- Per-process throughput from the NT IoCounters already in the process snapshot. -->
+                    <DataGridTextColumn Header="{Binding [DiskLedLabel], Source={x:Static i18n:Loc.Instance}}"
+                                        Binding="{Binding DiskFormatted}" Width="80" SortMemberPath="DiskBytesPerSecond"
+                                        ElementStyle="{StaticResource CompactGridValueTextStyle}"/>
                 </DataGrid.Columns>
             </DataGrid>
             <TextBlock x:Name="EmptyStateText"
@@ -1061,8 +1065,9 @@
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Margin="0,0,8,0"/>
-                <!-- Disk has no column of its own, so it reads as footer status beside the line
-                     that already reports the list. Click opens disk performance. -->
+                <!-- System-wide disk reading with its activity lamp. The per-process Disk column
+                     covers the list itself; this chip keeps the machine total beside the status
+                     line. Click opens disk performance. -->
                 <controls:DiskMetricDisplay x:Name="DiskMetricChip" IsCompact="True" Grid.Column="1"
                                             Margin="0,0,8,0"
                                             VerticalAlignment="Center"

@@ -8,7 +8,10 @@ using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Controls;
 
-/// <summary>Shared disk activity card and compact chip; the widget retains its independent LED.</summary>
+/// <summary>
+/// Shared disk activity card and compact chip: the full card, the widget's expanded disk graph
+/// and the compact footer chip all carry the same activity lamp and tooltip.
+/// </summary>
 public partial class DiskMetricDisplay : UserControl
 {
     public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
@@ -33,6 +36,8 @@ public partial class DiskMetricDisplay : UserControl
         panel.Children.Add(_actionHint);
         tip.Content = panel;
         ActivityButton.ToolTip = tip;
+        // SetActivity feeds both lamps in lock step, so one state event covers the tooltip.
+        ActivityLed.StateChanged += (_, _) => RenderTooltip();
         RefreshLocalization();
     }
 
@@ -46,8 +51,12 @@ public partial class DiskMetricDisplay : UserControl
         RenderMetrics();
     }
 
-    /// <summary>Feeds one activity probe to the compact chip's lamp.</summary>
-    public void SetActivity(DiskActivityReading reading) => ActivityLed.SetActivity(reading);
+    /// <summary>Feeds one activity probe to the lamps in both layouts.</summary>
+    public void SetActivity(DiskActivityReading reading)
+    {
+        FullActivityLed.SetActivity(reading);
+        ActivityLed.SetActivity(reading);
+    }
 
     internal DiskActivityState ActivityState => ActivityLed.State;
 
@@ -65,13 +74,21 @@ public partial class DiskMetricDisplay : UserControl
         var ready = _snapshot.Status == DiskMetricsStatus.Ready;
         var disk = _snapshot.Combined;
         var active = Math.Clamp(disk.ActivePercent, 0, 100);
-        var value = ready ? $"{active:F1}%" : "—";
-        FullValue.Text = CompactValue.Text = value;
+        FullValue.Text = CompactValue.Text = ready ? $"{active:F1}%" : "—";
         Heat.Opacity = ready ? active / 100 * 0.18 : 0;
         if (!IsCompact)
             ActivityGraph.UpdateHistory(ready ? disk.ActiveHistory : [], null, disk, DiskMetricsCollector.SampleInterval);
+        RenderTooltip();
+    }
+
+    private void RenderTooltip()
+    {
+        var ready = _snapshot.Status == DiskMetricsStatus.Ready;
+        var disk = _snapshot.Combined;
+        var value = ready ? $"{Math.Clamp(disk.ActivePercent, 0, 100):F1}%" : "—";
         var detail = ready
             ? Strings.T("DiskMetricSummary", DiskMetricFormatting.Rate(disk.ReadBytesPerSecond), DiskMetricFormatting.Rate(disk.WriteBytesPerSecond))
+              + "\n" + Strings.T(DiskActivityLed.StateLabelKey(ActivityState))
             : Strings.T(_snapshot.Status == DiskMetricsStatus.WarmingUp ? "DiskWarmingUp" : "DiskUnavailable");
         _tip.SetContent(Strings.T("DiskActivity"), value,
             TryFindResource("DiskBrush") as Brush ?? SystemColors.ControlTextBrush, detail);

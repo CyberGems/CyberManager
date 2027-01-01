@@ -263,6 +263,16 @@ public class AppSettingsFileTests : IDisposable
     }
 
     [Fact]
+    public void DiskSortColumn_PersistsAcrossLoads()
+    {
+        var settings = new AppSettings { SortColumn = "DiskBytesPerSecond", SortAscending = true };
+        settings.Save();
+        var loaded = AppSettings.Load();
+        Assert.Equal("DiskBytesPerSecond", loaded.SortColumn);
+        Assert.True(loaded.SortAscending);
+    }
+
+    [Fact]
     public void ConcurrentSaves_SerializeInsteadOfFightingOverTheSameFile()
     {
         var settings = new AppSettings { RowFontSize = 15 };

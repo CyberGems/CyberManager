@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
@@ -77,6 +78,73 @@ public class DiskMetricDisplayTests
         Assert.Equal(wide ? 1 : 3, Grid.GetColumnSpan(metrics));
         Assert.Equal(wide ? 540 : width, metrics.ActualWidth, 2);
         Assert.True(search.TranslatePoint(new Point(search.ActualWidth, 0), toolbar).X <= actions.TranslatePoint(new Point(), toolbar).X + 0.01);
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task BothLayoutsCarryTheLampAndTheTooltipDescribesItsState(bool compact) => OnSta(() =>
+    {
+        var display = new DiskMetricDisplay { IsCompact = compact };
+        ThemeManager.FillResources(display.Resources, AppTheme.CyberManager, AccentTints.DefaultId);
+        display.UpdateMetrics(new DiskTelemetrySnapshot
+        {
+            Status = DiskMetricsStatus.Ready,
+            Combined = new DiskMetrics { ActivePercent = 42.5, ReadBytesPerSecond = 3_000_000, WriteBytesPerSecond = 1_000_000 }
+        });
+        var led = Assert.IsType<DiskActivityLed>(display.FindName(compact ? "ActivityLed" : "FullActivityLed"));
+        var button = Assert.IsType<DraggableWidgetButton>(display.FindName("ActivityButton"));
+        Assert.Equal(DiskActivityState.Unavailable, led.State);
+
+        // The state line mirrors the lamp, next to the read/write summary already in the tooltip.
+        Assert.Contains(Strings.T("DiskIdle"), AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
+        display.SetActivity(new DiskActivityReading(true, true, false));
+        Assert.Equal(DiskActivityState.Reading, led.State);
+        Assert.Equal(DiskActivityState.Reading, display.ActivityState);
+        var reading = AutomationProperties.GetHelpText(button);
+        Assert.Contains(Strings.T("DiskReading"), reading, StringComparison.Ordinal);
+        Assert.Contains(DiskMetricFormatting.Rate(3_000_000), reading, StringComparison.Ordinal);
+
+        display.SetActivity(new DiskActivityReading(true, false, true));
+        Assert.Equal(DiskActivityState.Writing, led.State);
+        Assert.Contains(Strings.T("DiskWriting"), AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
+
+        display.SetActivity(new DiskActivityReading(true, true, true));
+        Assert.Contains(Strings.T("DiskReadingWriting"), AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
+
+        // Both layouts are fed in lock step, including the reset when probing stops.
+        var fullLed = Assert.IsType<DiskActivityLed>(display.FindName("FullActivityLed"));
+        Assert.Equal(DiskActivityState.ReadingAndWriting, fullLed.State);
+        display.SetActivity(default);
+        Assert.Equal(DiskActivityState.Unavailable, led.State);
+        Assert.Equal(DiskActivityState.Unavailable, fullLed.State);
+    });
+
+    [Fact]
+    public Task FullCardLampSitsBesideTheValue() => OnSta(() =>
+    {
+        var display = new DiskMetricDisplay();
+        ThemeManager.FillResources(display.Resources, AppTheme.CyberManager, AccentTints.DefaultId);
+        display.UpdateMetrics(new DiskTelemetrySnapshot
+        {
+            Status = DiskMetricsStatus.Ready,
+            Combined = new DiskMetrics { ActivePercent = 23.8 }
+        });
+        display.Width = 260;
+        display.Height = 38;
+        display.Measure(new Size(260, 38));
+        display.Arrange(new Rect(0, 0, 260, 38));
+        display.UpdateLayout();
+
+        var led = (FrameworkElement)display.FindName("FullActivityLed");
+        var value = (FrameworkElement)display.FindName("FullValue");
+        var ledBounds = led.TransformToAncestor(display).TransformBounds(new Rect(led.RenderSize));
+        var valueBounds = value.TransformToAncestor(display).TransformBounds(new Rect(value.RenderSize));
+        Assert.True(ledBounds.Width > 0 && ledBounds.Height > 0, "the full card lamp did not lay out");
+        Assert.True(ledBounds.Right <= valueBounds.Left + 0.5, "the lamp overlaps the value");
+        Assert.True(valueBounds.Left - ledBounds.Right <= 6, "the lamp is not next to the value");
+        Assert.True(Math.Abs((ledBounds.Top + ledBounds.Bottom) / 2 - (valueBounds.Top + valueBounds.Bottom) / 2) <= 1.5,
+            "the lamp is not on the value's line");
     });
 
     private static Task OnSta(Action action)

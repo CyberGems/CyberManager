@@ -70,13 +70,7 @@ public partial class DiskActivityIndicator : UserControl
 
         var detail = ready
             ? Strings.T("DiskLedRates", DiskMetricFormatting.Rate(disk.ReadBytesPerSecond), DiskMetricFormatting.Rate(disk.WriteBytesPerSecond)) + "\n" +
-              Strings.T(state switch
-              {
-                  DiskActivityState.ReadingAndWriting => "DiskReadingWriting",
-                  DiskActivityState.Reading => "DiskReading",
-                  DiskActivityState.Writing => "DiskWriting",
-                  _ => "DiskIdle"
-              })
+              Strings.T(DiskActivityLed.StateLabelKey(state))
             : Strings.T(_snapshot.Status == DiskMetricsStatus.WarmingUp ? "DiskWarmingUp" : "DiskUnavailable");
         _tip.SetContent(Strings.T("DiskActivity"), ready ? $"{disk.ActivePercent:F1}%" : "—",
             active ? new SolidColorBrush(Led.CurrentColor) : TryFindResource("SubTextBrush") as Brush ?? Brushes.Gray,

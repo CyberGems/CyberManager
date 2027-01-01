@@ -85,12 +85,15 @@ public class FooterZoomTests
         var cpu = Column("CpuPercent");
         var memory = Column("WorkingSetBytes");
         var pid = Column("Pid");
+        var disk = Column("DiskBytesPerSecond");
         Assert.True(cpu.Width.Value >= size / 13.0 * 68 - 0.6, $"CPU column too narrow at {size}px");
         Assert.True(memory.Width.Value >= size / 13.0 * 82 - 0.6, $"Memory column too narrow at {size}px");
         Assert.True(pid.Width.Value >= size / 13.0 * 62 - 0.6, $"PID column too narrow at {size}px");
+        Assert.True(disk.Width.Value >= size / 13.0 * 80 - 0.6, $"Disk column too narrow at {size}px");
         if (size >= 16)
         {
             Assert.True(cpu.Width.Value - 18 >= 54.3, $"CPU text clips at {size}px");
+            Assert.True(disk.Width.Value - 8 >= 83.8, $"Disk text clips at {size}px");
         }
 
         // Setting the size from outside (the full slider or settings) mirrors into the slider.

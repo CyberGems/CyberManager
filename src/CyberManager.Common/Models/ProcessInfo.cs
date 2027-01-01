@@ -19,6 +19,8 @@ public sealed class ProcessInfo : INotifyPropertyChanged
     private GpuUsage? _gpuUsage;
     private long _workingSetBytes;
     private long _privateBytes;
+    private double _diskReadBytesPerSecond;
+    private double _diskWriteBytesPerSecond;
     private int _threadCount;
     private DateTime _startTime;
     private long _cpuTimeTicks;
@@ -152,6 +154,40 @@ public sealed class ProcessInfo : INotifyPropertyChanged
     public DateTime StartTime { get => _startTime; set => Set(ref _startTime, value); }
     public long CpuTimeTicks { get => _cpuTimeTicks; set => Set(ref _cpuTimeTicks, value); }
 
+    /// <summary>Raw read bytes the process transferred, straight from the NT process snapshot.</summary>
+    public long DiskReadTotalBytes { get; set; }
+    /// <summary>Raw written bytes the process transferred, straight from the NT process snapshot.</summary>
+    public long DiskWriteTotalBytes { get; set; }
+
+    public double DiskReadBytesPerSecond
+    {
+        get => _diskReadBytesPerSecond;
+        set
+        {
+            if (Set(ref _diskReadBytesPerSecond, value))
+            {
+                OnPropertyChanged(nameof(DiskBytesPerSecond));
+                OnPropertyChanged(nameof(DiskFormatted));
+            }
+        }
+    }
+
+    public double DiskWriteBytesPerSecond
+    {
+        get => _diskWriteBytesPerSecond;
+        set
+        {
+            if (Set(ref _diskWriteBytesPerSecond, value))
+            {
+                OnPropertyChanged(nameof(DiskBytesPerSecond));
+                OnPropertyChanged(nameof(DiskFormatted));
+            }
+        }
+    }
+
+    /// <summary>Combined read and write throughput, the value the compact Disk column shows.</summary>
+    public double DiskBytesPerSecond => _diskReadBytesPerSecond + _diskWriteBytesPerSecond;
+
     public ProcessPriorityClass Priority
     {
         get => _priority;
@@ -247,6 +283,24 @@ public sealed class ProcessInfo : INotifyPropertyChanged
     }
 
     public string CpuFormatted => CpuPercent.ToString("F1", CultureInfo.CurrentCulture) + "%";
+
+    private static readonly string[] RateUnits = ["B", "KB", "MB", "GB", "TB", "PB"];
+
+    public string DiskFormatted
+    {
+        get
+        {
+            var bytes = DiskBytesPerSecond;
+            if (!(bytes > 0)) return "0 B/s";
+            var unit = 0;
+            while (bytes >= 1000 && unit < RateUnits.Length - 1)
+            {
+                bytes /= 1000;
+                unit++;
+            }
+            return string.Create(CultureInfo.CurrentCulture, $"{bytes:0.#} {RateUnits[unit]}/s");
+        }
+    }
 
     // The grid column and the copied process info must speak the interface language,
     // so the enum name becomes the "Priority<Key>" catalog lookup. The guard counts the

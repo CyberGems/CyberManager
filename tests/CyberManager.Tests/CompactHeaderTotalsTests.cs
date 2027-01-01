@@ -170,7 +170,7 @@ public class CompactHeaderTotalsTests
         var menu = new ContextMenu();
         view.PopulateColumnVisibilityMenu(menu);
         var headers = menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).ToArray();
-        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid") }, headers);
+        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid"), Strings.T("DiskLedLabel") }, headers);
     });
 
     [Fact]

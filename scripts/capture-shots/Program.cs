@@ -415,7 +415,7 @@ internal static class Program
     {
         string[] timerFields =
         [
-            "_timer", "_diskTimer", "_gpuTimer", "_alertTimer",
+            "_timer", "_diskTimer", "_diskActivityTimer", "_gpuTimer", "_alertTimer",
             "_settingsSaveTimer", "_searchDebounceTimer", "_searchHistoryTimer"
         ];
         foreach (var field in timerFields)
@@ -500,6 +500,10 @@ internal static class Program
             metrics.TotalRamGb);
 
         CallPrivateMethod(win, "ApplyDiskMetrics", diskSnapshot);
+        // The lamps follow the fast probe, which the frozen capture host never runs; seed the
+        // full card's lamp in the reading-and-writing colour the seeded rates describe.
+        var diskCard = (DiskMetricDisplay)GetFieldValue(win, "DiskMetricCard");
+        diskCard.SetActivity(new DiskActivityReading(true, true, true));
     }
 
     private static SystemMetricsSnapshot BuildMetricsSnapshot()
@@ -748,7 +752,8 @@ internal static class Program
             int threads,
             string owner = user,
             ProcessPriorityClass priority = ProcessPriorityClass.Normal,
-            string title = "") => new()
+            string title = "",
+            double diskMb = 0) => new()
             {
                 Pid = pid,
                 ParentPid = 1000,
@@ -760,6 +765,9 @@ internal static class Program
                 CpuPercent = cpu,
                 WorkingSetBytes = memMb * mib,
                 PrivateBytes = (long)(memMb * 0.85) * mib,
+                // Half read and half write so the compact Disk column shows the combined rate.
+                DiskReadBytesPerSecond = diskMb * 500_000,
+                DiskWriteBytesPerSecond = diskMb * 500_000,
                 ThreadCount = threads,
                 StartTime = startBase.AddMinutes(pid % 90),
                 Priority = priority,
@@ -768,19 +776,19 @@ internal static class Program
 
         return
         [
-            P(4120, "blender.exe", "Blender", @"C:\Apps\Blender\blender.exe", 9.4, 2410, 48, title: "studio-scene.blend"),
-            P(5284, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 3.1, 780, 56, title: "CyberGems — Documentation"),
-            P(5312, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 1.8, 520, 32),
+            P(4120, "blender.exe", "Blender", @"C:\Apps\Blender\blender.exe", 9.4, 2410, 48, title: "studio-scene.blend", diskMb: 38.4),
+            P(5284, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 3.1, 780, 56, title: "CyberGems — Documentation", diskMb: 2.8),
+            P(5312, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 1.8, 520, 32, diskMb: 0.6),
             P(5348, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 1.2, 410, 28),
             P(5390, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 0.7, 295, 22),
             P(5416, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 0.4, 212, 18),
             P(5462, "firefox.exe", "Firefox", @"C:\Program Files\Mozilla Firefox\firefox.exe", 0.2, 168, 16),
-            P(6210, "Code.exe", "Visual Studio Code", @"C:\Apps\VSCode\Code.exe", 1.9, 540, 38, title: "capture-config.json"),
+            P(6210, "Code.exe", "Visual Studio Code", @"C:\Apps\VSCode\Code.exe", 1.9, 540, 38, title: "capture-config.json", diskMb: 1.1),
             P(6244, "Code.exe", "Visual Studio Code", @"C:\Apps\VSCode\Code.exe", 1.1, 392, 26),
             P(6288, "Code.exe", "Visual Studio Code", @"C:\Apps\VSCode\Code.exe", 0.6, 264, 18),
             P(6312, "Code.exe", "Visual Studio Code", @"C:\Apps\VSCode\Code.exe", 0.3, 188, 14),
-            P(7104, "obs64.exe", "OBS Studio", @"C:\Program Files\obs-studio\bin\64bit\obs64.exe", 2.8, 612, 42, priority: ProcessPriorityClass.AboveNormal, title: "OBS Studio"),
-            P(7480, "DockerDesktop.exe", "Docker Desktop", @"C:\Program Files\Docker\Docker\DockerDesktop.exe", 1.6, 892, 36, title: "Docker Desktop"),
+            P(7104, "obs64.exe", "OBS Studio", @"C:\Program Files\obs-studio\bin\64bit\obs64.exe", 2.8, 612, 42, priority: ProcessPriorityClass.AboveNormal, title: "OBS Studio", diskMb: 12.4),
+            P(7480, "DockerDesktop.exe", "Docker Desktop", @"C:\Program Files\Docker\Docker\DockerDesktop.exe", 1.6, 892, 36, title: "Docker Desktop", diskMb: 4.8),
             P(8020, "CyberViewer.exe", "CyberViewer", @"C:\Apps\CyberGems\CyberViewer.exe", 0.9, 284, 18, title: "CyberViewer"),
             P(8116, "CyberSnap.exe", "CyberSnap", @"C:\Apps\CyberGems\CyberSnap.exe", 0.5, 196, 16, title: "CyberSnap"),
             P(8204, "CyberNotes.exe", "CyberNotes", @"C:\Apps\CyberGems\CyberNotes.exe", 0.4, 164, 14, title: "CyberNotes"),

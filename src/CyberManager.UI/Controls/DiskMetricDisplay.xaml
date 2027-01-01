@@ -62,7 +62,11 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}"/>
+                    <!-- Same activity lamp as the compact chip, beside the value it describes. -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <local:DiskActivityLed x:Name="FullActivityLed" LensSize="8" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
                 <local:SparklineControl x:Name="ActivityGraph" Grid.Column="1" Height="28" MaxValue="100" MaxSamples="120"
                                         GridLinesBrush="{DynamicResource GraphGridBrush}"
