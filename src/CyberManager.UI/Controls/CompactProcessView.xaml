@@ -684,12 +684,11 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border x:Name="CompactSearchBar"
+                <controls:SearchField x:Name="CompactSearchBar"
                         Grid.Column="0"
                         Height="26"
                         Margin="0,0,6,0"
-                        Padding="0"
-                        Style="{DynamicResource SearchBarStyle}">
+                        CornerRadius="8">
                     <Grid>
                         <!-- No history button: the panel opens when the box gains focus. -->
                         <TextBox x:Name="SearchBox"
@@ -699,6 +698,7 @@
                                  Background="Transparent"
                                  BorderBrush="Transparent"
                                  BorderThickness="0"
+                                 FocusVisualStyle="{x:Null}"
                                  Foreground="{DynamicResource TextBrush}"
                                  CaretBrush="{DynamicResource AccentBrush}"
                                  FontSize="11"
@@ -725,7 +725,7 @@
                                 ToolTip="{Binding [Clear], Source={x:Static i18n:Loc.Instance}}"
                                 AutomationProperties.Name="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}"/>
                     </Grid>
-                </Border>
+                </controls:SearchField>
 
                 <!-- Action order mirrors the full toolbar (badge, new task, refresh, pause, heavy
                      filter, group, system filter, kill, restart) so muscle memory carries between

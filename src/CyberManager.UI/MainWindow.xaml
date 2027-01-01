@@ -268,22 +268,6 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="FontSize" Value="11"/>
         </Style>
-        <Style x:Key="SearchBarStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SearchBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
-                </Trigger>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentGlowBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
         <!-- Full-mode metric cards (CPU and RAM sparklines): button-style hover, the tile
              lifts from CardBrush to CardSecondaryBrush and the caption ink brightens, with
              no accent outline, matching the hardware overview badge. -->
@@ -977,19 +961,18 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 
                     <!-- Search Box -->
-                    <Border x:Name="FullSearchBar" MinWidth="200"
-                            Style="{StaticResource SearchBarStyle}"
-                            Padding="12,0"
+                    <controls:SearchField x:Name="FullSearchBar" MinWidth="200"
+                            CornerRadius="8"
                             Height="38">
-                        <Grid>
+                        <Grid Margin="12,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="⌕" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="⌕" Style="{DynamicResource SearchFieldGlyphStyle}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <!-- No history button: the recent-searches panel opens on focus. -->
-                            <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" LostKeyboardFocus="SearchBox_LostKeyboardFocus"/>
+                            <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" FocusVisualStyle="{x:Null}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" LostKeyboardFocus="SearchBox_LostKeyboardFocus"/>
                             <TextBlock x:Name="SearchHint" Grid.Column="1" Text="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,0,0"/>
                             <Button x:Name="ClearBtn"
                                     Grid.Column="2"
@@ -999,7 +982,7 @@
                                     ToolTip="{Binding [Clear], Source={x:Static i18n:Loc.Instance}}"
                                     AutomationProperties.Name="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}"/>
                         </Grid>
-                    </Border>
+                    </controls:SearchField>
 
                     <Grid x:Name="FullMetricsPanel" Grid.Column="1" Width="540" Margin="10,0,0,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

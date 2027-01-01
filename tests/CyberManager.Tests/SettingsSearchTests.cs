@@ -499,7 +499,7 @@ public class SettingsSearchViewTests
         var view = fixture.View;
         var search = Find<TextBox>(view, "SettingsSearchBox");
         var placeholder = Find<TextBlock>(view, "SettingsSearchPlaceholderLbl");
-        var field = Find<Border>(view, "SettingsSearchFieldBorder");
+        var field = Find<SearchField>(view, "SettingsSearchField");
 
         WpfTestFocus.Activate(fixture.Window);
         view.FocusSearch();
@@ -529,19 +529,23 @@ public class SettingsSearchViewTests
     {
         using var fixture = new ViewFixture(theme);
         var view = fixture.View;
-        var field = Find<Border>(view, "SettingsSearchFieldBorder");
+        var field = Find<SearchField>(view, "SettingsSearchField");
         var placeholder = Find<TextBlock>(view, "SettingsSearchPlaceholderLbl");
         var input = Find<TextBox>(view, "SettingsSearchBox");
+
+        // The shared SearchField template lives in App.xaml, which these view tests do not
+        // load; SearchFieldTests checks its accent layers per theme. Here the hosted field
+        // must still inherit the app palette for its text, placeholder and caret.
+        Assert.Equal(((SolidColorBrush)view.Resources["SubTextBrush"]).Color, ((SolidColorBrush)placeholder.Foreground).Color);
+        Assert.Equal(((SolidColorBrush)view.Resources["TextBrush"]).Color, ((SolidColorBrush)input.Foreground).Color);
+        Assert.Equal(((SolidColorBrush)view.Resources["AccentBrush"]).Color, ((SolidColorBrush)input.CaretBrush).Color);
 
         WpfTestFocus.Activate(fixture.Window);
         view.FocusSearch();
         WpfTestFocus.WaitUntil(() => input.IsKeyboardFocusWithin, "settings search focus");
         Drain();
         Assert.True(input.IsKeyboardFocusWithin);
-        Assert.Equal(((SolidColorBrush)view.Resources["CardBrush"]).Color, ((SolidColorBrush)field.Background).Color);
-        Assert.Equal(((SolidColorBrush)view.Resources["AccentBrush"]).Color, ((SolidColorBrush)field.BorderBrush).Color);
-        Assert.Equal(((SolidColorBrush)view.Resources["SubTextBrush"]).Color, ((SolidColorBrush)placeholder.Foreground).Color);
-        Assert.Equal(((SolidColorBrush)view.Resources["TextBrush"]).Color, ((SolidColorBrush)input.Foreground).Color);
+        Assert.True(field.IsKeyboardFocusWithin);
 
         input.Text = "language";
         Drain();

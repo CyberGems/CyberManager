@@ -95,22 +95,6 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SettingsSearchFieldStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource InputBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
-                </Trigger>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
         <Style x:Key="SettingsSearchClearButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="28"/>
             <Setter Property="Height" Value="28"/>
@@ -254,16 +238,17 @@
 
         <!-- Pinned settings search -->
         <StackPanel Grid.Row="1" MaxWidth="1200" HorizontalAlignment="Stretch" Margin="0,0,0,10">
-            <Border x:Name="SettingsSearchFieldBorder" Height="38" Style="{StaticResource SettingsSearchFieldStyle}" Padding="12,0">
-                <Grid>
+            <controls:SearchField x:Name="SettingsSearchField" Height="38" CornerRadius="10">
+                <Grid Margin="12,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="⌕" Foreground="{DynamicResource SubTextBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="⌕" Style="{DynamicResource SearchFieldGlyphStyle}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox x:Name="SettingsSearchBox" Grid.Column="1"
                              Background="Transparent" BorderThickness="0"
+                             FocusVisualStyle="{x:Null}"
                              Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
                              FontSize="13" Padding="0" VerticalAlignment="Center" VerticalContentAlignment="Center"
                              AutomationProperties.Name="{Binding [SettingsSearchLabel], Source={x:Static i18n:Loc.Instance}}"
@@ -279,7 +264,7 @@
                             AutomationProperties.Name="{Binding [SettingsSearchClear], Source={x:Static i18n:Loc.Instance}}"
                             Click="SettingsSearchClearBtn_Click"/>
                 </Grid>
-            </Border>
+            </controls:SearchField>
             <TextBlock x:Name="SettingsSearchStatusLbl" AutomationProperties.LiveSetting="Polite"
                        FontSize="12" Foreground="{DynamicResource SubTextBrush}"
                        Margin="2,6,0,0" Visibility="Collapsed"/>
