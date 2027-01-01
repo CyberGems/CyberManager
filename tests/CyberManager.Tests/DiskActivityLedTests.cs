@@ -130,12 +130,13 @@ public class DiskActivityLedTests
     });
 
     [Fact]
-    public Task WidgetLampIsProbeFedOnlyWhileItsCompactLayoutIsOnScreen() => OnSta(() =>
+    public Task WidgetLampIsProbeFedInTheExpandedAndCompactLayouts() => OnSta(() =>
     {
         var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateWidgetResources());
         try
         {
             var pill = (DiskActivityIndicator)window.FindName("DiskActivityLed");
+            var graph = (DiskMetricDisplay)window.FindName("DiskGraph");
             Assert.False(window.ShowsDiskLamp);
             window.SetLayoutMode(WidgetLayout.Compact);
             Assert.False(window.ShowsDiskLamp);
@@ -147,8 +148,12 @@ public class DiskActivityLedTests
             Assert.True(window.ShowsDiskLamp);
             window.SetDiskActivity(new DiskActivityReading(true, true, false));
             Assert.Equal(DiskActivityState.Reading, pill.State);
+            Assert.Equal(DiskActivityState.Reading, graph.ActivityState);
+            // The expanded disk graph carries the same lamp, so it keeps the probe running.
             window.SetLayoutMode(WidgetLayout.Expanded);
-            Assert.False(window.ShowsDiskLamp);
+            Assert.True(window.ShowsDiskLamp);
+            window.SetDiskActivity(new DiskActivityReading(true, false, true));
+            Assert.Equal(DiskActivityState.Writing, graph.ActivityState);
             window.SetLayoutMode(WidgetLayout.Minimal);
             Assert.False(window.ShowsDiskLamp);
             window.SetLayoutMode(WidgetLayout.Compact);

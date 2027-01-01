@@ -45,7 +45,7 @@ public sealed class AppSettings
     private static readonly string[] SortableColumns =
     {
         "Name", "Status", "Pid", "UserName", "CpuPercent", "WorkingSetBytes", "ThreadCount", "Priority", "ExePath",
-        "GpuPercent", "GpuEngineFormatted"
+        "GpuPercent", "GpuEngineFormatted", "DiskBytesPerSecond"
     };
 
     /// <summary>

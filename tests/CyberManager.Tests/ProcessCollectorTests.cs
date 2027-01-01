@@ -130,4 +130,29 @@ public class ProcessCollectorTests
 
         Assert.Throws<OperationCanceledException>(() => collector.Collect(cts.Token));
     }
+
+    [Fact]
+    public void Collect_ReportsPerProcessDiskTotalsFromTheSameSnapshot()
+    {
+        var collector = new ProcessCollector();
+        var first = collector.Collect().Single(process => process.Pid == Environment.ProcessId);
+
+        // Writing a temporary file moves the process's own I/O byte counters; reading them
+        // must not need a second syscall, because they travel in the process snapshot.
+        var path = Path.Combine(Path.GetTempPath(), $"cybergems-disk-{Guid.NewGuid():N}.bin");
+        try
+        {
+            File.WriteAllBytes(path, new byte[4 * 1024 * 1024]);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+
+        var second = collector.Collect().Single(process => process.Pid == Environment.ProcessId);
+        Assert.True(second.DiskWriteTotalBytes > first.DiskWriteTotalBytes,
+            $"write total did not grow: {first.DiskWriteTotalBytes} -> {second.DiskWriteTotalBytes}");
+        Assert.True(second.DiskReadTotalBytes >= first.DiskReadTotalBytes);
+        Assert.True(second.DiskWriteBytesPerSecond > 0, "the disk tracker did not compute a write rate");
+    }
 }

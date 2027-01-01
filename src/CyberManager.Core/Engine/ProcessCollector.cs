@@ -16,6 +16,7 @@ public sealed class ProcessCollector
     private const int StatusInfoLengthMismatch = unchecked((int)0xC0000004);
 
     private readonly ProcessCpuTracker _cpuTracker = new();
+    private readonly ProcessDiskTracker _diskTracker = new();
     private readonly ConcurrentDictionary<ProcessCacheKey, string> _pathCache = new();
     private readonly ConcurrentDictionary<ProcessCacheKey, string> _userNameCache = new();
     private readonly ConcurrentDictionary<string, string> _friendlyNameCache =
@@ -74,6 +75,9 @@ public sealed class ProcessCollector
 
         // 3. Compute Delta CPU % for all processes
         _cpuTracker.Update(result, curTimestamp, Stopwatch.Frequency, Environment.ProcessorCount);
+
+        // 4. Per-process disk throughput from the IoCounters already present in that snapshot
+        _diskTracker.Update(result, curTimestamp, Stopwatch.Frequency);
 
         // Clean dead PIDs from cache
         var currentProcesses = result
@@ -166,6 +170,8 @@ public sealed class ProcessCollector
                     WorkingSetBytes = (long)spi.WorkingSetSize,
                     PrivateBytes = (long)spi.PrivatePageCount,
                     CpuTimeTicks = spi.UserTime + spi.KernelTime,
+                    DiskReadTotalBytes = (long)spi.ReadTransferCount,
+                    DiskWriteTotalBytes = (long)spi.WriteTransferCount,
                     Priority = MapBasePriority(spi.BasePriority)
                 };
 
@@ -487,6 +493,14 @@ public sealed class ProcessCollector
         public UIntPtr PagefileUsage;
         public UIntPtr PeakPagefileUsage;
         public UIntPtr PrivatePageCount;
+        // IO_COUNTERS tail of the same native struct: already in the buffer, so reading the
+        // per-process disk totals costs no extra kernel query.
+        public long ReadOperationCount;
+        public long WriteOperationCount;
+        public long OtherOperationCount;
+        public long ReadTransferCount;
+        public long WriteTransferCount;
+        public long OtherTransferCount;
     }
 
     [DllImport("ntdll.dll")]

@@ -44,6 +44,34 @@ public class ProcessInfoTests
     }
 
     [Fact]
+    public void DiskFormatted_Zero_ShowsZeroBytesPerSecond()
+    {
+        var info = new ProcessInfo();
+        Assert.Equal("0 B/s", info.DiskFormatted);
+        Assert.Equal(0, info.DiskBytesPerSecond);
+    }
+
+    [Fact]
+    public void DiskFormatted_CombinesReadAndWriteRates()
+    {
+        var info = new ProcessInfo { DiskReadBytesPerSecond = 8_000_000, DiskWriteBytesPerSecond = 4_400_000 };
+        Assert.Equal(12_400_000, info.DiskBytesPerSecond, 6);
+        Assert.Contains("MB/s", info.DiskFormatted);
+        Assert.StartsWith("12", info.DiskFormatted);
+    }
+
+    [Fact]
+    public void DiskRates_RaiseDerivedPropertyChanges()
+    {
+        var info = new ProcessInfo();
+        var changed = new List<string>();
+        info.PropertyChanged += (_, args) => changed.Add(args.PropertyName ?? "");
+        info.DiskWriteBytesPerSecond = 1_000;
+        Assert.Contains(nameof(ProcessInfo.DiskBytesPerSecond), changed);
+        Assert.Contains(nameof(ProcessInfo.DiskFormatted), changed);
+    }
+
+    [Fact]
     public void Status_DefaultIsRunning()
     {
         var info = new ProcessInfo();

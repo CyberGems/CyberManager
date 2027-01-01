@@ -573,14 +573,19 @@ public partial class FloatingMetricsWindow : Window
         if (_layoutMode == WidgetLayout.Minimal) UpdateBarValues();
     }
 
-    /// <summary>Feeds one disk activity probe to the lamp in the compact layout.</summary>
-    public void SetDiskActivity(DiskActivityReading reading) => DiskActivityLed.SetActivity(reading);
+    /// <summary>Feeds one disk activity probe to the lamps in the expanded and compact layouts.</summary>
+    public void SetDiskActivity(DiskActivityReading reading)
+    {
+        DiskActivityLed.SetActivity(reading);
+        DiskGraph.SetActivity(reading);
+    }
 
     /// <summary>
-    /// Whether the disk lamp is on screen. Only the compact layout shows it, so the host stops
-    /// the fast probe while the widget is hidden or in another layout.
+    /// Whether a disk lamp is on screen. The expanded graph and the compact pill carry one;
+    /// the minimal bars do not, so the host stops the fast probe while the widget is hidden or
+    /// in the minimal layout.
     /// </summary>
-    public bool ShowsDiskLamp => IsVisible && _compactMode;
+    public bool ShowsDiskLamp => IsVisible && _layoutMode != WidgetLayout.Minimal;
 
     private void UpdateBarValues()
     {

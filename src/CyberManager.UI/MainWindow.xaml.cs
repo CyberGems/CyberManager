@@ -885,15 +885,17 @@ public partial class MainWindow : Window
         }
     }
 
-    // The compact footer chip, or the widget's compact layout, which is the only one with a lamp.
+    // The full card, the compact footer chip, or the widget's expanded/compact layout: every
+    // main-window mode shows a lamp whenever the window is visible, and the minimal widget does not.
     private bool ShouldSampleDiskActivity =>
-        (_isCompactMode && IsVisible && WindowState != WindowState.Minimized) ||
+        (IsVisible && WindowState != WindowState.Minimized) ||
         _metricsWidget?.ShowsDiskLamp == true;
 
     private void StopDiskActivitySampling()
     {
         _diskActivityTimer.Stop();
         CompactView.SetDiskActivity(default);
+        DiskMetricCard.SetActivity(default);
         _metricsWidget?.SetDiskActivity(default);
     }
 
@@ -918,7 +920,11 @@ public partial class MainWindow : Window
 
     private void ApplyDiskActivity(DiskActivityReading reading)
     {
-        if (_isCompactMode && IsVisible) CompactView.SetDiskActivity(reading);
+        if (IsVisible)
+        {
+            CompactView.SetDiskActivity(reading);
+            DiskMetricCard.SetActivity(reading);
+        }
         if (_metricsWidget is { ShowsDiskLamp: true } widget) widget.SetDiskActivity(reading);
     }
 
@@ -1017,7 +1023,7 @@ public partial class MainWindow : Window
 
             App.Settings.SetWidgetLayout(monitorName, layout, screenSize);
             ThrottledSaveSettings();
-            // The disk lamp exists only in the compact layout, so the probe follows the layout.
+            // The disk lamp is hidden only in the widget's minimal layout; the probe follows the layout.
             UpdateTimerState();
         };
         // The widget hides and shows on its own (tray, close button); the probe must follow.
@@ -1367,7 +1373,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            newDirection = (sortMember is "CpuPercent" or "WorkingSetBytes" or "ThreadCount" or "GpuPercent")
+            newDirection = (sortMember is "CpuPercent" or "WorkingSetBytes" or "ThreadCount" or "GpuPercent" or "DiskBytesPerSecond")
                 ? ListSortDirection.Descending
                 : ListSortDirection.Ascending;
         }
@@ -1423,11 +1429,20 @@ public partial class MainWindow : Window
         SearchHint.Visibility = string.IsNullOrEmpty(q) ? Visibility.Visible : Visibility.Collapsed;
         ClearBtn.Visibility = string.IsNullOrEmpty(q) ? Visibility.Collapsed : Visibility.Visible;
 
+        // Columns that exist in only one grid fall back to the default sort in the other mode,
+        // so the list never sorts by a column the current grid cannot show.
         var compactGpuFallback = _isCompactMode && (_sortColumn is "GpuPercent" or "GpuEngineFormatted");
-        var effectiveSort = compactGpuFallback ? AppSettings.DefaultSortColumn : _sortColumn;
-        var effectiveDirection = compactGpuFallback ? ListSortDirection.Descending : _sortDirection;
+        var compactOnlyDiskFallback = !_isCompactMode && _sortColumn == "DiskBytesPerSecond";
+        var fallbackSort = compactGpuFallback || compactOnlyDiskFallback;
+        var effectiveSort = fallbackSort ? AppSettings.DefaultSortColumn : _sortColumn;
+        var effectiveDirection = fallbackSort ? ListSortDirection.Descending : _sortDirection;
         foreach (var column in CompactView.ProcessGrid.Columns)
             column.SortDirection = column.SortMemberPath == effectiveSort ? effectiveDirection : null;
+        if (!_isCompactMode)
+        {
+            foreach (var column in ProcGrid.Columns)
+                column.SortDirection = column.SortMemberPath == effectiveSort ? effectiveDirection : null;
+        }
         _view = ProcessListViewModel.Build(
             _all,
             new ProcessListQuery(

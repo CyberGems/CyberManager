@@ -49,6 +49,15 @@ public sealed class DiskActivityLed : FrameworkElement
 
     public DiskActivityState State => _state;
 
+    /// <summary>Catalog key of the state label, shared by the tooltips that describe the lamp.</summary>
+    internal static string StateLabelKey(DiskActivityState state) => state switch
+    {
+        DiskActivityState.ReadingAndWriting => "DiskReadingWriting",
+        DiskActivityState.Reading => "DiskReading",
+        DiskActivityState.Writing => "DiskWriting",
+        _ => "DiskIdle"
+    };
+
     /// <summary>Lens colour of the current state, resolved from the theme each time it changes.</summary>
     internal Color CurrentColor => _color ?? ResolveColor();
 

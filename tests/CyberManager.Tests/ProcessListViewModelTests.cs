@@ -98,6 +98,69 @@ public class ProcessListViewModelTests
         Assert.True(result[1].IsGroupChild);
     }
 
+    private static readonly int[] ExpectedDiskOrder = [30, 20, 10];
+
+    [Fact]
+    public void SortByDiskBytesPerSecond_DescendingOrdersByCombinedThroughput()
+    {
+        var processes = new[]
+        {
+            new ProcessInfo { Pid = 10, Name = "A.exe", DiskReadBytesPerSecond = 100, DiskWriteBytesPerSecond = 50 },
+            new ProcessInfo { Pid = 20, Name = "B.exe", DiskReadBytesPerSecond = 10, DiskWriteBytesPerSecond = 500 },
+            new ProcessInfo { Pid = 30, Name = "C.exe", DiskReadBytesPerSecond = 900, DiskWriteBytesPerSecond = 10 }
+        };
+        var query = new ProcessListQuery(
+            Search: "",
+            ShowIdleProcess: true,
+            GroupProcesses: false,
+            DimSuspended: false,
+            SortColumn: "DiskBytesPerSecond",
+            SortDirection: ListSortDirection.Descending,
+            ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+
+        var result = ProcessListViewModel.Build(processes, query);
+        Assert.Equal(ExpectedDiskOrder, result.Select(process => process.Pid));
+    }
+
+    [Fact]
+    public void Grouping_SumsDiskRatesAcrossInstances()
+    {
+        var processes = new[]
+        {
+            new ProcessInfo { Pid = 10, Name = "App.exe", DiskReadBytesPerSecond = 100, DiskWriteBytesPerSecond = 50 },
+            new ProcessInfo { Pid = 11, Name = "App.exe", DiskReadBytesPerSecond = 20, DiskWriteBytesPerSecond = 300 }
+        };
+        var query = new ProcessListQuery(
+            Search: "",
+            ShowIdleProcess: true,
+            GroupProcesses: true,
+            DimSuspended: false,
+            SortColumn: "DiskBytesPerSecond",
+            SortDirection: ListSortDirection.Descending,
+            ExpandedGroups: new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+
+        var result = ProcessListViewModel.Build(processes, query);
+        var parent = Assert.Single(result);
+        Assert.True(parent.IsGroupParent);
+        Assert.Equal(120, parent.DiskReadBytesPerSecond, 6);
+        Assert.Equal(350, parent.DiskWriteBytesPerSecond, 6);
+        Assert.Equal(470, parent.DiskBytesPerSecond, 6);
+    }
+
+    [Fact]
+    public void Update_PreservesDiskFieldsOnRetainedRows()
+    {
+        var initial = new[] { new ProcessInfo { Pid = 5, Name = "App.exe", DiskReadBytesPerSecond = 100, DiskWriteBytesPerSecond = 40 } };
+        var viewModel = new ProcessListViewModel();
+        viewModel.Update(initial);
+        var row = viewModel.Items.Single();
+        viewModel.Update([new ProcessInfo { Pid = 5, Name = "App.exe", DiskReadBytesPerSecond = 900, DiskWriteBytesPerSecond = 100 }]);
+        Assert.Same(row, viewModel.Items.Single());
+        Assert.Equal(900, row.DiskReadBytesPerSecond, 6);
+        Assert.Equal(100, row.DiskWriteBytesPerSecond, 6);
+        Assert.Equal(1000, row.DiskBytesPerSecond, 6);
+    }
+
     [Fact]
     public void SortByName_Ascending_IsCaseInsensitiveAndAlphabetical()
     {

@@ -272,17 +272,39 @@ if (APP === 'CyberManager') {
   const nativeDisk = fs.readFileSync('src/CyberManager.Core/Engine/NativeDiskPerformanceSource.cs', 'utf8');
   const widgetSource = fs.readFileSync('src/CyberManager.UI/Dialogs/FloatingMetricsWindow.xaml.cs', 'utf8');
   if (!pillXaml.includes('DiskActivityLed') || !chipXaml.includes('x:Name="ActivityLed"') ||
+      !chipXaml.includes('x:Name="FullActivityLed"') ||
       pillXaml.includes('DropShadowEffect') ||
       !collector.includes('public DiskActivityReading SampleActivity()') ||
       !nativeDisk.includes('public DiskActivityReading ReadActivity()') || !nativeDisk.includes('device.ActivityPrevious') ||
       !mainSource.includes('await Task.Run(_diskCollector.SampleActivity)') ||
       !mainSource.includes('private bool ShouldSampleDiskActivity') || !mainSource.includes('StopDiskActivitySampling();') ||
-      !widgetSource.includes('public bool ShowsDiskLamp =>') ||
+      !mainSource.includes('DiskMetricCard.SetActivity(reading)') ||
+      !widgetSource.includes('public bool ShowsDiskLamp =>') || !widgetSource.includes('DiskGraph.SetActivity(reading)') ||
       !compactSearch.includes('public void SetDiskActivity(DiskActivityReading reading)')) {
     console.error('SMOKE FAIL CyberManager - disk activity lamp, fast probe or its visibility gating missing');
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager disk activity lamp and fast probe');
+
+  // Compact per-process Disk column: throughput comes from the IoCounters already present in the
+  // NT process snapshot, so the column adds no second syscall per refresh.
+  const diskTracker = fs.readFileSync('src/CyberManager.Core/Engine/ProcessDiskTracker.cs', 'utf8');
+  const processCollector = fs.readFileSync('src/CyberManager.Core/Engine/ProcessCollector.cs', 'utf8');
+  const processInfo = fs.readFileSync('src/CyberManager.Common/Models/ProcessInfo.cs', 'utf8');
+  const processListVm = fs.readFileSync('src/CyberManager.UI/ViewModels/ProcessListViewModel.cs', 'utf8');
+  const compactSource = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml.cs', 'utf8');
+  if (!compactLayout.includes('SortMemberPath="DiskBytesPerSecond"') ||
+      !compactLayout.includes('Binding="{Binding DiskFormatted}"') ||
+      !compactSource.includes('"DiskBytesPerSecond" => BaseDiskColumnWidth') ||
+      !compactSource.includes('LocalizeColumn("DiskBytesPerSecond", "DiskLedLabel")') ||
+      !processInfo.includes('public string DiskFormatted') ||
+      !processCollector.includes('ReadTransferCount') || !processCollector.includes('_diskTracker.Update(') ||
+      !diskTracker.includes('public sealed class ProcessDiskTracker') ||
+      !processListVm.includes('"DiskBytesPerSecond" => ascending')) {
+    console.error('SMOKE FAIL CyberManager - compact per-process Disk column or its NT counters missing');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager compact per-process Disk column');
   const overview = fs.readFileSync('src/CyberManager.UI/Controls/HardwareOverview.cs', 'utf8');
   if (!overview.includes('HardwareOverview : Button') ||
       !fullLayout.includes('VerticalAlignment="Center" Click="SystemInfo_Click"') ||
