@@ -384,6 +384,9 @@ if (APP === 'CyberManager') {
       !headerContextMenu.includes('MoveFocus') ||
       !keyboardSource.includes('HeaderContextMenu.TryNavigateFocusedHeader(grid, e,') ||
       !compactSource.includes('HeaderContextMenu.TryNavigate') ||
+      !compactSource.includes('FreezeFlexibleColumns') ||
+      !compactSource.includes('HeaderGripper_DragStarted') ||
+      !compactLayout.includes('ScrollViewer.HorizontalScrollBarVisibility="Auto"') ||
       !mainSource.includes('HeaderContextMenu.TryNavigate') ||
       !shortcutSheet.includes('header-navigate') ||
       !headerContextMenu.includes('focusFirstItem') ||
