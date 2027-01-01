@@ -36,14 +36,15 @@ public class CompactWindowDragTests
         settings.RaiseEvent(buttonPress);
         Assert.Equal(2, drags);
 
-        // The disk chip lives in the footer next to the status line, not in the title bar: a chip
-        // that dragged the window would fight the list above it, so it only opens disk performance.
-        var disk = Assert.IsType<DiskMetricDisplay>(view.FindName("DiskMetricChip"));
-        var diskButton = Assert.IsType<DraggableWidgetButton>(disk.FindName("ActivityButton"));
-        Assert.False(diskButton.IsWindowDragEnabled);
+        // The disk total and lamp live in the Disk column header, not in the title bar, and the
+        // footer carries only the status line and the row zoom control now.
+        var grid = Assert.IsType<DataGrid>(view.FindName("CompactGrid"));
+        var diskColumn = Assert.Single(grid.Columns.Cast<DataGridColumn>(),
+            column => column.SortMemberPath == "DiskBytesPerSecond");
+        Assert.IsType<DiskHeaderContent>(diskColumn.Header);
+        Assert.Null(view.FindName("DiskMetricChip"));
         var footer = Assert.IsType<Grid>(view.FindName("CompactFooter"));
-        Assert.Contains(disk, Descendants(footer));
-        Assert.DoesNotContain(disk, Descendants(fixture.TitleBar));
+        Assert.Single(Descendants(footer).OfType<FrameworkElement>(), element => element.Name == "CompactZoomPanel");
     });
 
     [Fact]

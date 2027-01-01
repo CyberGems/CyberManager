@@ -2,9 +2,11 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Media;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
+using CyberManager.Core.Engine;
 using CyberManager.UI.Controls;
 using CyberManager.UI.Services;
 using Xunit;
@@ -12,9 +14,10 @@ using Xunit;
 namespace CyberManager.Tests;
 
 /// <summary>
-/// The compact Disk column: per-process throughput from the NT snapshot, localised header,
-/// enough width for the rate text and its heading at every zoom level, and hideable from the
-/// column menu because, unlike CPU and RAM, it carries no system total.
+/// The compact Disk column: per-process throughput from the NT snapshot, the machine-wide total
+/// and activity lamp right of its localised caption, and enough width for the values, label,
+/// lamp and sort arrow at every zoom level and locale. Moving the total into the header makes it
+/// a pinned total column like CPU and RAM.
 /// </summary>
 [Collection(WpfDesktopSequential.Name)]
 public class CompactDiskColumnTests
@@ -22,6 +25,7 @@ public class CompactDiskColumnTests
     private static readonly double[] Widths = [500, 560, 700];
     private static readonly double[] FontSizes = [11, 13, 17];
     private static readonly string[] RateTexts = ["12.4 MB/s", "999.9 MB/s"];
+    private static readonly Color DiskFallback = Color.FromRgb(0xA7, 0x8B, 0xFA);
 
     [Theory]
     [InlineData(AppTheme.CyberManager)]
@@ -37,25 +41,38 @@ public class CompactDiskColumnTests
             var grid = (DataGrid)view.FindName("CompactGrid");
             var column = Assert.IsType<DataGridTextColumn>(
                 grid.Columns.Single(c => c.SortMemberPath == "DiskBytesPerSecond"));
-            Assert.Equal("DiskFormatted", (column.Binding as System.Windows.Data.Binding)?.Path.Path);
+            Assert.Equal("DiskFormatted", (column.Binding as Binding)?.Path.Path);
+            var tooltipSetter = Assert.Single(column.ElementStyle.Setters.OfType<Setter>(),
+                setter => setter.Property == FrameworkElement.ToolTipProperty);
+            Assert.Equal("DiskRatesDetails", Assert.IsType<Binding>(tooltipSetter.Value).Path.Path);
+            var headerContent = Assert.IsType<DiskHeaderContent>(column.Header);
+            Assert.Same(headerContent, view.FindName("DiskHeader"));
 
             foreach (var language in Languages.All)
             {
                 using var languageScope = Strings.UseLanguage(language);
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language.Code);
                 view.ApplyLanguage();
+                view.UpdateDiskMetrics(new DiskTelemetrySnapshot
+                {
+                    Status = DiskMetricsStatus.Ready,
+                    Combined = new DiskMetrics { ActivePercent = 37.5 }
+                });
                 Assert.Equal(Strings.T("DiskLedLabel"), column.Header?.ToString());
+                Assert.Equal($"{37.5:F1}%", headerContent.Total);
+                Assert.Equal(UsageHeat.ColorFor(37.5, DiskFallback), ((SolidColorBrush)headerContent.TotalBrush).Color);
 
                 foreach (var size in FontSizes)
                 {
                     view.RowFontSize = size;
-                    var scaled = size / 13.0 * 80;
+                    var scaled = size / 13.0 * 88;
                     foreach (var width in Widths)
                     {
+                        column.SortDirection = System.ComponentModel.ListSortDirection.Descending;
                         Layout(view, width);
                         var label = $"{language.Code} width={width} size={size}";
-                        Assert.True(column.ActualWidth + 0.5 >= Math.Max(Math.Round(scaled), 72),
-                            $"{label}: Disk column is {column.ActualWidth:F1}, expected at least {Math.Max(Math.Round(scaled), 72):F1}");
+                        Assert.True(column.ActualWidth + 0.5 >= Math.Max(Math.Round(scaled), 88),
+                            $"{label}: Disk column is {column.ActualWidth:F1}, expected at least {Math.Max(Math.Round(scaled), 88):F1}");
 
                         // The rate text fits inside the cell's 8px left margin.
                         foreach (var sample in RateTexts)
@@ -67,19 +84,23 @@ public class CompactDiskColumnTests
                                 $"{label}: '{sample}' needs {measured:F1} DIP, column has {column.ActualWidth - 8:F1}");
                         }
 
-                        // The localised heading and the sort arrow stay inside the header.
+                        // The caption, lamp, total and sort arrow stay inside the header.
                         var header = HeaderOf(grid, "DiskBytesPerSecond");
-                        column.SortDirection = System.ComponentModel.ListSortDirection.Descending;
-                        Layout(view, width);
-                        header = HeaderOf(grid, "DiskBytesPerSecond");
-                        var headerText = new FormattedText(Strings.T("DiskLedLabel"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                            new Typeface(view.FontFamily, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 11.5, Brushes.Black, 1.0)
-                            .WidthIncludingTrailingWhitespace;
+                        header.ApplyTemplate();
+                        var headerBounds = Bounds(header, view);
+                        var contentBounds = Bounds(headerContent, view);
+                        var labelBounds = Bounds(headerContent.LabelElement, view);
+                        var ledBounds = Bounds(headerContent.Led, view);
+                        var totalBounds = Bounds(headerContent.TotalElement, view);
                         var arrow = Assert.IsType<System.Windows.Shapes.Path>(header.Template.FindName("SortArrow", header));
-                        Assert.True(Bounds(arrow, view).Right <= Bounds(header, view).Right + 0.5,
-                            $"{label}: sort arrow is clipped");
-                        Assert.True(Bounds(header, view).Left + 8 + headerText <= Bounds(arrow, view).Left + 0.5,
-                            $"{label}: heading '{Strings.T("DiskLedLabel")}' overlaps the sort arrow");
+                        var arrowBounds = Bounds(arrow, view);
+                        Assert.True(contentBounds.Left >= headerBounds.Left - 0.5 && contentBounds.Right <= headerBounds.Right + 0.5,
+                            $"{label}: header content leaves the column");
+                        Assert.True(labelBounds.Right <= ledBounds.Left + 0.5, $"{label}: lamp overlaps '{headerContent.Label}'");
+                        Assert.True(ledBounds.Left - labelBounds.Right <= 8, $"{label}: lamp is not next to '{headerContent.Label}'");
+                        Assert.True(totalBounds.Top >= labelBounds.Bottom - 0.5, $"{label}: total is not below the caption");
+                        Assert.True(ledBounds.Right <= arrowBounds.Left + 0.5, $"{label}: '{headerContent.Label}' and lamp overlap the sort arrow");
+                        Assert.True(arrowBounds.Right <= headerBounds.Right + 0.5, $"{label}: sort arrow is clipped");
                     }
                 }
             }
@@ -92,17 +113,32 @@ public class CompactDiskColumnTests
     });
 
     [Fact]
-    public Task DiskColumnIsHideableAndNotATotalColumn() => OnSta(() =>
+    public Task DiskColumnCarriesSystemTotalAndStaysInTheMenu() => OnSta(() =>
     {
         var view = CreateView(AppTheme.CyberManager);
         view.ApplyLanguage();
         Layout(view, 560);
         var menu = new ContextMenu();
         view.PopulateColumnVisibilityMenu(menu);
-        var diskItem = Assert.Single(menu.Items.OfType<MenuItem>(), item => item.Header?.ToString() == Strings.T("DiskLedLabel"));
-        Assert.True(diskItem.IsEnabled, "the Disk column must be hideable");
-        var header = HeaderOf((DataGrid)view.FindName("CompactGrid"), "DiskBytesPerSecond");
-        Assert.Null(header.ToolTip);
+        var labels = menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).ToArray();
+        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid") }, labels);
+        Assert.Null(view.FindName("DiskMetricChip"));
+
+        var header = Assert.IsType<DiskHeaderContent>(view.FindName("DiskHeader"));
+        Assert.Equal("—", header.Total);
+        view.UpdateDiskMetrics(new DiskTelemetrySnapshot
+        {
+            Status = DiskMetricsStatus.Ready,
+            Combined = new DiskMetrics { ActivePercent = 81 }
+        });
+        Assert.Equal($"{81:F1}%", header.Total);
+        // Critical disk usage shares the CPU/RAM heat ramp and turns red.
+        Assert.NotEqual(UsageHeat.ColorFor(10, DiskFallback), ((SolidColorBrush)header.TotalBrush).Color);
+
+        view.SetDiskActivity(new DiskActivityReading(true, true, true));
+        Assert.Equal(DiskActivityState.ReadingAndWriting, header.ActivityState);
+        view.SetDiskActivity(default);
+        Assert.Equal(DiskActivityState.Unavailable, header.ActivityState);
     });
 
     private static CompactProcessView CreateView(AppTheme theme)

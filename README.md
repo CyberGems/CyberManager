@@ -85,9 +85,9 @@ When a PC slows down, Task Manager is the first thing you open — and often the
 <p align="center"><em>Process table with live CPU and RAM sparklines, category filters, priority and path inspection, and themeable status bar.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/compact-en.png" alt="CyberManager Compact mode window with system-wide CPU and RAM totals in the column headers, heatmap rows, the per-process Disk column and the disk activity lamp in the footer" width="520" />
+  <img src="./docs/screenshots/compact-en.png" alt="CyberManager Compact mode window with system-wide CPU, RAM and disk totals in the column headers, heatmap rows, the per-process Disk column and the disk activity lamp beside the Disk caption" width="520" />
 </p>
-<p align="center"><em>Always-on-top Compact mode: processes, search, system-wide CPU/RAM totals in the column headers, per-process disk usage and the disk lamp in the footer.</em></p>
+<p align="center"><em>Always-on-top Compact mode: processes, search, system-wide CPU/RAM/disk totals in the column headers, per-process disk usage and the disk lamp beside the Disk caption.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/services-en.png" alt="CyberManager Services tab listing Windows services with state filters and confirmed control actions" />
@@ -144,7 +144,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Search History** — Persistent recent queries available from both search bars
 - **Process Grouping** — Group by application with expandable tree hierarchy
 - **Resource Heatmap** — Adaptive CPU/RAM thermal tinting (green → yellow → red)
-- **Per-Process Disk Usage** — Compact mode adds a Disk column with each process's combined read and write throughput, read from the same NT process snapshot with no extra system query
+- **Per-Process Disk Usage** — Full and Compact modes show a Disk column with each process's combined read and write throughput, read from the same NT process snapshot with no extra system query. Hover any rate for its read/write breakdown
 - **Heavy Process Filter** — Show the 10 processes with the highest combined CPU/RAM usage
 - **Column Visibility Menu** — Right-click a column header to show or hide columns; the layout is remembered
 - **Remembered Sorting** — The sorted column and direction persist between sessions
@@ -184,7 +184,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars.
   Size is remembered per display; double-click the background to cycle sizes. Click a metric to open its Performance section. Click the
   branding for About; drag the branding or any metric to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
-- **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) beside the disk value in the Full card, the Compact footer and the widget's expanded and compact layouts. Its own 100 ms probe keeps short bursts visible, and the tooltip names the current state. Click it or press `Ctrl+4` to open disk performance
+- **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) beside the DISK caption in the Full card, the Compact Disk column header and the widget's expanded graph, plus the widget's compact layout. The Compact header carries the system-wide disk total aligned with the CPU and RAM totals. Its own 100 ms probe keeps short bursts visible, and the tooltip names the current state. Click the Full card or widget LED or press `Ctrl+4` to open disk performance
 - **Persistent Update Notices** — Available updates stay visible from either title bar or the notification-area menu
 - **Performance View**: Integrated view with 5 tabs:
   - **Summary** — Dual sparklines, GPU model and dedicated VRAM, a shared hardware overview, system totals and hardware topology

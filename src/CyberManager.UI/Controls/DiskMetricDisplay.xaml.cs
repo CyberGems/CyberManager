@@ -9,13 +9,11 @@ using CyberManager.UI.Services;
 namespace CyberManager.UI.Controls;
 
 /// <summary>
-/// Shared disk activity card and compact chip: the full card, the widget's expanded disk graph
-/// and the compact footer chip all carry the same activity lamp and tooltip.
+/// Shared disk activity card: the full card and the widget's expanded disk graph carry the same
+/// activity lamp beside the DISK caption and the same tooltip.
 /// </summary>
 public partial class DiskMetricDisplay : UserControl
 {
-    public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(
-        nameof(IsCompact), typeof(bool), typeof(DiskMetricDisplay), new PropertyMetadata(false));
     public static readonly DependencyProperty ValueWidthProperty = DependencyProperty.Register(
         nameof(ValueWidth), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(double.NaN));
     public double ValueWidth { get => (double)GetValue(ValueWidthProperty); set => SetValue(ValueWidthProperty, value); }
@@ -23,7 +21,6 @@ public partial class DiskMetricDisplay : UserControl
     private readonly ContentControl _actionHint = new() { Margin = new Thickness(0, 8, 0, 0) };
     private DiskTelemetrySnapshot _snapshot = new();
 
-    public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
     public event RoutedEventHandler? OpenRequested;
 
     public DiskMetricDisplay()
@@ -36,8 +33,7 @@ public partial class DiskMetricDisplay : UserControl
         panel.Children.Add(_actionHint);
         tip.Content = panel;
         ActivityButton.ToolTip = tip;
-        // SetActivity feeds both lamps in lock step, so one state event covers the tooltip.
-        ActivityLed.StateChanged += (_, _) => RenderTooltip();
+        FullActivityLed.StateChanged += (_, _) => RenderTooltip();
         RefreshLocalization();
     }
 
@@ -51,18 +47,14 @@ public partial class DiskMetricDisplay : UserControl
         RenderMetrics();
     }
 
-    /// <summary>Feeds one activity probe to the lamps in both layouts.</summary>
-    public void SetActivity(DiskActivityReading reading)
-    {
-        FullActivityLed.SetActivity(reading);
-        ActivityLed.SetActivity(reading);
-    }
+    /// <summary>Feeds one activity probe to the lamp.</summary>
+    public void SetActivity(DiskActivityReading reading) => FullActivityLed.SetActivity(reading);
 
-    internal DiskActivityState ActivityState => ActivityLed.State;
+    internal DiskActivityState ActivityState => FullActivityLed.State;
 
     public void RefreshLocalization()
     {
-        FullLabel.Text = CompactLabel.Text = Strings.T("DiskLedLabel");
+        FullLabel.Text = Strings.T("DiskLedLabel");
         _actionHint.Content = HotkeyToolTipContent.WithShortcut(Strings.T("OpenDiskPerformance"), KeyboardShortcuts.Disks);
         AutomationProperties.SetName(ActivityButton, Strings.T("OpenDiskPerformance"));
         AutomationProperties.SetAcceleratorKey(ActivityButton, KeyboardShortcuts.Disks);
@@ -74,10 +66,9 @@ public partial class DiskMetricDisplay : UserControl
         var ready = _snapshot.Status == DiskMetricsStatus.Ready;
         var disk = _snapshot.Combined;
         var active = Math.Clamp(disk.ActivePercent, 0, 100);
-        FullValue.Text = CompactValue.Text = ready ? $"{active:F1}%" : "—";
+        FullValue.Text = ready ? $"{active:F1}%" : "—";
         Heat.Opacity = ready ? active / 100 * 0.18 : 0;
-        if (!IsCompact)
-            ActivityGraph.UpdateHistory(ready ? disk.ActiveHistory : [], null, disk, DiskMetricsCollector.SampleInterval);
+        ActivityGraph.UpdateHistory(ready ? disk.ActiveHistory : [], null, disk, DiskMetricsCollector.SampleInterval);
         RenderTooltip();
     }
 

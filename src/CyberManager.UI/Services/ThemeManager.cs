@@ -200,6 +200,7 @@ public static class ThemeManager
             _ => ("#70529D", "#2570529D")
         };
         Set("DiskBrush", disk); Set("DiskFillBrush", diskFill);
+        res["DiskColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(disk)!;
         Set("CpuBrush", p.Cpu);
         Set("CpuFillBrush", p.CpuFill); Set("CpuSecondaryBrush", p.CpuSecondary);
         Set("CpuSecondaryFillBrush", p.CpuSecondaryFill);

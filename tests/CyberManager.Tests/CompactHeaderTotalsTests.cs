@@ -24,9 +24,10 @@ public class CompactHeaderTotalsTests
     private const double HeaderHeight = 36;
     private static readonly double[] Widths = [500, 560, 700];
     private static readonly double[] Percentages = [0, 9.9, 10, 79.9, 80, 99.9, 100];
-    private static readonly string[] TotalColumns = ["CpuPercent", "WorkingSetBytes"];
+    private static readonly string[] TotalColumns = ["CpuPercent", "WorkingSetBytes", "DiskBytesPerSecond"];
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
+    private static readonly Color DiskFallback = Color.FromRgb(0xA7, 0x8B, 0xFA);
 
     [Theory]
     [InlineData(AppTheme.CyberManager)]
@@ -39,10 +40,10 @@ public class CompactHeaderTotalsTests
         try
         {
             var view = CreateView(theme);
-            var disk = (DiskMetricDisplay)view.FindName("DiskMetricChip");
             var grid = (DataGrid)view.FindName("CompactGrid");
             var cpu = (MetricHeaderContent)view.FindName("CpuHeader");
             var ram = (MetricHeaderContent)view.FindName("RamHeader");
+            var disk = (DiskHeaderContent)view.FindName("DiskHeader");
 
             foreach (var language in Languages.All)
             {
@@ -52,8 +53,10 @@ public class CompactHeaderTotalsTests
 
                 Assert.Equal(Strings.T("Cpu"), cpu.Label);
                 Assert.Equal(Strings.T("Ram"), ram.Label);
+                Assert.Equal(Strings.T("DiskLedLabel"), disk.Label);
                 // The column menu lists headers by text, so the two-line header reads as its label.
                 Assert.Equal(Strings.T("Ram"), ram.ToString());
+                Assert.Equal(Strings.T("DiskLedLabel"), disk.ToString());
 
                 foreach (var width in Widths)
                 {
@@ -61,7 +64,7 @@ public class CompactHeaderTotalsTests
                     foreach (var value in Percentages)
                     {
                         view.SetSystemMetrics(value, value, 8, "CyberGems", 16);
-                        disk.UpdateMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Ready, Combined = new DiskMetrics { ActivePercent = value } });
+                        view.UpdateDiskMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Ready, Combined = new DiskMetrics { ActivePercent = value } });
                         Layout(view, width);
                         var label = $"{language.Code} width={width} value={value}";
 
@@ -71,10 +74,13 @@ public class CompactHeaderTotalsTests
 
                         Assert.Equal($"{value:F1}%", cpu.Total);
                         Assert.Equal($"{value:F1}%", ram.Total);
+                        Assert.Equal($"{value:F1}%", disk.Total);
                         var expectedCpu = UsageHeat.ColorFor(value, UsageHeat.FromResource("CpuColor", CpuFallback));
                         var expectedRam = UsageHeat.ColorFor(value, UsageHeat.FromResource("RamColor", RamFallback));
+                        var expectedDisk = UsageHeat.ColorFor(value, UsageHeat.FromResource("DiskColor", DiskFallback));
                         Assert.Equal(expectedCpu, ((SolidColorBrush)cpu.TotalBrush).Color);
                         Assert.Equal(expectedRam, ((SolidColorBrush)ram.TotalBrush).Color);
+                        Assert.Equal(expectedDisk, ((SolidColorBrush)disk.TotalBrush).Color);
 
                         // The columns keep their place while only the digits change; the totals hang
                         // from the left padding under their label.
@@ -93,8 +99,10 @@ public class CompactHeaderTotalsTests
 
                         AssertInsideHeader(view, grid, cpu, "CpuPercent", label);
                         AssertInsideHeader(view, grid, ram, "WorkingSetBytes", label);
+                        AssertInsideHeader(view, grid, disk, "DiskBytesPerSecond", label);
                         AssertFits(cpu.TotalElement, label);
                         AssertFits(ram.TotalElement, label);
+                        AssertFits(disk.TotalElement, label);
                     }
                 }
             }
@@ -142,6 +150,7 @@ public class CompactHeaderTotalsTests
         foreach (var width in Widths)
         {
             view.SetSystemMetrics(100, 100, 8, "CyberGems", 16);
+            view.UpdateDiskMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Ready, Combined = new DiskMetrics { ActivePercent = 100 } });
             Layout(view, width);
             foreach (var sortPath in TotalColumns)
             {
@@ -170,7 +179,7 @@ public class CompactHeaderTotalsTests
         var menu = new ContextMenu();
         view.PopulateColumnVisibilityMenu(menu);
         var headers = menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).ToArray();
-        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid"), Strings.T("DiskLedLabel") }, headers);
+        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid") }, headers);
     });
 
     [Fact]
@@ -183,6 +192,12 @@ public class CompactHeaderTotalsTests
         {
             window.Show();
             view.SetSystemMetrics(42.5, 61.25, 8, "CyberGems Sample CPU", 16);
+            view.UpdateDiskMetrics(new DiskTelemetrySnapshot
+            {
+                Status = DiskMetricsStatus.Ready,
+                Combined = new DiskMetrics { ActivePercent = 37.5, ReadBytesPerSecond = 3_000_000, WriteBytesPerSecond = 1_000_000 }
+            });
+            view.SetDiskActivity(new DiskActivityReading(true, true, true));
             window.UpdateLayout();
             Drain();
 
@@ -193,6 +208,10 @@ public class CompactHeaderTotalsTests
             Assert.Equal($"{42.5:F1}%", cpuTip.ValueText.Text);
             Assert.Equal($"{61.25:F1}%", ramTip.ValueText.Text);
             Assert.Contains(Strings.T("TotalRam", 16), ramTip.DetailText.Text);
+            var diskTip = Assert.IsType<MetricToolTipContent>(Assert.IsType<ToolTip>(HeaderOf(grid, "DiskBytesPerSecond").ToolTip).Content);
+            Assert.Equal($"{37.5:F1}%", diskTip.ValueText.Text);
+            Assert.Contains(DiskMetricFormatting.Rate(3_000_000), diskTip.DetailText.Text);
+            Assert.Contains(Strings.T("DiskReadingWriting"), diskTip.DetailText.Text);
             // The other columns keep no metric tooltip.
             Assert.Null(HeaderOf(grid, "Pid").ToolTip);
         }

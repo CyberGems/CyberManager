@@ -501,9 +501,11 @@ internal static class Program
 
         CallPrivateMethod(win, "ApplyDiskMetrics", diskSnapshot);
         // The lamps follow the fast probe, which the frozen capture host never runs; seed the
-        // full card's lamp in the reading-and-writing colour the seeded rates describe.
+        // full card and compact header lamps in the reading-and-writing colour the seeded rates
+        // describe.
         var diskCard = (DiskMetricDisplay)GetFieldValue(win, "DiskMetricCard");
         diskCard.SetActivity(new DiskActivityReading(true, true, true));
+        compactView.SetDiskActivity(new DiskActivityReading(true, true, true));
     }
 
     private static SystemMetricsSnapshot BuildMetricsSnapshot()

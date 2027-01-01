@@ -7,9 +7,9 @@ namespace CyberManager.UI.Controls;
 public enum DiskActivityState { Unavailable, Idle, Reading, Writing, ReadingAndWriting }
 
 /// <summary>
-/// Disk activity lamp shared by the compact footer chip and the widget pill. The lens and its
-/// halo are gradient brushes, not a DropShadowEffect, so the lamp needs no render surface of its
-/// own. A burst stays lit for a minimum time: probes arrive every 100 ms and a lone tick would
+/// Disk activity lamp shared by the compact Disk header, the full disk card and the widget. The
+/// lens and its halo are gradient brushes, not a DropShadowEffect, so the lamp needs no render
+/// surface of its own. A burst stays lit for a minimum time: probes arrive every 100 ms and a lone tick would
 /// be a blink too short to see.
 /// </summary>
 public sealed class DiskActivityLed : FrameworkElement

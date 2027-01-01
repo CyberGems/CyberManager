@@ -1,3 +1,4 @@
+using CyberManager.Common.I18n;
 using CyberManager.Common.Models;
 using Xunit;
 
@@ -48,7 +49,10 @@ public class ProcessInfoTests
     {
         var info = new ProcessInfo();
         Assert.Equal("0 B/s", info.DiskFormatted);
+        Assert.Equal("0 B/s", info.DiskReadFormatted);
+        Assert.Equal("0 B/s", info.DiskWriteFormatted);
         Assert.Equal(0, info.DiskBytesPerSecond);
+        Assert.Equal(Strings.T("DiskLedRates", "0 B/s", "0 B/s"), info.DiskRatesDetails);
     }
 
     [Fact]
@@ -58,6 +62,15 @@ public class ProcessInfoTests
         Assert.Equal(12_400_000, info.DiskBytesPerSecond, 6);
         Assert.Contains("MB/s", info.DiskFormatted);
         Assert.StartsWith("12", info.DiskFormatted);
+        Assert.Contains("MB/s", info.DiskReadFormatted);
+        Assert.StartsWith("8", info.DiskReadFormatted);
+        Assert.Contains("MB/s", info.DiskWriteFormatted);
+        Assert.StartsWith("4", info.DiskWriteFormatted);
+        // The cell tooltip uses the localized read/write breakdown.
+        var details = info.DiskRatesDetails;
+        Assert.Equal(Strings.T("DiskLedRates", info.DiskReadFormatted, info.DiskWriteFormatted), details);
+        Assert.Contains(info.DiskReadFormatted, details);
+        Assert.Contains(info.DiskWriteFormatted, details);
     }
 
     [Fact]
@@ -69,6 +82,13 @@ public class ProcessInfoTests
         info.DiskWriteBytesPerSecond = 1_000;
         Assert.Contains(nameof(ProcessInfo.DiskBytesPerSecond), changed);
         Assert.Contains(nameof(ProcessInfo.DiskFormatted), changed);
+        Assert.Contains(nameof(ProcessInfo.DiskWriteFormatted), changed);
+        Assert.Contains(nameof(ProcessInfo.DiskRatesDetails), changed);
+
+        changed.Clear();
+        info.DiskReadBytesPerSecond = 900;
+        Assert.Contains(nameof(ProcessInfo.DiskReadFormatted), changed);
+        Assert.Contains(nameof(ProcessInfo.DiskRatesDetails), changed);
     }
 
     [Fact]

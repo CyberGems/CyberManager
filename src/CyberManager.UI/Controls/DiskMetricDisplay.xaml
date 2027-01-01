@@ -23,65 +23,40 @@
                     </Setter.Value>
                 </Setter>
                 <Style.Triggers>
-                <!-- Full card hover: the tile lifts like the toolbar buttons, with no accent
-                     outline. The compact chip sits in the compact footer and only scales. -->
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
-                        <Condition Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="False"/>
-                    </MultiDataTrigger.Conditions>
+                <!-- Hover: the tile lifts like the toolbar buttons, with no accent outline. -->
+                <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
-                </MultiDataTrigger>
-                <!-- Footer chip: the row's text is 10.5px, so a 22px tile keeps the footer slim. -->
-                <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True">
-                    <Setter Property="Height" Value="22"/>
-                        <Setter Property="MinWidth" Value="0"/>
-                        <Setter Property="BorderThickness" Value="0"/>
-                        <Setter Property="Background" Value="{DynamicResource CardSecondaryBrush}"/>
-                    </DataTrigger>
+                </Trigger>
                 </Style.Triggers>
             </Style>
         </Button.Style>
         <Grid IsHitTestVisible="False">
             <Border x:Name="Heat" Background="{DynamicResource DiskBrush}" Opacity="0" CornerRadius="6"/>
             <Grid Margin="10,3">
-                <Grid.Style><Style TargetType="Grid"><Style.Triggers>
-                    <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                </Style.Triggers></Style></Grid.Style>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Width="{Binding ValueWidth, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" VerticalAlignment="Center" Margin="0,0,10,0">
-                    <TextBlock x:Name="FullLabel" FontSize="10.5" FontWeight="Bold">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True">
-                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <!-- Same activity lamp as the compact chip, beside the value it describes. -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <local:DiskActivityLed x:Name="FullActivityLed" LensSize="8" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                        <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="FullLabel" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <!-- The activity lamp sits immediately to the right of the DISK caption. -->
+                        <local:DiskActivityLed x:Name="FullActivityLed" LensSize="8" VerticalAlignment="Center" Margin="1,0,0,0"/>
                     </StackPanel>
+                    <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <local:SparklineControl x:Name="ActivityGraph" Grid.Column="1" Height="28" MaxValue="100" MaxSamples="120"
                                         GridLinesBrush="{DynamicResource GraphGridBrush}"
                                         StrokeBrush="{DynamicResource DiskBrush}" FillBrush="{DynamicResource DiskFillBrush}"/>
             </Grid>
-            <!-- Footer chip: lamp, label and the active-time value. The lamp follows the fast
-                 activity probe and the value the 500 ms sample. -->
-            <StackPanel Orientation="Horizontal" Margin="2,3.5,4,3.5" VerticalAlignment="Center">
-                <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
-                    <DataTrigger Binding="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                </Style.Triggers></Style></StackPanel.Style>
-                <local:DiskActivityLed x:Name="ActivityLed" LensSize="8" VerticalAlignment="Center"/>
-                <TextBlock x:Name="CompactLabel" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SubTextBrush}" Margin="2,0,3,0"/>
-                <TextBlock x:Name="CompactValue" Width="44" TextAlignment="Right" Typography.NumeralAlignment="Tabular" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
-            </StackPanel>
         </Grid>
     </local:DraggableWidgetButton>
 </UserControl>

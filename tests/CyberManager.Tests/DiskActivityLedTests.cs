@@ -103,7 +103,7 @@ public class DiskActivityLedTests
     });
 
     [Fact]
-    public Task PillAndChipLampsFollowTheProbeAndTheTooltipFollowsTheLamp() => OnSta(() =>
+    public Task PillAndCardLampsFollowTheProbeAndTheTooltipFollowsTheLamp() => OnSta(() =>
     {
         var indicator = new DiskActivityIndicator();
         var button = (Button)indicator.FindName("ActivityButton");
@@ -120,13 +120,13 @@ public class DiskActivityLedTests
         Assert.Equal(DiskActivityState.Writing, indicator.State);
         Assert.Contains(Strings.T("DiskWriting"), System.Windows.Automation.AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
 
-        var chip = new DiskMetricDisplay { IsCompact = true };
-        Assert.Equal(DiskActivityState.Unavailable, chip.ActivityState);
-        chip.SetActivity(new DiskActivityReading(true, true, true));
-        Assert.Equal(DiskActivityState.ReadingAndWriting, chip.ActivityState);
-        // Stopping the probe (no lamp on screen) clears the colour instead of freezing it.
-        chip.SetActivity(default);
-        Assert.Equal(DiskActivityState.Unavailable, chip.ActivityState);
+        var card = new DiskMetricDisplay();
+        Assert.Equal(DiskActivityState.Unavailable, card.ActivityState);
+        card.SetActivity(new DiskActivityReading(true, true, true));
+        Assert.Equal(DiskActivityState.ReadingAndWriting, card.ActivityState);
+        // Stopping the probe (no target on screen) clears the colour instead of freezing it.
+        card.SetActivity(default);
+        Assert.Equal(DiskActivityState.Unavailable, card.ActivityState);
     });
 
     [Fact]

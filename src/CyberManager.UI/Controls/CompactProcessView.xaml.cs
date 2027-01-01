@@ -45,17 +45,18 @@ public partial class CompactProcessView : UserControl
     private const double MaxRowFontSize = 17;
     private const double BaseRowFontSize = 13;
     // Fixed-width columns designed for the 13px base; they scale with the zoom so the
-    // numeric cells never clip at the larger end of the range. The two total columns never
+    // numeric cells never clip at the larger end of the range. The total columns never
     // shrink below what their header needs: "100.0%" at 12px bold tabular measures ~42 DIP,
     // plus the header's 8px padding and the 12px sort arrow.
     private const double BasePidColumnWidth = 62;
     private const double BaseCpuColumnWidth = 68;
     private const double BaseMemoryColumnWidth = 82;
     // The disk rate column fits "999.9 MB/s" at the base size; its header ("DISQUE" in
-    // French) plus the sort arrow needs at least 72 DIP, so the column never shrinks past it.
-    private const double BaseDiskColumnWidth = 80;
+    // French) plus the activity lamp and the sort arrow needs at least 88 DIP, so the column
+    // never shrinks past it.
+    private const double BaseDiskColumnWidth = 88;
     private const double MinCpuColumnWidth = 64;
-    private const double MinDiskColumnWidth = 72;
+    private const double MinDiskColumnWidth = 88;
     private bool _syncingRowFontSize;
 
     private bool _syncingSearch;
@@ -73,13 +74,16 @@ public partial class CompactProcessView : UserControl
     private double _usedRamGb;
     private string _cpuModelName = "";
     private double _totalRamGb;
+    private DiskTelemetrySnapshot _diskSnapshot = new();
     // Created when the matching column header loads; a recycled header gets a fresh tooltip.
     private MetricToolTipContent? _cpuTip;
     private MetricToolTipContent? _ramTip;
+    private MetricToolTipContent? _diskTip;
 
     // Fallbacks for the theme colours: only used if the resource is missing (design time, tests).
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
+    private static readonly Color DiskFallback = Color.FromRgb(0xA7, 0x8B, 0xFA);
 
     private readonly double? _pixelsPerDipOverride;
 
@@ -96,6 +100,8 @@ public partial class CompactProcessView : UserControl
         _pixelsPerDipOverride = pixelsPerDipOverride;
         if (resources is not null) Resources = resources;
         InitializeComponent();
+        DiskHeader.Led.StateChanged += (_, _) => UpdateMetricToolTips();
+        UpdateDiskMetrics(_diskSnapshot);
         ApplyRowFontSizeLayout();
         CompactTitleBar.SizeChanged += (_, _) => UpdateHeaderFit();
         CompactTitleBarActions.SizeChanged += (_, _) => UpdateHeaderFit();
@@ -356,7 +362,6 @@ public partial class CompactProcessView : UserControl
     public event RoutedEventHandler? SettingsRequested;
     public event RoutedEventHandler? MoreRequested;
     public event RoutedEventHandler? AboutRequested;
-    public event RoutedEventHandler? DiskActivityRequested;
     public event RoutedEventHandler? MinimizeRequested;
     public event RoutedEventHandler? CloseRequested;
     public event RoutedEventHandler? DragRequested;
@@ -368,7 +373,6 @@ public partial class CompactProcessView : UserControl
 
     public void ApplyLanguage()
     {
-        DiskMetricChip.RefreshLocalization();
         NewTaskButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("RunNewTask"), KeyboardShortcuts.RunNewTask);
         AutomationProperties.SetName(NewTaskButton, Strings.T("RunNewTask"));
         AutomationProperties.SetAcceleratorKey(NewTaskButton, KeyboardShortcuts.RunNewTask);
@@ -423,9 +427,9 @@ public partial class CompactProcessView : UserControl
         // never mislabels a header.
         LocalizeColumn("Name", "Process");
         LocalizeColumn("Pid", "Pid");
-        // The compact disk column reuses the short "DISK" caption from the footer chip: it is
-        // the only disk wording that fits the column in every locale.
-        LocalizeColumn("DiskBytesPerSecond", "DiskLedLabel");
+        // The compact disk header reuses the short "DISK" caption: it is the only disk wording
+        // that fits the column in every locale, and its total and lamp sit under and beside it.
+        DiskHeader.Label = Strings.T("DiskLedLabel");
         // The compact memory column is labelled RAM, like the total above it: the key reads
         // "RAM" in every shipped locale, while the full grid's "Memory" label (German
         // "Arbeitsspeicher") is wider than this column.
@@ -464,11 +468,22 @@ public partial class CompactProcessView : UserControl
 
     public void SetStatus(string value) { StatusText.Text = value; }
     public void SetStatusToolTip(string? value) => StatusText.ToolTip = value;
-    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskMetricChip.UpdateMetrics(snapshot);
 
-    /// <summary>Feeds one disk activity probe to the footer chip's lamp.</summary>
-    public void SetDiskActivity(DiskActivityReading reading) => DiskMetricChip.SetActivity(reading);
-    private void DiskActivity_Click(object sender, RoutedEventArgs e) => DiskActivityRequested?.Invoke(this, e);
+    public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot)
+    {
+        _diskSnapshot = snapshot;
+        var ready = snapshot.Status == DiskMetricsStatus.Ready;
+        var active = ready ? Math.Clamp(snapshot.Combined.ActivePercent, 0, 100) : 0;
+        DiskHeader.Total = ready ? $"{active:F1}%" : "—";
+        DiskHeader.TotalBrush = DiskTotalBrush(active);
+        UpdateMetricToolTips();
+    }
+
+    /// <summary>Feeds one disk activity probe to the header lamp.</summary>
+    public void SetDiskActivity(DiskActivityReading reading) => DiskHeader.SetActivity(reading);
+
+    private static SolidColorBrush DiskTotalBrush(double active) =>
+        UsageHeat.Solid(active, UsageHeat.FromResource("DiskColor", DiskFallback));
 
     public void SetSystemMetrics(double cpuPercent, double ramPercent, double usedRamGb, string? cpuModelName, double totalRamGb)
     {
@@ -501,6 +516,18 @@ public partial class CompactProcessView : UserControl
             $"{_ramPercent:F1}%",
             UsageHeat.Solid(_ramPercent, UsageHeat.FromResource("RamColor", RamFallback)),
             $"{Strings.T("TotalRam", _totalRamGb)}\n{Strings.T("MemTotal", _usedRamGb)}");
+        var diskReady = _diskSnapshot.Status == DiskMetricsStatus.Ready;
+        var disk = _diskSnapshot.Combined;
+        var active = Math.Clamp(disk.ActivePercent, 0, 100);
+        var diskDetail = diskReady
+            ? Strings.T("DiskMetricSummary", DiskMetricFormatting.Rate(disk.ReadBytesPerSecond), DiskMetricFormatting.Rate(disk.WriteBytesPerSecond))
+              + "\n" + Strings.T(DiskActivityLed.StateLabelKey(DiskHeader.ActivityState))
+            : Strings.T(_diskSnapshot.Status == DiskMetricsStatus.WarmingUp ? "DiskWarmingUp" : "DiskUnavailable");
+        _diskTip?.SetContent(
+            Strings.T("DiskActivity"),
+            diskReady ? $"{active:F1}%" : "—",
+            DiskTotalBrush(active),
+            diskDetail);
     }
 
     private DataGridColumn? ColumnBySort(string sortMemberPath) =>
@@ -509,7 +536,7 @@ public partial class CompactProcessView : UserControl
     // A column that carries a system total stays: hiding it would hide the machine-wide value
     // with it, and the compact mode has no other place that shows it.
     private static bool CarriesSystemTotal(DataGridColumn column) =>
-        column.SortMemberPath is "CpuPercent" or "WorkingSetBytes";
+        column.SortMemberPath is "CpuPercent" or "WorkingSetBytes" or "DiskBytesPerSecond";
 
     public void SetEmptyState(bool empty, string? message = null)
     {
@@ -892,24 +919,27 @@ public partial class CompactProcessView : UserControl
     }
 
     /// <summary>
-    /// Gives the CPU and RAM headers the detail tooltip the title-bar pills used to carry
-    /// (processor model, memory in use and total). The content is created per header because a
+    /// Gives the CPU, RAM and Disk headers their detail tooltips (processor model, memory in use
+    /// and total, disk rates and activity state). The content is created per header because a
     /// tooltip has a single logical parent, and a header recycled for another column drops it.
     /// </summary>
     private void AttachMetricToolTip(DataGridColumnHeader header)
     {
         var showCpu = header.Column?.SortMemberPath == "CpuPercent";
         var showRam = header.Column?.SortMemberPath == "WorkingSetBytes";
+        var showDisk = header.Column?.SortMemberPath == "DiskBytesPerSecond";
         if (header.ToolTip is ToolTip { Content: MetricToolTipContent } tooltip &&
-            (tooltip.Content == _cpuTip || tooltip.Content == _ramTip))
+            (tooltip.Content == _cpuTip || tooltip.Content == _ramTip || tooltip.Content == _diskTip))
         {
-            if (showCpu || showRam) return;
+            if (showCpu || showRam || showDisk) return;
             header.ToolTip = null;
         }
-        if (!showCpu && !showRam) return;
+        if (!showCpu && !showRam && !showDisk) return;
 
         header.ToolTip = MetricToolTipContent.Create(out var content);
-        if (showCpu) _cpuTip = content; else _ramTip = content;
+        if (showCpu) _cpuTip = content;
+        else if (showRam) _ramTip = content;
+        else _diskTip = content;
         ToolTipService.SetInitialShowDelay(header, 120);
         ToolTipService.SetBetweenShowDelay(header, 0);
         ToolTipService.SetShowDuration(header, 20000);

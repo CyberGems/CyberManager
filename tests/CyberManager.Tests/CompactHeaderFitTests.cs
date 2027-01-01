@@ -12,8 +12,8 @@ using Xunit;
 namespace CyberManager.Tests;
 
 /// <summary>
-/// The compact title bar carries branding and the window actions only: CPU and RAM totals live
-/// in the column headers and the disk chip in the footer. The wordmark must therefore fit at
+/// The compact title bar carries branding and the window actions only: CPU, RAM and disk totals
+/// live in the column headers. The wordmark must therefore fit at
 /// every width the window reaches on a normal monitor, and keep its safety gate for tiny work
 /// areas without flickering.
 /// </summary>
@@ -35,7 +35,6 @@ public class CompactHeaderFitTests
         try
         {
             var view = new CompactProcessView(CreateHeaderResources(theme)) { FontFamily = new FontFamily("Segoe UI") };
-            var disk = (DiskMetricDisplay)view.FindName("DiskMetricChip");
             var updatePill = (UpdateAvailableButton)view.FindName("UpdatePill");
             var title = (TextBlock)view.FindName("CompactBrandTitle");
 
@@ -50,7 +49,7 @@ public class CompactHeaderFitTests
                     updatePill.SetUpdate(showUpdate ? "9.9.9" : null);
                     foreach (var width in Widths)
                     {
-                        Feed(view, disk, 100);
+                        Feed(view, 100);
                         view.Width = width;
                         Layout(view, width);
 
@@ -123,10 +122,10 @@ public class CompactHeaderFitTests
         return resources;
     }
 
-    private static void Feed(CompactProcessView view, DiskMetricDisplay disk, double percent)
+    private static void Feed(CompactProcessView view, double percent)
     {
         view.SetSystemMetrics(percent, percent, 16, "CyberGems", 32);
-        disk.UpdateMetrics(new DiskTelemetrySnapshot
+        view.UpdateDiskMetrics(new DiskTelemetrySnapshot
         {
             Status = DiskMetricsStatus.Ready,
             Combined = new DiskMetrics { ActivePercent = percent }
@@ -173,7 +172,6 @@ public class CompactHeaderFitTests
     /// </summary>
     private static Dictionary<string, double> VerifyCompactHeaderSweep(CompactProcessView view, string context, double step)
     {
-        var disk = (DiskMetricDisplay)view.FindName("DiskMetricChip");
         var updatePill = (UpdateAvailableButton)view.FindName("UpdatePill");
         var title = (TextBlock)view.FindName("CompactBrandTitle");
         var actions = (FrameworkElement)view.FindName("CompactTitleBarActions");
@@ -200,7 +198,7 @@ public class CompactHeaderFitTests
                 double? firstVisible = null;
                 for (double width = 380; width <= 540; width += step)
                 {
-                    Feed(view, disk, 100);
+                    Feed(view, 100);
                     view.Width = width;
                     Layout(view, width);
                     var visible = title.Visibility == Visibility.Visible;
@@ -228,7 +226,7 @@ public class CompactHeaderFitTests
                 var sawHidden = false;
                 for (double width = 540; width >= 380; width -= step)
                 {
-                    Feed(view, disk, 100);
+                    Feed(view, 100);
                     view.Width = width;
                     Layout(view, width);
                     var visible = title.Visibility == Visibility.Visible;
