@@ -36,6 +36,8 @@ public partial class App : System.Windows.Application
         ThemeManager.Apply(Settings.Theme, Settings.AccentTint, Settings.ColorIntensity);
         // Every text field gets the suite-styled context menu (see TextFieldContextMenu).
         TextFieldContextMenu.InstallGlobalHandler();
+        // Tooltips close when the pointer leaves their activation target (see ToolTipDismissal).
+        ToolTipDismissal.InstallGlobalHandler();
         // The installer owns the initial opt-in and Settings the permanent control.
         // A throwaway profile (capture or desktop E2E) must not touch the machine's
         // autostart state either; it belongs to the installed copy.
