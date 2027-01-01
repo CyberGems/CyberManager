@@ -61,7 +61,7 @@
                                 <Thumb x:Name="PART_LeftHeaderGripper"
                                        HorizontalAlignment="Left"
                                        VerticalAlignment="Stretch"
-                                       Width="6"
+                                       Width="8"
                                        Background="Transparent"
                                        Cursor="SizeWE"
                                        OverridesDefaultStyle="True">
@@ -74,7 +74,7 @@
                                 <Thumb x:Name="PART_RightHeaderGripper"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Stretch"
-                                       Width="6"
+                                       Width="8"
                                        Background="Transparent"
                                        Cursor="SizeWE"
                                        OverridesDefaultStyle="True">
@@ -870,7 +870,7 @@
                       VirtualizingPanel.ScrollUnit="Pixel"
                       conv:ProcessListScrollBehavior.SmoothChevrons="True"
                       ScrollViewer.CanContentScroll="True"
-                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                       SelectionMode="Extended"
                       SelectionUnit="FullRow"

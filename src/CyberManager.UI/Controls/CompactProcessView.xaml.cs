@@ -308,17 +308,19 @@ public partial class CompactProcessView : UserControl
                     _ => null
                 };
                 if (baseWidth is not double width) continue;
-                var target = Math.Round(width * scale);
-                if (double.IsNaN(column.Width.Value) || Math.Abs(column.Width.Value - target) > 0.01)
-                    column.Width = new DataGridLength(target);
                 var minWidth = column.SortMemberPath switch
                 {
                     "CpuPercent" => MinCpuColumnWidth,
                     "DiskBytesPerSecond" => MinDiskColumnWidth,
                     _ => 0
                 };
+                // Keep the declared width at or above the minimum the header needs; leaving
+                // Width below MinWidth makes the first resize gesture jump to the coerced value.
+                var target = Math.Max(Math.Round(width * scale), minWidth);
+                if (double.IsNaN(column.Width.Value) || Math.Abs(column.Width.Value - target) > 0.01)
+                    column.Width = new DataGridLength(target);
                 if (IsTotalColumn(column) || minWidth > 0)
-                    column.MinWidth = Math.Max(target, minWidth);
+                    column.MinWidth = target;
             }
         }
     }
@@ -1003,9 +1005,44 @@ public partial class CompactProcessView : UserControl
         if (sender is not DataGridColumnHeader header || header.Column is null) return;
         if (!CompactGrid.Columns.Contains(header.Column)) return;
         AttachMetricToolTip(header);
+        HookResizeGrippers(header);
         if (header.ContextMenu is not null) return;
 
         header.ContextMenu = CreateHeaderMenu(header);
+    }
+
+    /// <summary>
+    /// Prepares the template grippers when a resize drag starts so resizing a column matches
+    /// full mode. The Process column is star-sized to fill the compact list; leaving it as a
+    /// star lets WPF redistribute its weight by squeezing the fixed columns while dragging.
+    /// Freezing every star column to its current pixel width as the drag starts keeps the other
+    /// columns put, and the horizontal scrollbar (Auto, like full mode) takes over on overflow.
+    /// The handler is attached to the gripper so it runs before the header processes the drag.
+    /// </summary>
+    private void HookResizeGrippers(DataGridColumnHeader header)
+    {
+        header.ApplyTemplate();
+        foreach (var name in new[] { "PART_LeftHeaderGripper", "PART_RightHeaderGripper" })
+        {
+            if (header.Template?.FindName(name, header) is not Thumb gripper) continue;
+            gripper.RemoveHandler(Thumb.DragStartedEvent, new DragStartedEventHandler(HeaderGripper_DragStarted));
+            gripper.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler(HeaderGripper_DragStarted), handledEventsToo: true);
+        }
+    }
+
+    private void HeaderGripper_DragStarted(object sender, DragStartedEventArgs e) => FreezeFlexibleColumns();
+
+    /// <summary>Converts star columns to their current pixel width before a resize drag begins.</summary>
+    internal void FreezeFlexibleColumns()
+    {
+        foreach (var column in CompactGrid.Columns)
+        {
+            if (!column.Width.IsStar) continue;
+            var width = double.IsFinite(column.ActualWidth) && column.ActualWidth > 0
+                ? column.ActualWidth
+                : column.Width.DisplayValue;
+            if (width > 0) column.Width = new DataGridLength(width);
+        }
     }
 
     /// <summary>
