@@ -2516,6 +2516,11 @@ public partial class MainWindow : Window
     {
         if (sender is not DataGridColumnHeader header || header.Column is null) return;
         if (!ProcGrid.Columns.Contains(header.Column)) return;
+        if (HeaderContextMenu.TryNavigate(ProcGrid, header, e))
+        {
+            e.Handled = true;
+            return;
+        }
         if (!HeaderContextMenu.IsMenuGesture(e)) return;
         e.Handled = true;
         OpenHeaderMenuFromKeyboard(header);

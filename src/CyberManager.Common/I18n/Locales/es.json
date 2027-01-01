@@ -674,6 +674,7 @@
   "ShortcutsTypeToSearch": "Empezar a escribir para buscar",
   "ShortcutsFreezeDetection": "Pausar o reanudar el monitoreo de procesos",
   "ShortcutsContextMenu": "Abrir menú contextual del proceso",
+  "ShortcutsHeaderNavigate": "Moverse entre cabeceras de columna",
   "ShortcutsCloseLayer": "Cerrar diálogo o menú",
   "ShortcutsMoveFocus": "Mover foco entre controles",
   "ShortcutsDefaultAction": "Ejecutar la acción predeterminada",

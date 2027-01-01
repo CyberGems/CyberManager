@@ -327,6 +327,11 @@ public partial class MainWindow
     {
         var grid = sender as DataGrid ?? ProcGrid;
         if (TryOpenFocusedHeaderMenu(grid, e)) return;
+        if (HeaderContextMenu.TryNavigateFocusedHeader(grid, e, e.OriginalSource as DependencyObject))
+        {
+            e.Handled = true;
+            return;
+        }
 
         if (e.Key == Key.Up || e.Key == Key.Down)
         {

@@ -674,6 +674,7 @@
   "ShortcutsTypeToSearch": "Start typing to search",
   "ShortcutsFreezeDetection": "Pause or resume process monitoring",
   "ShortcutsContextMenu": "Open process context menu",
+  "ShortcutsHeaderNavigate": "Move between column headers",
   "ShortcutsCloseLayer": "Close dialog or menu",
   "ShortcutsMoveFocus": "Move focus between controls",
   "ShortcutsDefaultAction": "Run the default action",

@@ -83,6 +83,7 @@ internal static class KeyboardShortcutsSheet
                 Entry("copy-path", Strings.T("CopyPath"), KeyboardShortcuts.CopyPath),
                 Entry("copy-info", Strings.T("CopyProcessInfo"), KeyboardShortcuts.CopyProcessInfo),
                 Entry("context-menu", Strings.T("ShortcutsContextMenu"), "Shift+F10", "Apps"),
+                Entry("header-navigate", Strings.T("ShortcutsHeaderNavigate"), "←", "→"),
                 Entry("disk-header-menu", Strings.T("DiskHeaderMenuShortcut"), KeyboardShortcuts.DiskHeaderMenu)
             }),
             new KeyboardShortcutGroup("dialogs", Strings.T("ShortcutsGroupDialogs"), new[]

@@ -56,8 +56,15 @@ public class ProcessDiskColumnTests
         Assert.Contains("HeaderContextMenu.Open(", source);
         Assert.Contains("PopulateMoreColumnsMenu", source);
         Assert.Contains("MoreColumnsItem", xaml);
-        Assert.Contains("OpenHeaderMenuFromKeyboard", ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml.cs")));
-        Assert.Contains("HeaderContextMenu.IsMenuGesture", ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml.cs")));
+        var compact = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml.cs"));
+        var headerMenu = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "HeaderContextMenu.cs"));
+        Assert.Contains("OpenHeaderMenuFromKeyboard", compact);
+        Assert.Contains("HeaderContextMenu.IsMenuGesture", compact);
+        Assert.Contains("HeaderContextMenu.TryNavigate", compact);
+        Assert.Contains("HeaderContextMenu.TryNavigate", source);
+        Assert.Contains("HeaderContextMenu.TryNavigateFocusedHeader(grid, e,", keyboard);
+        Assert.Contains("TryNavigate", headerMenu);
+        Assert.Contains("MoveFocus", headerMenu);
     }
 
     [Fact]

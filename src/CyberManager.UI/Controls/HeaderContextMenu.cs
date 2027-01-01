@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Controls;
 
@@ -16,6 +17,52 @@ internal static class HeaderContextMenu
 {
     internal static bool IsMenuGesture(KeyEventArgs e) =>
         e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+
+    /// <summary>
+    /// Handles plain Left/Right on a focused header as navigation between visible headers.
+    /// Returns true whenever the gesture belongs to header navigation, including at the first
+    /// and last headers, so the grid's row/group shortcuts do not also react to the same key.
+    /// </summary>
+    internal static bool TryNavigate(DataGrid grid, DataGridColumnHeader current, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Left or Key.Right)) return false;
+        if (Keyboard.Modifiers != ModifierKeys.None) return false;
+        MoveFocus(grid, current, e.Key == Key.Right ? 1 : -1);
+        return true;
+    }
+
+    /// <summary>
+    /// Version used by the grid preview handler, which sees the key before the header does.
+    /// Finds the focused header from the event source too, and leaves unrelated keys alone.
+    /// </summary>
+    internal static bool TryNavigateFocusedHeader(DataGrid grid, KeyEventArgs e, DependencyObject? source)
+    {
+        if (e.Key is not (Key.Left or Key.Right)) return false;
+        if (Keyboard.Modifiers != ModifierKeys.None) return false;
+        var focused = Keyboard.FocusedElement as DataGridColumnHeader
+            ?? (source is null ? null : FindAncestor<DataGridColumnHeader>(source));
+        if (focused?.Column is null || !grid.Columns.Contains(focused.Column)) return false;
+        if (!focused.IsKeyboardFocused && !focused.IsKeyboardFocusWithin) return false;
+        MoveFocus(grid, focused, e.Key == Key.Right ? 1 : -1);
+        return true;
+    }
+
+    /// <summary>Moves focus one visible column left or right, clamped at the ends.</summary>
+    internal static bool MoveFocus(DataGrid grid, DataGridColumnHeader current, int direction)
+    {
+        if (current.Column is null) return false;
+        var visibleColumns = grid.Columns.Where(column => column.Visibility == Visibility.Visible).ToList();
+        var index = visibleColumns.IndexOf(current.Column);
+        if (index < 0) return false;
+        var targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= visibleColumns.Count) return false;
+        var targetColumn = visibleColumns[targetIndex];
+        var target = Headers(grid).FirstOrDefault(header =>
+            header.IsVisible && ReferenceEquals(header.Column, targetColumn));
+        if (target is null) return false;
+        target.BringIntoView();
+        return target.Focus();
+    }
 
     /// <summary>
     /// Finds the realized column header for a grid, walking through the presenter's template
@@ -46,6 +93,18 @@ internal static class HeaderContextMenu
         }
 
         return right;
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? node)
+        where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T match) return match;
+            node = VisualTreeWalk.GetParent(node);
+        }
+
+        return null;
     }
 
     private static T? FindDescendant<T>(DependencyObject parent)
