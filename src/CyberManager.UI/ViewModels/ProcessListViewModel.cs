@@ -367,6 +367,8 @@ public sealed class ProcessListViewModel
             "GpuEngineFormatted" => ascending ? list.OrderBy(process => process.GpuEngineFormatted, NameComparer).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.GpuEngineFormatted, NameComparer).ThenBy(SortName, NameComparer),
             "WorkingSetBytes" => ascending ? list.OrderBy(process => process.WorkingSetBytes).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.WorkingSetBytes).ThenBy(SortName, NameComparer),
             "DiskBytesPerSecond" => ascending ? list.OrderBy(process => process.DiskBytesPerSecond).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.DiskBytesPerSecond).ThenBy(SortName, NameComparer),
+            "DiskReadBytesPerSecond" => ascending ? list.OrderBy(process => process.DiskReadBytesPerSecond).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.DiskReadBytesPerSecond).ThenBy(SortName, NameComparer),
+            "DiskWriteBytesPerSecond" => ascending ? list.OrderBy(process => process.DiskWriteBytesPerSecond).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.DiskWriteBytesPerSecond).ThenBy(SortName, NameComparer),
             "ThreadCount" => ascending ? list.OrderBy(process => process.ThreadCount).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.ThreadCount).ThenBy(SortName, NameComparer),
             "Priority" => ascending ? list.OrderBy(process => process.Priority).ThenBy(SortName, NameComparer) : list.OrderByDescending(process => process.Priority).ThenBy(SortName, NameComparer),
             "ExePath" => ascending

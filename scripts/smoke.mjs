@@ -294,6 +294,10 @@ if (APP === 'CyberManager') {
   const processInfo = fs.readFileSync('src/CyberManager.Common/Models/ProcessInfo.cs', 'utf8');
   const processListVm = fs.readFileSync('src/CyberManager.UI/ViewModels/ProcessListViewModel.cs', 'utf8');
   const compactSource = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml.cs', 'utf8');
+  const diskHeader = fs.readFileSync('src/CyberManager.UI/Controls/MetricHeaderContent.cs', 'utf8');
+  const diskHeaderMenu = fs.readFileSync('src/CyberManager.UI/Controls/DiskHeaderMenu.cs', 'utf8');
+  const sortableSettings = fs.readFileSync('src/CyberManager.Common/Settings/AppSettings.cs', 'utf8');
+  const themeSource = fs.readFileSync('src/CyberManager.UI/Services/ThemeManager.cs', 'utf8');
   if (!compactLayout.includes('SortMemberPath="DiskBytesPerSecond"') ||
       !compactLayout.includes('Binding="{Binding DiskFormatted}"') ||
       !compactLayout.includes('controls:DiskHeaderContent') ||
@@ -302,6 +306,28 @@ if (APP === 'CyberManager') {
       !compactSource.includes('DiskHeader.Label = Strings.T("DiskLedLabel")') ||
       !compactSource.includes('DiskHeader.Total =') ||
       !compactSource.includes('DiskHeader.SetActivity(reading)') ||
+      !compactSource.includes('DiskHeader.TotalFontSize = totalSize') ||
+      !compactSource.includes('CompactGrid.ColumnHeaderHeight = HeaderHeightFor(totalSize)') ||
+      !diskHeader.includes('TotalFontSize') ||
+      !diskHeader.includes('OpenPerformanceRequested') ||
+      !diskHeader.includes('SetOpenPerformanceText') ||
+      !compactSource.includes('SortColumnRequested') ||
+      !compactSource.includes('DiskHeaderMenu.Populate(') ||
+      !mainSource.includes('CompactView.DiskPerformanceRequested += (_, _) => OpenDiskPerformance()') ||
+      !mainSource.includes('CompactView.SortColumnRequested += (_, sortColumn) => ApplyDiskSortColumn(sortColumn)') ||
+      !mainSource.includes('DiskHeaderMenu.Populate(') ||
+      !diskHeaderMenu.includes('DiskReadBytesPerSecond') ||
+      !diskHeaderMenu.includes('DiskWriteBytesPerSecond') ||
+      !diskHeaderMenu.includes('Strings.T("SortBy")') ||
+      !diskHeaderMenu.includes('Strings.T("DiskSortCombined")') ||
+      !diskHeaderMenu.includes('Strings.T("OpenDiskPerformance")') ||
+      !sortableSettings.includes('"DiskReadBytesPerSecond", "DiskWriteBytesPerSecond"') ||
+      !processListVm.includes('"DiskReadBytesPerSecond" => ascending') ||
+      !processListVm.includes('"DiskWriteBytesPerSecond" => ascending') ||
+      !themeSource.includes('GridHeaderBg: "#0D1521"') ||
+      !themeSource.includes('Set("GridHeaderBgBrush", p.GridHeaderBg)') ||
+      !compactLayout.includes('GridHeaderBgBrush') ||
+      !fullLayout.includes('GridHeaderBgBrush') ||
       !processInfo.includes('public string DiskFormatted') ||
       !processInfo.includes('public string DiskRatesDetails') ||
       !processCollector.includes('ReadTransferCount') || !processCollector.includes('_diskTracker.Update(') ||

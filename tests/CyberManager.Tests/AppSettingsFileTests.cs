@@ -262,13 +262,16 @@ public class AppSettingsFileTests : IDisposable
         }
     }
 
-    [Fact]
-    public void DiskSortColumn_PersistsAcrossLoads()
+    [Theory]
+    [InlineData("DiskBytesPerSecond")]
+    [InlineData("DiskReadBytesPerSecond")]
+    [InlineData("DiskWriteBytesPerSecond")]
+    public void DiskSortColumn_PersistsAcrossLoads(string sortColumn)
     {
-        var settings = new AppSettings { SortColumn = "DiskBytesPerSecond", SortAscending = true };
+        var settings = new AppSettings { SortColumn = sortColumn, SortAscending = true };
         settings.Save();
         var loaded = AppSettings.Load();
-        Assert.Equal("DiskBytesPerSecond", loaded.SortColumn);
+        Assert.Equal(sortColumn, loaded.SortColumn);
         Assert.True(loaded.SortAscending);
     }
 

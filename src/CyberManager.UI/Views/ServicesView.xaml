@@ -25,7 +25,7 @@
         <conv:RoundedClipConverter x:Key="ServicesRoundedClip"/>
 
         <Style x:Key="ServicesHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource GridHeaderBgBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="11.5"/>

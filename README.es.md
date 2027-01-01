@@ -144,10 +144,10 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Historial de búsqueda**: consultas recientes persistentes disponibles en ambas barras de búsqueda
 - **Agrupación de procesos**: agrupa por aplicación con jerarquía de árbol expandible
 - **Mapa térmico de recursos**: tintado térmico adaptativo de CPU/RAM (verde → amarillo → rojo)
-- **Uso de disco por proceso**: los modos Completo y Compacto muestran una columna Disco con el rendimiento combinado de lectura y escritura de cada proceso, leído de la misma instantánea NT de procesos sin consultas adicionales al sistema. Pasa el ratón sobre una tasa para ver su desglose de lectura y escritura
+- **Uso de disco por proceso**: los modos Completo y Compacto muestran una columna Disco con el rendimiento combinado de lectura y escritura de cada proceso, leído de la misma instantánea NT de procesos sin consultas adicionales al sistema. Pasa el ratón sobre una tasa para ver su desglose de lectura y escritura y haz clic derecho en la cabecera Disco para ordenar por rendimiento combinado, de lectura o de escritura
 - **Filtro de procesos pesados**: muestra los 10 procesos con mayor uso combinado de CPU/RAM
 - **Menú de visibilidad de columnas**: clic derecho en un encabezado para mostrar u ocultar columnas; el diseño se recuerda
-- **Orden recordado**: la columna y la dirección de orden se conservan entre sesiones
+- **Orden recordado**: la columna y la dirección de orden, incluidos los modos de lectura y escritura de Disco, se conservan entre sesiones
 - **Ocultar procesos del sistema**: filtra los procesos del sistema de Windows manteniendo visible el shell de escritorio
 - **Pausar monitoreo**: pausa la instantánea de la lista de procesos mientras la CPU, la RAM y las gráficas siguen actualizándose
 - **Columna Estado**: estado del ciclo de vida en vivo (En ejecución, Saliendo, Finalizado), con un resaltado que se desvanece cuando un proceso termina
@@ -185,7 +185,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
   verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el fondo alterna los tamaños. Pulsa una métrica para abrir su
   sección de Rendimiento. Pulsa el branding para abrir Acerca de; arrastra el branding o cualquier métrica para mover. More abre y cierra su
   menú; `Alt+Shift+F1` muestra u oculta el widget
-- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) junto al texto DISK de la tarjeta del modo Completo, de la cabecera de la columna Disco en modo Compacto y del gráfico expandido del widget, además del diseño compacto del widget. La cabecera compacta muestra el total de disco del sistema alineado con los totales de CPU y RAM. Su propio sondeo a 100 ms mantiene visibles los destellos breves y el tooltip nombra el estado actual. Pulsa el LED de la tarjeta completa o del widget, o usa `Ctrl+4`, para abrir el rendimiento de discos
+- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) junto al texto DISK de la tarjeta del modo Completo, de la cabecera de la columna Disco en modo Compacto y del gráfico expandido del widget, además del diseño compacto del widget. La cabecera compacta muestra los totales del sistema de CPU, RAM y disco un paso por encima del texto de las filas. Su propio sondeo a 100 ms mantiene visibles los destellos breves y el tooltip nombra el estado actual. Pulsa el LED de la tarjeta completa, del widget o de la cabecera compacta, o usa `Ctrl+4`, para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
   - **Resumen**: dobles sparklines, modelo GPU y VRAM dedicada, resumen de hardware compartido, totales del sistema y topología del hardware
@@ -210,7 +210,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **3 temas**: **CyberManager** (Obsidiana y Cyan Neón), **Gris** (carbón neutro) y **Claro** (Pizarra y cian) en una tarjeta Apariencia, con vistas previas que siguen el tinte y la intensidad de acento seleccionados
 - **10 tintes de acento**: Cian (predeterminado), Azul, Violeta, Fucsia, Rosa, Rojo, Coral, Ámbar, Verde y Plata recolorean resaltados, píldoras y controles en los tres temas, siguen la intensidad en vivo y muestran un check centrado en la muestra seleccionada. Plata ofrece un acento gris neutro; Rojo usa un relleno profundo con etiqueta blanca
 - **Intensidad de acento**: deslizador del 0 al 100 % bajo la fila de tintes dentro de la misma tarjeta Apariencia; al hacer clic en la pista salta directamente a ese valor, las vistas previas y las muestras se actualizan en vivo y al soltar se guarda. El 100 % mantiene el tinte certificado y los valores menores atenúan su saturación en todos los temas
-- **Tamaño de fuente de fila**: el deslizador con lupa de los pies de los modos Completo y Compacto ajusta el texto de las filas de 11 a 17 px con vista previa en vivo, y la elección se recuerda entre reinicios
+- **Tamaño de fuente de fila**: el deslizador con lupa de los pies de los modos Completo y Compacto ajusta el texto de las filas de 11 a 17 px con vista previa en vivo, y la elección se recuerda entre reinicios. Los totales de cabecera compactos escalan un paso por encima del texto de las filas y las cabeceras de columna usan una superficie más profunda en el tema CyberManager
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible
 - **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos

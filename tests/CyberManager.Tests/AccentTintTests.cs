@@ -21,7 +21,7 @@ public class AccentTintTests
 {
     private static readonly string[] DarkSurfaces =
     {
-        "#090D14", "#131A26", "#1A2535", "#20344A", "#1B2737", "#111A27",
+        "#090D14", "#131A26", "#1A2535", "#20344A", "#1B2737", "#0D1521", "#111A27",
     };
 
     private static readonly string[] GraySurfaces =

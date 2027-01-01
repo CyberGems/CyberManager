@@ -46,16 +46,17 @@ public partial class CompactProcessView : UserControl
     private const double BaseRowFontSize = 13;
     // Fixed-width columns designed for the 13px base; they scale with the zoom so the
     // numeric cells never clip at the larger end of the range. The total columns never
-    // shrink below what their header needs: "100.0%" at 12px bold tabular measures ~42 DIP,
-    // plus the header's 8px padding and the 12px sort arrow.
+    // shrink below what their header needs: the total sits one step above the row text,
+    // so "100.0%" at the largest zoom needs room for its bold tabular digits, the header's
+    // 8px padding and the 12px sort arrow.
     private const double BasePidColumnWidth = 62;
-    private const double BaseCpuColumnWidth = 68;
+    private const double BaseCpuColumnWidth = 72;
     private const double BaseMemoryColumnWidth = 82;
     // The disk rate column fits "999.9 MB/s" at the base size; its header ("DISQUE" in
     // French) plus the activity lamp and the sort arrow needs at least 88 DIP, so the column
     // never shrinks past it.
     private const double BaseDiskColumnWidth = 88;
-    private const double MinCpuColumnWidth = 64;
+    private const double MinCpuColumnWidth = 68;
     private const double MinDiskColumnWidth = 88;
     private bool _syncingRowFontSize;
 
@@ -101,6 +102,7 @@ public partial class CompactProcessView : UserControl
         if (resources is not null) Resources = resources;
         InitializeComponent();
         DiskHeader.Led.StateChanged += (_, _) => UpdateMetricToolTips();
+        DiskHeader.OpenPerformanceRequested += (_, _) => DiskPerformanceRequested?.Invoke(this, EventArgs.Empty);
         UpdateDiskMetrics(_diskSnapshot);
         ApplyRowFontSizeLayout();
         CompactTitleBar.SizeChanged += (_, _) => UpdateHeaderFit();
@@ -280,6 +282,16 @@ public partial class CompactProcessView : UserControl
             _syncingRowFontSize = false;
         }
 
+        if (CpuHeader is not null)
+        {
+            var totalSize = size + 1;
+            CpuHeader.TotalFontSize = totalSize;
+            RamHeader.TotalFontSize = totalSize;
+            DiskHeader.TotalFontSize = totalSize;
+            if (CompactGrid is not null)
+                CompactGrid.ColumnHeaderHeight = HeaderHeightFor(totalSize);
+        }
+
         if (CompactGrid is not null)
         {
             var scale = size / BaseRowFontSize;
@@ -308,6 +320,13 @@ public partial class CompactProcessView : UserControl
             }
         }
     }
+
+    /// <summary>
+    /// Two stacked lines (11.5px label over the total) need more room as the total grows; the
+    /// 36 DIP base stays for the default sizes and the band grows only at the upper zoom steps.
+    /// </summary>
+    private static double HeaderHeightFor(double totalFontSize) =>
+        Math.Max(36, Math.Ceiling((11.5 + totalFontSize) * 1.34 + 2.5));
 
     private void CompactFontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -367,6 +386,12 @@ public partial class CompactProcessView : UserControl
     public event RoutedEventHandler? DragRequested;
     public event RoutedEventHandler? MaximizeRequested;
     public event RoutedEventHandler? ClearSelectionRequested;
+
+    /// <summary>Host-owned sort column, used to check the active item in the Disk header menu.</summary>
+    public string ActiveSortColumn { get; set; } = "CpuPercent";
+
+    public event EventHandler? DiskPerformanceRequested;
+    public event EventHandler<string>? SortColumnRequested;
 
     /// <summary>Raised when the update pill is activated. The host owns the confirm/download flow.</summary>
     public event EventHandler? UpdateRequested;
@@ -430,6 +455,9 @@ public partial class CompactProcessView : UserControl
         // The compact disk header reuses the short "DISK" caption: it is the only disk wording
         // that fits the column in every locale, and its total and lamp sit under and beside it.
         DiskHeader.Label = Strings.T("DiskLedLabel");
+        DiskHeader.SetOpenPerformanceText(
+            Strings.T("OpenDiskPerformance"),
+            HotkeyToolTipContent.WithShortcut(Strings.T("OpenDiskPerformance"), KeyboardShortcuts.Disks));
         // The compact memory column is labelled RAM, like the total above it: the key reads
         // "RAM" in every shipped locale, while the full grid's "Memory" label (German
         // "Arbeitsspeicher") is wider than this column.
@@ -960,7 +988,26 @@ public partial class CompactProcessView : UserControl
             Style = TryFindResource("ModernContextMenu") as Style
         };
 
+        PopulateHeaderMenu(menu, header.Column);
+    }
+
+    /// <summary>
+    /// Fills a compact header menu: column visibility, plus the Disk sort modes and the
+    /// Performance -> Disks shortcut when the clicked column is Disk.
+    /// </summary>
+    internal void PopulateHeaderMenu(ContextMenu menu, DataGridColumn column)
+    {
         PopulateColumnVisibilityMenu(menu);
+        if (!string.Equals(column.SortMemberPath, DiskHeaderMenu.CombinedSortColumn, StringComparison.Ordinal))
+            return;
+
+        DiskHeaderMenu.Populate(
+            menu,
+            ActiveSortColumn,
+            key => SortColumnRequested?.Invoke(this, key),
+            () => DiskPerformanceRequested?.Invoke(this, EventArgs.Empty),
+            TryFindResource("ModernMenuItem") as Style,
+            TryFindResource("ModernMenuSeparator") as Style);
     }
 
     /// <summary>

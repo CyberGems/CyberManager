@@ -300,6 +300,8 @@ public partial class MainWindow : Window
         CompactView.ClearSelectionRequested += ClearSelectionBtn_Click;
         CompactView.HeavyFilterChanged += CompactView_HeavyFilterChanged;
         CompactView.RowFontSizeChanged += (_, size) => SetRowFontSize(size, persist: true);
+        CompactView.DiskPerformanceRequested += (_, _) => OpenDiskPerformance();
+        CompactView.SortColumnRequested += (_, sortColumn) => ApplyDiskSortColumn(sortColumn);
         CompactView.CategoryFilterChanged += CompactView_CategoryFilterChanged;
         CompactView.RefreshRequested += Refresh_Click;
         CompactView.GroupByAppChanged += (_, enabled) => SetGroupByApp(enabled);
@@ -1387,12 +1389,32 @@ public partial class MainWindow : Window
             ThrottledSaveSettings();
         }
 
-        foreach (var col in ProcGrid.Columns.Concat(CompactView.ProcessGrid.Columns))
-        {
-            col.SortDirection = col.SortMemberPath == sortMember ? newDirection : null;
-        }
-
+        UpdateSortDirections();
         ApplySortingAndFilter();
+    }
+
+    private void ApplyDiskSortColumn(string sortColumn)
+    {
+        if (!DiskHeaderMenu.IsDiskSortColumn(sortColumn)) return;
+        var direction = string.Equals(_sortColumn, sortColumn, StringComparison.Ordinal)
+            ? (_sortDirection == ListSortDirection.Ascending
+                ? ListSortDirection.Descending
+                : ListSortDirection.Ascending)
+            : ListSortDirection.Descending;
+
+        _sortColumn = sortColumn;
+        _sortDirection = direction;
+        App.Settings.SortColumn = _sortColumn;
+        App.Settings.SortAscending = _sortDirection == ListSortDirection.Ascending;
+        ThrottledSaveSettings();
+        UpdateSortDirections();
+        ApplySortingAndFilter();
+    }
+
+    private void UpdateSortDirections()
+    {
+        foreach (var column in ProcGrid.Columns.Concat(CompactView.ProcessGrid.Columns))
+            column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, _sortColumn) ? _sortDirection : null;
     }
 
     /// <summary>
@@ -1418,8 +1440,9 @@ public partial class MainWindow : Window
 
         foreach (var column in ProcGrid.Columns.Concat(CompactView.ProcessGrid.Columns))
         {
-            column.SortDirection = column.SortMemberPath == _sortColumn ? _sortDirection : null;
+            column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, _sortColumn) ? _sortDirection : null;
         }
+        CompactView.ActiveSortColumn = _sortColumn;
     }
 
     private void ApplySortingAndFilter()
@@ -1434,12 +1457,13 @@ public partial class MainWindow : Window
         var fallbackSort = compactGpuFallback;
         var effectiveSort = fallbackSort ? AppSettings.DefaultSortColumn : _sortColumn;
         var effectiveDirection = fallbackSort ? ListSortDirection.Descending : _sortDirection;
+        CompactView.ActiveSortColumn = effectiveSort;
         foreach (var column in CompactView.ProcessGrid.Columns)
-            column.SortDirection = column.SortMemberPath == effectiveSort ? effectiveDirection : null;
+            column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, effectiveSort) ? effectiveDirection : null;
         if (!_isCompactMode)
         {
             foreach (var column in ProcGrid.Columns)
-                column.SortDirection = column.SortMemberPath == effectiveSort ? effectiveDirection : null;
+                column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, effectiveSort) ? effectiveDirection : null;
         }
         _view = ProcessListViewModel.Build(
             _all,
@@ -2455,6 +2479,16 @@ public partial class MainWindow : Window
         };
 
         PopulateColumnVisibilityMenu(menu, ProcGrid);
+        if (string.Equals(header.Column.SortMemberPath, DiskHeaderMenu.CombinedSortColumn, StringComparison.Ordinal))
+        {
+            DiskHeaderMenu.Populate(
+                menu,
+                _sortColumn,
+                ApplyDiskSortColumn,
+                OpenDiskPerformance,
+                TryFindResource("ModernMenuItem") as Style,
+                TryFindResource("ModernMenuSeparator") as Style);
+        }
     }
 
     /// <summary>
@@ -3112,12 +3146,12 @@ public partial class MainWindow : Window
 
                 foreach (var c in ProcGrid.Columns)
                 {
-                    c.SortDirection = c.SortMemberPath == _sortColumn ? _sortDirection : null;
+                    c.SortDirection = DiskHeaderMenu.ColumnShowsSort(c, _sortColumn) ? _sortDirection : null;
                 }
             }
             foreach (var c in CompactView.ProcessGrid.Columns)
             {
-                c.SortDirection = c.SortMemberPath == _sortColumn ? _sortDirection : null;
+                c.SortDirection = DiskHeaderMenu.ColumnShowsSort(c, _sortColumn) ? _sortDirection : null;
             }
 
             if (ProcContextMenu != null)

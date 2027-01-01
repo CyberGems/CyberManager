@@ -382,6 +382,8 @@
   "DiskTransferRate": "Taux de transfert",
   "DiskReadSpeed": "Lecture",
   "DiskWriteSpeed": "Écriture",
+  "SortBy": "Trier par",
+  "DiskSortCombined": "Combiné",
   "DiskResponseTime": "Temps de réponse moyen",
   "DiskQueueLength": "File d'attente actuelle du disque",
   "DiskTotalRead": "Total lu (session)",

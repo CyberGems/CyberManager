@@ -81,7 +81,7 @@ public class LightAccentTests
         {
             palette.Bg, palette.Card, palette.CardSecondary, palette.SelectionBg,
             palette.Border, palette.BorderLight, palette.GridAlt, palette.HeaderBg,
-            palette.SearchBg, palette.InputBg,
+            palette.GridHeaderBg, palette.SearchBg, palette.InputBg,
         };
         foreach (var hex in surfaces)
         {
@@ -134,7 +134,7 @@ public class LightAccentTests
     {
         [AppTheme.CyberManager] = new[]
         {
-            "#090D14", "#131A26", "#1A2535", "#20344A", "#101824", "#1B2737", "#111A27",
+            "#090D14", "#131A26", "#1A2535", "#20344A", "#101824", "#1B2737", "#0D1521", "#111A27",
         },
         [AppTheme.Gray] = new[]
         {
