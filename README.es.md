@@ -144,9 +144,9 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Historial de búsqueda**: consultas recientes persistentes disponibles en ambas barras de búsqueda
 - **Agrupación de procesos**: agrupa por aplicación con jerarquía de árbol expandible
 - **Mapa térmico de recursos**: tintado térmico adaptativo de CPU/RAM (verde → amarillo → rojo)
-- **Uso de disco por proceso**: los modos Completo y Compacto muestran una columna Disco con el rendimiento combinado de lectura y escritura de cada proceso, leído de la misma instantánea NT de procesos sin consultas adicionales al sistema. Pasa el ratón sobre una tasa para ver su desglose de lectura y escritura y haz clic derecho en la cabecera Disco para ordenar por rendimiento combinado, de lectura o de escritura
+- **Uso de disco por proceso**: los modos Completo y Compacto muestran una columna Disco con el rendimiento combinado de lectura y escritura de cada proceso, leído de la misma instantánea NT de procesos sin consultas adicionales al sistema. Pasa el ratón sobre una tasa para ver su desglose de lectura y escritura, haz clic derecho en la cabecera Disco para ordenar por rendimiento combinado, de lectura o de escritura y consulta el modo activo en la etiqueta de la cabecera (Combinado, Lectura o Escritura) en ambos diseños
 - **Filtro de procesos pesados**: muestra los 10 procesos con mayor uso combinado de CPU/RAM
-- **Menú de visibilidad de columnas**: clic derecho en un encabezado para mostrar u ocultar columnas; el diseño se recuerda
+- **Menú de visibilidad de columnas**: haz clic derecho en un encabezado para mostrar u ocultar columnas; abre Más → Columnas en cualquiera de los dos diseños como segunda entrada, oculta todas las columnas compactas y recupéralas desde Más → Columnas o la franja vacía de la cabecera cuando todas estén apagadas; el modo Completo protege la última columna visible y recuerda su diseño
 - **Orden recordado**: la columna y la dirección de orden, incluidos los modos de lectura y escritura de Disco, se conservan entre sesiones
 - **Ocultar procesos del sistema**: filtra los procesos del sistema de Windows manteniendo visible el shell de escritorio
 - **Pausar monitoreo**: pausa la instantánea de la lista de procesos mientras la CPU, la RAM y las gráficas siguen actualizándose
@@ -180,7 +180,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Muestreo solo al estar visible**: los estados se actualizan cada dos segundos con la pestaña abierta y solo cambian las celdas modificadas. La configuración y las descripciones se guardan en caché un minuto. Los detalles están en las [notas de medición](docs/services.es.md).
 
 ### 📊 Monitorización del sistema
-- **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows
+- **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows. Los tooltips de los gráficos aparecen tras una breve pausa y desaparecen en cuanto el puntero sale del área del gráfico
 - **Widget flotante de métricas**: elige gráficos grandes de CPU/RAM/disco, anillos medianos de CPU/RAM con LED de disco o tres barras
   verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el fondo alterna los tamaños. Pulsa una métrica para abrir su
   sección de Rendimiento. Pulsa el branding para abrir Acerca de; arrastra el branding o cualquier métrica para mover. More abre y cierra su
@@ -202,7 +202,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Siempre visible**: fija la ventana sobre otras aplicaciones
 - **Inicio automático**: inicio fiable al iniciar sesión en Windows mediante registro de tarea programada, con respaldo en el registro
 - **Actualizaciones**: búsqueda opcional al iniciar y un aviso en la barra de título con novedades, descarga manual y una acción aparte para reiniciar
-- **Navegación por teclado**: los controles de la barra de título y el branding muestran sus atajos en badges; `Alt+M` abre More con el primer elemento enfocado para navegar con las flechas
+- **Navegación por teclado**: los controles de la barra de título y el branding muestran sus atajos en badges; `Alt+M` abre More con el primer elemento enfocado para navegar con las flechas; `Alt+H` abre el menú de la cabecera Disco y `Shift+F10` o la tecla `Menú` abre el menú de la cabecera enfocada con su primer elemento enfocado
 - **Primer arranque guiado**: idioma, apariencia (tema y tinte de acento), frecuencia de actualización, comportamiento de la bandeja y agrupación en un solo paso, repetible desde Configuración
 - **Consejo del pin en la bandeja**: explica el pin la primera vez que la ventana va al área de notificación
 
@@ -214,7 +214,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Seis idiomas**: interfaz completa en inglés, español, alemán, francés, italiano y portugués (Brasil), cambiable al instante desde Configuración. El alemán, el francés, el italiano y el portugués todavía no tienen revisor nativo, así que considera su redacción sin verificar.
 - **Diálogos integrados**: Configuración más amplia y legible, Acerca de en un diálogo modal compacto y avisos de actualización que distinguen las versiones instalada y disponible
 - **Chrome sin marco**: esquinas redondeadas de DWM y menús contextuales y popups acrílicos
-- **Composición de ventana**: ventana principal opaca en ambos modos con reconocimiento DPI Per-Monitor V2; `CM_OPAQUE_MAIN_WINDOW=0` recupera la ruta por capas para diagnóstico
+- **Composición de ventana**: ventana principal opaca en ambos modos con reconocimiento DPI Per-Monitor V2; al cambiar entre Completo y Compacto la ventana conserva su centro en lugar de desplazarse desde una esquina; `CM_OPAQUE_MAIN_WINDOW=0` recupera la ruta por capas para diagnóstico
 - **Restablecer valores de fábrica**: restaura todas las preferencias de la aplicación a sus valores predeterminados
 
 ---
@@ -345,6 +345,7 @@ node scripts/smoke.mjs
 | `Ctrl+N` | Ejecutar nueva tarea, con historial reciente | Aplicación |
 | `F1` | Abrir Acerca de (también desde el branding) | Aplicación |
 | `Alt+M` | Abrir More y enfocar el primer elemento; navegar con flechas | Aplicación |
+| `Alt+H` | Abrir el menú de la cabecera Disco en cualquiera de los dos diseños | Aplicación |
 | `Ctrl+/` | Abrir la hoja de atajos de teclado | Aplicación |
 | `Ctrl+,` | Abrir Configuración | Aplicación |
 | `Alt+U` | Buscar actualizaciones / abrir la actualización disponible | Aplicación |

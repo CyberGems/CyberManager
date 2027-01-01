@@ -16,7 +16,7 @@ namespace CyberManager.Tests;
 /// <summary>
 /// Compact column headers: the CPU and RAM columns carry the machine-wide total under their
 /// label, so the totals must stay inside their own column at every width, locale and zoom,
-/// never clip, keep the sort arrow clear and never be hidden or narrowed away.
+/// never clip and keep the sort arrow clear. Compact mode lets every column be hidden.
 /// </summary>
 [Collection(WpfDesktopSequential.Name)]
 public class CompactHeaderTotalsTests
@@ -25,6 +25,7 @@ public class CompactHeaderTotalsTests
     private static readonly double[] Widths = [500, 560, 700];
     private static readonly double[] Percentages = [0, 9.9, 10, 79.9, 80, 99.9, 100];
     private static readonly string[] TotalColumns = ["CpuPercent", "WorkingSetBytes", "DiskBytesPerSecond"];
+    private static readonly string[] MenuColumnKeys = ["Process", "Pid", "Cpu", "Ram", "DiskLedLabel"];
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
     private static readonly Color DiskFallback = Color.FromRgb(0xA7, 0x8B, 0xFA);
@@ -217,14 +218,55 @@ public class CompactHeaderTotalsTests
     });
 
     [Fact]
-    public Task TotalColumnsStayOutOfTheVisibilityMenu() => OnSta(() =>
+    public Task AllCompactColumnsCanBeHiddenAndRestoredFromTheMenu() => OnSta(() =>
     {
         var view = CreateView(AppTheme.CyberManager);
         view.ApplyLanguage();
+        var grid = (DataGrid)view.FindName("CompactGrid");
         var menu = new ContextMenu();
         view.PopulateColumnVisibilityMenu(menu);
-        var headers = menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).ToArray();
-        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid") }, headers);
+        var items = menu.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal(
+            MenuColumnKeys.Select(key => Strings.T(key)),
+            items.Select(item => item.Header?.ToString()));
+        Assert.All(items, item => Assert.True(item.IsEnabled));
+        Assert.All(items, item => Assert.True(item.IsChecked));
+
+        foreach (var item in items)
+            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.All(grid.Columns, column => Assert.Equal(Visibility.Collapsed, column.Visibility));
+
+        var moreItem = new MenuItem();
+        view.PopulateMoreColumnItems(moreItem.Items);
+        var moreItems = moreItem.Items.OfType<MenuItem>().ToArray();
+        Assert.Equal(5, moreItems.Length);
+        Assert.All(moreItems, item => Assert.False(item.IsChecked));
+        Assert.All(moreItems, item => Assert.True(item.IsEnabled));
+        Assert.All(moreItems, item => Assert.True(item.StaysOpenOnClick));
+        moreItems[2].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert.Equal(Visibility.Visible, grid.Columns.Single(c => c.SortMemberPath == "CpuPercent").Visibility);
+    });
+
+    [Fact]
+    public Task HiddenCompactColumnsKeepTheEmptyHeaderStripMenuReachable() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        var window = new Window
+        {
+            Content = view, Width = 560, Height = 400, Left = -10000, Top = -10000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual
+        };
+        try
+        {
+            window.Show();
+            view.ApplyLanguage();
+            Layout(view, 560);
+            var grid = (DataGrid)view.FindName("CompactGrid");
+            foreach (var column in grid.Columns) column.Visibility = Visibility.Collapsed;
+            Layout(view, 560);
+            Assert.True(view.TryOpenColumnMenuForStrip(grid, new Point(200, 16)));
+        }
+        finally { window.Close(); }
     });
 
     [Fact]
@@ -257,6 +299,8 @@ public class CompactHeaderTotalsTests
             Assert.Equal($"{37.5:F1}%", diskTip.ValueText.Text);
             Assert.Contains(DiskMetricFormatting.Rate(3_000_000), diskTip.DetailText.Text);
             Assert.Contains(Strings.T("DiskReadingWriting"), diskTip.DetailText.Text);
+            Assert.Equal(MetricToolTipContent.ShowDelayMs, ToolTipService.GetInitialShowDelay(HeaderOf(grid, "DiskBytesPerSecond")));
+            Assert.Equal(MetricToolTipContent.ShowDelayMs, ToolTipService.GetBetweenShowDelay(HeaderOf(grid, "DiskBytesPerSecond")));
             // The other columns keep no metric tooltip.
             Assert.Null(HeaderOf(grid, "Pid").ToolTip);
         }

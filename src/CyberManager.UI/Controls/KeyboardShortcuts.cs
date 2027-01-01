@@ -36,4 +36,5 @@ internal static class KeyboardShortcuts
     internal const string CopyProcessInfoWindow = "Ctrl+C";
     internal const string GroupByApp = "Ctrl+G";
     internal const string HideSystemProcesses = "Ctrl+H";
+    internal const string DiskHeaderMenu = "Alt+H";
 }

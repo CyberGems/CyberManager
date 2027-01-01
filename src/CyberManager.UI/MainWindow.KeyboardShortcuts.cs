@@ -167,6 +167,15 @@ public partial class MainWindow
             return;
         }
 
+        if (modifiers == ModifierKeys.Alt && key == Key.H)
+        {
+            if (_isCompactMode || CurrentTab == MainTab.Processes)
+            {
+                e.Handled = OpenDiskHeaderMenuFromKeyboard();
+            }
+            return;
+        }
+
         if (Keyboard.Modifiers == ModifierKeys.Control && (e.Key == Key.D1 || e.Key == Key.NumPad1))
         {
             e.Handled = true;
@@ -317,6 +326,7 @@ public partial class MainWindow
     private void ProcGrid_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         var grid = sender as DataGrid ?? ProcGrid;
+        if (TryOpenFocusedHeaderMenu(grid, e)) return;
 
         if (e.Key == Key.Up || e.Key == Key.Down)
         {

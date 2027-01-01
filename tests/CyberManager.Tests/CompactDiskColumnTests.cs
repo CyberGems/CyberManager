@@ -4,7 +4,9 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Common.Settings;
 using CyberManager.Core.Engine;
@@ -26,6 +28,7 @@ public class CompactDiskColumnTests
     private static readonly double[] Widths = [500, 560, 700];
     private static readonly double[] FontSizes = [11, 13, 17];
     private static readonly string[] RateTexts = ["12.4 MB/s", "999.9 MB/s"];
+    private static readonly string[] MenuColumnKeys = ["Process", "Pid", "Cpu", "Ram", "DiskLedLabel"];
     private static readonly Color DiskFallback = Color.FromRgb(0xA7, 0x8B, 0xFA);
 
     [Theory]
@@ -114,7 +117,7 @@ public class CompactDiskColumnTests
     });
 
     [Fact]
-    public Task DiskColumnCarriesSystemTotalAndStaysInTheMenu() => OnSta(() =>
+    public Task DiskColumnCarriesSystemTotalAndAppearsInTheMenu() => OnSta(() =>
     {
         var view = CreateView(AppTheme.CyberManager);
         view.ApplyLanguage();
@@ -122,7 +125,9 @@ public class CompactDiskColumnTests
         var menu = new ContextMenu();
         view.PopulateColumnVisibilityMenu(menu);
         var labels = menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).ToArray();
-        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid") }, labels);
+        Assert.Equal(
+            MenuColumnKeys.Select(key => Strings.T(key)),
+            labels);
         Assert.Null(view.FindName("DiskMetricChip"));
 
         var header = Assert.IsType<DiskHeaderContent>(view.FindName("DiskHeader"));
@@ -163,13 +168,16 @@ public class CompactDiskColumnTests
         var menu = new ContextMenu();
         view.PopulateHeaderMenu(menu, diskColumn);
         var items = menu.Items.OfType<MenuItem>().ToArray();
-        Assert.Equal(4, items.Length);
+        Assert.Equal(7, items.Length);
         Assert.Equal(Strings.T("Process"), items[0].Header?.ToString());
         Assert.Equal(Strings.T("Pid"), items[1].Header?.ToString());
-        Assert.Equal(Strings.T("SortBy"), items[2].Header?.ToString());
-        Assert.Equal(Strings.T("OpenDiskPerformance"), items[3].Header?.ToString());
-        Assert.IsType<Separator>(menu.Items[2]);
-        var sortMenu = items[2];
+        Assert.Equal(Strings.T("Cpu"), items[2].Header?.ToString());
+        Assert.Equal(Strings.T("Ram"), items[3].Header?.ToString());
+        Assert.Equal(Strings.T("DiskLedLabel"), items[4].Header?.ToString());
+        Assert.Equal(Strings.T("SortBy"), items[5].Header?.ToString());
+        Assert.Equal(Strings.T("OpenDiskPerformance"), items[6].Header?.ToString());
+        Assert.IsType<Separator>(menu.Items[5]);
+        var sortMenu = items[5];
         var choices = sortMenu.Items.OfType<MenuItem>().ToArray();
         Assert.Equal(Strings.T("DiskSortCombined"), choices[0].Header?.ToString());
         Assert.Equal(Strings.T("DiskReadSpeed"), choices[1].Header?.ToString());
@@ -177,13 +185,14 @@ public class CompactDiskColumnTests
         Assert.False(choices[0].IsChecked);
         Assert.True(choices[1].IsChecked);
         Assert.False(choices[2].IsChecked);
+        Assert.Equal(KeyboardShortcuts.Disks, items[6].InputGestureText);
 
         var requested = new List<string>();
         view.SortColumnRequested += (_, key) => requested.Add(key);
         choices[2].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Assert.Equal(new[] { DiskHeaderMenu.WriteSortColumn }, requested);
 
-        items[3].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        items[6].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Assert.Equal(2, opened);
 
         var cpuMenu = new ContextMenu();
@@ -192,11 +201,135 @@ public class CompactDiskColumnTests
     });
 
     [Fact]
+    public Task DiskHeaderShowsActiveSortModeAndKeyboardAccessibilityState() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        var window = new Window
+        {
+            Content = view, Width = 560, Height = 400, Left = -10000, Top = -10000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual
+        };
+        try
+        {
+            window.Show();
+            view.ApplyLanguage();
+            var grid = (DataGrid)view.FindName("CompactGrid");
+            var diskHeaderContent = (DiskHeaderContent)view.FindName("DiskHeader");
+            var headerCell = HeaderOf(grid, "DiskBytesPerSecond");
+            var baseHeaderHeight = grid.ColumnHeaderHeight;
+            Assert.Equal(Visibility.Collapsed, diskHeaderContent.SortModeElement.Visibility);
+
+            view.ActiveSortColumn = DiskHeaderMenu.ReadSortColumn;
+            view.UpdateDiskMetrics(new DiskTelemetrySnapshot
+            {
+                Status = DiskMetricsStatus.Ready,
+                Combined = new DiskMetrics { ActivePercent = 20 }
+            });
+            window.UpdateLayout();
+            Drain();
+
+            var tip = Assert.IsType<MetricToolTipContent>(Assert.IsType<ToolTip>(headerCell.ToolTip).Content);
+            var readState = Strings.T("DiskSortState", Strings.T("DiskReadSpeed"));
+            Assert.Equal(readState, tip.HintText.Text);
+            Assert.Equal(Visibility.Visible, tip.HintText.Visibility);
+            Assert.Equal(Strings.T("DiskReadSpeed"), diskHeaderContent.SortModeElement.Text);
+            Assert.Equal(Visibility.Visible, diskHeaderContent.SortModeElement.Visibility);
+            Assert.True(grid.ColumnHeaderHeight > baseHeaderHeight, "the compact Disk header did not reserve room for the sort mode");
+            Assert.True(headerCell.ActualHeight >= grid.ColumnHeaderHeight - 1);
+            Assert.True(Bounds(diskHeaderContent.SortModeElement, headerCell).Bottom <= headerCell.ActualHeight + 0.5);
+            Assert.Equal(readState, AutomationProperties.GetItemStatus(headerCell));
+            Assert.Equal(DiskHeaderMenu.HeaderMenuHint, AutomationProperties.GetHelpText(headerCell));
+            Assert.True(headerCell.Focusable);
+
+            view.ActiveSortColumn = DiskHeaderMenu.WriteSortColumn;
+            Assert.Equal(Strings.T("DiskWriteSpeed"), diskHeaderContent.SortModeElement.Text);
+            Assert.Equal(Strings.T("DiskSortState", Strings.T("DiskWriteSpeed")), tip.HintText.Text);
+            view.ActiveSortColumn = DiskHeaderMenu.CombinedSortColumn;
+            Assert.Equal(Strings.T("DiskSortCombined"), diskHeaderContent.SortModeElement.Text);
+            Assert.Equal(Strings.T("DiskSortState", Strings.T("DiskSortCombined")), tip.HintText.Text);
+            view.ActiveSortColumn = "CpuPercent";
+            Assert.Equal(string.Empty, diskHeaderContent.SortModeElement.Text);
+            Assert.Equal(Visibility.Collapsed, diskHeaderContent.SortModeElement.Visibility);
+            Assert.Equal(baseHeaderHeight, grid.ColumnHeaderHeight, 1);
+            Assert.Equal(Visibility.Collapsed, tip.HintText.Visibility);
+            Assert.Equal(string.Empty, AutomationProperties.GetItemStatus(headerCell));
+        }
+        finally { window.Close(); }
+    });
+
+    [Fact]
+    public Task FullDiskHeaderDisplaysOnlyTheActiveDiskSortMode() => OnSta(() =>
+    {
+        using var scope = Strings.UseLanguage(Lang.English);
+        var header = new DiskSortHeaderContent { Label = "DISK" };
+        Assert.Equal(Visibility.Collapsed, header.SortModeElement.Visibility);
+        Assert.Null(header.ToolTip);
+
+        header.SetSortState(DiskHeaderMenu.ReadSortColumn);
+        Assert.Equal(Strings.T("DiskReadSpeed"), header.SortMode);
+        Assert.Equal(Visibility.Visible, header.SortModeElement.Visibility);
+        Assert.Equal(Strings.T("DiskSortState", Strings.T("DiskReadSpeed")), header.ToolTip);
+        Assert.Equal(header.ToolTip, AutomationProperties.GetItemStatus(header));
+        Assert.Equal(DiskHeaderMenu.HeaderMenuHint, AutomationProperties.GetHelpText(header));
+
+        header.SetSortState(DiskHeaderMenu.WriteSortColumn);
+        Assert.Equal(Strings.T("DiskWriteSpeed"), header.SortMode);
+        Assert.Equal(Strings.T("DiskSortState", Strings.T("DiskWriteSpeed")), header.ToolTip);
+
+        header.SetSortState("CpuPercent");
+        Assert.Equal(string.Empty, header.SortMode);
+        Assert.Equal(Visibility.Collapsed, header.SortModeElement.Visibility);
+        Assert.Null(header.ToolTip);
+        Assert.Equal(string.Empty, AutomationProperties.GetItemStatus(header));
+    });
+
+    [Fact]
+    public Task KeyboardGestureOpensTheDiskHeaderMenuWithFocusedFirstItem() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        var window = new Window
+        {
+            Content = view, Width = 560, Height = 400, Left = -10000, Top = -10000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual
+        };
+        try
+        {
+            window.Show();
+            view.ApplyLanguage();
+            window.UpdateLayout();
+            WpfTestFocus.Activate(window);
+            view.ApplyLanguage();
+            window.UpdateLayout();
+            Drain();
+            var grid = (DataGrid)view.FindName("CompactGrid");
+            var header = HeaderOf(grid, "DiskBytesPerSecond");
+            Assert.Same(header, HeaderContextMenu.FindHeader(grid, "DiskBytesPerSecond"));
+            Assert.True(HeaderContextMenu.LastVisibleHeaderRight(grid, grid) > 0);
+            header.Focus();
+            view.OpenHeaderMenuFromKeyboard(header);
+            Assert.True(header.ContextMenu?.IsOpen);
+            var first = Assert.IsType<MenuItem>(header.ContextMenu!.Items[0]);
+            WpfTestFocus.WaitUntil(() => ReferenceEquals(Keyboard.FocusedElement, first), "first header menu item focused");
+            Assert.Contains(header.ContextMenu.Items.OfType<MenuItem>(), item => Equals(item.Header, Strings.T("SortBy")));
+            header.ContextMenu.IsOpen = false;
+            window.UpdateLayout();
+            Drain();
+            Assert.False(header.ContextMenu.IsOpen);
+        }
+        finally { window.Close(); }
+    });
+
+    [Fact]
     public void DiskHeaderMenuKeysExistInEveryShippedLanguage()
     {
         foreach (var language in Languages.All)
         {
-            foreach (var key in new[] { "SortBy", "DiskSortCombined", "DiskReadSpeed", "DiskWriteSpeed", "OpenDiskPerformance" })
+            foreach (var key in new[]
+                     {
+                         "SortBy", "DiskSortCombined", "DiskReadSpeed", "DiskWriteSpeed",
+                         "OpenDiskPerformance", "DiskSortState", "DiskHeaderMenuHint",
+                         "DiskHeaderMenuShortcut", "Columns"
+                     })
             {
                 var text = Strings.Get(key, language);
                 Assert.False(string.IsNullOrWhiteSpace(text), $"{language.Code}: {key} is missing");
@@ -241,6 +374,13 @@ public class CompactDiskColumnTests
             yield return child;
             foreach (var descendant in Descendants(child)) yield return descendant;
         }
+    }
+
+    private static void Drain()
+    {
+        var frame = new DispatcherFrame();
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => frame.Continue = false));
+        Dispatcher.PushFrame(frame);
     }
 
     private static Task OnSta(Action action)

@@ -1,5 +1,9 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using CyberManager.Common.I18n;
 
 namespace CyberManager.UI.Controls;
@@ -27,6 +31,23 @@ internal static class DiskHeaderMenu
 
     internal static bool ColumnShowsSort(DataGridColumn column, string sortColumn) =>
         string.Equals(column.SortMemberPath, DisplaySortColumn(sortColumn), StringComparison.Ordinal);
+
+    internal static string SortModeKey(string? activeSortColumn) => activeSortColumn switch
+    {
+        ReadSortColumn => "DiskReadSpeed",
+        WriteSortColumn => "DiskWriteSpeed",
+        _ => "DiskSortCombined"
+    };
+
+    internal static string SortModeText(string? activeSortColumn) => Strings.T(SortModeKey(activeSortColumn));
+
+    /// <summary>Localized "Sort: Read" style state shown in headers and helper text.</summary>
+    internal static string SortStateText(string? activeSortColumn) =>
+        IsDiskSortColumn(activeSortColumn)
+            ? Strings.T("DiskSortState", SortModeText(activeSortColumn))
+            : string.Empty;
+
+    internal static string HeaderMenuHint => Strings.T("DiskHeaderMenuHint");
 
     internal static void Populate(
         ContextMenu menu,
@@ -60,6 +81,7 @@ internal static class DiskHeaderMenu
                 IsChecked = string.Equals(activeSortColumn, column, StringComparison.Ordinal),
                 Style = itemStyle
             };
+            AutomationProperties.SetName(item, label);
             item.Click += (_, _) => sortRequested(column);
             sortMenu.Items.Add(item);
         }
@@ -68,8 +90,10 @@ internal static class DiskHeaderMenu
         var openItem = new MenuItem
         {
             Header = Strings.T("OpenDiskPerformance"),
+            InputGestureText = KeyboardShortcuts.Disks,
             Style = itemStyle
         };
+        AutomationProperties.SetName(openItem, Strings.T("OpenDiskPerformance"));
         openItem.Click += (_, _) => openPerformance();
         menu.Items.Add(openItem);
     }
