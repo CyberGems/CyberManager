@@ -12,6 +12,7 @@
   "AlertFree": "{0:N1} GB libres",
   "AlertOffline": "Desconectado",
   "AlertProcesses": "Ver procesos",
+  "AlertOpenLocation": "Abrir ubicación",
   "AlertGB": "GB",
   "GitHubStar": "Dar una estrella en GitHub",
   "GitHubStarBusy": "Enviando estrella…",
