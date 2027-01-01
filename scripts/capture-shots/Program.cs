@@ -1146,8 +1146,9 @@ internal static class Program
         {
             ThemeManager.Apply(specs[i].Theme, "cyan");
             CallPrivateMethod(win, "ShowResourceAlerts", specs[i].Messages);
-            var alertWin = (Window)GetFieldValue(win, "_alertWindow");
-            var dismissTimer = (DispatcherTimer)GetFieldValue(win, "_alertDismiss");
+            var presenter = GetFieldValue(win, "_alertPresenter");
+            var alertWin = (Window)GetFieldValue(presenter, "_window");
+            var dismissTimer = (DispatcherTimer)GetFieldValue(presenter, "_dismissTimer");
             dismissTimer.Stop();
             alertWin.Left = -4000;
             alertWin.Top = 40;

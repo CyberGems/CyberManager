@@ -1094,6 +1094,7 @@ if (process.platform === 'win32') {
   const alertViewSource = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertNotificationView.xaml.cs', 'utf8');
   const alertSource = fs.readFileSync('src/CyberManager.UI/MainWindow.Alerts.cs', 'utf8');
   const alertPresenterSource = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertPresenter.cs', 'utf8');
+  const alertCaptureSource = fs.readFileSync('scripts/capture-shots/Program.cs', 'utf8');
   const enLocale = fs.readFileSync('src/CyberManager.Common/I18n/Locales/en.json', 'utf8');
   if (!alertCardXaml.includes('x:Name="IconGlyph"') ||
       !alertCardXaml.includes('x:Name="ActionText"') ||
@@ -1113,6 +1114,8 @@ if (process.platform === 'win32') {
       !alertSource.includes('AlertOpenLocation') ||
       !alertSource.includes('ShowResourceAlerts(List<(string Caption, Action Open)> messages)') ||
       !alertSource.includes('_alertPresenter.Show(messages)') ||
+      !alertCaptureSource.includes('GetFieldValue(win, "_alertPresenter")') ||
+      !alertCaptureSource.includes('GetFieldValue(presenter, "_dismissTimer")') ||
       !enLocale.includes('"AlertOpenLocation": "Open location"')) {
     console.error('SMOKE FAIL CyberManager - branded resource notification surface missing');
     process.exit(1);
