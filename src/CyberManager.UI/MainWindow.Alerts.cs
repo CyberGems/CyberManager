@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Windows;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using CyberManager.Common.I18n;
 using CyberManager.Core.Engine;
@@ -12,10 +10,7 @@ public partial class MainWindow
 {
     private readonly DispatcherTimer _alertTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private readonly HashSet<string> _lowVolumes = new();
-    private Window? _alertWindow;
-    private ResourceAlertNotificationView? _alertView;
-    private DispatcherTimer _alertDismiss = null!;
-    private const double AlertEdgeMargin = 18;
+    private readonly ResourceAlertPresenter _alertPresenter = new();
     private bool _readingDrives;
 
     private void StartResourceAlerts()
@@ -111,74 +106,7 @@ public partial class MainWindow
             .ToList());
     }
 
-    private void ShowAlertMessages(List<ResourceAlertMessage> messages)
-    {
-        if (messages.Count == 0) return;
-        EnsureAlertWindow();
-        if (_alertWindow is null || _alertView is null) return;
-        _alertView.RefreshLocalization();
-        foreach (var message in messages)
-        {
-            var card = _alertView.AddAlert(message);
-            card.Invoked += (_, _) =>
-            {
-                _alertWindow?.Close();
-                message.Open();
-            };
-        }
-        _alertDismiss.Stop();
-        if (!_alertWindow.IsMouseOver) _alertDismiss.Start();
-    }
-
-    private void EnsureAlertWindow()
-    {
-        if (_alertWindow is not null) return;
-
-        var view = new ResourceAlertNotificationView
-        {
-            MaxListHeight = Math.Max(120, SystemParameters.WorkArea.Height / 2 - 96)
-        };
-        var window = new Window
-        {
-            WindowStyle = WindowStyle.None,
-            AllowsTransparency = true,
-            Background = System.Windows.Media.Brushes.Transparent,
-            ResizeMode = ResizeMode.NoResize,
-            ShowActivated = false,
-            ShowInTaskbar = false,
-            Topmost = true,
-            Width = 412,
-            MaxHeight = SystemParameters.WorkArea.Height / 2,
-            SizeToContent = SizeToContent.Height,
-            Content = view,
-            Title = Strings.T("ResourceAlerts")
-        };
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
-        view.DismissRequested += (_, _) => window.Close();
-        timer.Tick += (_, _) => window.Close();
-        window.Closed += (_, _) =>
-        {
-            timer.Stop();
-            _alertWindow = null;
-            _alertView = null;
-        };
-        window.MouseEnter += (_, _) => timer.Stop();
-        window.MouseLeave += (_, _) => timer.Start();
-        window.SizeChanged += (_, _) =>
-        {
-            // The view keeps ShadowMargin around the card for its drop shadow; compensate
-            // so the visible card itself sits AlertEdgeMargin from the work-area corner.
-            window.Left = SystemParameters.WorkArea.Right - window.ActualWidth - AlertEdgeMargin
-                + ResourceAlertNotificationView.ShadowMargin;
-            window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight - AlertEdgeMargin
-                + ResourceAlertNotificationView.ShadowMargin;
-        };
-        _alertWindow = window;
-        _alertView = view;
-        _alertDismiss = timer;
-        window.Show();
-        window.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
-    }
+    private void ShowAlertMessages(List<ResourceAlertMessage> messages) => _alertPresenter.Show(messages);
 }
 
 internal sealed class AlertEpisode

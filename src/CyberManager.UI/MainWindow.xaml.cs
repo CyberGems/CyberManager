@@ -480,7 +480,7 @@ public partial class MainWindow : Window
             _isClosed = true;
             ServicesTabContent.Shutdown();
             _alertTimer.Stop();
-            _alertWindow?.Close();
+            _alertPresenter.Dispose();
             _timer.Stop();
             StopGpuSampling();
             _diskTimer.Stop();
@@ -603,6 +603,7 @@ public partial class MainWindow : Window
         _searchHistoryTimer.Stop();
         _settingsSaveTimer.Stop();
         _lifetimeCts.Cancel();
+        _alertPresenter.Dispose();
         _metricsWidget?.Close();
         _lifetimeCts.Dispose();
     }
