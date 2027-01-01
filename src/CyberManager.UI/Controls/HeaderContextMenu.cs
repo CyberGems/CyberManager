@@ -4,6 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CyberManager.UI.Services;
 
 namespace CyberManager.UI.Controls;
 
@@ -100,9 +101,7 @@ internal static class HeaderContextMenu
         while (node is not null)
         {
             if (node is T match) return match;
-            node = node is Visual or System.Windows.Media.Media3D.Visual3D
-                ? VisualTreeHelper.GetParent(node)
-                : LogicalTreeHelper.GetParent(node);
+            node = VisualTreeWalk.GetParent(node);
         }
 
         return null;
