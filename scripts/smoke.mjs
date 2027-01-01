@@ -1086,6 +1086,7 @@ if (process.platform === 'win32') {
   const alertViewXaml = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertNotificationView.xaml', 'utf8');
   const alertViewSource = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertNotificationView.xaml.cs', 'utf8');
   const alertSource = fs.readFileSync('src/CyberManager.UI/MainWindow.Alerts.cs', 'utf8');
+  const alertPresenterSource = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertPresenter.cs', 'utf8');
   const enLocale = fs.readFileSync('src/CyberManager.Common/I18n/Locales/en.json', 'utf8');
   if (!alertCardXaml.includes('x:Name="IconGlyph"') ||
       !alertCardXaml.includes('x:Name="ActionText"') ||
@@ -1098,9 +1099,13 @@ if (process.platform === 'win32') {
       !alertViewXaml.includes('x:Name="AlertCards"') ||
       !alertViewSource.includes('AppIconHelper.CreateManagerImageSource(64)') ||
       !alertViewSource.includes('DismissRequested') ||
-      !alertSource.includes('ResourceAlertNotificationView') ||
+      !alertPresenterSource.includes('ResourceAlertNotificationView') ||
+      !alertPresenterSource.includes('DefaultDismissDelay = TimeSpan.FromSeconds(10)') ||
+      !alertPresenterSource.includes('window.MouseEnter') ||
+      !alertPresenterSource.includes('window.MouseLeave') ||
       !alertSource.includes('AlertOpenLocation') ||
       !alertSource.includes('ShowResourceAlerts(List<(string Caption, Action Open)> messages)') ||
+      !alertSource.includes('_alertPresenter.Show(messages)') ||
       !enLocale.includes('"AlertOpenLocation": "Open location"')) {
     console.error('SMOKE FAIL CyberManager - branded resource notification surface missing');
     process.exit(1);
