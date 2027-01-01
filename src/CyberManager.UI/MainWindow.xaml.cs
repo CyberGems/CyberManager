@@ -302,6 +302,7 @@ public partial class MainWindow : Window
         CompactView.RowFontSizeChanged += (_, size) => SetRowFontSize(size, persist: true);
         CompactView.DiskPerformanceRequested += (_, _) => OpenDiskPerformance();
         CompactView.SortColumnRequested += (_, sortColumn) => ApplyDiskSortColumn(sortColumn);
+        CompactView.ColumnVisibilityChanged += (_, _) => SaveCompactHiddenColumns();
         CompactView.CategoryFilterChanged += CompactView_CategoryFilterChanged;
         CompactView.RefreshRequested += Refresh_Click;
         CompactView.GroupByAppChanged += (_, enabled) => SetGroupByApp(enabled);
@@ -2253,6 +2254,7 @@ public partial class MainWindow : Window
         ApplyModePinState();
         _timer.Interval = TimeSpan.FromMilliseconds(App.Settings.RefreshIntervalMs);
         ApplyStoredSorting();
+        ApplyColumnVisibility();
 
         StartupTabContent.RestoreFilterPreference(App.Settings.StartupFilter);
         // Resetting the settings also clears the widget preferences, so the widget itself has to
@@ -2657,8 +2659,15 @@ public partial class MainWindow : Window
         ThrottledSaveSettings();
     }
 
+    private void SaveCompactHiddenColumns()
+    {
+        App.Settings.HiddenCompactColumns = CompactView.HiddenColumns;
+        ThrottledSaveSettings();
+    }
+
     private void ApplyColumnVisibility()
     {
+        CompactView.ApplyHiddenColumns(App.Settings.HiddenCompactColumns);
         var hidden = (App.Settings.HiddenProcessColumns ?? "")
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

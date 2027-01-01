@@ -248,6 +248,39 @@ public class CompactHeaderTotalsTests
     });
 
     [Fact]
+    public Task CompactColumnVisibilityRoundTripsThroughHiddenColumnsAndRaisesChange() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        view.ApplyLanguage();
+        var grid = (DataGrid)view.FindName("CompactGrid");
+        var changes = 0;
+        view.ColumnVisibilityChanged += (_, _) => changes++;
+
+        foreach (var path in TotalColumns)
+            view.ToggleColumnVisibility(grid.Columns.Single(column => column.SortMemberPath == path));
+
+        Assert.Equal(3, changes);
+        Assert.Equal("CpuPercent,WorkingSetBytes,DiskBytesPerSecond", view.HiddenColumns);
+
+        var restored = CreateView(AppTheme.CyberManager);
+        restored.ApplyHiddenColumns(view.HiddenColumns);
+        var restoredGrid = (DataGrid)restored.FindName("CompactGrid");
+        foreach (var column in restoredGrid.Columns)
+        {
+            var expected = column.SortMemberPath is "CpuPercent" or "WorkingSetBytes" or "DiskBytesPerSecond"
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+            Assert.Equal(expected, column.Visibility);
+        }
+        Assert.Equal(view.HiddenColumns, restored.HiddenColumns);
+
+        // Empty or missing persisted values restore the default column layout.
+        restored.ApplyHiddenColumns("");
+        Assert.All(restoredGrid.Columns, column => Assert.Equal(Visibility.Visible, column.Visibility));
+        Assert.Equal("", restored.HiddenColumns);
+    });
+
+    [Fact]
     public Task HiddenCompactColumnsKeepTheEmptyHeaderStripMenuReachable() => OnSta(() =>
     {
         var view = CreateView(AppTheme.CyberManager);

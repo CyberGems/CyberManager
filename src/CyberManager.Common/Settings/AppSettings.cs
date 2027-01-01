@@ -140,6 +140,11 @@ public sealed class AppSettings
     /// comma-separated list so the column layout survives restarts.
     /// </summary>
     public string HiddenProcessColumns { get; set; } = "";
+    /// <summary>
+    /// SortMemberPath values of the compact process grid columns hidden by the user.
+    /// Stored separately from the full grid so each layout keeps its own column choice.
+    /// </summary>
+    public string HiddenCompactColumns { get; set; } = "";
     public bool ShowGpuPercentColumn { get; set; }
     public bool ShowGpuEngineColumn { get; set; }
     public bool MainWindowBoundsSaved { get; set; }
@@ -514,6 +519,7 @@ public sealed class AppSettings
         ShowIdleProcess = defaults.ShowIdleProcess;
         CompactMode = defaults.CompactMode;
         HiddenProcessColumns = defaults.HiddenProcessColumns;
+        HiddenCompactColumns = defaults.HiddenCompactColumns;
         ShowGpuPercentColumn = defaults.ShowGpuPercentColumn;
         ShowGpuEngineColumn = defaults.ShowGpuEngineColumn;
         MainWindowBoundsSaved = defaults.MainWindowBoundsSaved;

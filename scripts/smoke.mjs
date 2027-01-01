@@ -352,6 +352,7 @@ if (APP === 'CyberManager') {
   const shortcutConstants = fs.readFileSync('src/CyberManager.UI/Controls/KeyboardShortcuts.cs', 'utf8');
   const keyboardSource = fs.readFileSync('src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs', 'utf8');
   const tooltipSource = fs.readFileSync('src/CyberManager.UI/Controls/MetricToolTipContent.xaml.cs', 'utf8');
+  const compactSettingsSource = fs.readFileSync('src/CyberManager.Common/Settings/AppSettings.cs', 'utf8');
   if (!fullLayout.includes('controls:DiskSortHeaderContent') ||
       !fullLayout.includes('x:Name="MoreColumnsItem"') ||
       !mainSource.includes('PopulateMoreColumnsMenu()') ||
@@ -364,6 +365,12 @@ if (APP === 'CyberManager') {
       !compactSource.includes('OpenHeaderMenuFromKeyboard') ||
       !compactSource.includes('PopulateMoreColumnItems') ||
       !compactSource.includes('allowHideAll: true') ||
+      !compactSource.includes('ColumnVisibilityChanged') ||
+      !compactSource.includes('ApplyHiddenColumns') ||
+      !compactSource.includes('HiddenColumns') ||
+      !compactSettingsSource.includes('public string HiddenCompactColumns') ||
+      !mainSource.includes('SaveCompactHiddenColumns') ||
+      !mainSource.includes('CompactView.ApplyHiddenColumns') ||
       !compactSource.includes('HeaderContextMenu.IsMenuGesture') ||
       !diskHeaderMenu.includes('SortStateText') ||
       !diskHeaderMenu.includes('DiskSortState') ||
