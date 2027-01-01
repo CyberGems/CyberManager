@@ -1,0 +1,278 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Media;
+using CyberManager.Common.I18n;
+using CyberManager.Common.Settings;
+using CyberManager.Core.Engine;
+using CyberManager.UI.Controls;
+using CyberManager.UI.Services;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+/// <summary>
+/// Compact column headers: the CPU and RAM columns carry the machine-wide total under their
+/// label, so the totals must stay inside their own column at every width, locale and zoom,
+/// never clip, keep the sort arrow clear and never be hidden or narrowed away.
+/// </summary>
+[Collection(WpfDesktopSequential.Name)]
+public class CompactHeaderTotalsTests
+{
+    private const double HeaderHeight = 36;
+    private static readonly double[] Widths = [500, 560, 700];
+    private static readonly double[] Percentages = [0, 9.9, 10, 79.9, 80, 99.9, 100];
+    private static readonly string[] TotalColumns = ["CpuPercent", "WorkingSetBytes"];
+    private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
+    private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
+
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task TotalsSitInsideTheirOwnColumnAndFollowTheHeatRamp(AppTheme theme) => OnSta(() =>
+    {
+        var previousLanguage = Strings.Current;
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            var view = CreateView(theme);
+            var disk = (DiskMetricDisplay)view.FindName("DiskMetricChip");
+            var grid = (DataGrid)view.FindName("CompactGrid");
+            var cpu = (MetricHeaderContent)view.FindName("CpuHeader");
+            var ram = (MetricHeaderContent)view.FindName("RamHeader");
+
+            foreach (var language in Languages.All)
+            {
+                using var languageScope = Strings.UseLanguage(language);
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(language.Code);
+                view.ApplyLanguage();
+
+                Assert.Equal(Strings.T("Cpu"), cpu.Label);
+                Assert.Equal(Strings.T("Ram"), ram.Label);
+                // The column menu lists headers by text, so the two-line header reads as its label.
+                Assert.Equal(Strings.T("Ram"), ram.ToString());
+
+                foreach (var width in Widths)
+                {
+                    Rect[]? baseline = null;
+                    foreach (var value in Percentages)
+                    {
+                        view.SetSystemMetrics(value, value, 8, "CyberGems", 16);
+                        disk.UpdateMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Ready, Combined = new DiskMetrics { ActivePercent = value } });
+                        Layout(view, width);
+                        var label = $"{language.Code} width={width} value={value}";
+
+                        // Two header rows: the DataGrid reports the height the list fit relies on.
+                        Assert.Equal(HeaderHeight, grid.ColumnHeaderHeight);
+                        Assert.Equal(HeaderHeight, HeaderOf(grid, "CpuPercent").ActualHeight, 1);
+
+                        Assert.Equal($"{value:F1}%", cpu.Total);
+                        Assert.Equal($"{value:F1}%", ram.Total);
+                        var expectedCpu = UsageHeat.ColorFor(value, UsageHeat.FromResource("CpuColor", CpuFallback));
+                        var expectedRam = UsageHeat.ColorFor(value, UsageHeat.FromResource("RamColor", RamFallback));
+                        Assert.Equal(expectedCpu, ((SolidColorBrush)cpu.TotalBrush).Color);
+                        Assert.Equal(expectedRam, ((SolidColorBrush)ram.TotalBrush).Color);
+
+                        // The columns keep their place while only the digits change; the totals hang
+                        // from the left padding under their label.
+                        var cpuBounds = Bounds(cpu, view);
+                        var ramBounds = Bounds(ram, view);
+                        var cpuColumn = Bounds(HeaderOf(grid, "CpuPercent"), view);
+                        var ramColumn = Bounds(HeaderOf(grid, "WorkingSetBytes"), view);
+                        baseline ??= [cpuColumn, ramColumn, cpuBounds, ramBounds];
+                        Assert.Equal(baseline[0].X, cpuColumn.X, 0.5);
+                        Assert.Equal(baseline[0].Width, cpuColumn.Width, 0.5);
+                        Assert.Equal(baseline[1].X, ramColumn.X, 0.5);
+                        Assert.Equal(baseline[1].Width, ramColumn.Width, 0.5);
+                        Assert.Equal(baseline[2].X, cpuBounds.X, 0.5);
+                        Assert.Equal(baseline[3].X, ramBounds.X, 0.5);
+                        Assert.True(cpuColumn.Right <= ramColumn.Left, $"{label}: CPU column overlaps RAM column");
+
+                        AssertInsideHeader(view, grid, cpu, "CpuPercent", label);
+                        AssertInsideHeader(view, grid, ram, "WorkingSetBytes", label);
+                        AssertFits(cpu.TotalElement, label);
+                        AssertFits(ram.TotalElement, label);
+                    }
+                }
+            }
+
+            // The ramp turns the total red once usage is critical, whatever the metric colour.
+            view.SetSystemMetrics(10, 10, 8, "CyberGems", 16);
+            var calm = ((SolidColorBrush)cpu.TotalBrush).Color;
+            view.SetSystemMetrics(95, 95, 8, "CyberGems", 16);
+            var hot = ((SolidColorBrush)cpu.TotalBrush).Color;
+            Assert.NotEqual(calm, hot);
+        }
+        finally { Strings.Current = previousLanguage; CultureInfo.CurrentCulture = previousCulture; }
+    });
+
+    [Fact]
+    public Task SortArrowStaysClearOfTheTotalAndTheLabelKeepsTheHeaderForeground() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        var grid = (DataGrid)view.FindName("CompactGrid");
+        view.SetSystemMetrics(100, 100, 8, "CyberGems", 16);
+        Layout(view, 500);
+
+        var cpuColumn = grid.Columns.Single(column => column.SortMemberPath == "CpuPercent");
+        cpuColumn.SortDirection = System.ComponentModel.ListSortDirection.Descending;
+        Layout(view, 500);
+
+        var header = HeaderOf(grid, "CpuPercent");
+        header.ApplyTemplate();
+        var arrow = Assert.IsType<System.Windows.Shapes.Path>(header.Template.FindName("SortArrow", header));
+        Assert.Equal(Visibility.Visible, arrow.Visibility);
+        var cpu = (MetricHeaderContent)view.FindName("CpuHeader");
+        Assert.True(Bounds(cpu, view).Right + 0.5 <= Bounds(arrow, view).Left, "sort arrow overlaps the total");
+        Assert.True(Bounds(arrow, view).Right <= Bounds(header, view).Right + 0.5, "sort arrow leaves the column");
+    });
+
+    [Theory]
+    [InlineData(11)]
+    [InlineData(13)]
+    [InlineData(17)]
+    public Task TotalColumnsNeverNarrowBelowTheirHeader(double fontSize) => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        view.RowFontSize = fontSize;
+        var grid = (DataGrid)view.FindName("CompactGrid");
+        foreach (var width in Widths)
+        {
+            view.SetSystemMetrics(100, 100, 8, "CyberGems", 16);
+            Layout(view, width);
+            foreach (var sortPath in TotalColumns)
+            {
+                var column = grid.Columns.Single(c => c.SortMemberPath == sortPath);
+                column.SortDirection = System.ComponentModel.ListSortDirection.Ascending;
+                Layout(view, width);
+                Assert.True(column.MinWidth >= 64, $"{sortPath} can shrink under its total at {fontSize}px");
+                Assert.True(column.ActualWidth + 0.5 >= column.MinWidth, $"{sortPath} is narrower than its minimum at {fontSize}px");
+                var header = HeaderOf(grid, sortPath);
+                header.ApplyTemplate();
+                var total = (MetricHeaderContent)column.Header;
+                var arrow = (System.Windows.Shapes.Path)header.Template.FindName("SortArrow", header);
+                Assert.True(Bounds(total, view).Right + 0.5 <= Bounds(arrow, view).Left,
+                    $"{sortPath}: total overlaps the sort arrow at {fontSize}px, width {width}");
+                Assert.True(Bounds(arrow, view).Right <= Bounds(header, view).Right + 0.5,
+                    $"{sortPath}: sort arrow is clipped at {fontSize}px, width {width}");
+            }
+        }
+    });
+
+    [Fact]
+    public Task TotalColumnsStayOutOfTheVisibilityMenu() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        view.ApplyLanguage();
+        var menu = new ContextMenu();
+        view.PopulateColumnVisibilityMenu(menu);
+        var headers = menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).ToArray();
+        Assert.Equal(new[] { Strings.T("Process"), Strings.T("Pid") }, headers);
+    });
+
+    [Fact]
+    public Task TotalHeadersCarryTheMetricTooltipOnceShown() => OnSta(() =>
+    {
+        var view = CreateView(AppTheme.CyberManager);
+        var window = new Window { Content = view, Width = 560, Height = 400, Left = -10000, Top = -10000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        try
+        {
+            window.Show();
+            view.SetSystemMetrics(42.5, 61.25, 8, "CyberGems Sample CPU", 16);
+            window.UpdateLayout();
+            Drain();
+
+            var grid = (DataGrid)view.FindName("CompactGrid");
+            var cpuTip = Assert.IsType<MetricToolTipContent>(Assert.IsType<ToolTip>(HeaderOf(grid, "CpuPercent").ToolTip).Content);
+            var ramTip = Assert.IsType<MetricToolTipContent>(Assert.IsType<ToolTip>(HeaderOf(grid, "WorkingSetBytes").ToolTip).Content);
+            Assert.Contains("CyberGems Sample CPU", cpuTip.DetailText.Text);
+            Assert.Equal($"{42.5:F1}%", cpuTip.ValueText.Text);
+            Assert.Equal($"{61.25:F1}%", ramTip.ValueText.Text);
+            Assert.Contains(Strings.T("TotalRam", 16), ramTip.DetailText.Text);
+            // The other columns keep no metric tooltip.
+            Assert.Null(HeaderOf(grid, "Pid").ToolTip);
+        }
+        finally { window.Close(); }
+    });
+
+    private static CompactProcessView CreateView(AppTheme theme)
+    {
+        var resources = new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["BoolToVisConverter"] = new BooleanToVisibilityConverter()
+        };
+        ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+        return new CompactProcessView(resources) { FontFamily = new FontFamily("Segoe UI") };
+    }
+
+    private static void Layout(CompactProcessView view, double width)
+    {
+        view.Measure(new Size(width, 400));
+        view.Arrange(new Rect(0, 0, width, 400));
+        view.UpdateLayout();
+    }
+
+    private static Rect Bounds(FrameworkElement element, Visual ancestor) =>
+        element.TransformToAncestor(ancestor).TransformBounds(new Rect(element.RenderSize));
+
+    private static DataGridColumnHeader HeaderOf(DataGrid grid, string sortMemberPath)
+    {
+        var header = Descendants(grid).OfType<DataGridColumnHeader>()
+            .Single(item => item.Column?.SortMemberPath == sortMemberPath);
+        header.ApplyTemplate();
+        return header;
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            yield return child;
+            foreach (var descendant in Descendants(child)) yield return descendant;
+        }
+    }
+
+    private static void AssertInsideHeader(CompactProcessView view, DataGrid grid, FrameworkElement content, string sortMemberPath, string label)
+    {
+        var contentBounds = Bounds(content, view);
+        var headerBounds = Bounds(HeaderOf(grid, sortMemberPath), view);
+        Assert.True(contentBounds.Width > 0 && contentBounds.Height > 0, $"{label}: empty header content");
+        Assert.True(contentBounds.Left >= headerBounds.Left - 0.5 && contentBounds.Right <= headerBounds.Right + 0.5,
+            $"{label}: {sortMemberPath} total leaves its column (content {contentBounds.Left:F1}..{contentBounds.Right:F1}, column {headerBounds.Left:F1}..{headerBounds.Right:F1})");
+        Assert.True(contentBounds.Top >= headerBounds.Top - 0.5 && contentBounds.Bottom <= headerBounds.Bottom + 0.5,
+            $"{label}: {sortMemberPath} total leaves the header band");
+    }
+
+    private static void AssertFits(TextBlock text, string label)
+    {
+        var probe = new TextBlock { Text = text.Text, FontFamily = text.FontFamily, FontSize = text.FontSize, FontWeight = text.FontWeight };
+        Typography.SetNumeralAlignment(probe, FontNumeralAlignment.Tabular);
+        probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Assert.True(probe.DesiredSize.Width <= text.ActualWidth + 0.5, $"Clipped total: {label} '{text.Text}' needs {probe.DesiredSize.Width:F1}, has {text.ActualWidth:F1}");
+    }
+
+    private static void Drain()
+    {
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, new Action(() => frame.Continue = false));
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+    }
+
+    private static Task OnSta(Action action)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try { action(); completion.SetResult(); }
+            catch (Exception error) { completion.SetException(error); }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        return completion.Task.WaitAsync(TimeSpan.FromSeconds(60));
+    }
+}

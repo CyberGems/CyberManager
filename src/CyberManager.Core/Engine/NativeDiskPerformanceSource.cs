@@ -78,6 +78,46 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
         finally { Marshal.FreeHGlobal(buffer); }
     }
 
+    /// <summary>
+    /// Activity probe for the LED. It reuses the handles the metrics pass discovered but compares
+    /// against its own per-device baseline, so probing ten times a second never shortens the
+    /// interval the metrics rates are computed over. Discovery stays on the metrics cadence.
+    /// </summary>
+    public DiskActivityReading ReadActivity()
+    {
+        if (_devices.Count == 0) return new(false, false, false);
+        bool available = false, reading = false, writing = false;
+        var size = (uint)Marshal.SizeOf<DiskPerformance>();
+        foreach (var device in _devices.Values)
+        {
+            if (!ReadPerformance(device.Handle, DiskPerformanceControl, IntPtr.Zero, 0,
+                    out var counters, size, out var returned, IntPtr.Zero) || returned < size)
+            {
+                // A failed read leaves a gap: the next successful read only re-baselines.
+                device.ActivityPrevious = null;
+                continue;
+            }
+            available = true;
+            if (device.ActivityPrevious is { } previous && ActivitySince(previous, counters) is { } activity)
+            {
+                reading |= activity.Reading;
+                writing |= activity.Writing;
+            }
+            device.ActivityPrevious = counters;
+        }
+        return new(available, reading, writing);
+    }
+
+    /// <summary>
+    /// Whether bytes moved between two counter readings, or null when a counter went backwards
+    /// (device reset) and the comparison needs a fresh baseline.
+    /// </summary>
+    internal static (bool Reading, bool Writing)? ActivitySince(in DiskPerformance previous, in DiskPerformance current)
+    {
+        if (current.BytesRead < previous.BytesRead || current.BytesWritten < previous.BytesWritten) return null;
+        return (current.BytesRead > previous.BytesRead, current.BytesWritten > previous.BytesWritten);
+    }
+
     internal static DiskCounterReading? Calculate(string id, DiskPerformance previous, DiskPerformance current,
         double elapsedSeconds, string? volumes = null)
     {
@@ -213,6 +253,8 @@ internal sealed class NativeDiskPerformanceSource : IDiskPerformanceSource
         internal string Path { get; } = path;
         internal SafeFileHandle Handle { get; } = handle;
         internal DiskPerformance? Previous { get; set; }
+        /// <summary>Baseline of the activity probe, independent of <see cref="Previous"/>.</summary>
+        internal DiskPerformance? ActivityPrevious { get; set; }
         internal long Timestamp { get; set; }
         internal string Volumes { get; set; } = string.Empty;
         internal long? CapacityBytes { get; init; }

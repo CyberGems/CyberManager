@@ -194,11 +194,58 @@ public class DiskMetricsCollectorTests
 
     private static DiskCounterSample Ready(params DiskCounterReading[] disks) => new(DiskMetricsStatus.Ready, disks);
 
+    [Fact]
+    public void ActivityProbe_PassesTheSourceReadingThroughAndHonoursDisposal()
+    {
+        var source = new FakeSource(Ready(new DiskCounterReading("0 C:", 100, 0, 0)));
+        using var collector = new DiskMetricsCollector(source);
+        Assert.Equal(new DiskActivityReading(true, true, false), collector.SampleActivity());
+        Assert.Equal(new DiskActivityReading(false, false, false), collector.SampleActivity());
+        collector.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => collector.SampleActivity());
+    }
+
+    [Fact]
+    public void NativeActivity_ReportsDirectionAndRebaselinesAfterACounterReset()
+    {
+        var first = new NativeDiskPerformanceSource.DiskPerformance { BytesRead = 1000, BytesWritten = 2000 };
+        Assert.Equal((false, false), NativeDiskPerformanceSource.ActivitySince(first, first));
+        Assert.Equal((true, false), NativeDiskPerformanceSource.ActivitySince(first,
+            new NativeDiskPerformanceSource.DiskPerformance { BytesRead = 1400, BytesWritten = 2000 }));
+        Assert.Equal((false, true), NativeDiskPerformanceSource.ActivitySince(first,
+            new NativeDiskPerformanceSource.DiskPerformance { BytesRead = 1000, BytesWritten = 2600 }));
+        Assert.Equal((true, true), NativeDiskPerformanceSource.ActivitySince(first,
+            new NativeDiskPerformanceSource.DiskPerformance { BytesRead = 1200, BytesWritten = 2200 }));
+        // A reset counter is a gap, not a burst of negative bytes.
+        Assert.Null(NativeDiskPerformanceSource.ActivitySince(first,
+            new NativeDiskPerformanceSource.DiskPerformance { BytesRead = 10, BytesWritten = 9000 }));
+        Assert.Null(NativeDiskPerformanceSource.ActivitySince(first,
+            new NativeDiskPerformanceSource.DiskPerformance { BytesRead = 9000, BytesWritten = 5 }));
+    }
+
+    [Fact]
+    public void NativeActivityProbe_ReadsRealCountersWithoutDisturbingTheMetricsBaseline()
+    {
+        // Talks to the real disk driver; the collector's own sample keeps working after probes.
+        using var source = new NativeDiskPerformanceSource();
+        var metrics = source.Read();
+        if (metrics.Status != DiskMetricsStatus.Ready) return; // No readable physical disk on this host.
+        var first = source.ReadActivity();
+        Assert.True(first.Available);
+        for (var index = 0; index < 20; index++) source.ReadActivity();
+        var after = source.Read();
+        Assert.Equal(DiskMetricsStatus.Ready, after.Status);
+        Assert.Equal(metrics.Disks.Count, after.Disks.Count);
+    }
+
     private sealed class FakeSource(params DiskCounterSample[] samples) : IDiskPerformanceSource
     {
         private int _index;
+        private int _activityIndex;
         internal int DisposeCount { get; private set; }
+        public DiskActivityReading[] Activities { get; init; } = [new(true, true, false), new(false, false, false)];
         public DiskCounterSample Read() => samples[_index++];
+        public DiskActivityReading ReadActivity() => Activities[_activityIndex++ % Activities.Length];
         public void Dispose() => DisposeCount++;
     }
 }
