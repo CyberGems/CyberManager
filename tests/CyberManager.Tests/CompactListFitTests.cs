@@ -43,6 +43,46 @@ public class CompactListFitTests
         finally { window.Close(); }
     });
 
+    [Fact]
+    public Task FewRowsCenterTheListAndManyRowsStretchIt() => OnSta(() =>
+    {
+        var view = new CompactProcessView(new ResourceDictionary
+        {
+            ["SuiteFocusVisual"] = new Style(typeof(Control)),
+            ["BoolToVisConverter"] = new BooleanToVisibilityConverter()
+        });
+        var source = new ObservableCollection<ProcessInfo>(Enumerable.Range(1, 3).Select(pid => new ProcessInfo { Pid = pid, Name = "CyberGems" }));
+        view.ItemsSource = source;
+        var window = new Window { Content = view, Width = 640, Height = 400, Left = -10000, Top = -10000,
+            ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual };
+        try
+        {
+            window.Show(); window.UpdateLayout(); Drain();
+            var grid = view.ProcessGrid;
+
+            // The fit only works with a real header height: the two-row header is 36 DIP, so three
+            // 26px rows shrink the list to its content and center it instead of hugging the top.
+            Assert.Equal(36, grid.ColumnHeaderHeight);
+            Assert.Equal(36 + 3 * 26 + 2, grid.ActualHeight, 1);
+            Assert.Equal(VerticalAlignment.Center, grid.VerticalAlignment);
+            var list = grid.TransformToAncestor(view).TransformBounds(new Rect(grid.RenderSize));
+            // The list row hosts the grid, the empty state and the loader.
+            var host = (FrameworkElement)grid.Parent;
+            var hostBounds = host.TransformToAncestor(view).TransformBounds(new Rect(host.RenderSize));
+            var above = list.Top - hostBounds.Top;
+            var below = hostBounds.Bottom - list.Bottom;
+            Assert.Equal(above, below, 1.5);
+
+            // More rows than fit: the list stretches and scrolls again.
+            for (var index = 0; index < 100; index++) source.Add(new ProcessInfo { Pid = 10 + index, Name = "CyberGems" });
+            window.UpdateLayout(); Drain();
+            Assert.Equal(VerticalAlignment.Stretch, grid.VerticalAlignment);
+            Assert.True(double.IsNaN(grid.Height));
+            Assert.True(grid.ActualHeight < 36 + 103 * 26 + 2, "the list did not start scrolling");
+        }
+        finally { window.Close(); }
+    });
+
     private static void Drain()
     {
         var frame = new DispatcherFrame();

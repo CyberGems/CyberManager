@@ -45,17 +45,19 @@ public partial class CompactProcessView : UserControl
     private const double MaxRowFontSize = 17;
     private const double BaseRowFontSize = 13;
     // Fixed-width columns designed for the 13px base; they scale with the zoom so the
-    // numeric cells never clip at the larger end of the range.
+    // numeric cells never clip at the larger end of the range. The two total columns never
+    // shrink below what their header needs: "100.0%" at 12px bold tabular measures ~42 DIP,
+    // plus the header's 8px padding and the 12px sort arrow.
     private const double BasePidColumnWidth = 62;
     private const double BaseCpuColumnWidth = 68;
     private const double BaseMemoryColumnWidth = 82;
+    private const double MinCpuColumnWidth = 64;
     private bool _syncingRowFontSize;
 
     private bool _syncingSearch;
     private bool _syncingHeavyFilter;
     private bool _syncingGroupToggle;
     private bool _syncingSystemFilter;
-    private bool _headerAbbreviated;
     private bool _brandTitleVisible;
     private double _brandTitleWidth;
     private string? _widgetToggleLabel;
@@ -65,15 +67,16 @@ public partial class CompactProcessView : UserControl
     private double _cpuPercent;
     private double _ramPercent;
     private double _usedRamGb;
-    private double _totalRamGb;
     private string _cpuModelName = "";
+    private double _totalRamGb;
+    // Created when the matching column header loads; a recycled header gets a fresh tooltip.
+    private MetricToolTipContent? _cpuTip;
+    private MetricToolTipContent? _ramTip;
 
     // Fallbacks for the theme colours: only used if the resource is missing (design time, tests).
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
 
-    private readonly MetricToolTipContent _cpuTip;
-    private readonly MetricToolTipContent _ramTip;
     private readonly double? _pixelsPerDipOverride;
 
     // Left-button press on the branding: About opens only if the pointer does not move beyond
@@ -90,60 +93,31 @@ public partial class CompactProcessView : UserControl
         if (resources is not null) Resources = resources;
         InitializeComponent();
         ApplyRowFontSizeLayout();
-        // The disk chip sits between the draggable CPU and RAM pills, so dragging it must move
-        // the window as well; a plain click still opens disk performance.
-        DiskMetricChip.InteractionButton.EnableWindowDrag(() => { }, () => { });
         CompactTitleBar.SizeChanged += (_, _) => UpdateHeaderFit();
         CompactTitleBarActions.SizeChanged += (_, _) => UpdateHeaderFit();
-        CompactMetricsPanel.SizeChanged += (_, _) => UpdateHeaderFit();
         SearchHistoryInput.Attach(CompactSearchBar, SearchBox, ClearSearchButton,
             () => SearchHistoryRequested?.Invoke(CompactSearchBar, EventArgs.Empty),
             () => SearchHistoryDismissRequested?.Invoke(), SearchBox.Clear);
-        CompactCpuMetricHost.ToolTip = MetricToolTipContent.Create(out _cpuTip);
-        CompactRamMetricHost.ToolTip = MetricToolTipContent.Create(out _ramTip);
         ApplyLanguage();
         Loaded += (_, _) => { QueueListFit(); UpdateHeaderFit(); };
         IsVisibleChanged += (_, _) => { if (IsVisible) { QueueListFit(); UpdateHeaderFit(); } };
     }
 
-    // At the compact window's minimum width the title bar runs out of room for the three full
-    // metric captions plus the window actions, so below this title-bar width the pills show the
-    // initial of each function (C / R / D) instead of the localized CPU / RAM / DISK caption.
-    // 580 DIP leaves room for the full captions in every shipped locale even while the update
-    // pill is visible (French "DISQUE" needs ~260 DIP for the metrics, branding takes 30 DIP,
-    // the nine title-bar actions ~255 DIP, and the update pill adds 28 DIP).
-    private const double CompactHeaderFullCaptionMinWidth = 580;
+    // The bar carries branding and the window actions only, so the wordmark fits at every
+    // width the compact window reaches on a normal monitor (its minimum is 500 DIP; branding
+    // takes 30 DIP, the nine actions ~255 DIP, the wordmark ~97 DIP and the update pill adds
+    // 28 DIP). The gate stays for tiny work areas, where KeepWindowInWorkArea lowers the
+    // minimum below that budget.
 
     /// <summary>
-    /// Abbreviates the compact metric pill captions (C / R / D) when the title bar is too narrow
-    /// for the full localized labels, and shows the app wordmark only when the remaining space
-    /// fits it completely with breathing room on both sides.
+    /// Shows the app wordmark only when the remaining space fits it completely with breathing
+    /// room on both sides.
     /// </summary>
     internal void UpdateHeaderFit()
     {
         var barWidth = CompactTitleBar.ActualWidth;
         if (barWidth <= 0) return;
-
-        var abbreviated = barWidth < CompactHeaderFullCaptionMinWidth;
-        var labelsChanged = false;
-        if (_headerAbbreviated != abbreviated)
-        {
-            _headerAbbreviated = abbreviated;
-            ApplyMetricLabels();
-            labelsChanged = true;
-        }
-
-        // Caption changes resize the metric pills; wait for the layout pass to measure
-        // them before deciding whether the wordmark fits, otherwise the wordmark could
-        // appear against stale pill widths and disappear again on the next layout pass.
-        if (labelsChanged)
-        {
-            SetBrandTitleVisible(false);
-            return;
-        }
-
-        var showTitle = !abbreviated && ShouldShowBrandTitle(barWidth);
-        SetBrandTitleVisible(showTitle);
+        SetBrandTitleVisible(ShouldShowBrandTitle(barWidth));
     }
 
     private void SetBrandTitleVisible(bool visible)
@@ -165,8 +139,7 @@ public partial class CompactProcessView : UserControl
         // decision always compares against the icon-only width and cannot oscillate.
         var brandSlot = LayoutWidth(BrandingPanel) - (_brandTitleVisible ? titleShift : 0);
         var actionsSlot = LayoutWidth(CompactTitleBarActions);
-        var metricsSlot = LayoutWidth(CompactMetricsPanel);
-        var free = barWidth - (brandSlot + titleShift + actionsSlot + metricsSlot);
+        var free = barWidth - (brandSlot + titleShift + actionsSlot);
         return free >= 2 * CompactBrandTitleMinGap;
     }
 
@@ -188,13 +161,6 @@ public partial class CompactProcessView : UserControl
         // briefly and hide it again on the next resize step.
         _brandTitleWidth = Math.Ceiling(prefix.WidthIncludingTrailingWhitespace + suffix.WidthIncludingTrailingWhitespace) + 1;
         return _brandTitleWidth;
-    }
-
-    private void ApplyMetricLabels()
-    {
-        CompactCpuLabel.Text = MetricPillLabel.Caption(Strings.T("Cpu"), _headerAbbreviated);
-        CompactRamLabel.Text = MetricPillLabel.Caption(Strings.T("Ram"), _headerAbbreviated);
-        DiskMetricChip.SetCompactLabelAbbreviated(_headerAbbreviated);
     }
 
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -236,14 +202,26 @@ public partial class CompactProcessView : UserControl
         ListFitUpdateCount++;
 
         int rows = CompactGrid.Items?.Count ?? 0;
-        double available = CompactGrid.ActualHeight;
-        if (rows == 0 || available <= 0) return;
+        // Measure the list slot, never the grid itself: once the grid shrinks to its rows, its
+        // own height would read as "not fitting" on the next pass and stretch it again, which
+        // oscillated with every layout pass. The host row keeps the full available height.
+        if (CompactGrid.Parent is not FrameworkElement slot || slot.ActualHeight <= 0) return;
+        double available = slot.ActualHeight;
+        if (rows == 0) return;
 
         // 26 matches the DataGridRow Height setter in this view's row style.
         double content = CompactGrid.ColumnHeaderHeight + (rows * CompactRowHeight) + 2;
         bool fits = available > content + 8;
-        CompactGrid.Height = fits ? content : double.NaN;
-        CompactGrid.VerticalAlignment = fits ? VerticalAlignment.Center : VerticalAlignment.Stretch;
+        if (!fits)
+        {
+            if (double.IsNaN(CompactGrid.Height) && CompactGrid.VerticalAlignment == VerticalAlignment.Stretch) return;
+            CompactGrid.Height = double.NaN;
+            CompactGrid.VerticalAlignment = VerticalAlignment.Stretch;
+            return;
+        }
+        if (Math.Abs(CompactGrid.Height - content) < 0.01 && CompactGrid.VerticalAlignment == VerticalAlignment.Center) return;
+        CompactGrid.Height = content;
+        CompactGrid.VerticalAlignment = VerticalAlignment.Center;
     }
 
     private const double CompactRowHeight = 26;
@@ -274,6 +252,7 @@ public partial class CompactProcessView : UserControl
     /// <summary>
     /// Mirrors the row text size into the compact zoom slider and px readout and scales the
     /// fixed-width numeric columns so they keep fitting the text across the 11-17px range.
+    /// The total columns can be widened but never narrowed below what their header shows.
     /// </summary>
     private void ApplyRowFontSizeLayout()
     {
@@ -307,6 +286,8 @@ public partial class CompactProcessView : UserControl
                 var target = Math.Round(width * scale);
                 if (double.IsNaN(column.Width.Value) || Math.Abs(column.Width.Value - target) > 0.01)
                     column.Width = new DataGridLength(target);
+                if (CarriesSystemTotal(column))
+                    column.MinWidth = Math.Max(target, column.SortMemberPath == "CpuPercent" ? MinCpuColumnWidth : 0);
             }
         }
     }
@@ -400,7 +381,6 @@ public partial class CompactProcessView : UserControl
         AutomationProperties.SetName(SystemFilterToggleButton, Strings.T("HideSystemProcesses"));
         ApplyWidgetToggleHint();
         PinButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CompactPinHint"), KeyboardShortcuts.TogglePin);
-        ApplyMetricLabels();
         UpdateHeaderFit();
         UpdateMetricToolTips();
         ModeButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("FullMode"), KeyboardShortcuts.ToggleCompact);
@@ -432,8 +412,11 @@ public partial class CompactProcessView : UserControl
         // never mislabels a header.
         LocalizeColumn("Name", "Process");
         LocalizeColumn("Pid", "Pid");
-        LocalizeColumn("CpuPercent", "Cpu");
-        LocalizeColumn("WorkingSetBytes", "Memory");
+        // The compact memory column is labelled RAM, like the total above it: the key reads
+        // "RAM" in every shipped locale, while the full grid's "Memory" label (German
+        // "Arbeitsspeicher") is wider than this column.
+        CpuHeader.Label = Strings.T("Cpu");
+        RamHeader.Label = Strings.T("Ram");
     }
 
     private void LocalizeColumn(string sortMemberPath, string stringKey)
@@ -468,6 +451,9 @@ public partial class CompactProcessView : UserControl
     public void SetStatus(string value) { StatusText.Text = value; }
     public void SetStatusToolTip(string? value) => StatusText.ToolTip = value;
     public void UpdateDiskMetrics(DiskTelemetrySnapshot snapshot) => DiskMetricChip.UpdateMetrics(snapshot);
+
+    /// <summary>Feeds one disk activity probe to the footer chip's lamp.</summary>
+    public void SetDiskActivity(DiskActivityReading reading) => DiskMetricChip.SetActivity(reading);
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => DiskActivityRequested?.Invoke(this, e);
 
     public void SetSystemMetrics(double cpuPercent, double ramPercent, double usedRamGb, string? cpuModelName, double totalRamGb)
@@ -478,13 +464,12 @@ public partial class CompactProcessView : UserControl
         _cpuModelName = cpuModelName?.Trim() ?? "";
         _totalRamGb = totalRamGb;
 
-        CompactCpuText.Text = $"{cpuPercent:F1}%";
-        CompactRamText.Text = $"{ramPercent:F1}%";
-
-        // Tint layered over each pill's theme background: the badges stay recognisable at rest and
-        // warm up towards red as the machine fills, the same ramp the metric cards and rows use.
-        CompactCpuHeat.Background = UsageHeat.Tint(cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback));
-        CompactRamHeat.Background = UsageHeat.Tint(ramPercent, UsageHeat.FromResource("RamColor", RamFallback));
+        // Totals sit under their column label in the metric's colour and turn red once usage
+        // is critical, the same ramp the full window's metric values use.
+        CpuHeader.Total = $"{cpuPercent:F1}%";
+        RamHeader.Total = $"{ramPercent:F1}%";
+        CpuHeader.TotalBrush = UsageHeat.Solid(cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback));
+        RamHeader.TotalBrush = UsageHeat.Solid(ramPercent, UsageHeat.FromResource("RamColor", RamFallback));
 
         UpdateMetricToolTips();
     }
@@ -492,17 +477,25 @@ public partial class CompactProcessView : UserControl
     private void UpdateMetricToolTips()
     {
         var cpuModel = string.IsNullOrWhiteSpace(_cpuModelName) ? Strings.T("Unknown") : _cpuModelName;
-        _cpuTip.SetContent(
+        _cpuTip?.SetContent(
             Strings.T("Cpu"),
             $"{_cpuPercent:F1}%",
             UsageHeat.Solid(_cpuPercent, UsageHeat.FromResource("CpuColor", CpuFallback)),
             $"{Strings.T("CpuModel")}: {cpuModel}");
-        _ramTip.SetContent(
+        _ramTip?.SetContent(
             Strings.T("Ram"),
             $"{_ramPercent:F1}%",
             UsageHeat.Solid(_ramPercent, UsageHeat.FromResource("RamColor", RamFallback)),
             $"{Strings.T("TotalRam", _totalRamGb)}\n{Strings.T("MemTotal", _usedRamGb)}");
     }
+
+    private DataGridColumn? ColumnBySort(string sortMemberPath) =>
+        CompactGrid.Columns.FirstOrDefault(c => string.Equals(c.SortMemberPath, sortMemberPath, StringComparison.Ordinal));
+
+    // A column that carries a system total stays: hiding it would hide the machine-wide value
+    // with it, and the compact mode has no other place that shows it.
+    private static bool CarriesSystemTotal(DataGridColumn column) =>
+        column.SortMemberPath is "CpuPercent" or "WorkingSetBytes";
 
     public void SetEmptyState(bool empty, string? message = null)
     {
@@ -874,6 +867,7 @@ public partial class CompactProcessView : UserControl
     {
         if (sender is not DataGridColumnHeader header || header.Column is null) return;
         if (!CompactGrid.Columns.Contains(header.Column)) return;
+        AttachMetricToolTip(header);
         if (header.ContextMenu is not null) return;
 
         header.ContextMenu = new ContextMenu
@@ -881,6 +875,31 @@ public partial class CompactProcessView : UserControl
             PlacementTarget = header,
             Style = TryFindResource("ModernContextMenu") as Style
         };
+    }
+
+    /// <summary>
+    /// Gives the CPU and RAM headers the detail tooltip the title-bar pills used to carry
+    /// (processor model, memory in use and total). The content is created per header because a
+    /// tooltip has a single logical parent, and a header recycled for another column drops it.
+    /// </summary>
+    private void AttachMetricToolTip(DataGridColumnHeader header)
+    {
+        var showCpu = header.Column?.SortMemberPath == "CpuPercent";
+        var showRam = header.Column?.SortMemberPath == "WorkingSetBytes";
+        if (header.ToolTip is ToolTip { Content: MetricToolTipContent } tooltip &&
+            (tooltip.Content == _cpuTip || tooltip.Content == _ramTip))
+        {
+            if (showCpu || showRam) return;
+            header.ToolTip = null;
+        }
+        if (!showCpu && !showRam) return;
+
+        header.ToolTip = MetricToolTipContent.Create(out var content);
+        if (showCpu) _cpuTip = content; else _ramTip = content;
+        ToolTipService.SetInitialShowDelay(header, 120);
+        ToolTipService.SetBetweenShowDelay(header, 0);
+        ToolTipService.SetShowDuration(header, 20000);
+        UpdateMetricToolTips();
     }
 
     /// <summary>
@@ -955,15 +974,17 @@ public partial class CompactProcessView : UserControl
     }
 
     /// <summary>
-    /// Fills a context menu with one checkable item per compact grid column, reflecting the
-    /// current visibility and preventing the last visible column from being hidden.
+    /// Fills a context menu with one checkable item per hideable compact grid column, reflecting
+    /// the current visibility and preventing the last visible column from being hidden. The
+    /// total columns stay out of the list.
     /// </summary>
-    private void PopulateColumnVisibilityMenu(ContextMenu menu)
+    internal void PopulateColumnVisibilityMenu(ContextMenu menu)
     {
-        var visibleCount = CompactGrid.Columns.Count(column => column.Visibility == Visibility.Visible);
+        var hideable = CompactGrid.Columns.Where(column => !CarriesSystemTotal(column)).ToArray();
+        var visibleCount = hideable.Count(column => column.Visibility == Visibility.Visible);
         menu.Items.Clear();
 
-        foreach (var column in CompactGrid.Columns)
+        foreach (var column in hideable)
         {
             var headerText = column.Header?.ToString() ?? "";
             if (string.IsNullOrWhiteSpace(headerText)) continue;

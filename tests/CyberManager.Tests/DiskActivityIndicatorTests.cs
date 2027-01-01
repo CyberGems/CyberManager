@@ -42,6 +42,7 @@ public class DiskActivityIndicatorTests
             Status = DiskMetricsStatus.Ready,
             Combined = new() { ActivePercent = 75, ReadBytesPerSecond = 1000, WriteBytesPerSecond = 2000 }
         });
+        indicator.SetActivity(new DiskActivityReading(true, true, true));
         Assert.Contains(Strings.T("DiskReadingWriting"), AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
         indicator.UpdateMetrics(new() { Status = DiskMetricsStatus.Unavailable });
         Assert.Equal(Strings.T("DiskUnavailable"), AutomationProperties.GetHelpText(button));

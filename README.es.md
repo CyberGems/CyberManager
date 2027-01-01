@@ -85,9 +85,9 @@ Cuando el PC va lento, el Administrador de tareas es lo primero que abres, y muc
 <p align="center"><em>Tabla de procesos con gráficos en vivo de CPU y RAM, filtros por categoría, inspección de prioridad y ruta, y barra de estado con tema adaptable.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/compact-es.png" alt="Modo Compacto de CyberManager mostrando búsqueda, filtros por categoría y mapa de calor de CPU y memoria" width="520" />
+  <img src="./docs/screenshots/compact-es.png" alt="Modo Compacto de CyberManager con los totales del sistema de CPU y RAM en las cabeceras de columna, filas con mapa de calor y el LED de actividad de disco en el pie" width="520" />
 </p>
-<p align="center"><em>Modo Compacto siempre visible para tener a mano procesos, búsqueda y medidores en vivo de CPU y RAM sin saturar la pantalla.</em></p>
+<p align="center"><em>Modo Compacto siempre visible: procesos, búsqueda, totales de CPU/RAM del sistema en las cabeceras de columna y el LED de disco en el pie.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/services-es.png" alt="Pestaña Servicios de CyberManager con servicios de Windows, filtros de estado y acciones confirmadas" />
@@ -184,7 +184,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
   verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el fondo alterna los tamaños. Pulsa una métrica para abrir su
   sección de Rendimiento. Pulsa el branding para abrir Acerca de; arrastra el branding o cualquier métrica para mover. More abre y cierra su
   menú; `Alt+Shift+F1` muestra u oculta el widget
-- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en el tamaño mediano del widget. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
+- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) en el tamaño mediano del widget y junto a la lectura de disco en el pie del modo Compacto. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
   - **Resumen**: dobles sparklines, modelo GPU y VRAM dedicada, resumen de hardware compartido, totales del sistema y topología del hardware

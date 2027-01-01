@@ -16,10 +16,9 @@
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-            <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="FontSize" Value="11.5"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Padding" Value="8,0"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -448,77 +447,9 @@
                     </Border.Triggers>
                 </Border>
 
-                <StackPanel x:Name="CompactMetricsPanel"
-                            Grid.Column="1"
-                            Orientation="Horizontal"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Margin="0,0,4,0">
-                    <!-- Both pills layer their tint over the theme background instead of replacing it,
-                         so a theme switch keeps working and the metric colour only warms up as the
-                         machine fills. Tint and tooltip are driven from SetSystemMetrics. -->
-                    <Border x:Name="CompactCpuMetricHost"
-                            CornerRadius="5"
-                            Margin="0,0,3,0"
-                            Cursor="Hand"
-                            ToolTipService.InitialShowDelay="120"
-                            ToolTipService.BetweenShowDelay="0"
-                            ToolTipService.ShowDuration="20000"
-                            MouseEnter="InteractiveControl_MouseEnter"
-                            MouseLeave="InteractiveControl_MouseLeave">
-                        <Grid>
-                            <Border Background="{DynamicResource CardSecondaryBrush}" CornerRadius="5"/>
-                            <Border x:Name="CompactCpuHeat" CornerRadius="5" IsHitTestVisible="False"/>
-                            <StackPanel Orientation="Horizontal" Margin="4,3.5">
-                                <TextBlock x:Name="CompactCpuLabel"
-                                           Text="CPU"
-                                           Foreground="{DynamicResource SubTextBrush}"
-                                           FontSize="10.5"
-                                           FontWeight="SemiBold"
-                                           Margin="0,0,3,0"/>
-                                <TextBlock x:Name="CompactCpuText"
-                                           Width="44" TextAlignment="Right" Typography.NumeralAlignment="Tabular"
-                                           Text="0.0%"
-                                           Foreground="{DynamicResource TextBrush}"
-                                           FontSize="12"
-                                           FontWeight="Bold"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                    <Border x:Name="CompactRamMetricHost"
-                            CornerRadius="5"
-                            Cursor="Hand"
-                            ToolTipService.InitialShowDelay="120"
-                            ToolTipService.BetweenShowDelay="0"
-                            ToolTipService.ShowDuration="20000"
-                            MouseEnter="InteractiveControl_MouseEnter"
-                            MouseLeave="InteractiveControl_MouseLeave">
-                        <Grid>
-                            <Border Background="{DynamicResource CardSecondaryBrush}" CornerRadius="5"/>
-                            <Border x:Name="CompactRamHeat" CornerRadius="5" IsHitTestVisible="False"/>
-                            <StackPanel Orientation="Horizontal" Margin="4,3.5">
-                                <TextBlock x:Name="CompactRamLabel"
-                                           Text="RAM"
-                                           Foreground="{DynamicResource SubTextBrush}"
-                                           FontSize="10.5"
-                                           FontWeight="SemiBold"
-                                           Margin="0,0,3,0"/>
-                                <TextBlock x:Name="CompactRamText"
-                                           Width="44" TextAlignment="Right" Typography.NumeralAlignment="Tabular"
-                                           Text="0.0%"
-                                           Foreground="{DynamicResource TextBrush}"
-                                           FontSize="12"
-                                           FontWeight="Bold"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                    <controls:DiskMetricDisplay x:Name="DiskMetricChip" IsCompact="True" Margin="3,0,0,0"
-                                                Cursor="Hand"
-                                                MouseEnter="InteractiveControl_MouseEnter"
-                                                MouseLeave="InteractiveControl_MouseLeave"
-                                                OpenRequested="DiskActivity_Click"/>
-                </StackPanel>
-
+                <!-- The middle column is the window's drag surface. CPU and RAM totals live in the
+                     column headers and the disk chip in the footer, so the bar carries branding and
+                     window actions only. -->
                 <Grid x:Name="CompactTitleBarActions" Grid.Column="2" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -925,6 +856,7 @@
                       AlternationCount="2"
                       CanUserSortColumns="True"
                       CanUserResizeColumns="True"
+                      ColumnHeaderHeight="36"
                       EnableRowVirtualization="True"
                       EnableColumnVirtualization="True"
                       VirtualizingPanel.IsVirtualizing="True"
@@ -1057,7 +989,12 @@
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="62" SortMemberPath="Pid"
                                         ElementStyle="{StaticResource CompactGridValueTextStyle}"/>
-                    <DataGridTemplateColumn Header="CPU" Width="68" SortMemberPath="CpuPercent">
+                    <!-- Label over the machine-wide total. The label is short in every locale, and
+                         the total sets its own colour, so neither depends on the header's hover. -->
+                    <DataGridTemplateColumn Width="68" SortMemberPath="CpuPercent">
+                        <DataGridTemplateColumn.Header>
+                            <controls:MetricHeaderContent x:Name="CpuHeader" Label="CPU"/>
+                        </DataGridTemplateColumn.Header>
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Border Background="{Binding CpuPercent, Converter={StaticResource CpuHeatmapBrushConverter}}"
@@ -1075,7 +1012,10 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{Binding [Memory], Source={x:Static i18n:Loc.Instance}}" Width="82" SortMemberPath="WorkingSetBytes">
+                    <DataGridTemplateColumn Width="82" SortMemberPath="WorkingSetBytes">
+                        <DataGridTemplateColumn.Header>
+                            <controls:MetricHeaderContent x:Name="RamHeader" Label="RAM"/>
+                        </DataGridTemplateColumn.Header>
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Border Background="{Binding WorkingSetBytes, Converter={StaticResource MemoryHeatmapBrushConverter}}"
@@ -1112,6 +1052,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="StatusText"
                            Text="{Binding [Ready], Source={x:Static i18n:Loc.Instance}}"
@@ -1120,9 +1061,18 @@
                            VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis"
                            Margin="0,0,8,0"/>
+                <!-- Disk has no column of its own, so it reads as footer status beside the line
+                     that already reports the list. Click opens disk performance. -->
+                <controls:DiskMetricDisplay x:Name="DiskMetricChip" IsCompact="True" Grid.Column="1"
+                                            Margin="0,0,8,0"
+                                            VerticalAlignment="Center"
+                                            Cursor="Hand"
+                                            MouseEnter="InteractiveControl_MouseEnter"
+                                            MouseLeave="InteractiveControl_MouseLeave"
+                                            OpenRequested="DiskActivity_Click"/>
                 <!-- Same row text size control as the full footer, so zoom works without leaving
                      compact mode. The status text truncates instead of pushing the slider out. -->
-                <StackPanel x:Name="CompactZoomPanel" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                <StackPanel x:Name="CompactZoomPanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                             ToolTip="{Binding [RowTextSize], Source={x:Static i18n:Loc.Instance}}">
                     <Path Data="M 18 10 A 7 7 0 1 1 4 10 A 7 7 0 1 1 18 10 M 16 16 L 22 22"
                           Width="12" Height="12" Stretch="Uniform"

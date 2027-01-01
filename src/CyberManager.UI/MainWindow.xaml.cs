@@ -147,9 +147,11 @@ public partial class MainWindow : Window
     private readonly ProcessCollector _collector = new();
     private readonly DispatcherTimer _timer = new();
     private readonly DispatcherTimer _diskTimer = new();
+    private readonly DispatcherTimer _diskActivityTimer = new();
     private readonly DiskMetricsCollector _diskCollector = new();
     private DiskTelemetrySnapshot _diskSnapshot = new();
     private int _diskRefreshInFlight;
+    private int _diskActivityInFlight;
     private readonly DispatcherTimer _searchDebounceTimer = new();
     private readonly DispatcherTimer _searchHistoryTimer = new();
     private DateTime _searchHistorySuppressedUntilUtc = DateTime.MinValue;
@@ -322,6 +324,10 @@ public partial class MainWindow : Window
         _timer.Tick += (_, _) => _ = RefreshAsync(cancellationToken: _lifetimeCts.Token);
         _diskTimer.Interval = DiskMetricsCollector.SampleInterval;
         _diskTimer.Tick += (_, _) => _ = RefreshDiskMetricsAsync();
+        // The disk lamp needs its own cadence: at the metrics interval it could only change
+        // twice a second, which is why the earlier LED felt slow.
+        _diskActivityTimer.Interval = DiskMetricsCollector.ActivityInterval;
+        _diskActivityTimer.Tick += (_, _) => _ = RefreshDiskActivityAsync();
         InitializeGpuSampling();
         PerformanceTabContent.GpuSummaryActivityChanged += UpdateGpuSamplingState;
         _searchDebounceTimer.Interval = TimeSpan.FromMilliseconds(150);
@@ -589,6 +595,7 @@ public partial class MainWindow : Window
         StopGpuSampling();
         _timer.Stop();
         _diskTimer.Stop();
+        _diskActivityTimer.Stop();
         _diskCollector.Dispose();
         _searchDebounceTimer.Stop();
         _searchHistoryTimer.Stop();
@@ -674,6 +681,8 @@ public partial class MainWindow : Window
         {
             KeepContextTargetVisible();
         }
+        // The footer disk lamp comes and goes with compact mode.
+        UpdateTimerState();
         if (!restoreBounds)
         {
             SaveCurrentWindowBounds();
@@ -863,6 +872,54 @@ public partial class MainWindow : Window
             _timer.Stop();
             _diskTimer.Stop();
         }
+
+        // The activity probe only runs while a lamp is on screen; otherwise it is stopped and
+        // the lamps go dark instead of freezing on their last colour.
+        if (ShouldSampleDiskActivity)
+        {
+            if (!_diskActivityTimer.IsEnabled) _diskActivityTimer.Start();
+        }
+        else
+        {
+            StopDiskActivitySampling();
+        }
+    }
+
+    // The compact footer chip, or the widget's compact layout, which is the only one with a lamp.
+    private bool ShouldSampleDiskActivity =>
+        (_isCompactMode && IsVisible && WindowState != WindowState.Minimized) ||
+        _metricsWidget?.ShowsDiskLamp == true;
+
+    private void StopDiskActivitySampling()
+    {
+        _diskActivityTimer.Stop();
+        CompactView.SetDiskActivity(default);
+        _metricsWidget?.SetDiskActivity(default);
+    }
+
+    private async Task RefreshDiskActivityAsync()
+    {
+        if (_isClosed || Interlocked.Exchange(ref _diskActivityInFlight, 1) != 0) return;
+        try
+        {
+            // Same reason as the metrics sample: driver queries can block, so they stay off the UI thread.
+            var reading = await Task.Run(_diskCollector.SampleActivity);
+            if (!_isClosed) ApplyDiskActivity(reading);
+        }
+        catch (ObjectDisposedException) when (_isClosed) { }
+        catch (Exception ex)
+        {
+            // Ten probes a second would flood the log; stop until the next timer recomputation.
+            Trace.TraceError("Disk activity probe failed: {0}", ex);
+            if (!_isClosed) StopDiskActivitySampling();
+        }
+        finally { Interlocked.Exchange(ref _diskActivityInFlight, 0); }
+    }
+
+    private void ApplyDiskActivity(DiskActivityReading reading)
+    {
+        if (_isCompactMode && IsVisible) CompactView.SetDiskActivity(reading);
+        if (_metricsWidget is { ShowsDiskLamp: true } widget) widget.SetDiskActivity(reading);
     }
 
     private async Task RefreshDiskMetricsAsync()
@@ -960,6 +1017,13 @@ public partial class MainWindow : Window
 
             App.Settings.SetWidgetLayout(monitorName, layout, screenSize);
             ThrottledSaveSettings();
+            // The disk lamp exists only in the compact layout, so the probe follows the layout.
+            UpdateTimerState();
+        };
+        // The widget hides and shows on its own (tray, close button); the probe must follow.
+        widget.IsVisibleChanged += (_, _) =>
+        {
+            if (!_isClosed) UpdateTimerState();
         };
         widget.PositionChanged += (left, top) =>
         {

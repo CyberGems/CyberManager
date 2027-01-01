@@ -14,7 +14,7 @@ namespace CyberManager.Tests;
 [Collection(WpfDesktopSequential.Name)]
 public class CompactActionBarStyleTests
 {
-    private static readonly string[] MetricPillNames = ["CompactCpuMetricHost", "CompactRamMetricHost", "DiskMetricChip"];
+    private static readonly string[] MetricPillNames = ["DiskMetricChip"];
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
@@ -129,7 +129,7 @@ public class CompactActionBarStyleTests
     });
 
     [Fact]
-    public Task MetricPillsShareHandCursorAndHoverScale() => OnSta(() =>
+    public Task DiskChipKeepsHandCursorAndHoverScale() => OnSta(() =>
     {
         var resources = new ResourceDictionary
         {

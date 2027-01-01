@@ -573,6 +573,15 @@ public partial class FloatingMetricsWindow : Window
         if (_layoutMode == WidgetLayout.Minimal) UpdateBarValues();
     }
 
+    /// <summary>Feeds one disk activity probe to the lamp in the compact layout.</summary>
+    public void SetDiskActivity(DiskActivityReading reading) => DiskActivityLed.SetActivity(reading);
+
+    /// <summary>
+    /// Whether the disk lamp is on screen. Only the compact layout shows it, so the host stops
+    /// the fast probe while the widget is hidden or in another layout.
+    /// </summary>
+    public bool ShowsDiskLamp => IsVisible && _compactMode;
+
     private void UpdateBarValues()
     {
         CpuBarFill.Height = Math.Clamp(_cpuPercent, 0, 100) * 0.64;

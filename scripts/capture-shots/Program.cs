@@ -310,6 +310,12 @@ internal static class Program
         var compactView = (CompactProcessView)GetFieldValue(win, "CompactView");
         compactView.SetLoading(false);
         PumpUi(180);
+        // Showing the window started the real disk probe, which reports an idle machine and
+        // dims the footer lamp. Stop it, let the last reading land, then light the lamp the way
+        // the seeded rates describe.
+        CallPrivateMethod(win, "StopDiskActivitySampling");
+        PumpUi(60);
+        compactView.SetDiskActivity(new DiskActivityReading(true, true, true));
         AssertLanguage(targetLang, "compact");
         SaveWindowPng(win, WPath.Combine(outDir, $"compact-{langCode}.png"));
         Console.WriteLine($"Saved compact-{langCode}.png");
@@ -1221,6 +1227,9 @@ internal static class Program
                 metrics,
                 TimeSpan.FromMilliseconds(800));
             widget.UpdateDiskMetrics(diskSnapshot);
+            // The lamp follows the fast activity probe, which the capture host never runs; seed
+            // it in the reading-and-writing colour the seeded rates describe.
+            widget.SetDiskActivity(new DiskActivityReading(true, true, true));
             widget.UpdateLayout();
             PumpUi(160);
 

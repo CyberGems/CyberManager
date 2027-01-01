@@ -5,7 +5,7 @@ using System.Windows.Media;
 namespace CyberManager.UI.Controls;
 
 /// <summary>
-/// Body of the CPU and RAM tooltips. The title-bar pills and the full window's metric cards show
+/// Body of the CPU and RAM tooltips. The compact column headers and the full window's metric cards show
 /// the same card — metric name, the value in its heat colour, the detail lines and an optional
 /// hint — so both windows describe the hardware identically.
 /// </summary>

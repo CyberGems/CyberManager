@@ -36,11 +36,14 @@ public class CompactWindowDragTests
         settings.RaiseEvent(buttonPress);
         Assert.Equal(2, drags);
 
-        // The disk chip sits between the draggable metric pills: dragging it moves the window
-        // while a plain click still opens disk performance.
+        // The disk chip lives in the footer next to the status line, not in the title bar: a chip
+        // that dragged the window would fight the list above it, so it only opens disk performance.
         var disk = Assert.IsType<DiskMetricDisplay>(view.FindName("DiskMetricChip"));
         var diskButton = Assert.IsType<DraggableWidgetButton>(disk.FindName("ActivityButton"));
-        Assert.True(diskButton.IsWindowDragEnabled);
+        Assert.False(diskButton.IsWindowDragEnabled);
+        var footer = Assert.IsType<Grid>(view.FindName("CompactFooter"));
+        Assert.Contains(disk, Descendants(footer));
+        Assert.DoesNotContain(disk, Descendants(fixture.TitleBar));
     });
 
     [Fact]
@@ -105,6 +108,16 @@ public class CompactWindowDragTests
 
     private static MouseButtonEventArgs MouseEvent(RoutedEvent routedEvent) =>
         new(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = routedEvent };
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        for (var index = 0; index < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, index);
+            yield return child;
+            foreach (var descendant in Descendants(child)) yield return descendant;
+        }
+    }
 
     private sealed class Fixture : IDisposable
     {

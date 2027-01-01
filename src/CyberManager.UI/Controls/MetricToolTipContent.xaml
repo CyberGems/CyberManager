@@ -3,9 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              SnapsToDevicePixels="True">
     <!--
-        Body of the CPU and RAM tooltips, shared by the title-bar pills and the full window's metric
-        cards so both read the same. The values are pushed in by SetContent on every sample instead
-        of being rebuilt, which keeps the popup open and updating while the user reads it.
+        Body of the CPU and RAM tooltips, shared by the compact column headers and the full
+        window's metric cards so both read the same. The values are pushed in by SetContent on
+        every sample instead of being rebuilt, which keeps the popup open and updating while the
+        user reads it.
     -->
     <StackPanel MinWidth="190" MaxWidth="260">
         <TextBlock x:Name="TitleText"
