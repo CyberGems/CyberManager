@@ -101,8 +101,8 @@ public partial class TrayPinTipWindow : Window
         BodyBeforeRun.Text = Strings.T("TrayPinBodyBefore");
         BodyAfterRun.Text = Strings.T("TrayPinBodyAfter");
         DontShowCheck.Content = Strings.T("TrayPinDontShow");
-        GotItBtn.Content = Strings.T("TrayPinGotIt");
-        OpenSettingsBtn.Content = Strings.T("TrayPinOpenSettings");
+        GotItLabel.Text = Strings.T("TrayPinGotIt");
+        OpenSettingsLabel.Text = Strings.T("TrayPinOpenSettings");
         AutomationProperties.SetName(CloseBtn, Strings.T("TrayPinClose"));
     }
 
