@@ -1654,6 +1654,15 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
+                                <!-- Per-process combined throughput; its cell tooltip breaks the rate into read and write. -->
+                                <DataGridTextColumn x:Name="DiskColumn" Header="{Binding [DiskLedLabel], Source={x:Static i18n:Loc.Instance}}"
+                                                    Binding="{Binding DiskFormatted}" Width="92" SortMemberPath="DiskBytesPerSecond">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MainGridValueTextStyle}">
+                                            <Setter Property="ToolTip" Value="{Binding DiskRatesDetails}"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                                 <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="80" SortMemberPath="Pid"
                                                     ElementStyle="{StaticResource MainGridValueTextStyle}"/>
                                 <DataGridTemplateColumn Header="{Binding [User], Source={x:Static i18n:Loc.Instance}}" Width="105" SortMemberPath="UserName">

@@ -1,0 +1,81 @@
+using System.Globalization;
+using Xunit;
+
+namespace CyberManager.Tests;
+
+/// <summary>
+/// Both process grids expose the per-process Disk column with the combined throughput and the
+/// localized read/write breakdown tooltip. Full mode keeps the column in its own visibility menu
+/// and sorting works in either mode without a compact-only fallback.
+/// </summary>
+public class ProcessDiskColumnTests
+{
+    [Fact]
+    public void FullGridShowsDiskColumnWithBreakdownTooltip()
+    {
+        var xaml = ReadUiFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"));
+        var column = ExtractBlock(xaml, "<DataGridTextColumn x:Name=\"DiskColumn\"", "</DataGridTextColumn>");
+        Assert.Contains("Header=\"{Binding [DiskLedLabel], Source={x:Static i18n:Loc.Instance}}\"", column);
+        Assert.Contains("Binding=\"{Binding DiskFormatted}\"", column);
+        Assert.Contains("SortMemberPath=\"DiskBytesPerSecond\"", column);
+        Assert.Contains("<Setter Property=\"ToolTip\" Value=\"{Binding DiskRatesDetails}\"/>", column);
+        Assert.Contains("BasedOn=\"{StaticResource MainGridValueTextStyle}\"", column);
+        var width = System.Text.RegularExpressions.Regex.Match(column, "Width=\"(\\d+)\"");
+        var fits = width.Success && int.TryParse(width.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var pixels) && pixels >= 88;
+        Assert.True(fits, "the full Disk column must fit a rate value and its header");
+    }
+
+    [Fact]
+    public void MainWindowSortsDiskColumnInBothModes()
+    {
+        var source = ReadUiFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml.cs"));
+        Assert.Contains("[\"DiskBytesPerSecond\"] = \"DiskLedLabel\"", source);
+        Assert.Contains("or \"DiskBytesPerSecond\"", source);
+        Assert.DoesNotContain("compactOnlyDiskFallback", source);
+    }
+
+    [Fact]
+    public void CompactGridShowsDiskHeaderAndBreakdownTooltip()
+    {
+        var xaml = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml"));
+        var column = ExtractBlock(xaml, "Binding=\"{Binding DiskFormatted}\"", "</DataGridTextColumn>");
+        Assert.Contains("SortMemberPath=\"DiskBytesPerSecond\"", column);
+        Assert.Contains("<controls:DiskHeaderContent x:Name=\"DiskHeader\" Label=\"DISK\"/>", column);
+        Assert.Contains("<Setter Property=\"ToolTip\" Value=\"{Binding DiskRatesDetails}\"/>", column);
+    }
+
+    [Fact]
+    public void DiskHeaderLampSitsRightOfTheCaptionInBothHeaderControls()
+    {
+        var header = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "MetricHeaderContent.cs"));
+        Assert.True(header.IndexOf("LabelRow.Children.Add(_label)", StringComparison.Ordinal) <
+                    header.IndexOf("LabelRow.Children.Add(Led)", StringComparison.Ordinal),
+            "the disk lamp must follow the DISK caption");
+        var card = ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "DiskMetricDisplay.xaml"));
+        Assert.True(card.IndexOf("x:Name=\"FullLabel\"", StringComparison.Ordinal) <
+                    card.IndexOf("x:Name=\"FullActivityLed\"", StringComparison.Ordinal),
+            "the full card lamp must follow the DISK caption");
+    }
+
+    private static string ReadUiFile(string relativePath)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null)
+        {
+            var candidate = Path.Combine(directory.FullName, relativePath);
+            if (File.Exists(candidate)) return File.ReadAllText(candidate);
+            directory = directory.Parent;
+        }
+
+        throw new FileNotFoundException($"Could not locate {relativePath} from the test output folder.");
+    }
+
+    private static string ExtractBlock(string text, string start, string end)
+    {
+        var index = text.IndexOf(start, StringComparison.Ordinal);
+        Assert.True(index >= 0, $"block starting with {start} not found");
+        var close = text.IndexOf(end, index + start.Length, StringComparison.Ordinal);
+        Assert.True(close >= 0, $"block starting with {start} has no {end}");
+        return text[index..(close + end.Length)];
+    }
+}

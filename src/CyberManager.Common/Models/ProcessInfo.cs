@@ -167,7 +167,9 @@ public sealed class ProcessInfo : INotifyPropertyChanged
             if (Set(ref _diskReadBytesPerSecond, value))
             {
                 OnPropertyChanged(nameof(DiskBytesPerSecond));
+                OnPropertyChanged(nameof(DiskReadFormatted));
                 OnPropertyChanged(nameof(DiskFormatted));
+                OnPropertyChanged(nameof(DiskRatesDetails));
             }
         }
     }
@@ -180,12 +182,14 @@ public sealed class ProcessInfo : INotifyPropertyChanged
             if (Set(ref _diskWriteBytesPerSecond, value))
             {
                 OnPropertyChanged(nameof(DiskBytesPerSecond));
+                OnPropertyChanged(nameof(DiskWriteFormatted));
                 OnPropertyChanged(nameof(DiskFormatted));
+                OnPropertyChanged(nameof(DiskRatesDetails));
             }
         }
     }
 
-    /// <summary>Combined read and write throughput, the value the compact Disk column shows.</summary>
+    /// <summary>Combined read and write throughput, the value both Disk columns show.</summary>
     public double DiskBytesPerSecond => _diskReadBytesPerSecond + _diskWriteBytesPerSecond;
 
     public ProcessPriorityClass Priority
@@ -286,20 +290,23 @@ public sealed class ProcessInfo : INotifyPropertyChanged
 
     private static readonly string[] RateUnits = ["B", "KB", "MB", "GB", "TB", "PB"];
 
-    public string DiskFormatted
+    public string DiskFormatted => FormatRate(DiskBytesPerSecond);
+    public string DiskReadFormatted => FormatRate(_diskReadBytesPerSecond);
+    public string DiskWriteFormatted => FormatRate(_diskWriteBytesPerSecond);
+
+    /// <summary>Localized read/write breakdown for the Disk cells' hover tooltip.</summary>
+    public string DiskRatesDetails => Strings.T("DiskLedRates", DiskReadFormatted, DiskWriteFormatted);
+
+    private static string FormatRate(double bytes)
     {
-        get
+        if (!(bytes > 0)) return "0 B/s";
+        var unit = 0;
+        while (bytes >= 1000 && unit < RateUnits.Length - 1)
         {
-            var bytes = DiskBytesPerSecond;
-            if (!(bytes > 0)) return "0 B/s";
-            var unit = 0;
-            while (bytes >= 1000 && unit < RateUnits.Length - 1)
-            {
-                bytes /= 1000;
-                unit++;
-            }
-            return string.Create(CultureInfo.CurrentCulture, $"{bytes:0.#} {RateUnits[unit]}/s");
+            bytes /= 1000;
+            unit++;
         }
+        return string.Create(CultureInfo.CurrentCulture, $"{bytes:0.#} {RateUnits[unit]}/s");
     }
 
     // The grid column and the copied process info must speak the interface language,

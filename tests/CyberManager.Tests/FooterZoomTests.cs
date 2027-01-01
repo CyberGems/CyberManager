@@ -41,6 +41,7 @@ public class FooterZoomTests
         Assert.Contains("Minimum=\"11\" Maximum=\"17\"", footer);
         Assert.Contains("AutomationProperties.Name=\"{Binding [RowTextSize]", footer);
         Assert.Contains("ToolTip=\"{Binding [RowTextSize]", footer);
+        Assert.DoesNotContain("DiskMetricChip", footer);
         Assert.Contains("ValueChanged=\"CompactFontSizeSlider_ValueChanged\"", footer);
         Assert.Contains(MagnifierGlyph, footer);
         Assert.DoesNotContain("ContextHintText", footer);
@@ -89,7 +90,7 @@ public class FooterZoomTests
         Assert.True(cpu.Width.Value >= size / 13.0 * 68 - 0.6, $"CPU column too narrow at {size}px");
         Assert.True(memory.Width.Value >= size / 13.0 * 82 - 0.6, $"Memory column too narrow at {size}px");
         Assert.True(pid.Width.Value >= size / 13.0 * 62 - 0.6, $"PID column too narrow at {size}px");
-        Assert.True(disk.Width.Value >= size / 13.0 * 80 - 0.6, $"Disk column too narrow at {size}px");
+        Assert.True(Math.Max(disk.Width.Value, disk.MinWidth) >= Math.Max(size / 13.0 * 88, 88) - 0.6, $"Disk column too narrow at {size}px");
         if (size >= 16)
         {
             Assert.True(cpu.Width.Value - 18 >= 54.3, $"CPU text clips at {size}px");
@@ -128,7 +129,6 @@ public class FooterZoomTests
 
                 var footer = (FrameworkElement)view.FindName("CompactFooter");
                 var status = (TextBlock)view.FindName("StatusText");
-                var disk = (FrameworkElement)view.FindName("DiskMetricChip");
                 var zoom = (FrameworkElement)view.FindName("CompactZoomPanel");
                 var slider = (Slider)view.FindName("CompactFontSizeSlider");
                 Rect Bounds(FrameworkElement element) =>
@@ -137,23 +137,17 @@ public class FooterZoomTests
                 var label = $"{language.Code} width={width}";
                 var footerBounds = Bounds(footer);
                 var statusBounds = Bounds(status);
-                var diskBounds = Bounds(disk);
                 var zoomBounds = Bounds(zoom);
 
                 Assert.True(zoomBounds.Width > 0 && zoomBounds.Height > 0, $"{label}: zoom control collapsed");
                 Assert.True(slider.ActualWidth >= 80, $"{label}: slider too small");
-                // The disk chip sits between the status line and the zoom control and must not
-                // squeeze either.
-                Assert.True(statusBounds.Right <= diskBounds.Left + 0.5, $"{label}: status overlaps the disk chip");
-                Assert.True(diskBounds.Right <= zoomBounds.Left + 0.5, $"{label}: disk chip overlaps zoom");
-                Assert.True(diskBounds.Top >= footerBounds.Top - 0.5 && diskBounds.Bottom <= footerBounds.Bottom + 0.5,
-                    $"{label}: disk chip leaves the footer");
+                Assert.True(statusBounds.Right <= zoomBounds.Left + 0.5, $"{label}: status overlaps zoom");
                 Assert.True(zoomBounds.Right <= footerBounds.Right + 0.5, $"{label}: zoom overflows footer");
                 Assert.True(zoomBounds.Left >= footerBounds.Left - 0.5, $"{label}: zoom outside footer");
             }
 
-            // A long status at the 500 DIP minimum must truncate instead of squeezing the disk
-            // chip or the zoom control out of the footer.
+            // A long status at the 500 DIP minimum must truncate instead of squeezing the zoom
+            // control out of the footer.
             view.SetStatus("94 processes • Updated 22:23:52 • Filtering heavy processes only");
             view.Width = 500;
             view.Measure(new Size(500, 400));
@@ -161,15 +155,12 @@ public class FooterZoomTests
             view.UpdateLayout();
             Drain();
             var narrowStatus = (TextBlock)view.FindName("StatusText");
-            var narrowDisk = (FrameworkElement)view.FindName("DiskMetricChip");
             var narrowZoom = (FrameworkElement)view.FindName("CompactZoomPanel");
             var narrowFooter = (FrameworkElement)view.FindName("CompactFooter");
             var statusRight = narrowStatus.TransformToAncestor(view).TransformBounds(new Rect(narrowStatus.RenderSize)).Right;
-            var narrowDiskBounds = narrowDisk.TransformToAncestor(view).TransformBounds(new Rect(narrowDisk.RenderSize));
             var narrowZoomBounds = narrowZoom.TransformToAncestor(view).TransformBounds(new Rect(narrowZoom.RenderSize));
             var footerRight = narrowFooter.TransformToAncestor(view).TransformBounds(new Rect(narrowFooter.RenderSize)).Right;
-            Assert.True(statusRight <= narrowDiskBounds.Left + 0.5, "status overlaps the disk chip with long status");
-            Assert.True(narrowDiskBounds.Right <= narrowZoomBounds.Left + 0.5, "disk chip overlaps zoom with long status");
+            Assert.True(statusRight <= narrowZoomBounds.Left + 0.5, "status overlaps zoom with long status");
             Assert.True(narrowZoomBounds.Right <= footerRight + 0.5, "zoom overflows footer with long status");
         }
         finally

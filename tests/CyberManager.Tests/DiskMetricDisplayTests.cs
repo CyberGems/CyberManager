@@ -14,15 +14,12 @@ namespace CyberManager.Tests;
 public class DiskMetricDisplayTests
 {
     [Theory]
-    [InlineData(AppTheme.CyberManager, false)]
-    [InlineData(AppTheme.CyberManager, true)]
-    [InlineData(AppTheme.Gray, false)]
-    [InlineData(AppTheme.Gray, true)]
-    [InlineData(AppTheme.Light, false)]
-    [InlineData(AppTheme.Light, true)]
-    public Task CardAndChipShowActivityAndClearStaleData(AppTheme theme, bool compact) => OnSta(() =>
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task CardShowsActivityAndClearStaleData(AppTheme theme) => OnSta(() =>
     {
-        var display = new DiskMetricDisplay { IsCompact = compact };
+        var display = new DiskMetricDisplay();
         ThemeManager.FillResources(display.Resources, theme, AccentTints.DefaultId);
         var snapshot = new DiskTelemetrySnapshot
         {
@@ -31,7 +28,7 @@ public class DiskMetricDisplayTests
                 WriteBytesPerSecond = 1_000_000, ActiveHistory = [10, 20, 42.5f] }
         };
         display.UpdateMetrics(snapshot);
-        var value = Assert.IsType<TextBlock>(display.FindName(compact ? "CompactValue" : "FullValue"));
+        var value = Assert.IsType<TextBlock>(display.FindName("FullValue"));
         Assert.Equal($"{42.5:F1}%", value.Text);
         var button = Assert.IsType<DraggableWidgetButton>(display.FindName("ActivityButton"));
         Assert.False(button.IsWindowDragEnabled);
@@ -41,11 +38,11 @@ public class DiskMetricDisplayTests
         Assert.Contains(DiskMetricFormatting.Rate(3_000_000), System.Windows.Automation.AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
         var graph = Assert.IsType<SparklineControl>(display.FindName("ActivityGraph"));
         Assert.Equal(100, graph.MaxValue);
-        if (!compact) Assert.Equal(snapshot.Combined.ActiveHistory, graph.Values);
+        Assert.Equal(snapshot.Combined.ActiveHistory, graph.Values);
         display.UpdateMetrics(new DiskTelemetrySnapshot { Status = DiskMetricsStatus.Unavailable });
         Assert.Equal("—", value.Text);
         Assert.Equal(Strings.T("DiskUnavailable"), System.Windows.Automation.AutomationProperties.GetHelpText(button));
-        if (!compact) Assert.Empty(Assert.IsType<float[]>(graph.Values));
+        Assert.Empty(Assert.IsType<float[]>(graph.Values));
         var opened = false;
         display.OpenRequested += (_, _) => opened = true;
         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -80,19 +77,17 @@ public class DiskMetricDisplayTests
         Assert.True(search.TranslatePoint(new Point(search.ActualWidth, 0), toolbar).X <= actions.TranslatePoint(new Point(), toolbar).X + 0.01);
     });
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public Task BothLayoutsCarryTheLampAndTheTooltipDescribesItsState(bool compact) => OnSta(() =>
+    [Fact]
+    public Task CardCarriesTheLampAndTheTooltipDescribesItsState() => OnSta(() =>
     {
-        var display = new DiskMetricDisplay { IsCompact = compact };
+        var display = new DiskMetricDisplay();
         ThemeManager.FillResources(display.Resources, AppTheme.CyberManager, AccentTints.DefaultId);
         display.UpdateMetrics(new DiskTelemetrySnapshot
         {
             Status = DiskMetricsStatus.Ready,
             Combined = new DiskMetrics { ActivePercent = 42.5, ReadBytesPerSecond = 3_000_000, WriteBytesPerSecond = 1_000_000 }
         });
-        var led = Assert.IsType<DiskActivityLed>(display.FindName(compact ? "ActivityLed" : "FullActivityLed"));
+        var led = Assert.IsType<DiskActivityLed>(display.FindName("FullActivityLed"));
         var button = Assert.IsType<DraggableWidgetButton>(display.FindName("ActivityButton"));
         Assert.Equal(DiskActivityState.Unavailable, led.State);
 
@@ -112,16 +107,12 @@ public class DiskMetricDisplayTests
         display.SetActivity(new DiskActivityReading(true, true, true));
         Assert.Contains(Strings.T("DiskReadingWriting"), AutomationProperties.GetHelpText(button), StringComparison.Ordinal);
 
-        // Both layouts are fed in lock step, including the reset when probing stops.
-        var fullLed = Assert.IsType<DiskActivityLed>(display.FindName("FullActivityLed"));
-        Assert.Equal(DiskActivityState.ReadingAndWriting, fullLed.State);
         display.SetActivity(default);
         Assert.Equal(DiskActivityState.Unavailable, led.State);
-        Assert.Equal(DiskActivityState.Unavailable, fullLed.State);
     });
 
     [Fact]
-    public Task FullCardLampSitsBesideTheValue() => OnSta(() =>
+    public Task CardLampSitsRightOfTheDiskLabel() => OnSta(() =>
     {
         var display = new DiskMetricDisplay();
         ThemeManager.FillResources(display.Resources, AppTheme.CyberManager, AccentTints.DefaultId);
@@ -136,15 +127,18 @@ public class DiskMetricDisplayTests
         display.Arrange(new Rect(0, 0, 260, 38));
         display.UpdateLayout();
 
+        var label = (FrameworkElement)display.FindName("FullLabel");
         var led = (FrameworkElement)display.FindName("FullActivityLed");
         var value = (FrameworkElement)display.FindName("FullValue");
+        var labelBounds = label.TransformToAncestor(display).TransformBounds(new Rect(label.RenderSize));
         var ledBounds = led.TransformToAncestor(display).TransformBounds(new Rect(led.RenderSize));
         var valueBounds = value.TransformToAncestor(display).TransformBounds(new Rect(value.RenderSize));
-        Assert.True(ledBounds.Width > 0 && ledBounds.Height > 0, "the full card lamp did not lay out");
-        Assert.True(ledBounds.Right <= valueBounds.Left + 0.5, "the lamp overlaps the value");
-        Assert.True(valueBounds.Left - ledBounds.Right <= 6, "the lamp is not next to the value");
-        Assert.True(Math.Abs((ledBounds.Top + ledBounds.Bottom) / 2 - (valueBounds.Top + valueBounds.Bottom) / 2) <= 1.5,
-            "the lamp is not on the value's line");
+        Assert.True(labelBounds.Width > 0 && ledBounds.Width > 0, "the label or lamp did not lay out");
+        Assert.True(labelBounds.Right <= ledBounds.Left + 0.5, "the lamp overlaps the DISK label");
+        Assert.True(ledBounds.Left - labelBounds.Right <= 8, "the lamp is not next to the DISK label");
+        Assert.True(Math.Abs((ledBounds.Top + ledBounds.Bottom) / 2 - (labelBounds.Top + labelBounds.Bottom) / 2) <= 1.5,
+            "the lamp is not on the label's line");
+        Assert.True(valueBounds.Top >= labelBounds.Bottom - 0.5, "the value should sit below the label row");
     });
 
     private static Task OnSta(Action action)

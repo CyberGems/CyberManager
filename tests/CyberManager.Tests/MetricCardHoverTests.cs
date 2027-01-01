@@ -36,13 +36,11 @@ public class MetricCardHoverTests
     }
 
     [Fact]
-    public void DiskCard_LiftsTheTileAndBrightensTheCaptionOnlyOutsideCompact()
+    public void DiskCard_LiftsTheTileAndBrightensTheCaption()
     {
         var xaml = ReadUiFile(Path.Combine("Controls", "DiskMetricDisplay.xaml"));
-        var hover = ExtractBlock(xaml, "<MultiDataTrigger>", "</MultiDataTrigger>");
-        Assert.Contains("IsMouseOver", hover);
-        Assert.Contains("IsCompact", hover);
-        Assert.Contains("Value=\"False\"", hover);
+        var hover = ExtractBlock(xaml, "<Trigger Property=\"IsMouseOver\"", "</Trigger>");
+        Assert.Contains("Value=\"True\"", hover);
         Assert.Contains("CardSecondaryBrush", hover);
         Assert.DoesNotContain("AccentBrush", hover);
         Assert.DoesNotContain("BorderBrush", hover);
@@ -52,8 +50,7 @@ public class MetricCardHoverTests
         Assert.Contains("TextBrush", label);
         Assert.DoesNotContain("AccentBrush", label);
 
-        // The compact chip keeps its own tile and scales from the compact view; the disk button
-        // never draws an accent outline on hover.
+        // The disk button never draws an accent outline on hover.
         Assert.DoesNotContain("AccentBrush", xaml);
     }
 

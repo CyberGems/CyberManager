@@ -254,25 +254,26 @@ if (APP === 'CyberManager') {
   const fullLayout = fs.readFileSync('src/CyberManager.UI/MainWindow.xaml', 'utf8');
   const compactLayout = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml', 'utf8');
   const widgetLayout = fs.readFileSync('src/CyberManager.UI/Dialogs/FloatingMetricsWindow.xaml', 'utf8');
-  if (!fullLayout.includes('x:Name="DiskMetricCard"') || !compactLayout.includes('x:Name="DiskMetricChip"') ||
+  if (!fullLayout.includes('x:Name="DiskMetricCard"') || !compactLayout.includes('x:Name="DiskHeader"') ||
+      compactLayout.includes('DiskMetricChip') ||
       !mainSource.includes('ResponsiveMetricsToolbar.Arrange') ||
       !diskDisplay.includes('DiskMetricsCollector.SampleInterval') ||
       !widgetLayout.includes('DiskActivityIndicator') || compactSearch.includes('new RoutedEventArgs()')) {
-    console.error('SMOKE FAIL CyberManager - disk card/chip, widget LED and compact history event must remain wired');
+    console.error('SMOKE FAIL CyberManager - disk card, compact header lamp, widget LED and compact history event must remain wired');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager disk card, compact chip and history event');
+  console.log('SMOKE PASS CyberManager disk card, compact header lamp and history event');
 
-  // Disk activity lamp: the compact footer chip and the widget pill share one lamp control fed
-  // by a fast probe with its own baseline, gated to the moments a lamp is on screen, and drawn
-  // with gradient brushes instead of the bitmap effect that made the old LED costly.
+  // Disk activity lamp: the compact Disk header, the full disk card and the widget share one
+  // lamp control fed by a fast probe with its own baseline, gated to the moments a lamp is on
+  // screen, and drawn with gradient brushes instead of the bitmap effect that made the old LED costly.
   const pillXaml = fs.readFileSync('src/CyberManager.UI/Controls/DiskActivityIndicator.xaml', 'utf8');
   const chipXaml = fs.readFileSync('src/CyberManager.UI/Controls/DiskMetricDisplay.xaml', 'utf8');
   const collector = fs.readFileSync('src/CyberManager.Core/Engine/DiskMetricsCollector.cs', 'utf8');
   const nativeDisk = fs.readFileSync('src/CyberManager.Core/Engine/NativeDiskPerformanceSource.cs', 'utf8');
   const widgetSource = fs.readFileSync('src/CyberManager.UI/Dialogs/FloatingMetricsWindow.xaml.cs', 'utf8');
-  if (!pillXaml.includes('DiskActivityLed') || !chipXaml.includes('x:Name="ActivityLed"') ||
-      !chipXaml.includes('x:Name="FullActivityLed"') ||
+  if (!pillXaml.includes('DiskActivityLed') || !chipXaml.includes('x:Name="FullActivityLed"') ||
+      chipXaml.indexOf('x:Name="FullLabel"') > chipXaml.indexOf('x:Name="FullActivityLed"') ||
       pillXaml.includes('DropShadowEffect') ||
       !collector.includes('public DiskActivityReading SampleActivity()') ||
       !nativeDisk.includes('public DiskActivityReading ReadActivity()') || !nativeDisk.includes('device.ActivityPrevious') ||
@@ -295,16 +296,21 @@ if (APP === 'CyberManager') {
   const compactSource = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml.cs', 'utf8');
   if (!compactLayout.includes('SortMemberPath="DiskBytesPerSecond"') ||
       !compactLayout.includes('Binding="{Binding DiskFormatted}"') ||
+      !compactLayout.includes('controls:DiskHeaderContent') ||
+      !fullLayout.includes('x:Name="DiskColumn"') ||
       !compactSource.includes('"DiskBytesPerSecond" => BaseDiskColumnWidth') ||
-      !compactSource.includes('LocalizeColumn("DiskBytesPerSecond", "DiskLedLabel")') ||
+      !compactSource.includes('DiskHeader.Label = Strings.T("DiskLedLabel")') ||
+      !compactSource.includes('DiskHeader.Total =') ||
+      !compactSource.includes('DiskHeader.SetActivity(reading)') ||
       !processInfo.includes('public string DiskFormatted') ||
+      !processInfo.includes('public string DiskRatesDetails') ||
       !processCollector.includes('ReadTransferCount') || !processCollector.includes('_diskTracker.Update(') ||
       !diskTracker.includes('public sealed class ProcessDiskTracker') ||
       !processListVm.includes('"DiskBytesPerSecond" => ascending')) {
-    console.error('SMOKE FAIL CyberManager - compact per-process Disk column or its NT counters missing');
+    console.error('SMOKE FAIL CyberManager - per-process Disk columns or their NT counters missing');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager compact per-process Disk column');
+  console.log('SMOKE PASS CyberManager per-process Disk columns');
   const overview = fs.readFileSync('src/CyberManager.UI/Controls/HardwareOverview.cs', 'utf8');
   if (!overview.includes('HardwareOverview : Button') ||
       !fullLayout.includes('VerticalAlignment="Center" Click="SystemInfo_Click"') ||
@@ -890,23 +896,25 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager audit follow-ups and compact wordmark');
 
-  // Compact mode shows the machine-wide CPU and RAM totals under their column labels and keeps
-  // the disk chip in the footer, so the title bar carries branding and window actions only.
+  // Compact mode shows the machine-wide CPU, RAM and disk totals under their column labels,
+  // with the disk lamp beside DISK, so the title bar and footer carry no metric pills.
   const compactTitlebar = compactLayout.slice(compactLayout.indexOf('x:Name="CompactTitleBar"'), compactLayout.indexOf('x:Name="CompactActionBar"'));
   const compactFooterStart = compactLayout.indexOf('x:Name="CompactFooter"');
   const compactFooter = compactLayout.slice(compactFooterStart);
   if (!compactLayout.includes('x:Name="CpuHeader"') || !compactLayout.includes('x:Name="RamHeader"') ||
+      !compactLayout.includes('x:Name="DiskHeader"') ||
       !compactLayout.includes('controls:MetricHeaderContent') || !compactLayout.includes('ColumnHeaderHeight="36"') ||
       !compactLayoutSource.includes('CpuHeader.Total = $"{cpuPercent:F1}%";') ||
       !compactLayoutSource.includes('RamHeader.Total = $"{ramPercent:F1}%";') ||
+      !compactLayoutSource.includes('DiskHeader.Total =') ||
       !compactLayoutSource.includes('!CarriesSystemTotal(column)') ||
       compactLayout.includes('CompactCpuMetricHost') || compactLayout.includes('CompactRamMetricHost') ||
-      compactFooterStart < 0 || !compactFooter.includes('x:Name="DiskMetricChip"') ||
+      compactFooterStart < 0 || compactFooter.includes('DiskMetricChip') ||
       compactTitlebar.includes('DiskMetricChip') || compactTitlebar.includes('CompactMetricsPanel')) {
-    console.error('SMOKE FAIL CyberManager - compact header totals, footer disk chip or pinned total columns missing');
+    console.error('SMOKE FAIL CyberManager - compact header totals, disk header or pinned total columns missing');
     process.exit(1);
   }
-  console.log('SMOKE PASS CyberManager compact header totals and footer disk chip');
+  console.log('SMOKE PASS CyberManager compact header totals and disk header');
 
   // Startup repair and settings validation audit fixes: opted-in autostart is restored
   // without prompting, both registrations are cleaned independently and unknown

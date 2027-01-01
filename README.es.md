@@ -85,9 +85,9 @@ Cuando el PC va lento, el Administrador de tareas es lo primero que abres, y muc
 <p align="center"><em>Tabla de procesos con gráficos en vivo de CPU y RAM, filtros por categoría, inspección de prioridad y ruta, y barra de estado con tema adaptable.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/compact-es.png" alt="Modo Compacto de CyberManager con los totales del sistema de CPU y RAM en las cabeceras de columna, filas con mapa de calor, la columna Disco por proceso y el LED de actividad de disco en el pie" width="520" />
+  <img src="./docs/screenshots/compact-es.png" alt="Modo Compacto de CyberManager con los totales del sistema de CPU, RAM y disco en las cabeceras de columna, filas con mapa de calor, la columna Disco por proceso y el LED de actividad de disco junto al texto Disco" width="520" />
 </p>
-<p align="center"><em>Modo Compacto siempre visible: procesos, búsqueda, totales de CPU/RAM del sistema en las cabeceras de columna, uso de disco por proceso y el LED de disco en el pie.</em></p>
+<p align="center"><em>Modo Compacto siempre visible: procesos, búsqueda, totales de CPU/RAM/disco del sistema en las cabeceras de columna, uso de disco por proceso y el LED de disco junto al texto Disco.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/services-es.png" alt="Pestaña Servicios de CyberManager con servicios de Windows, filtros de estado y acciones confirmadas" />
@@ -144,7 +144,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 - **Historial de búsqueda**: consultas recientes persistentes disponibles en ambas barras de búsqueda
 - **Agrupación de procesos**: agrupa por aplicación con jerarquía de árbol expandible
 - **Mapa térmico de recursos**: tintado térmico adaptativo de CPU/RAM (verde → amarillo → rojo)
-- **Uso de disco por proceso**: el modo Compacto añade una columna Disco con el rendimiento combinado de lectura y escritura de cada proceso, leído de la misma instantánea NT de procesos sin consultas adicionales al sistema
+- **Uso de disco por proceso**: los modos Completo y Compacto muestran una columna Disco con el rendimiento combinado de lectura y escritura de cada proceso, leído de la misma instantánea NT de procesos sin consultas adicionales al sistema. Pasa el ratón sobre una tasa para ver su desglose de lectura y escritura
 - **Filtro de procesos pesados**: muestra los 10 procesos con mayor uso combinado de CPU/RAM
 - **Menú de visibilidad de columnas**: clic derecho en un encabezado para mostrar u ocultar columnas; el diseño se recuerda
 - **Orden recordado**: la columna y la dirección de orden se conservan entre sesiones
@@ -185,7 +185,7 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
   verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el fondo alterna los tamaños. Pulsa una métrica para abrir su
   sección de Rendimiento. Pulsa el branding para abrir Acerca de; arrastra el branding o cualquier métrica para mover. More abre y cierra su
   menú; `Alt+Shift+F1` muestra u oculta el widget
-- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) junto al valor de disco en la tarjeta del modo Completo, en el pie del modo Compacto y en los diseños expandido y compacto del widget. Su propio sondeo a 100 ms mantiene visibles los destellos breves y el tooltip nombra el estado actual. Púlsalo o usa `Ctrl+4` para abrir el rendimiento de discos
+- **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) junto al texto DISK de la tarjeta del modo Completo, de la cabecera de la columna Disco en modo Compacto y del gráfico expandido del widget, además del diseño compacto del widget. La cabecera compacta muestra el total de disco del sistema alineado con los totales de CPU y RAM. Su propio sondeo a 100 ms mantiene visibles los destellos breves y el tooltip nombra el estado actual. Pulsa el LED de la tarjeta completa o del widget, o usa `Ctrl+4`, para abrir el rendimiento de discos
 - **Avisos persistentes de actualización**: las nuevas versiones permanecen visibles desde ambas barras de título o el menú de la bandeja del sistema
 - **Vista Rendimiento**: vista integrada con 5 pestañas:
   - **Resumen**: dobles sparklines, modelo GPU y VRAM dedicada, resumen de hardware compartido, totales del sistema y topología del hardware

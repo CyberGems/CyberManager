@@ -14,7 +14,6 @@ namespace CyberManager.Tests;
 [Collection(WpfDesktopSequential.Name)]
 public class CompactActionBarStyleTests
 {
-    private static readonly string[] MetricPillNames = ["DiskMetricChip"];
     [Theory]
     [InlineData(AppTheme.CyberManager)]
     [InlineData(AppTheme.Gray)]
@@ -129,7 +128,7 @@ public class CompactActionBarStyleTests
     });
 
     [Fact]
-    public Task DiskChipKeepsHandCursorAndHoverScale() => OnSta(() =>
+    public Task WidgetToggleHintUpdatesNameAndTooltip() => OnSta(() =>
     {
         var resources = new ResourceDictionary
         {
@@ -141,17 +140,6 @@ public class CompactActionBarStyleTests
         view.Measure(new Size(560, 360));
         view.Arrange(new Rect(0, 0, 560, 360));
         view.UpdateLayout();
-
-        foreach (var name in MetricPillNames)
-        {
-            var pill = (FrameworkElement)view.FindName(name);
-            Assert.Equal(System.Windows.Input.Cursors.Hand, pill.Cursor);
-            pill.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0)
-            {
-                RoutedEvent = System.Windows.Input.Mouse.MouseEnterEvent
-            });
-            Assert.IsType<ScaleTransform>(pill.RenderTransform);
-        }
 
         view.SetWidgetToggleHint("Widget flotante (Visible)", "Alt+Shift+F1");
         var widget = (ToggleButton)view.FindName("WidgetToggleButton");

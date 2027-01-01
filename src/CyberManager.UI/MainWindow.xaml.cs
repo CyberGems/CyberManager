@@ -280,7 +280,6 @@ public partial class MainWindow : Window
         CompactView.RestartRequested += Restart_Click;
         CompactView.NewTaskRequested += NewTask_Click;
         CompactView.PauseDetectionRequested += (_, _) => SetDetectionPaused(!_detectionPaused);
-        CompactView.DiskActivityRequested += (_, _) => OpenDiskPerformance();
         CompactView.PinRequested += CompactView_PinRequested;
         CompactView.SettingsRequested += Settings_Click;
         CompactView.MinimizeRequested += Minimize_Click;
@@ -1429,11 +1428,10 @@ public partial class MainWindow : Window
         SearchHint.Visibility = string.IsNullOrEmpty(q) ? Visibility.Visible : Visibility.Collapsed;
         ClearBtn.Visibility = string.IsNullOrEmpty(q) ? Visibility.Collapsed : Visibility.Visible;
 
-        // Columns that exist in only one grid fall back to the default sort in the other mode,
-        // so the list never sorts by a column the current grid cannot show.
+        // GPU columns exist only in the full grid, so sorting by one falls back to the default
+        // sort in compact mode. The Disk column exists in both grids now.
         var compactGpuFallback = _isCompactMode && (_sortColumn is "GpuPercent" or "GpuEngineFormatted");
-        var compactOnlyDiskFallback = !_isCompactMode && _sortColumn == "DiskBytesPerSecond";
-        var fallbackSort = compactGpuFallback || compactOnlyDiskFallback;
+        var fallbackSort = compactGpuFallback;
         var effectiveSort = fallbackSort ? AppSettings.DefaultSortColumn : _sortColumn;
         var effectiveDirection = fallbackSort ? ListSortDirection.Descending : _sortDirection;
         foreach (var column in CompactView.ProcessGrid.Columns)
@@ -3098,6 +3096,7 @@ public partial class MainWindow : Window
                     ["Pid"] = "Pid",
                     ["UserName"] = "User",
                     ["WorkingSetBytes"] = "Memory",
+                    ["DiskBytesPerSecond"] = "DiskLedLabel",
                     ["ThreadCount"] = "Threads",
                     ["Priority"] = "Priority",
                     ["ExePath"] = "Path"
