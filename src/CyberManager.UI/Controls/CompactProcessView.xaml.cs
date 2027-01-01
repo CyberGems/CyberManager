@@ -428,6 +428,34 @@ public partial class CompactProcessView : UserControl
     public event EventHandler? DiskPerformanceRequested;
     public event EventHandler<string>? SortColumnRequested;
 
+    /// <summary>Raised after the user toggles a compact column, so the host can persist the layout.</summary>
+    public event EventHandler? ColumnVisibilityChanged;
+
+    /// <summary>Comma-separated paths of the compact columns currently hidden.</summary>
+    internal string HiddenColumns => string.Join(",",
+        CompactGrid.Columns
+            .Where(column => column.Visibility != Visibility.Visible)
+            .Select(column => column.SortMemberPath)
+            .Where(path => !string.IsNullOrWhiteSpace(path)));
+
+    /// <summary>
+    /// Applies a persisted column layout. Unlike the full grid, compact mode allows every
+    /// column to be hidden; the empty header strip and More > Columns restore them.
+    /// </summary>
+    internal void ApplyHiddenColumns(string? hiddenColumns)
+    {
+        var hidden = (hiddenColumns ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var column in CompactGrid.Columns)
+        {
+            if (string.IsNullOrWhiteSpace(column.SortMemberPath)) continue;
+            column.Visibility = hidden.Contains(column.SortMemberPath)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+        }
+    }
+
     /// <summary>Raised when the update pill is activated. The host owns the confirm/download flow.</summary>
     public event EventHandler? UpdateRequested;
 
@@ -1163,6 +1191,7 @@ public partial class CompactProcessView : UserControl
         column.Visibility = column.Visibility == Visibility.Visible
             ? Visibility.Collapsed
             : Visibility.Visible;
+        ColumnVisibilityChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void EndTaskButton_Click(object sender, RoutedEventArgs e) =>

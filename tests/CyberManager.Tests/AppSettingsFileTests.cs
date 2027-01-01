@@ -85,6 +85,22 @@ public class AppSettingsFileTests : IDisposable
     }
 
     [Fact]
+    public void CompactColumnVisibilityPersistsSeparatelyAndResetsToEmpty()
+    {
+        new AppSettings
+        {
+            HiddenProcessColumns = "Pid,UserName",
+            HiddenCompactColumns = "CpuPercent,DiskBytesPerSecond"
+        }.Save();
+        var loaded = AppSettings.Load();
+        Assert.Equal("Pid,UserName", loaded.HiddenProcessColumns);
+        Assert.Equal("CpuPercent,DiskBytesPerSecond", loaded.HiddenCompactColumns);
+        loaded.ResetToDefaults();
+        Assert.Equal("", loaded.HiddenProcessColumns);
+        Assert.Equal("", loaded.HiddenCompactColumns);
+    }
+
+    [Fact]
     public void LegacyColumnPreferencesKeepGpuColumnsHiddenWithoutResettingOtherColumns()
     {
         File.WriteAllText(SettingsFile, """{"HiddenProcessColumns":"Pid,UserName","SortColumn":"WorkingSetBytes","SortAscending":true}""");
@@ -227,6 +243,7 @@ public class AppSettingsFileTests : IDisposable
             HighlightNewProcesses = false,
             CategoryFilter = ProcessCategoryFilter.Background,
             HiddenProcessColumns = "Pid,UserName",
+            HiddenCompactColumns = "CpuPercent,DiskBytesPerSecond",
             HasSeenTrayPinTip = true
         };
 
@@ -237,6 +254,7 @@ public class AppSettingsFileTests : IDisposable
         Assert.True(settings.HighlightNewProcesses);
         Assert.Equal(ProcessCategoryFilter.All, settings.CategoryFilter);
         Assert.Equal("", settings.HiddenProcessColumns);
+        Assert.Equal("", settings.HiddenCompactColumns);
         Assert.False(settings.HasSeenTrayPinTip);
     }
 

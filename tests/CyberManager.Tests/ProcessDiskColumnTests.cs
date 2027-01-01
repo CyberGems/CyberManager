@@ -35,6 +35,8 @@ public class ProcessDiskColumnTests
         Assert.DoesNotContain("compactOnlyDiskFallback", source);
         Assert.Contains("CompactView.DiskPerformanceRequested += (_, _) => OpenDiskPerformance()", source);
         Assert.Contains("CompactView.SortColumnRequested += (_, sortColumn) => ApplyDiskSortColumn(sortColumn)", source);
+        Assert.Contains("CompactView.ColumnVisibilityChanged += (_, _) => SaveCompactHiddenColumns()", source);
+        Assert.Contains("CompactView.ApplyHiddenColumns(App.Settings.HiddenCompactColumns)", source);
         Assert.Contains("DiskHeaderMenu.Populate(", source);
         Assert.Contains("DiskHeaderMenu.ColumnShowsSort(", source);
         Assert.Contains("DiskSortHeaderContent", source);
