@@ -1079,3 +1079,30 @@ if (process.platform === 'win32') {
 } else {
   console.log('Skipping CyberManager keyboard smoke exe (WPF requires Windows).');
 }
+
+  // Resource notification facelift: branded header, icon, theme-aware cards and structured alerts.
+  const alertCardXaml = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertCard.xaml', 'utf8');
+  const alertCardSource = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertCard.xaml.cs', 'utf8');
+  const alertViewXaml = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertNotificationView.xaml', 'utf8');
+  const alertViewSource = fs.readFileSync('src/CyberManager.UI/Controls/ResourceAlertNotificationView.xaml.cs', 'utf8');
+  const alertSource = fs.readFileSync('src/CyberManager.UI/MainWindow.Alerts.cs', 'utf8');
+  const enLocale = fs.readFileSync('src/CyberManager.Common/I18n/Locales/en.json', 'utf8');
+  if (!alertCardXaml.includes('x:Name="IconGlyph"') ||
+      !alertCardXaml.includes('x:Name="ActionText"') ||
+      !alertCardSource.includes('ResourceAlertKind.Cpu') ||
+      !alertCardSource.includes('CpuFillBrush') ||
+      !alertCardSource.includes('FromCaption') ||
+      !alertViewXaml.includes('x:Name="BrandIcon"') ||
+      !alertViewXaml.includes('Text="CyberManager"') ||
+      !alertViewXaml.includes('x:Name="SubtitleText"') ||
+      !alertViewXaml.includes('x:Name="AlertCards"') ||
+      !alertViewSource.includes('AppIconHelper.CreateManagerImageSource(64)') ||
+      !alertViewSource.includes('DismissRequested') ||
+      !alertSource.includes('ResourceAlertNotificationView') ||
+      !alertSource.includes('AlertOpenLocation') ||
+      !alertSource.includes('ShowResourceAlerts(List<(string Caption, Action Open)> messages)') ||
+      !enLocale.includes('"AlertOpenLocation": "Open location"')) {
+    console.error('SMOKE FAIL CyberManager - branded resource notification surface missing');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager branded resource notifications');

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using CyberManager.Common.I18n;
@@ -14,6 +13,9 @@ public partial class MainWindow
     private readonly DispatcherTimer _alertTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private readonly HashSet<string> _lowVolumes = new();
     private Window? _alertWindow;
+    private ResourceAlertNotificationView? _alertView;
+    private DispatcherTimer _alertDismiss = null!;
+    private const double AlertEdgeMargin = 18;
     private bool _readingDrives;
 
     private void StartResourceAlerts()
@@ -27,14 +29,22 @@ public partial class MainWindow
             var settings = App.Settings;
             var now = Environment.TickCount64;
             var sample = settings.CpuAlert || settings.RamAlert ? metrics.Sample() : new SystemMetricsSnapshot();
-            var messages = new List<(string Caption, Action Open)>();
+            var messages = new List<ResourceAlertMessage>();
             if (cpu.Check(settings.CpuAlert && sample.CpuTotalPercent > settings.CpuLimit, now))
-                messages.Add(($"{Strings.T("AlertCpu")} · {sample.CpuTotalPercent:F0}%\n{Strings.T("AlertProcesses")}",
+                messages.Add(new ResourceAlertMessage(
+                    ResourceAlertKind.Cpu,
+                    Strings.T("AlertCpu"),
+                    $"{sample.CpuTotalPercent:F0}%",
+                    Strings.T("AlertProcesses"),
                     () => OpenHeavyProcesses("CpuPercent")));
             if (ram.Check(settings.RamAlert && sample.MemoryLoadPercent > settings.RamLimit, now))
-                messages.Add(($"{Strings.T("AlertRam")} · {sample.MemoryLoadPercent:F0}%\n{Strings.T("AlertProcesses")}",
+                messages.Add(new ResourceAlertMessage(
+                    ResourceAlertKind.Ram,
+                    Strings.T("AlertRam"),
+                    $"{sample.MemoryLoadPercent:F0}%",
+                    Strings.T("AlertProcesses"),
                     () => OpenHeavyProcesses("WorkingSetBytes")));
-            ShowResourceAlerts(messages);
+            ShowAlertMessages(messages);
 
             if (_readingDrives || now < nextScan) return;
             nextScan = now + 30000;
@@ -50,12 +60,20 @@ public partial class MainWindow
                     if (limits.TryGetValue(drive.Id, out var limit) && limit.IsLow(drive.Free, drive.Total))
                     {
                         if (_lowVolumes.Add(drive.Id))
-                            messages.Add(($"{Strings.T("AlertSpace")} · {drive.Root} {drive.Label}\n" +
-                                Strings.T("AlertFree", drive.Free / 1073741824d), () => OpenVolume(drive.Id)));
+                        {
+                            var volume = string.Join(' ', new[] { drive.Root, drive.Label }
+                                .Where(part => !string.IsNullOrWhiteSpace(part)));
+                            messages.Add(new ResourceAlertMessage(
+                                ResourceAlertKind.Disk,
+                                Strings.T("AlertSpace"),
+                                $"{volume} · {Strings.T("AlertFree", drive.Free / 1073741824d)}",
+                                Strings.T("AlertOpenLocation"),
+                                () => OpenVolume(drive.Id)));
+                        }
                     }
                     else _lowVolumes.Remove(drive.Id);
                 }
-                ShowResourceAlerts(messages);
+                ShowAlertMessages(messages);
             }
             finally { _readingDrives = false; }
         };
@@ -81,73 +99,86 @@ public partial class MainWindow
         ApplySortingAndFilter();
     }
 
+    /// <summary>
+    /// Compatibility entry point used by the screenshot harness: turns the legacy
+    /// "Title · value\nDetail" caption shape into the same structured cards as live alerts.
+    /// </summary>
     private void ShowResourceAlerts(List<(string Caption, Action Open)> messages)
     {
         if (messages.Count == 0) return;
-        if (_alertWindow == null)
-        {
-            var panel = new StackPanel();
-            var frame = new Border { Child = new ScrollViewer { Content = panel,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
-                CornerRadius = new CornerRadius(14), Padding = new Thickness(12), BorderThickness = new Thickness(1) };
-            frame.SetResourceReference(BackgroundProperty, "CardBrush");
-            frame.SetResourceReference(BorderBrushProperty, "AccentBrush");
-            var dismiss = new Button { Content = "×", Width = 30, Height = 30,
-                HorizontalAlignment = HorizontalAlignment.Right };
-            dismiss.SetResourceReference(StyleProperty, "SearchHistoryPanelItemStyle");
-            System.Windows.Automation.AutomationProperties.SetName(dismiss, Strings.T("Close"));
-            var title = new TextBlock { Text = "CyberManager", FontWeight = FontWeights.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-            title.SetResourceReference(ForegroundProperty, "AccentBrush");
-            var header = new DockPanel();
-            DockPanel.SetDock(dismiss, Dock.Right);
-            header.Children.Add(dismiss);
-            header.Children.Add(title);
-            panel.Children.Add(header);
-            var window = new Window
-            {
-                WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = System.Windows.Media.Brushes.Transparent,
-                ResizeMode = ResizeMode.NoResize, ShowActivated = false, ShowInTaskbar = false, Topmost = true,
-                Width = 370, MaxHeight = SystemParameters.WorkArea.Height / 2, SizeToContent = SizeToContent.Height,
-                Content = frame, Title = Strings.T("ResourceAlerts")
-            };
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
-            dismiss.Click += (_, _) => window.Close();
-            timer.Tick += (_, _) => window.Close();
-            window.Closed += (_, _) => { timer.Stop(); _alertWindow = null; };
-            window.MouseEnter += (_, _) => timer.Stop();
-            window.MouseLeave += (_, _) => timer.Start();
-            window.SizeChanged += (_, _) =>
-            {
-                window.Left = SystemParameters.WorkArea.Right - window.ActualWidth - 18;
-                window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight - 18;
-            };
-            _alertWindow = window;
-            _alertPanel = panel;
-            _alertDismiss = timer;
-            window.Show();
-            window.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
-        }
+        ShowAlertMessages(messages
+            .Select(message => ResourceAlertMessage.FromCaption(message.Caption, message.Open))
+            .ToList());
+    }
+
+    private void ShowAlertMessages(List<ResourceAlertMessage> messages)
+    {
+        if (messages.Count == 0) return;
+        EnsureAlertWindow();
+        if (_alertWindow is null || _alertView is null) return;
+        _alertView.RefreshLocalization();
         foreach (var message in messages)
         {
-            var button = new Button { Content = message.Caption, HorizontalContentAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 2, 0, 2), Padding = new Thickness(12, 8, 12, 8) };
-            button.SetResourceReference(StyleProperty, "SearchHistoryPanelItemStyle");
-            button.MinHeight = 52;
-            button.SetResourceReference(ForegroundProperty, "TextBrush");
-            button.Click += (_, _) =>
+            var card = _alertView.AddAlert(message);
+            card.Invoked += (_, _) =>
             {
                 _alertWindow?.Close();
                 message.Open();
             };
-            _alertPanel.Children.Add(button);
         }
         _alertDismiss.Stop();
         if (!_alertWindow.IsMouseOver) _alertDismiss.Start();
     }
 
-    private StackPanel _alertPanel = null!;
-    private DispatcherTimer _alertDismiss = null!;
+    private void EnsureAlertWindow()
+    {
+        if (_alertWindow is not null) return;
+
+        var view = new ResourceAlertNotificationView
+        {
+            MaxListHeight = Math.Max(120, SystemParameters.WorkArea.Height / 2 - 96)
+        };
+        var window = new Window
+        {
+            WindowStyle = WindowStyle.None,
+            AllowsTransparency = true,
+            Background = System.Windows.Media.Brushes.Transparent,
+            ResizeMode = ResizeMode.NoResize,
+            ShowActivated = false,
+            ShowInTaskbar = false,
+            Topmost = true,
+            Width = 412,
+            MaxHeight = SystemParameters.WorkArea.Height / 2,
+            SizeToContent = SizeToContent.Height,
+            Content = view,
+            Title = Strings.T("ResourceAlerts")
+        };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        view.DismissRequested += (_, _) => window.Close();
+        timer.Tick += (_, _) => window.Close();
+        window.Closed += (_, _) =>
+        {
+            timer.Stop();
+            _alertWindow = null;
+            _alertView = null;
+        };
+        window.MouseEnter += (_, _) => timer.Stop();
+        window.MouseLeave += (_, _) => timer.Start();
+        window.SizeChanged += (_, _) =>
+        {
+            // The view keeps ShadowMargin around the card for its drop shadow; compensate
+            // so the visible card itself sits AlertEdgeMargin from the work-area corner.
+            window.Left = SystemParameters.WorkArea.Right - window.ActualWidth - AlertEdgeMargin
+                + ResourceAlertNotificationView.ShadowMargin;
+            window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight - AlertEdgeMargin
+                + ResourceAlertNotificationView.ShadowMargin;
+        };
+        _alertWindow = window;
+        _alertView = view;
+        _alertDismiss = timer;
+        window.Show();
+        window.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)));
+    }
 }
 
 internal sealed class AlertEpisode

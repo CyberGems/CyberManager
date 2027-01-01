@@ -304,7 +304,7 @@
         "taskbarTheme": "dark",
         "showTrayIcon": true
       },
-      "seed": "Real ShowResourceAlerts floating desktop toasts across Default, Gray, and Light themes showing High CPU, High RAM, and Low disk space alerts",
+      "seed": "Real ShowResourceAlerts branded notification cards across Default, Gray, and Light themes showing app icon, CyberManager name, High CPU, High RAM, and Low disk space alerts",
       "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-shots-seeded.ps1 -Langs {lang} -OutDir \"{outDir}\"",
       "outPattern": "alerts-{lang}.png",
       "recipe": [
@@ -316,7 +316,7 @@
         "Three floating CyberManager resource alert cards (Default, Gray and Light) side-by-side over landscape-dusk."
       ],
       "mustSee": [
-        "Crisp localized High CPU, High RAM and Low disk space rows in all three themes at full opacity."
+        "Crisp branded notification cards with the CyberManager icon and name plus localized High CPU, High RAM and Low disk space rows in all three themes at full opacity."
       ],
       "mustNotSee": [
         "Faded mid-animation cards, clipped text or opaque outer boxes."
