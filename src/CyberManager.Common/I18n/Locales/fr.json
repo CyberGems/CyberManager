@@ -674,6 +674,7 @@
   "ShortcutsTypeToSearch": "Saisir pour rechercher",
   "ShortcutsFreezeDetection": "Mettre en pause ou reprendre la surveillance des processus",
   "ShortcutsContextMenu": "Ouvrir le menu contextuel du processus",
+  "ShortcutsHeaderNavigate": "Passer d’une en-tête de colonne à l’autre",
   "ShortcutsCloseLayer": "Fermer la boîte de dialogue ou le menu",
   "ShortcutsMoveFocus": "Déplacer le focus entre les contrôles",
   "ShortcutsDefaultAction": "Exécuter l'action par défaut",

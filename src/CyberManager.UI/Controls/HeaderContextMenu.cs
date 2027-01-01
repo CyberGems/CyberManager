@@ -18,6 +18,36 @@ internal static class HeaderContextMenu
         e.Key == Key.Apps || (e.Key == Key.F10 && Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
 
     /// <summary>
+    /// Handles plain Left/Right on a focused header as navigation between visible headers.
+    /// Returns true whenever the gesture belongs to header navigation, including at the first
+    /// and last headers, so the grid's row/group shortcuts do not also react to the same key.
+    /// </summary>
+    internal static bool TryNavigate(DataGrid grid, DataGridColumnHeader current, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Left or Key.Right)) return false;
+        if (Keyboard.Modifiers != ModifierKeys.None) return false;
+        MoveFocus(grid, current, e.Key == Key.Right ? 1 : -1);
+        return true;
+    }
+
+    /// <summary>Moves focus one visible column left or right, clamped at the ends.</summary>
+    internal static bool MoveFocus(DataGrid grid, DataGridColumnHeader current, int direction)
+    {
+        if (current.Column is null) return false;
+        var visibleColumns = grid.Columns.Where(column => column.Visibility == Visibility.Visible).ToList();
+        var index = visibleColumns.IndexOf(current.Column);
+        if (index < 0) return false;
+        var targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= visibleColumns.Count) return false;
+        var targetColumn = visibleColumns[targetIndex];
+        var target = Headers(grid).FirstOrDefault(header =>
+            header.IsVisible && ReferenceEquals(header.Column, targetColumn));
+        if (target is null) return false;
+        target.BringIntoView();
+        return target.Focus();
+    }
+
+    /// <summary>
     /// Finds the realized column header for a grid, walking through the presenter's template
     /// children because the header elements are not direct visual children of the presenter.
     /// </summary>

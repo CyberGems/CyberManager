@@ -327,6 +327,7 @@ public partial class MainWindow
     {
         var grid = sender as DataGrid ?? ProcGrid;
         if (TryOpenFocusedHeaderMenu(grid, e)) return;
+        if (TryNavigateFocusedHeader(grid, e)) return;
 
         if (e.Key == Key.Up || e.Key == Key.Down)
         {
@@ -457,6 +458,23 @@ public partial class MainWindow
                 FocusSearchBox();
             }
         }
+    }
+
+    /// <summary>
+    /// Moves focus between visible column headers with Left/Right while a header owns focus.
+    /// Runs at grid level because tunneled preview events reach the grid before the header,
+    /// and consuming the key here keeps row/group navigation from also reacting to it.
+    /// </summary>
+    private static bool TryNavigateFocusedHeader(DataGrid grid, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Left or Key.Right) || Keyboard.Modifiers != ModifierKeys.None) return false;
+        var focused = Keyboard.FocusedElement as DataGridColumnHeader
+            ?? FindVisualParent<DataGridColumnHeader>(e.OriginalSource as DependencyObject);
+        if (focused?.Column is null || !grid.Columns.Contains(focused.Column)) return false;
+        if (!focused.IsKeyboardFocused && !focused.IsKeyboardFocusWithin) return false;
+        if (!HeaderContextMenu.TryNavigate(grid, focused, e)) return false;
+        e.Handled = true;
+        return true;
     }
 
     /// <summary>

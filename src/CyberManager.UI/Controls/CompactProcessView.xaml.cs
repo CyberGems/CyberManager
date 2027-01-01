@@ -1065,6 +1065,11 @@ public partial class CompactProcessView : UserControl
     {
         if (sender is not DataGridColumnHeader header || header.Column is null) return;
         if (!CompactGrid.Columns.Contains(header.Column)) return;
+        if (HeaderContextMenu.TryNavigate(CompactGrid, header, e))
+        {
+            e.Handled = true;
+            return;
+        }
         if (!HeaderContextMenu.IsMenuGesture(e)) return;
         e.Handled = true;
         OpenHeaderMenuFromKeyboard(header);
