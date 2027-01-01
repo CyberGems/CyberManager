@@ -50,7 +50,9 @@ public sealed class DiskSortHeaderContent : StackPanel
         if (_sortMode.Text != label) _sortMode.Text = label;
         _sortMode.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         var state = active ? DiskHeaderMenu.SortStateText(activeSortColumn) : string.Empty;
-        ToolTip = active ? state : null;
+        ToolTip = active
+            ? HotkeyToolTipContent.WithShortcut(state, KeyboardShortcuts.DiskHeaderMenu)
+            : null;
         AutomationProperties.SetItemStatus(this, state);
         AutomationProperties.SetHelpText(this, DiskHeaderMenu.HeaderMenuHint);
         InvalidateMeasure();

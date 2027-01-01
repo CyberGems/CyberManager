@@ -268,13 +268,14 @@ public class CompactDiskColumnTests
         header.SetSortState(DiskHeaderMenu.ReadSortColumn);
         Assert.Equal(Strings.T("DiskReadSpeed"), header.SortMode);
         Assert.Equal(Visibility.Visible, header.SortModeElement.Visibility);
-        Assert.Equal(Strings.T("DiskSortState", Strings.T("DiskReadSpeed")), header.ToolTip);
-        Assert.Equal(header.ToolTip, AutomationProperties.GetItemStatus(header));
+        var readState = Strings.T("DiskSortState", Strings.T("DiskReadSpeed"));
+        AssertTooltipState(header, readState, KeyboardShortcuts.DiskHeaderMenu);
+        Assert.Equal(readState, AutomationProperties.GetItemStatus(header));
         Assert.Equal(DiskHeaderMenu.HeaderMenuHint, AutomationProperties.GetHelpText(header));
 
         header.SetSortState(DiskHeaderMenu.WriteSortColumn);
         Assert.Equal(Strings.T("DiskWriteSpeed"), header.SortMode);
-        Assert.Equal(Strings.T("DiskSortState", Strings.T("DiskWriteSpeed")), header.ToolTip);
+        AssertTooltipState(header, Strings.T("DiskSortState", Strings.T("DiskWriteSpeed")), KeyboardShortcuts.DiskHeaderMenu);
 
         header.SetSortState("CpuPercent");
         Assert.Equal(string.Empty, header.SortMode);
@@ -282,6 +283,14 @@ public class CompactDiskColumnTests
         Assert.Null(header.ToolTip);
         Assert.Equal(string.Empty, AutomationProperties.GetItemStatus(header));
     });
+
+    private static void AssertTooltipState(DiskSortHeaderContent header, string expectedState, string expectedShortcut)
+    {
+        var panel = Assert.IsType<StackPanel>(header.ToolTip);
+        Assert.Equal(expectedState, Assert.IsType<TextBlock>(panel.Children[0]).Text);
+        var badge = Assert.IsType<Border>(panel.Children[1]);
+        Assert.Equal(expectedShortcut, Assert.IsType<TextBlock>(badge.Child).Text);
+    }
 
     [Fact]
     public Task KeyboardGestureOpensTheDiskHeaderMenuWithFocusedFirstItem() => OnSta(() =>

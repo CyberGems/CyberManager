@@ -369,6 +369,7 @@ if (APP === 'CyberManager') {
       !diskHeaderMenu.includes('DiskSortState') ||
       !diskSortHeader.includes('SetSortState') ||
       !diskSortHeader.includes('SortMode') ||
+      !diskSortHeader.includes('HotkeyToolTipContent.WithShortcut') ||
       !headerContextMenu.includes('IsMenuGesture') ||
       !headerContextMenu.includes('focusFirstItem') ||
       !columnVisibilityMenu.includes('allowHideAll') ||
