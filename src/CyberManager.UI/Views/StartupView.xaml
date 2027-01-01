@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="clr-namespace:CyberManager.UI.Services"
+             xmlns:controls="clr-namespace:CyberManager.UI.Controls"
              TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
              UseLayoutRounding="True" SnapsToDevicePixels="True"
              FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif">
@@ -20,25 +21,6 @@
 
         <Style x:Key="StartupMenuGlyph" TargetType="Path" BasedOn="{StaticResource StartupActionGlyph}">
             <Setter Property="Stroke" Value="{DynamicResource AccentBrush}"/><Setter Property="Margin" Value="0"/>
-        </Style>
-
-        <!-- Same search surface as the process list's SearchBarStyle, declared here
-             because that style lives in MainWindow's resources. -->
-        <Style x:Key="StartupSearchBarStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SearchBgBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="8"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource BorderLightBrush}"/>
-                </Trigger>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentGlowBrush}"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
 
         <Style x:Key="StartupHeader" TargetType="DataGridColumnHeader">
@@ -196,20 +178,26 @@
         </StackPanel>
 
         <WrapPanel Grid.Row="1" Margin="0,0,0,10" VerticalAlignment="Center">
-            <Border Style="{StaticResource StartupSearchBarStyle}" Width="230" Height="34" Margin="0,0,8,6" Padding="10,0">
-                <Grid>
-                    <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Padding="0,0,24,0"
+            <controls:SearchField Width="230" Height="34" CornerRadius="8" Margin="0,0,8,6">
+                <Grid Margin="10,0,4,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="⌕" Style="{DynamicResource SearchFieldGlyphStyle}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" BorderThickness="0" FocusVisualStyle="{x:Null}"
                              Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                             VerticalContentAlignment="Center" TextChanged="SearchBox_TextChanged"/>
-                    <TextBlock x:Name="SearchHint" Margin="0,0,24,0" Foreground="{DynamicResource SubTextBrush}" TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" VerticalContentAlignment="Center" TextChanged="SearchBox_TextChanged"/>
+                    <TextBlock x:Name="SearchHint" Grid.Column="1" Foreground="{DynamicResource SubTextBrush}" TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    <Button x:Name="ClearSearch" Visibility="Collapsed" HorizontalAlignment="Right" Width="24" Padding="0"
+                    <Button x:Name="ClearSearch" Grid.Column="2" Visibility="Collapsed" Width="24" Padding="0"
                             Style="{StaticResource StartupSecondaryButton}" Click="ClearSearch_Click"
                             ToolTip="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}">
                         <Path Data="M 2 2 L 12 12 M 12 2 L 2 12" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.4" Width="10" Height="10" Stretch="Uniform"/>
                     </Button>
                 </Grid>
-            </Border>
+            </controls:SearchField>
             <ComboBox x:Name="StateFilter" Style="{DynamicResource ModernComboBox}" Width="180" Height="34" Margin="0,0,8,6"
                       SelectionChanged="StateFilter_SelectionChanged" AutomationProperties.Name="{Binding [StartupFilter], Source={x:Static i18n:Loc.Instance}}"/>
             <Button x:Name="ToggleButton" Margin="0,0,6,6" IsEnabled="False" Style="{StaticResource StartupSecondaryButton}"

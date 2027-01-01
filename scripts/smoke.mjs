@@ -759,6 +759,31 @@ if (APP === 'CyberManager') {
   }
   console.log('SMOKE PASS CyberManager keyboard shortcuts sheet');
 
+  // Suite search highlight: App.xaml owns the shared SearchField template and every
+  // search surface hosts its TextBox inside it; the old per-view Border styles stay gone.
+  const compactXaml = fs.readFileSync('src/CyberManager.UI/Controls/CompactProcessView.xaml', 'utf8');
+  const servicesXaml = fs.readFileSync('src/CyberManager.UI/Views/ServicesView.xaml', 'utf8');
+  const startupXaml = fs.readFileSync('src/CyberManager.UI/Views/StartupView.xaml', 'utf8');
+  if (!appXamlSource.includes('<Style TargetType="{x:Type controls:SearchField}">') ||
+      !appXamlSource.includes('x:Name="UnderlineTrack"') ||
+      !appXamlSource.includes('x:Key="SearchFieldIconStyle"') ||
+      !appXamlSource.includes('x:Key="SearchFieldGlyphStyle"') ||
+      !mainWindowXaml.includes('<controls:SearchField x:Name="FullSearchBar"') ||
+      !compactXaml.includes('<controls:SearchField x:Name="CompactSearchBar"') ||
+      !servicesXaml.includes('<controls:SearchField') ||
+      !startupXaml.includes('<controls:SearchField') ||
+      !settingsSearchXaml.includes('<controls:SearchField x:Name="SettingsSearchField"') ||
+      !sheetXaml.includes('<controls:SearchField') ||
+      settingsSearchXaml.includes('SettingsSearchFieldStyle') ||
+      servicesXaml.includes('ServicesSearchBarStyle') ||
+      startupXaml.includes('StartupSearchBarStyle') ||
+      compactXaml.includes('Style="{DynamicResource SearchBarStyle}"') ||
+      mainWindowXaml.includes('x:Key="SearchBarStyle"')) {
+    console.error('SMOKE FAIL CyberManager - search fields must share the App.xaml SearchField template');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager search field pattern (6 surfaces)');
+
   // Operations-center audit regressions.
   const processProtectionSource = fs.readFileSync('src/CyberManager.Common/Models/ProcessProtection.cs', 'utf8');
   const processPolicySource = fs.readFileSync('src/CyberManager.UI/Services/ProcessCommandPolicy.cs', 'utf8');

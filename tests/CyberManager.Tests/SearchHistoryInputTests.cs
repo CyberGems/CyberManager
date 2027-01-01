@@ -20,7 +20,7 @@ public class SearchHistoryInputTests
         };
         var view = new CyberManager.UI.Controls.CompactProcessView(resources);
         var box = Assert.IsType<TextBox>(view.FindName("SearchBox"));
-        var bar = Assert.IsType<Border>(view.FindName("CompactSearchBar"));
+        var bar = Assert.IsType<CyberManager.UI.Controls.SearchField>(view.FindName("CompactSearchBar"));
         var requests = 0;
         view.SearchHistoryRequested += (sender, args) =>
         {
