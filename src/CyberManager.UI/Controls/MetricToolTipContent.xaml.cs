@@ -26,6 +26,7 @@ public partial class MetricToolTipContent : UserControl
     /// </summary>
     public static ToolTip Create(out MetricToolTipContent content)
     {
+        ToolTipDismissal.InstallGlobalHandler();
         content = new MetricToolTipContent();
         return new ToolTip
         {

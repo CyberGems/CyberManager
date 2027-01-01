@@ -352,6 +352,8 @@ if (APP === 'CyberManager') {
   const shortcutConstants = fs.readFileSync('src/CyberManager.UI/Controls/KeyboardShortcuts.cs', 'utf8');
   const keyboardSource = fs.readFileSync('src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs', 'utf8');
   const tooltipSource = fs.readFileSync('src/CyberManager.UI/Controls/MetricToolTipContent.xaml.cs', 'utf8');
+  const tooltipDismissal = fs.readFileSync('src/CyberManager.UI/Controls/ToolTipDismissal.cs', 'utf8');
+  const appStartupSource = fs.readFileSync('src/CyberManager.UI/App.xaml.cs', 'utf8');
   const compactSettingsSource = fs.readFileSync('src/CyberManager.Common/Settings/AppSettings.cs', 'utf8');
   if (!fullLayout.includes('controls:DiskSortHeaderContent') ||
       !fullLayout.includes('x:Name="MoreColumnsItem"') ||
@@ -395,6 +397,12 @@ if (APP === 'CyberManager') {
       !largeGraph.includes('ClearHover') ||
       !largeGraph.includes('plot.Contains(position)') ||
       !tooltipSource.includes('ShowDelayMs = 300') ||
+      !tooltipSource.includes('ToolTipDismissal.InstallGlobalHandler') ||
+      !tooltipDismissal.includes('ToolTip.OpenedEvent') ||
+      !tooltipDismissal.includes('PlacementTarget is not UIElement owner') ||
+      !tooltipDismissal.includes('owner.MouseLeave += _leaveHandler') ||
+      !tooltipDismissal.includes('_toolTip.IsOpen = false') ||
+      !appStartupSource.includes('ToolTipDismissal.InstallGlobalHandler()') ||
       !fullLayout.includes('ToolTipService.InitialShowDelay="300"') ||
       !fullLayout.includes('ToolTipService.BetweenShowDelay="300"') ||
       !windowModePlacement.includes('centerX - width / 2') ||
