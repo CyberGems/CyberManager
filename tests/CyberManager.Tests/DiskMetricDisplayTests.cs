@@ -78,6 +78,31 @@ public class DiskMetricDisplayTests
     });
 
     [Fact]
+    public Task SharedCardKeepsItsSmallerCaptionAndLampUnlessTheWidgetOverridesThem() => OnSta(() =>
+    {
+        var display = new DiskMetricDisplay();
+        display.Measure(new Size(260, 38));
+        display.Arrange(new Rect(0, 0, 260, 38));
+        display.UpdateLayout();
+        var label = Assert.IsType<TextBlock>(display.FindName("FullLabel"));
+        var led = Assert.IsType<DiskActivityLed>(display.FindName("FullActivityLed"));
+        Assert.Equal(10.5, display.LabelFontSize);
+        Assert.Equal(FontWeights.Bold, display.LabelFontWeight);
+        Assert.Equal(8, display.LedSize);
+        Assert.Equal(10.5, label.FontSize);
+        Assert.Equal(FontWeights.Bold, label.FontWeight);
+        Assert.Equal(8, led.LensSize);
+
+        display.LabelFontSize = 11;
+        display.LabelFontWeight = FontWeights.SemiBold;
+        display.LedSize = 8.4;
+        display.UpdateLayout();
+        Assert.Equal(11, label.FontSize);
+        Assert.Equal(FontWeights.SemiBold, label.FontWeight);
+        Assert.Equal(8.4, led.LensSize, 1);
+    });
+
+    [Fact]
     public Task CardCarriesTheLampAndTheTooltipDescribesItsState() => OnSta(() =>
     {
         var display = new DiskMetricDisplay();

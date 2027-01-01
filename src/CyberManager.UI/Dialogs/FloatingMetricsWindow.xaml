@@ -304,7 +304,11 @@
                                                FillBrush="{DynamicResource RamFillBrush}"/>
                 </Grid>
                 </controls:DraggableWidgetButton>
-                <controls:DiskMetricDisplay x:Name="DiskGraph" Height="38" ValueWidth="76" Margin="0,10,0,0" OpenRequested="DiskActivity_Click"/>
+                <!-- Match the CPU and RAM caption line in the large widget; the lamp keeps its
+                     proportion to the caption while the shared toolbar card keeps its smaller text. -->
+                <controls:DiskMetricDisplay x:Name="DiskGraph" Height="38" ValueWidth="76" Margin="0,10,0,0"
+                                            LabelFontSize="11" LabelFontWeight="SemiBold" LedSize="8.4"
+                                            OpenRequested="DiskActivity_Click"/>
             </StackPanel>
 
             <!-- Compact layout: the values over two usage rings instead of the elongated

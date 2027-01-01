@@ -17,6 +17,18 @@ public partial class DiskMetricDisplay : UserControl
     public static readonly DependencyProperty ValueWidthProperty = DependencyProperty.Register(
         nameof(ValueWidth), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(double.NaN));
     public double ValueWidth { get => (double)GetValue(ValueWidthProperty); set => SetValue(ValueWidthProperty, value); }
+
+    public static readonly DependencyProperty LabelFontSizeProperty = DependencyProperty.Register(
+        nameof(LabelFontSize), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(10.5));
+    public double LabelFontSize { get => (double)GetValue(LabelFontSizeProperty); set => SetValue(LabelFontSizeProperty, value); }
+
+    public static readonly DependencyProperty LabelFontWeightProperty = DependencyProperty.Register(
+        nameof(LabelFontWeight), typeof(FontWeight), typeof(DiskMetricDisplay), new PropertyMetadata(FontWeights.Bold));
+    public FontWeight LabelFontWeight { get => (FontWeight)GetValue(LabelFontWeightProperty); set => SetValue(LabelFontWeightProperty, value); }
+
+    public static readonly DependencyProperty LedSizeProperty = DependencyProperty.Register(
+        nameof(LedSize), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(8.0));
+    public double LedSize { get => (double)GetValue(LedSizeProperty); set => SetValue(LedSizeProperty, value); }
     private readonly MetricToolTipContent _tip;
     private readonly ContentControl _actionHint = new() { Margin = new Thickness(0, 8, 0, 0) };
     private DiskTelemetrySnapshot _snapshot = new();

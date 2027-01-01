@@ -36,7 +36,10 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <StackPanel Width="{Binding ValueWidth, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}" VerticalAlignment="Center" Margin="0,0,10,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="FullLabel" FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center">
+                        <TextBlock x:Name="FullLabel"
+                                   FontSize="{Binding LabelFontSize, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}"
+                                   FontWeight="{Binding LabelFontWeight, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}"
+                                   VerticalAlignment="Center">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}"/>
@@ -49,7 +52,9 @@
                             </TextBlock.Style>
                         </TextBlock>
                         <!-- The activity lamp sits immediately to the right of the DISK caption. -->
-                        <local:DiskActivityLed x:Name="FullActivityLed" LensSize="8" VerticalAlignment="Center" Margin="1,0,0,0"/>
+                        <local:DiskActivityLed x:Name="FullActivityLed"
+                                               LensSize="{Binding LedSize, RelativeSource={RelativeSource AncestorType=local:DiskMetricDisplay}}"
+                                               VerticalAlignment="Center" Margin="1,0,0,0"/>
                     </StackPanel>
                     <TextBlock x:Name="FullValue" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}" VerticalAlignment="Center"/>
                 </StackPanel>

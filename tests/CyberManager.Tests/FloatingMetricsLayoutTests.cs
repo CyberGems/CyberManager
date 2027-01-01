@@ -147,6 +147,33 @@ public class FloatingMetricsLayoutTests
     }
 
     [Fact]
+    public Task LargeWidgetDiskCaptionMatchesCpuAndRamLabelsAndScalesItsLamp() => OnSta(() =>
+    {
+        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateResources(AppTheme.CyberManager));
+        try
+        {
+            window.SetLayoutMode(WidgetLayout.Expanded);
+            var card = (FrameworkElement)window.FindName("WidgetCard");
+            card.Measure(new Size(window.Width, double.PositiveInfinity));
+            card.Arrange(new Rect(0, 0, window.Width, card.DesiredSize.Height));
+            card.UpdateLayout();
+            var cpuLabel = (TextBlock)window.FindName("CpuLabel");
+            var ramLabel = (TextBlock)window.FindName("RamLabel");
+            var diskGraph = (CyberManager.UI.Controls.DiskMetricDisplay)window.FindName("DiskGraph");
+            var diskLabel = (TextBlock)diskGraph.FindName("FullLabel");
+            var led = (CyberManager.UI.Controls.DiskActivityLed)diskGraph.FindName("FullActivityLed");
+            Assert.Equal(cpuLabel.FontSize, diskLabel.FontSize);
+            Assert.Equal(ramLabel.FontSize, diskLabel.FontSize);
+            Assert.Equal(cpuLabel.FontWeight, diskLabel.FontWeight);
+            Assert.Equal(ramLabel.FontWeight, diskLabel.FontWeight);
+            Assert.Equal(11, diskLabel.FontSize, 1);
+            Assert.True(led.LensSize > 8, "the disk lamp did not grow with the caption");
+            Assert.Equal(8.4 / 11, led.LensSize / diskLabel.FontSize, 2);
+        }
+        finally { window.Close(); }
+    });
+
+    [Fact]
     public Task EveryMetricOpensItsCorrespondingPerformanceViewInEverySize() => OnSta(() =>
     {
         var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateResources(AppTheme.CyberManager));
