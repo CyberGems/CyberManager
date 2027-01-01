@@ -16,7 +16,7 @@ public class ProcessDiskColumnTests
     {
         var xaml = ReadUiFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"));
         var column = ExtractBlock(xaml, "<DataGridTextColumn x:Name=\"DiskColumn\"", "</DataGridTextColumn>");
-        Assert.Contains("Header=\"{Binding [DiskLedLabel], Source={x:Static i18n:Loc.Instance}}\"", column);
+        Assert.Contains("<controls:DiskSortHeaderContent Label=\"DISK\"/>", column);
         Assert.Contains("Binding=\"{Binding DiskFormatted}\"", column);
         Assert.Contains("SortMemberPath=\"DiskBytesPerSecond\"", column);
         Assert.Contains("<Setter Property=\"ToolTip\" Value=\"{Binding DiskRatesDetails}\"/>", column);
@@ -37,6 +37,25 @@ public class ProcessDiskColumnTests
         Assert.Contains("CompactView.SortColumnRequested += (_, sortColumn) => ApplyDiskSortColumn(sortColumn)", source);
         Assert.Contains("DiskHeaderMenu.Populate(", source);
         Assert.Contains("DiskHeaderMenu.ColumnShowsSort(", source);
+        Assert.Contains("DiskSortHeaderContent", source);
+        Assert.Contains("UpdateDiskSortPresentation(", source);
+    }
+
+    [Fact]
+    public void DiskHeaderMenuAndColumnListAreReachableFromKeyboardAndMoreMenu()
+    {
+        var source = ReadUiFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml.cs"));
+        var keyboard = ReadUiFile(Path.Combine("src", "CyberManager.UI", "MainWindow.KeyboardShortcuts.cs"));
+        var xaml = ReadUiFile(Path.Combine("src", "CyberManager.UI", "MainWindow.xaml"));
+        Assert.Contains("OpenDiskHeaderMenuFromKeyboard", source);
+        Assert.Contains("OpenHeaderMenuFromKeyboard", source);
+        Assert.Contains("TryOpenFocusedHeaderMenu", keyboard);
+        Assert.Contains("modifiers == ModifierKeys.Alt && key == Key.H", keyboard);
+        Assert.Contains("HeaderContextMenu.Open(", source);
+        Assert.Contains("PopulateMoreColumnsMenu", source);
+        Assert.Contains("MoreColumnsItem", xaml);
+        Assert.Contains("OpenHeaderMenuFromKeyboard", ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml.cs")));
+        Assert.Contains("HeaderContextMenu.IsMenuGesture", ReadUiFile(Path.Combine("src", "CyberManager.UI", "Controls", "CompactProcessView.xaml.cs")));
     }
 
     [Fact]

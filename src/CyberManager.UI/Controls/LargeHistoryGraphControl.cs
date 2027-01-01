@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using CyberManager.Common.I18n;
 
 namespace CyberManager.UI.Controls;
@@ -154,6 +155,11 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
 
     private Point? _hoverPos;
     private long _lastHoverRenderTimestamp;
+    private readonly DispatcherTimer _hoverTooltipTimer;
+    private bool _showHoverTooltip;
+    internal TimeSpan HoverTooltipDelay { get; set; } = TimeSpan.FromMilliseconds(MetricToolTipContent.ShowDelayMs);
+    internal bool IsHoverTooltipVisible => _showHoverTooltip;
+    internal bool IsHoverTooltipPending => _hoverTooltipTimer.IsEnabled;
     private readonly HistorySeriesDrawing _primaryDrawing = new();
     private readonly HistorySeriesDrawing _secondaryDrawing = new();
     private readonly ScaleTransform _primaryMeter = new(1, 0);
@@ -229,12 +235,19 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
     {
         SnapsToDevicePixels = true;
         ClipToBounds = true;
+        _hoverTooltipTimer = new DispatcherTimer(DispatcherPriority.Input)
+        {
+            Interval = HoverTooltipDelay
+        };
+        _hoverTooltipTimer.Tick += (_, _) => FinishHoverDelay();
+        IsVisibleChanged += (_, _) => { if (!IsVisible) ClearHover(); };
+        Unloaded += (_, _) => ClearHover();
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        _hoverPos = e.GetPosition(this);
+        HandleHoverMove(e.GetPosition(this));
         var now = Stopwatch.GetTimestamp();
         if ((now - _lastHoverRenderTimestamp) * 60 < Stopwatch.Frequency)
         {
@@ -248,8 +261,73 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
     protected override void OnMouseLeave(MouseEventArgs e)
     {
         base.OnMouseLeave(e);
-        _hoverPos = null;
+        ClearHover();
+    }
+
+    /// <summary>
+    /// Updates the hover line immediately but starts the tooltip delay only while the pointer is
+    /// inside the plot rectangle. Leaving the plot (including its vertical margins and axis
+    /// labels) cancels the pending tooltip and hides an open one right away.
+    /// </summary>
+    internal void HandleHoverMove(Point position)
+    {
+        var plot = GetPlotRect();
+        if (plot.IsEmpty || !plot.Contains(position) || PrimaryValues is not { Length: > 0 })
+        {
+            ClearHover();
+            return;
+        }
+
+        _hoverPos = position;
+        if (_showHoverTooltip)
+        {
+            InvalidateVisual();
+            return;
+        }
+
+        if (!_hoverTooltipTimer.IsEnabled)
+        {
+            _hoverTooltipTimer.Interval = HoverTooltipDelay;
+            _hoverTooltipTimer.Start();
+        }
+    }
+
+    /// <summary>Shows the pending hover tooltip once the delay expired while still in the plot.</summary>
+    internal void FinishHoverDelay()
+    {
+        _hoverTooltipTimer.Stop();
+        var plot = GetPlotRect();
+        if (_showHoverTooltip || _hoverPos is not { } position ||
+            plot.IsEmpty || !plot.Contains(position) || PrimaryValues is not { Length: > 0 })
+        {
+            if (!_showHoverTooltip) ClearHover();
+            return;
+        }
+
+        _showHoverTooltip = true;
         InvalidateVisual();
+    }
+
+    internal void ClearHover()
+    {
+        var wasActive = _hoverPos.HasValue || _showHoverTooltip || _hoverTooltipTimer.IsEnabled;
+        _hoverTooltipTimer.Stop();
+        _hoverPos = null;
+        _showHoverTooltip = false;
+        if (wasActive) InvalidateVisual();
+    }
+
+    private Rect GetPlotRect()
+    {
+        double w = ActualWidth;
+        double h = ActualHeight;
+        if (w < 50 || h < 40) return Rect.Empty;
+        double meterWidth = 38;
+        double gap = 12;
+        double graphLeft = ShowMeter ? meterWidth + gap : 0;
+        double graphWidth = Math.Max(10, w - graphLeft);
+        double graphHeight = h - 24;
+        return new Rect(graphLeft, 8, graphWidth, graphHeight);
     }
 
     [SuppressMessage("Naming", "CA1725", Justification = "The parameter name is part of the WPF override contract.")]
@@ -366,11 +444,15 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
             _secondaryDrawing.Draw(dc, secondary, graphRect, max, capacity, SecondaryPrefix, _secondaryFill, _secondaryPen);
         }
 
-        // 5. Hover Indicator
-        if (_hoverPos.HasValue && primary != null && primary.Length > 0)
+        // 5. Hover Indicator: the line follows the pointer inside the plot; the value tooltip
+        // appears only after the dwell delay and disappears as soon as the pointer leaves the plot.
+        if (_hoverPos is { } hover && primary != null && primary.Length > 0)
         {
-            double mx = _hoverPos.Value.X;
-            if (mx >= graphLeft && mx <= graphLeft + graphWidth)
+            double mx = hover.X;
+            double my = hover.Y;
+            bool insidePlot = mx >= graphLeft && mx <= graphLeft + graphWidth &&
+                              my >= graphTop && my <= graphBottom;
+            if (insidePlot)
             {
                 double stepX = graphWidth / (capacity - 1);
                 int count = primary.Length;
@@ -381,28 +463,31 @@ public class LargeHistoryGraphControl : AnimatedHistoryGraph
                     double ptX = startX + hoverIdx * stepX;
                     dc.DrawLine(_hoverPen, new Point(ptX, graphTop), new Point(ptX, graphBottom));
 
-                    float val = primary[hoverIdx];
-                    float secV = secondary != null && hoverIdx < secondary.Length ? secondary[hoverIdx] : 0f;
-                    string tipText = secondary != null && SecondarySeriesLabel != null
-                        ? $"{PrimarySeriesLabel}: {val:F1} {UnitSuffix}\n{SecondarySeriesLabel}: {secV:F1} {UnitSuffix}"
-                        : UnitSuffix == "%"
-                        ? $"{(secondary != null ? $"{Strings.T("TotalMemory")}: {val:F1}%\n{Strings.T("KernelLabel")}: {secV:F1}%" : $"{val:F1}%")}"
-                        : $"{val:F1} {UnitSuffix}";
+                    if (_showHoverTooltip)
+                    {
+                        float val = primary[hoverIdx];
+                        float secV = secondary != null && hoverIdx < secondary.Length ? secondary[hoverIdx] : 0f;
+                        string tipText = secondary != null && SecondarySeriesLabel != null
+                            ? $"{PrimarySeriesLabel}: {val:F1} {UnitSuffix}\n{SecondarySeriesLabel}: {secV:F1} {UnitSuffix}"
+                            : UnitSuffix == "%"
+                            ? $"{(secondary != null ? $"{Strings.T("TotalMemory")}: {val:F1}%\n{Strings.T("KernelLabel")}: {secV:F1}%" : $"{val:F1}%")}"
+                            : $"{val:F1} {UnitSuffix}";
 
-                    var tipFt = new FormattedText(
-                        tipText,
-                        CultureInfo.CurrentCulture,
-                        FlowDirection.LeftToRight,
-                        GraphTypeface,
-                        10.0,
-                        Brushes.White,
-                        VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                        var tipFt = new FormattedText(
+                            tipText,
+                            CultureInfo.CurrentCulture,
+                            FlowDirection.LeftToRight,
+                            GraphTypeface,
+                            10.0,
+                            Brushes.White,
+                            VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
-                    double tipX = Math.Min(ptX + 8, graphLeft + graphWidth - HistoryOffset - tipFt.Width - 12);
-                    double tipY = graphTop + 8;
-                    var tipBg = new Rect(tipX - 4, tipY - 2, tipFt.Width + 8, tipFt.Height + 4);
-                    dc.DrawRoundedRectangle(_chromeTooltipBackground, _chromeBorderPen, tipBg, 4, 4);
-                    dc.DrawText(tipFt, new Point(tipX, tipY));
+                        double tipX = Math.Min(ptX + 8, graphLeft + graphWidth - HistoryOffset - tipFt.Width - 12);
+                        double tipY = graphTop + 8;
+                        var tipBg = new Rect(tipX - 4, tipY - 2, tipFt.Width + 8, tipFt.Height + 4);
+                        dc.DrawRoundedRectangle(_chromeTooltipBackground, _chromeBorderPen, tipBg, 4, 4);
+                        dc.DrawText(tipFt, new Point(tipX, tipY));
+                    }
                 }
             }
         }

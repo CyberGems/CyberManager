@@ -93,7 +93,11 @@ public class MetricHeaderContent : StackPanel
 /// </summary>
 public sealed class DiskHeaderContent : MetricHeaderContent
 {
+    /// <summary>Extra band height the sort-mode line needs while Disk is the active sort column.</summary>
+    internal const double SortModeLineHeight = 12;
+
     private readonly Button _ledButton;
+    private readonly TextBlock _sortMode = new();
 
     public DiskHeaderContent()
     {
@@ -116,9 +120,18 @@ public sealed class DiskHeaderContent : MetricHeaderContent
         _ledButton.Click += (_, _) => OpenPerformanceRequested?.Invoke(this, EventArgs.Empty);
         _ledButton.MouseEnter += (_, _) => _ledButton.SetResourceReference(BackgroundProperty, "SelectionBgBrush");
         _ledButton.MouseLeave += (_, _) => _ledButton.Background = Brushes.Transparent;
-        ToolTipService.SetInitialShowDelay(_ledButton, 250);
+        ToolTipService.SetInitialShowDelay(_ledButton, MetricToolTipContent.ShowDelayMs);
+        ToolTipService.SetBetweenShowDelay(_ledButton, MetricToolTipContent.ShowDelayMs);
         ToolTipService.SetShowDuration(_ledButton, 20000);
         LabelRow.Children.Add(_ledButton);
+
+        _sortMode.FontSize = 9;
+        _sortMode.FontWeight = FontWeights.Medium;
+        _sortMode.Opacity = 0.85;
+        _sortMode.Margin = new Thickness(0, 1, 0, 0);
+        _sortMode.VerticalAlignment = VerticalAlignment.Center;
+        _sortMode.Visibility = Visibility.Collapsed;
+        Children.Add(_sortMode);
     }
 
     public DiskActivityLed Led { get; }
@@ -129,6 +142,19 @@ public sealed class DiskHeaderContent : MetricHeaderContent
     public event EventHandler? OpenPerformanceRequested;
 
     internal Button LedButton => _ledButton;
+    internal TextBlock SortModeElement => _sortMode;
+    internal bool IsSortModeVisible => _sortMode.Visibility == Visibility.Visible;
+
+    /// <summary>Shows the active sort mode under the total and mirrors it into accessible state.</summary>
+    internal void SetSortState(string? activeSortColumn)
+    {
+        var active = DiskHeaderMenu.IsDiskSortColumn(activeSortColumn);
+        var mode = active ? DiskHeaderMenu.SortModeText(activeSortColumn) : string.Empty;
+        if (_sortMode.Text != mode) _sortMode.Text = mode;
+        _sortMode.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetItemStatus(this, DiskHeaderMenu.SortStateText(activeSortColumn));
+        AutomationProperties.SetHelpText(this, DiskHeaderMenu.HeaderMenuHint);
+    }
 
     /// <summary>Gives the lamp button its localized accessible name and tooltip.</summary>
     public void SetOpenPerformanceText(string name, object? tooltip)

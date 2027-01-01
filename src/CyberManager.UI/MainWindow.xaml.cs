@@ -1415,7 +1415,28 @@ public partial class MainWindow : Window
     {
         foreach (var column in ProcGrid.Columns.Concat(CompactView.ProcessGrid.Columns))
             column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, _sortColumn) ? _sortDirection : null;
+        UpdateDiskSortPresentation(_sortColumn);
     }
+
+    /// <summary>
+    /// Mirrors the active Disk sort mode into both headers: the full header's small mode label,
+    /// the compact tooltip and accessible state, and the checked item in the next menu opening.
+    /// </summary>
+    private void UpdateDiskSortPresentation(string? sortColumn)
+    {
+        var activeSort = sortColumn ?? string.Empty;
+        if (DiskColumn.Header is DiskSortHeaderContent diskHeader)
+            diskHeader.SetSortState(activeSort);
+        if (FindHeaderForColumn(ProcGrid, DiskHeaderMenu.CombinedSortColumn) is { } diskCell)
+        {
+            AutomationProperties.SetHelpText(diskCell, DiskHeaderMenu.HeaderMenuHint);
+            AutomationProperties.SetItemStatus(diskCell, DiskHeaderMenu.SortStateText(activeSort));
+        }
+        CompactView.ActiveSortColumn = activeSort;
+    }
+
+    private static DataGridColumnHeader? FindHeaderForColumn(DataGrid grid, string sortMemberPath) =>
+        HeaderContextMenu.FindHeader(grid, sortMemberPath);
 
     /// <summary>
     /// Restores the column and direction the user last sorted by, so the ordering survives
@@ -1442,7 +1463,7 @@ public partial class MainWindow : Window
         {
             column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, _sortColumn) ? _sortDirection : null;
         }
-        CompactView.ActiveSortColumn = _sortColumn;
+        UpdateDiskSortPresentation(_sortColumn);
     }
 
     private void ApplySortingAndFilter()
@@ -1457,7 +1478,7 @@ public partial class MainWindow : Window
         var fallbackSort = compactGpuFallback;
         var effectiveSort = fallbackSort ? AppSettings.DefaultSortColumn : _sortColumn;
         var effectiveDirection = fallbackSort ? ListSortDirection.Descending : _sortDirection;
-        CompactView.ActiveSortColumn = effectiveSort;
+        UpdateDiskSortPresentation(effectiveSort);
         foreach (var column in CompactView.ProcessGrid.Columns)
             column.SortDirection = DiskHeaderMenu.ColumnShowsSort(column, effectiveSort) ? effectiveDirection : null;
         if (!_isCompactMode)
@@ -1799,23 +1820,8 @@ public partial class MainWindow : Window
         return positionInGrid.X > headerRight;
     }
 
-    private double GetLastVisibleHeaderRight()
-    {
-        var presenter = FindVisualChild<DataGridColumnHeadersPresenter>(ProcGrid);
-        if (presenter is null) return 0;
-
-        var right = 0.0;
-        var count = VisualTreeHelper.GetChildrenCount(presenter);
-        for (var i = 0; i < count; i++)
-        {
-            if (VisualTreeHelper.GetChild(presenter, i) is not DataGridColumnHeader header) continue;
-            if (!header.IsVisible) continue;
-            var edge = header.TransformToAncestor(ProcGrid).Transform(new Point(header.ActualWidth, 0)).X;
-            if (edge > right) right = edge;
-        }
-
-        return right;
-    }
+    private double GetLastVisibleHeaderRight() =>
+        HeaderContextMenu.LastVisibleHeaderRight(ProcGrid, ProcGrid);
 
     private void CompactGrid_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -2281,6 +2287,7 @@ public partial class MainWindow : Window
     {
         _moreMenuDismissedAtUtc = DateTime.MinValue;
         if (sender is not ContextMenu menu) return;
+        PopulateMoreColumnsMenu();
 
         // Same acrylic surface as the process context menu; without the blur the glass
         // background reads as plain translucency over whatever is behind the popup.
@@ -2308,6 +2315,39 @@ public partial class MainWindow : Window
         if (Mouse.LeftButton == MouseButtonState.Pressed)
         {
             _moreMenuDismissedAtUtc = DateTime.UtcNow;
+        }
+    }
+
+    /// <summary>
+    /// Refreshes the More > Columns submenu for the visible process grid: every column in compact
+    /// mode (including CPU, RAM and Disk) and the full grid's hideable columns outside it. Other
+    /// tabs hide the entry because they have no process columns to toggle.
+    /// </summary>
+    private void PopulateMoreColumnsMenu()
+    {
+        if (MoreColumnsItem is null) return;
+        MoreColumnsItem.Items.Clear();
+        var itemStyle = TryFindResource("ModernMenuItem") as Style;
+
+        if (_isCompactMode)
+        {
+            MoreColumnsItem.Visibility = Visibility.Visible;
+            CompactView.PopulateMoreColumnItems(MoreColumnsItem.Items);
+        }
+        else if (CurrentTab == MainTab.Processes)
+        {
+            MoreColumnsItem.Visibility = Visibility.Visible;
+            ColumnVisibilityMenu.Populate(
+                MoreColumnsItem.Items,
+                ProcGrid,
+                column => ToggleColumnVisibility(ProcGrid, column),
+                itemStyle,
+                allowHideAll: false,
+                keepOpenOnClick: true);
+        }
+        else
+        {
+            MoreColumnsItem.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -2452,13 +2492,86 @@ public partial class MainWindow : Window
     {
         if (sender is not DataGridColumnHeader header || header.Column is null) return;
         if (!ProcGrid.Columns.Contains(header.Column)) return;
+        if (header.Column.SortMemberPath == DiskHeaderMenu.CombinedSortColumn)
+        {
+            AutomationProperties.SetName(header, header.Column.Header?.ToString() ?? Strings.T("DiskLedLabel"));
+            AutomationProperties.SetHelpText(header, DiskHeaderMenu.HeaderMenuHint);
+            AutomationProperties.SetItemStatus(header, DiskHeaderMenu.SortStateText(_sortColumn));
+        }
         if (header.ContextMenu is not null) return;
 
-        header.ContextMenu = new ContextMenu
-        {
-            PlacementTarget = header,
-            Style = TryFindResource("ModernContextMenu") as Style
-        };
+        header.ContextMenu = CreateHeaderMenu(header);
+    }
+
+    private ContextMenu CreateHeaderMenu(DataGridColumnHeader header) => new()
+    {
+        PlacementTarget = header,
+        Style = TryFindResource("ModernContextMenu") as Style
+    };
+
+    /// <summary>Keyboard menu gesture on a focused full-grid column header.</summary>
+    private void ColumnHeader_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not DataGridColumnHeader header || header.Column is null) return;
+        if (!ProcGrid.Columns.Contains(header.Column)) return;
+        if (!HeaderContextMenu.IsMenuGesture(e)) return;
+        e.Handled = true;
+        OpenHeaderMenuFromKeyboard(header);
+    }
+
+    /// <summary>Opens the full-grid header menu as a keyboard user and focuses its first entry.</summary>
+    private void OpenHeaderMenuFromKeyboard(DataGridColumnHeader header)
+    {
+        if (header.Column is null || !ProcGrid.Columns.Contains(header.Column)) return;
+        var menu = header.ContextMenu ??= CreateHeaderMenu(header);
+        PopulateFullHeaderMenu(menu, header.Column);
+        HeaderContextMenu.Open(menu, header, focusFirstItem: true);
+    }
+
+    /// <summary>Builds a full-grid header menu: visibility plus the Disk entries for its column.</summary>
+    private void PopulateFullHeaderMenu(ContextMenu menu, DataGridColumn column)
+    {
+        PopulateColumnVisibilityMenu(menu, ProcGrid);
+        if (!string.Equals(column.SortMemberPath, DiskHeaderMenu.CombinedSortColumn, StringComparison.Ordinal))
+            return;
+        DiskHeaderMenu.Populate(
+            menu,
+            _sortColumn,
+            ApplyDiskSortColumn,
+            OpenDiskPerformance,
+            TryFindResource("ModernMenuItem") as Style,
+            TryFindResource("ModernMenuSeparator") as Style);
+    }
+
+    /// <summary>
+    /// Opens the Disk header menu from the keyboard (Alt+H): focuses the visible Disk header and
+    /// opens its menu with the first entry focused, so arrow keys and Enter reach every option.
+    /// </summary>
+    internal bool OpenDiskHeaderMenuFromKeyboard()
+    {
+        var grid = _isCompactMode ? CompactView.ProcessGrid : ProcGrid;
+        if (!_isCompactMode && CurrentTab != MainTab.Processes) return false;
+        var header = FindHeaderForColumn(grid, DiskHeaderMenu.CombinedSortColumn);
+        if (header is null || !header.IsVisible) return false;
+        Keyboard.Focus(header);
+        if (ReferenceEquals(grid, CompactView.ProcessGrid)) CompactView.OpenHeaderMenuFromKeyboard(header);
+        else OpenHeaderMenuFromKeyboard(header);
+        return true;
+    }
+
+    private bool TryOpenFocusedHeaderMenu(DataGrid grid, KeyEventArgs e)
+    {
+        if (!HeaderContextMenu.IsMenuGesture(e)) return false;
+        var focused = Keyboard.FocusedElement as DataGridColumnHeader
+            ?? FindVisualParent<DataGridColumnHeader>(e.OriginalSource as DependencyObject);
+        if (focused?.Column is null || !grid.Columns.Contains(focused.Column)) return false;
+        if (!focused.IsKeyboardFocused && !focused.IsKeyboardFocusWithin) return false;
+        e.Handled = true;
+        if (ReferenceEquals(grid, CompactView.ProcessGrid))
+            CompactView.OpenHeaderMenuFromKeyboard(focused);
+        else if (ReferenceEquals(grid, ProcGrid))
+            OpenHeaderMenuFromKeyboard(focused);
+        return true;
     }
 
     /// <summary>
@@ -2472,23 +2585,8 @@ public partial class MainWindow : Window
         // menu for the process grid (and let non-process headers keep any menu they define).
         if (!ProcGrid.Columns.Contains(header.Column)) return;
 
-        var menu = header.ContextMenu ??= new ContextMenu
-        {
-            PlacementTarget = header,
-            Style = TryFindResource("ModernContextMenu") as Style
-        };
-
-        PopulateColumnVisibilityMenu(menu, ProcGrid);
-        if (string.Equals(header.Column.SortMemberPath, DiskHeaderMenu.CombinedSortColumn, StringComparison.Ordinal))
-        {
-            DiskHeaderMenu.Populate(
-                menu,
-                _sortColumn,
-                ApplyDiskSortColumn,
-                OpenDiskPerformance,
-                TryFindResource("ModernMenuItem") as Style,
-                TryFindResource("ModernMenuSeparator") as Style);
-        }
+        var menu = header.ContextMenu ??= CreateHeaderMenu(header);
+        PopulateFullHeaderMenu(menu, header.Column);
     }
 
     /// <summary>
@@ -2514,26 +2612,13 @@ public partial class MainWindow : Window
     /// </summary>
     private void PopulateColumnVisibilityMenu(ContextMenu menu, DataGrid grid)
     {
-        var visibleCount = grid.Columns.Count(column => column.Visibility == Visibility.Visible);
-        menu.Items.Clear();
-
-        foreach (var column in grid.Columns)
-        {
-            var headerText = column.Header?.ToString() ?? "";
-            if (string.IsNullOrWhiteSpace(headerText)) continue;
-
-            var item = new MenuItem
-            {
-                Header = headerText,
-                IsCheckable = true,
-                IsChecked = column.Visibility == Visibility.Visible,
-                Style = TryFindResource("ModernMenuItem") as Style,
-                // Hiding the last remaining column would leave an empty grid.
-                IsEnabled = column.Visibility != Visibility.Visible || visibleCount > 1
-            };
-            item.Click += (_, _) => ToggleColumnVisibility(grid, column);
-            menu.Items.Add(item);
-        }
+        ColumnVisibilityMenu.Populate(
+            menu.Items,
+            grid,
+            column => ToggleColumnVisibility(grid, column),
+            TryFindResource("ModernMenuItem") as Style,
+            allowHideAll: false,
+            keepOpenOnClick: false);
     }
 
     private void ToggleColumnVisibility(DataGrid grid, DataGridColumn column)
@@ -3083,6 +3168,7 @@ public partial class MainWindow : Window
                 MoreSysInfoItem.Header = $"{Strings.T("SystemInformation")}...";
                 MoreRefreshItem.Header = Strings.T("RefreshProcesses");
                 MoreCompactItem.Header = Strings.T("CompactMode");
+                MoreColumnsItem.Header = Strings.T("Columns");
                 MoreHelpItem.Header = Strings.T("Help");
                 MoreStarItem.Header = Strings.T("GitHubStar");
                 MoreDocsItem.Header = Strings.T("OnlineDocs");
@@ -3140,7 +3226,10 @@ public partial class MainWindow : Window
                 {
                     if (column.SortMemberPath is { } path && headerKeys.TryGetValue(path, out var key))
                     {
-                        column.Header = Strings.T(key);
+                        if (path == DiskHeaderMenu.CombinedSortColumn && column.Header is DiskSortHeaderContent diskHeader)
+                            diskHeader.Label = Strings.T(key);
+                        else
+                            column.Header = Strings.T(key);
                     }
                 }
 
@@ -3148,6 +3237,7 @@ public partial class MainWindow : Window
                 {
                     c.SortDirection = DiskHeaderMenu.ColumnShowsSort(c, _sortColumn) ? _sortDirection : null;
                 }
+                UpdateDiskSortPresentation(_isCompactMode ? CompactView.ActiveSortColumn : _sortColumn);
             }
             foreach (var c in CompactView.ProcessGrid.Columns)
             {

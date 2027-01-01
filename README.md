@@ -144,9 +144,9 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Search History** — Persistent recent queries available from both search bars
 - **Process Grouping** — Group by application with expandable tree hierarchy
 - **Resource Heatmap** — Adaptive CPU/RAM thermal tinting (green → yellow → red)
-- **Per-Process Disk Usage** — Full and Compact modes show a Disk column with each process's combined read and write throughput, read from the same NT process snapshot with no extra system query. Hover any rate for its read/write breakdown, and right-click the Disk header to sort by combined, read or write throughput
+- **Per-Process Disk Usage** — Full and Compact modes show a Disk column with each process's combined read and write throughput, read from the same NT process snapshot with no extra system query. Hover any rate for its read/write breakdown, right-click the Disk header to sort by combined, read or write throughput, and read the active mode from the header label (Combined, Read or Write) in both layouts
 - **Heavy Process Filter** — Show the 10 processes with the highest combined CPU/RAM usage
-- **Column Visibility Menu** — Right-click a column header to show or hide columns; the layout is remembered
+- **Column Visibility Menu** — Right-click a column header to show or hide columns; open More → Columns in either layout as a second entry point, hide every compact column and restore them from More → Columns or the empty header strip when all are off; full mode keeps the last visible column protected and remembers its layout
 - **Remembered Sorting** — The sorted column, including the Disk read and write sort modes, and direction persist between sessions
 - **Hide System Processes** — Filter out Windows system processes while keeping the desktop shell visible
 - **Pause Monitoring** — Pause the process list snapshot while CPU, RAM, and sparklines keep updating
@@ -180,7 +180,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Visible-Only Sampling** — States refresh every two seconds while the tab is open, and only changed cells are updated. Configuration and descriptions are cached for one minute. Details are in the [measurement notes](docs/services.md).
 
 ### 📊 System Monitoring
-- **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings
+- **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings. Graph hover tooltips appear after a short dwell and clear as soon as the pointer leaves the plot area
 - **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars.
   Size is remembered per display; double-click the background to cycle sizes. Click a metric to open its Performance section. Click the
   branding for About; drag the branding or any metric to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
@@ -201,7 +201,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Always on Top** — Pin window above other applications
 - **Auto-Start** — Reliable Windows sign-in startup through scheduled task registration with a registry fallback
 - **Updates**: Optional startup checks and a title-bar notice with release highlights, manual downloads, and a separate restart action
-- **Keyboard Navigation**: Title-bar controls and branding have shortcut badges; `Alt+M` opens More with the first item focused for arrow-key navigation
+- **Keyboard Navigation**: Title-bar controls and branding have shortcut badges; `Alt+M` opens More with the first item focused for arrow-key navigation; `Alt+H` opens the Disk header menu and `Shift+F10` or the `Menu` key opens the focused header menu with its first item focused
 - **First-Run Onboarding**: Language, look (theme and accent tint), refresh rate, tray behavior and grouping in one pass, replayable from Settings
 - **Tray Pin Tip**: Explains the pin the first time the window goes to the notification area
 
@@ -213,7 +213,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 - **Six Languages** — Full English, Spanish, German, French, Italian and Portuguese (Brazil) interface, switchable live from Settings. German, French, Italian and Portuguese have no native reviewer yet, so treat their wording as unverified.
 - **Integrated Dialogs**: Wider, more readable settings, a compact modal About dialog, and update prompts that distinguish installed and available versions
 - **Frameless Chrome** — DWM rounded corners and acrylic context menus and popups
-- **Window Composition** — Opaque main window in both modes with Per-Monitor V2 DPI awareness; `CM_OPAQUE_MAIN_WINDOW=0` restores the layered path for troubleshooting
+- **Window Composition** — Opaque main window in both modes with Per-Monitor V2 DPI awareness; switching between Full and Compact keeps the window centered instead of sliding from a corner; `CM_OPAQUE_MAIN_WINDOW=0` restores the layered path for troubleshooting
 - **Factory Reset** — Restore all application preferences to their defaults
 
 ---
@@ -344,6 +344,7 @@ Found a wording issue or a better translation? Open a pull request against one l
 | `Ctrl+N` | Run new task, with recent-task history | Application |
 | `F1` | Open About (also available from branding) | Application |
 | `Alt+M` | Open More and focus its first item; navigate with arrows | Application |
+| `Alt+H` | Open the Disk header menu in either layout | Application |
 | `Ctrl+/` | Open the keyboard shortcuts sheet | Application |
 | `Ctrl+,` | Open Configuration | Application |
 | `Alt+U` | Check for updates / open available update | Application |

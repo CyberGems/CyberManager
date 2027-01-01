@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:CyberManager.UI.Controls">
     <local:DraggableWidgetButton x:Name="ActivityButton" Padding="0" Cursor="Hand" Click="ActivityButton_Click"
-            ToolTipService.InitialShowDelay="120" ToolTipService.ShowDuration="20000">
+            ToolTipService.InitialShowDelay="300" ToolTipService.BetweenShowDelay="300" ToolTipService.ShowDuration="20000">
         <Button.Style>
             <Style TargetType="Button">
                 <Setter Property="Height" Value="38"/>

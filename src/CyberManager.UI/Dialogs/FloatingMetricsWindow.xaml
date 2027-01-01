@@ -243,8 +243,8 @@
             <StackPanel x:Name="ExpandedPanel" Grid.Row="1">
                 <controls:DraggableWidgetButton x:Name="CpuMetricButton" Style="{StaticResource WidgetMetricButton}" Click="CpuActivity_Click">
                 <Grid x:Name="CpuRow"
-                      ToolTipService.InitialShowDelay="120"
-                      ToolTipService.BetweenShowDelay="0"
+                      ToolTipService.InitialShowDelay="300"
+                      ToolTipService.BetweenShowDelay="300"
                       ToolTipService.ShowDuration="20000">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -277,8 +277,8 @@
 
                 <controls:DraggableWidgetButton x:Name="RamMetricButton" Style="{StaticResource WidgetMetricButton}" Click="RamActivity_Click">
                 <Grid x:Name="RamRow"
-                      ToolTipService.InitialShowDelay="120"
-                      ToolTipService.BetweenShowDelay="0"
+                      ToolTipService.InitialShowDelay="300"
+                      ToolTipService.BetweenShowDelay="300"
                       ToolTipService.ShowDuration="20000">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -317,8 +317,8 @@
 
                 <controls:DraggableWidgetButton x:Name="CpuRingButton" Grid.Column="0" Margin="6,0" Style="{StaticResource WidgetMetricButton}" Click="CpuActivity_Click">
                 <StackPanel x:Name="CpuRingColumn"
-                            ToolTipService.InitialShowDelay="120"
-                            ToolTipService.BetweenShowDelay="0"
+                            ToolTipService.InitialShowDelay="300"
+                            ToolTipService.BetweenShowDelay="300"
                             ToolTipService.ShowDuration="20000">
                     <Grid Width="86" Height="86">
                         <controls:UsageRingControl x:Name="CpuRing"
@@ -346,8 +346,8 @@
 
                 <controls:DraggableWidgetButton x:Name="RamRingButton" Grid.Column="1" Margin="6,0" Style="{StaticResource WidgetMetricButton}" Click="RamActivity_Click">
                 <StackPanel x:Name="RamRingColumn"
-                            ToolTipService.InitialShowDelay="120"
-                            ToolTipService.BetweenShowDelay="0"
+                            ToolTipService.InitialShowDelay="300"
+                            ToolTipService.BetweenShowDelay="300"
                             ToolTipService.ShowDuration="20000">
                     <Grid Width="86" Height="86">
                         <controls:UsageRingControl x:Name="RamRing"

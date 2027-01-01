@@ -80,6 +80,8 @@ public partial class CompactProcessView : UserControl
     private MetricToolTipContent? _cpuTip;
     private MetricToolTipContent? _ramTip;
     private MetricToolTipContent? _diskTip;
+    private DataGridColumnHeader? _diskHeader;
+    private string _activeSortColumn = "CpuPercent";
 
     // Fallbacks for the theme colours: only used if the resource is missing (design time, tests).
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
@@ -289,7 +291,7 @@ public partial class CompactProcessView : UserControl
             RamHeader.TotalFontSize = totalSize;
             DiskHeader.TotalFontSize = totalSize;
             if (CompactGrid is not null)
-                CompactGrid.ColumnHeaderHeight = HeaderHeightFor(totalSize);
+                CompactGrid.ColumnHeaderHeight = CurrentHeaderHeight(totalSize);
         }
 
         if (CompactGrid is not null)
@@ -315,7 +317,7 @@ public partial class CompactProcessView : UserControl
                     "DiskBytesPerSecond" => MinDiskColumnWidth,
                     _ => 0
                 };
-                if (CarriesSystemTotal(column) || minWidth > 0)
+                if (IsTotalColumn(column) || minWidth > 0)
                     column.MinWidth = Math.Max(target, minWidth);
             }
         }
@@ -324,9 +326,13 @@ public partial class CompactProcessView : UserControl
     /// <summary>
     /// Two stacked lines (11.5px label over the total) need more room as the total grows; the
     /// 36 DIP base stays for the default sizes and the band grows only at the upper zoom steps.
+    /// The Disk header adds one small line while it shows the active sort mode.
     /// </summary>
     private static double HeaderHeightFor(double totalFontSize) =>
         Math.Max(36, Math.Ceiling((11.5 + totalFontSize) * 1.34 + 2.5));
+
+    private double CurrentHeaderHeight(double totalFontSize) =>
+        HeaderHeightFor(totalFontSize) + (DiskHeader.IsSortModeVisible ? DiskHeaderContent.SortModeLineHeight : 0);
 
     private void CompactFontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -388,7 +394,36 @@ public partial class CompactProcessView : UserControl
     public event RoutedEventHandler? ClearSelectionRequested;
 
     /// <summary>Host-owned sort column, used to check the active item in the Disk header menu.</summary>
-    public string ActiveSortColumn { get; set; } = "CpuPercent";
+    public string ActiveSortColumn
+    {
+        get => _activeSortColumn;
+        set
+        {
+            var next = value ?? string.Empty;
+            if (string.Equals(_activeSortColumn, next, StringComparison.Ordinal)) return;
+            _activeSortColumn = next;
+            UpdateDiskSortPresentation();
+        }
+    }
+
+    /// <summary>Mirrors the active Disk sort mode into the header, tooltip and accessible state.</summary>
+    private void UpdateDiskSortPresentation()
+    {
+        DiskHeader.SetSortState(_activeSortColumn);
+        if (CompactGrid is not null)
+        {
+            var totalSize = Math.Clamp(RowFontSize, MinRowFontSize, MaxRowFontSize) + 1;
+            CompactGrid.ColumnHeaderHeight = CurrentHeaderHeight(totalSize);
+        }
+        var state = DiskHeaderMenu.SortStateText(_activeSortColumn);
+        if (_diskHeader is not null)
+        {
+            AutomationProperties.SetName(_diskHeader, DiskHeader.Label);
+            AutomationProperties.SetItemStatus(_diskHeader, state);
+            AutomationProperties.SetHelpText(_diskHeader, DiskHeaderMenu.HeaderMenuHint);
+        }
+        UpdateMetricToolTips();
+    }
 
     public event EventHandler? DiskPerformanceRequested;
     public event EventHandler<string>? SortColumnRequested;
@@ -458,6 +493,7 @@ public partial class CompactProcessView : UserControl
         DiskHeader.SetOpenPerformanceText(
             Strings.T("OpenDiskPerformance"),
             HotkeyToolTipContent.WithShortcut(Strings.T("OpenDiskPerformance"), KeyboardShortcuts.Disks));
+        UpdateDiskSortPresentation();
         // The compact memory column is labelled RAM, like the total above it: the key reads
         // "RAM" in every shipped locale, while the full grid's "Memory" label (German
         // "Arbeitsspeicher") is wider than this column.
@@ -551,19 +587,21 @@ public partial class CompactProcessView : UserControl
             ? Strings.T("DiskMetricSummary", DiskMetricFormatting.Rate(disk.ReadBytesPerSecond), DiskMetricFormatting.Rate(disk.WriteBytesPerSecond))
               + "\n" + Strings.T(DiskActivityLed.StateLabelKey(DiskHeader.ActivityState))
             : Strings.T(_diskSnapshot.Status == DiskMetricsStatus.WarmingUp ? "DiskWarmingUp" : "DiskUnavailable");
+        var sortState = DiskHeaderMenu.SortStateText(_activeSortColumn);
         _diskTip?.SetContent(
             Strings.T("DiskActivity"),
             diskReady ? $"{active:F1}%" : "—",
             DiskTotalBrush(active),
-            diskDetail);
+            diskDetail,
+            string.IsNullOrEmpty(sortState) ? null : sortState);
     }
 
     private DataGridColumn? ColumnBySort(string sortMemberPath) =>
         CompactGrid.Columns.FirstOrDefault(c => string.Equals(c.SortMemberPath, sortMemberPath, StringComparison.Ordinal));
 
-    // A column that carries a system total stays: hiding it would hide the machine-wide value
-    // with it, and the compact mode has no other place that shows it.
-    private static bool CarriesSystemTotal(DataGridColumn column) =>
+    // A total column keeps its header minimum while scaling so the total above the row values
+    // never clips. Visibility is independent: compact mode allows hiding every column.
+    private static bool IsTotalColumn(DataGridColumn column) =>
         column.SortMemberPath is "CpuPercent" or "WorkingSetBytes" or "DiskBytesPerSecond";
 
     public void SetEmptyState(bool empty, string? message = null)
@@ -939,11 +977,7 @@ public partial class CompactProcessView : UserControl
         AttachMetricToolTip(header);
         if (header.ContextMenu is not null) return;
 
-        header.ContextMenu = new ContextMenu
-        {
-            PlacementTarget = header,
-            Style = TryFindResource("ModernContextMenu") as Style
-        };
+        header.ContextMenu = CreateHeaderMenu(header);
     }
 
     /// <summary>
@@ -956,23 +990,72 @@ public partial class CompactProcessView : UserControl
         var showCpu = header.Column?.SortMemberPath == "CpuPercent";
         var showRam = header.Column?.SortMemberPath == "WorkingSetBytes";
         var showDisk = header.Column?.SortMemberPath == "DiskBytesPerSecond";
+        if (!showDisk && ReferenceEquals(_diskHeader, header))
+        {
+            _diskHeader = null;
+            AutomationProperties.SetItemStatus(header, string.Empty);
+            AutomationProperties.SetHelpText(header, string.Empty);
+        }
         if (header.ToolTip is ToolTip { Content: MetricToolTipContent } tooltip &&
             (tooltip.Content == _cpuTip || tooltip.Content == _ramTip || tooltip.Content == _diskTip))
         {
-            if (showCpu || showRam || showDisk) return;
+            if (showCpu || showRam || showDisk)
+            {
+                if (showDisk) ApplyDiskHeaderAccessibility(header);
+                UpdateMetricToolTips();
+                return;
+            }
             header.ToolTip = null;
         }
+        if (!showDisk && ReferenceEquals(_diskHeader, header)) _diskHeader = null;
         if (!showCpu && !showRam && !showDisk) return;
 
         header.ToolTip = MetricToolTipContent.Create(out var content);
         if (showCpu) _cpuTip = content;
         else if (showRam) _ramTip = content;
-        else _diskTip = content;
-        ToolTipService.SetInitialShowDelay(header, 120);
-        ToolTipService.SetBetweenShowDelay(header, 0);
+        else
+        {
+            _diskTip = content;
+            ApplyDiskHeaderAccessibility(header);
+        }
+        ToolTipService.SetInitialShowDelay(header, MetricToolTipContent.ShowDelayMs);
+        ToolTipService.SetBetweenShowDelay(header, MetricToolTipContent.ShowDelayMs);
         ToolTipService.SetShowDuration(header, 20000);
         UpdateMetricToolTips();
     }
+
+    private void ApplyDiskHeaderAccessibility(DataGridColumnHeader header)
+    {
+        _diskHeader = header;
+        AutomationProperties.SetName(header, DiskHeader.Label);
+        AutomationProperties.SetItemStatus(header, DiskHeaderMenu.SortStateText(_activeSortColumn));
+        AutomationProperties.SetHelpText(header, DiskHeaderMenu.HeaderMenuHint);
+    }
+
+    /// <summary>Keyboard menu gesture on a focused compact column header.</summary>
+    private void ColumnHeader_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not DataGridColumnHeader header || header.Column is null) return;
+        if (!CompactGrid.Columns.Contains(header.Column)) return;
+        if (!HeaderContextMenu.IsMenuGesture(e)) return;
+        e.Handled = true;
+        OpenHeaderMenuFromKeyboard(header);
+    }
+
+    /// <summary>Opens the header menu as a keyboard user, focusing its first checkable entry.</summary>
+    internal void OpenHeaderMenuFromKeyboard(DataGridColumnHeader header)
+    {
+        if (header.Column is null || !CompactGrid.Columns.Contains(header.Column)) return;
+        var menu = header.ContextMenu ??= CreateHeaderMenu(header);
+        PopulateHeaderMenu(menu, header.Column);
+        HeaderContextMenu.Open(menu, header, focusFirstItem: true);
+    }
+
+    private ContextMenu CreateHeaderMenu(DataGridColumnHeader header) => new()
+    {
+        PlacementTarget = header,
+        Style = TryFindResource("ModernContextMenu") as Style
+    };
 
     /// <summary>
     /// Rebuilds the column visibility menu of the compact grid header that was clicked.
@@ -982,11 +1065,7 @@ public partial class CompactProcessView : UserControl
         if (sender is not DataGridColumnHeader header || header.Column is null) return;
         if (!CompactGrid.Columns.Contains(header.Column)) return;
 
-        var menu = header.ContextMenu ??= new ContextMenu
-        {
-            PlacementTarget = header,
-            Style = TryFindResource("ModernContextMenu") as Style
-        };
+        var menu = header.ContextMenu ??= CreateHeaderMenu(header);
 
         PopulateHeaderMenu(menu, header.Column);
     }
@@ -1026,13 +1105,15 @@ public partial class CompactProcessView : UserControl
         if (presenter is null || !presenter.IsVisible) return false;
 
         var origin = presenter.TransformToAncestor(CompactGrid).Transform(new Point(0, 0));
-        var bounds = new Rect(origin, presenter.RenderSize);
+        var headerHeight = Math.Max(CompactGrid.ColumnHeaderHeight, presenter.RenderSize.Height);
+        var bounds = new Rect(0, origin.Y, Math.Max(1, CompactGrid.ActualWidth), headerHeight);
 
         // The presenter spans the whole grid width; the columns only cover its left part. The blank
         // area to the right of the last column is the dead strip. Any pointer inside the header row
-        // band that is not on a header counts as the strip.
+        // band that is not on a header counts as the strip. When every column is hidden the whole
+        // header band belongs to this fallback, so the menu remains reachable.
         if (positionInGrid.Y < bounds.Top - 2 || positionInGrid.Y > bounds.Bottom + 2) return false;
-        if (positionInGrid.X <= GetLastVisibleHeaderRight()) return false;
+        if (GetLastVisibleHeaderRight() > 0 && positionInGrid.X <= GetLastVisibleHeaderRight()) return false;
 
         var menu = new ContextMenu
         {
@@ -1046,59 +1127,39 @@ public partial class CompactProcessView : UserControl
         return true;
     }
 
-    private double GetLastVisibleHeaderRight()
-    {
-        var presenter = FindVisualChild<DataGridColumnHeadersPresenter>(CompactGrid);
-        if (presenter is null) return 0;
-
-        var right = 0.0;
-        var count = VisualTreeHelper.GetChildrenCount(presenter);
-        for (var i = 0; i < count; i++)
-        {
-            if (VisualTreeHelper.GetChild(presenter, i) is not DataGridColumnHeader header) continue;
-            if (!header.IsVisible) continue;
-            var edge = header.TransformToAncestor(CompactGrid).Transform(new Point(header.ActualWidth, 0)).X;
-            if (edge > right) right = edge;
-        }
-
-        return right;
-    }
+    private double GetLastVisibleHeaderRight() =>
+        HeaderContextMenu.LastVisibleHeaderRight(CompactGrid, CompactGrid);
 
     /// <summary>
-    /// Fills a context menu with one checkable item per hideable compact grid column, reflecting
-    /// the current visibility and preventing the last visible column from being hidden. The
-    /// total columns stay out of the list.
+    /// Fills a context menu with one checkable item per compact grid column. Unlike the full grid,
+    /// compact mode lets every column be hidden; More > Columns and the empty header strip provide
+    /// the way back when the last one is turned off.
     /// </summary>
     internal void PopulateColumnVisibilityMenu(ContextMenu menu)
     {
-        var hideable = CompactGrid.Columns.Where(column => !CarriesSystemTotal(column)).ToArray();
-        var visibleCount = hideable.Count(column => column.Visibility == Visibility.Visible);
-        menu.Items.Clear();
-
-        foreach (var column in hideable)
-        {
-            var headerText = column.Header?.ToString() ?? "";
-            if (string.IsNullOrWhiteSpace(headerText)) continue;
-
-            var item = new MenuItem
-            {
-                Header = headerText,
-                IsCheckable = true,
-                IsChecked = column.Visibility == Visibility.Visible,
-                Style = TryFindResource("ModernMenuItem") as Style,
-                // Hiding the last remaining column would leave an empty grid.
-                IsEnabled = column.Visibility != Visibility.Visible || visibleCount > 1
-            };
-            item.Click += (_, _) => ToggleColumnVisibility(column);
-            menu.Items.Add(item);
-        }
+        ColumnVisibilityMenu.Populate(
+            menu.Items,
+            CompactGrid,
+            ToggleColumnVisibility,
+            TryFindResource("ModernMenuItem") as Style,
+            allowHideAll: true,
+            keepOpenOnClick: false);
     }
 
-    private void ToggleColumnVisibility(DataGridColumn column)
+    /// <summary>Adds the compact column list to the shared More menu submenu.</summary>
+    internal void PopulateMoreColumnItems(System.Windows.Controls.ItemCollection items)
     {
-        var visibleCount = CompactGrid.Columns.Count(c => c.Visibility == Visibility.Visible);
-        if (column.Visibility == Visibility.Visible && visibleCount <= 1) return;
+        ColumnVisibilityMenu.Populate(
+            items,
+            CompactGrid,
+            ToggleColumnVisibility,
+            TryFindResource("ModernMenuItem") as Style,
+            allowHideAll: true,
+            keepOpenOnClick: true);
+    }
 
+    internal void ToggleColumnVisibility(DataGridColumn column)
+    {
         column.Visibility = column.Visibility == Visibility.Visible
             ? Visibility.Collapsed
             : Visibility.Visible;

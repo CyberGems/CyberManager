@@ -11,6 +11,12 @@ namespace CyberManager.UI.Controls;
 /// </summary>
 public partial class MetricToolTipContent : UserControl
 {
+    /// <summary>
+    /// Shared delay for metric and graph tooltips: long enough to ignore fast pointer sweeps,
+    /// short enough to still read as hover help.
+    /// </summary>
+    public const int ShowDelayMs = 300;
+
     public MetricToolTipContent() => InitializeComponent();
 
     /// <summary>

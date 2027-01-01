@@ -307,8 +307,11 @@ if (APP === 'CyberManager') {
       !compactSource.includes('DiskHeader.Total =') ||
       !compactSource.includes('DiskHeader.SetActivity(reading)') ||
       !compactSource.includes('DiskHeader.TotalFontSize = totalSize') ||
-      !compactSource.includes('CompactGrid.ColumnHeaderHeight = HeaderHeightFor(totalSize)') ||
+      !compactSource.includes('CompactGrid.ColumnHeaderHeight = CurrentHeaderHeight(totalSize)') ||
+      !compactSource.includes('DiskHeader.IsSortModeVisible') ||
       !diskHeader.includes('TotalFontSize') ||
+      !diskHeader.includes('SortModeElement') ||
+      !diskHeader.includes('DiskHeaderMenu.SortModeText') ||
       !diskHeader.includes('OpenPerformanceRequested') ||
       !diskHeader.includes('SetOpenPerformanceText') ||
       !compactSource.includes('SortColumnRequested') ||
@@ -337,6 +340,56 @@ if (APP === 'CyberManager') {
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager per-process Disk columns');
+
+  // Disk sort mode visibility, keyboard menu access, all-column compact visibility, graph hover
+  // dwell/zone handling and centre-anchored mode transitions.
+  const diskSortHeader = fs.readFileSync('src/CyberManager.UI/Controls/DiskSortHeaderContent.cs', 'utf8');
+  const headerContextMenu = fs.readFileSync('src/CyberManager.UI/Controls/HeaderContextMenu.cs', 'utf8');
+  const columnVisibilityMenu = fs.readFileSync('src/CyberManager.UI/Controls/ColumnVisibilityMenu.cs', 'utf8');
+  const largeGraph = fs.readFileSync('src/CyberManager.UI/Controls/LargeHistoryGraphControl.cs', 'utf8');
+  const windowModePlacement = fs.readFileSync('src/CyberManager.UI/Services/WindowModePlacement.cs', 'utf8');
+  const shortcutSheet = fs.readFileSync('src/CyberManager.UI/Controls/KeyboardShortcutsSheet.cs', 'utf8');
+  const shortcutConstants = fs.readFileSync('src/CyberManager.UI/Controls/KeyboardShortcuts.cs', 'utf8');
+  const keyboardSource = fs.readFileSync('src/CyberManager.UI/MainWindow.KeyboardShortcuts.cs', 'utf8');
+  const tooltipSource = fs.readFileSync('src/CyberManager.UI/Controls/MetricToolTipContent.xaml.cs', 'utf8');
+  if (!fullLayout.includes('controls:DiskSortHeaderContent') ||
+      !fullLayout.includes('x:Name="MoreColumnsItem"') ||
+      !mainSource.includes('PopulateMoreColumnsMenu()') ||
+      !mainSource.includes('MoreColumnsItem.Header = Strings.T("Columns")') ||
+      !mainSource.includes('OpenDiskHeaderMenuFromKeyboard') ||
+      !mainSource.includes('TryOpenFocusedHeaderMenu') ||
+      !mainSource.includes('HeaderContextMenu.Open(') ||
+      !keyboardSource.includes('modifiers == ModifierKeys.Alt && key == Key.H') ||
+      !keyboardSource.includes('TryOpenFocusedHeaderMenu(grid, e)') ||
+      !compactSource.includes('OpenHeaderMenuFromKeyboard') ||
+      !compactSource.includes('PopulateMoreColumnItems') ||
+      !compactSource.includes('allowHideAll: true') ||
+      !compactSource.includes('HeaderContextMenu.IsMenuGesture') ||
+      !diskHeaderMenu.includes('SortStateText') ||
+      !diskHeaderMenu.includes('DiskSortState') ||
+      !diskSortHeader.includes('SetSortState') ||
+      !diskSortHeader.includes('SortMode') ||
+      !diskSortHeader.includes('HotkeyToolTipContent.WithShortcut') ||
+      !headerContextMenu.includes('IsMenuGesture') ||
+      !headerContextMenu.includes('focusFirstItem') ||
+      !columnVisibilityMenu.includes('allowHideAll') ||
+      !columnVisibilityMenu.includes('StaysOpenOnClick') ||
+      !shortcutConstants.includes('DiskHeaderMenu = "Alt+H"') ||
+      !shortcutSheet.includes('disk-header-menu') ||
+      !largeGraph.includes('HoverTooltipDelay') ||
+      !largeGraph.includes('_showHoverTooltip') ||
+      !largeGraph.includes('HandleHoverMove') ||
+      !largeGraph.includes('ClearHover') ||
+      !largeGraph.includes('plot.Contains(position)') ||
+      !tooltipSource.includes('ShowDelayMs = 300') ||
+      !fullLayout.includes('ToolTipService.InitialShowDelay="300"') ||
+      !fullLayout.includes('ToolTipService.BetweenShowDelay="300"') ||
+      !windowModePlacement.includes('centerX - width / 2') ||
+      !windowModePlacement.includes('centerY - height / 2')) {
+    console.error('SMOKE FAIL CyberManager - disk sort header state, keyboard menu, column visibility, graph hover or centred transition missing');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberManager disk sort header state, keyboard menu, column visibility and graph hover');
   const overview = fs.readFileSync('src/CyberManager.UI/Controls/HardwareOverview.cs', 'utf8');
   if (!overview.includes('HardwareOverview : Button') ||
       !fullLayout.includes('VerticalAlignment="Center" Click="SystemInfo_Click"') ||
@@ -933,7 +986,8 @@ if (APP === 'CyberManager') {
       !compactLayoutSource.includes('CpuHeader.Total = $"{cpuPercent:F1}%";') ||
       !compactLayoutSource.includes('RamHeader.Total = $"{ramPercent:F1}%";') ||
       !compactLayoutSource.includes('DiskHeader.Total =') ||
-      !compactLayoutSource.includes('!CarriesSystemTotal(column)') ||
+      !compactLayoutSource.includes('allowHideAll: true') ||
+      !compactLayoutSource.includes('PopulateMoreColumnItems') ||
       compactLayout.includes('CompactCpuMetricHost') || compactLayout.includes('CompactRamMetricHost') ||
       compactFooterStart < 0 || compactFooter.includes('DiskMetricChip') ||
       compactTitlebar.includes('DiskMetricChip') || compactTitlebar.includes('CompactMetricsPanel')) {

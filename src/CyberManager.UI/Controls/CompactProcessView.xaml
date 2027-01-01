@@ -22,8 +22,11 @@
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource SuiteFocusVisual}"/>
             <EventSetter Event="Loaded" Handler="ColumnHeader_Loaded"/>
             <EventSetter Event="ContextMenuOpening" Handler="ColumnHeader_ContextMenuOpening"/>
+            <EventSetter Event="PreviewKeyDown" Handler="ColumnHeader_PreviewKeyDown"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridColumnHeader">
@@ -88,6 +91,9 @@
                                 <Setter TargetName="HoverOverlay" Property="Opacity" Value="0.75"/>
                                 <Setter TargetName="AccentLine" Property="Opacity" Value="1"/>
                                 <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="AccentLine" Property="Opacity" Value="1"/>
                             </Trigger>
                             <Trigger Property="SortDirection" Value="Ascending">
                                 <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
