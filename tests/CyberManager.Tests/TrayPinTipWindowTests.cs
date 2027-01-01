@@ -80,15 +80,15 @@ public class TrayPinTipWindowTests
             var expectedInk = Assert.IsType<SolidColorBrush>(tip.Resources["AccentDeepFgBrush"]).Color;
             Assert.Equal(Colors.White, expectedInk);
 
-            var openSettingsBtn = Assert.IsType<Button>(tip.FindName("OpenSettingsBtn"));
+            var gotItBtn = Assert.IsType<Button>(tip.FindName("GotItBtn"));
             var dontShowCheck = Assert.IsType<CheckBox>(tip.FindName("DontShowCheck"));
             dontShowCheck.IsChecked = true;
-            openSettingsBtn.ApplyTemplate();
+            gotItBtn.ApplyTemplate();
             dontShowCheck.ApplyTemplate();
 
-            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(openSettingsBtn.Background).Color);
-            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(openSettingsBtn.BorderBrush).Color);
-            Assert.Equal(expectedInk, Assert.IsType<SolidColorBrush>(openSettingsBtn.Foreground).Color);
+            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(gotItBtn.Background).Color);
+            Assert.Equal(expectedFill, Assert.IsType<SolidColorBrush>(gotItBtn.BorderBrush).Color);
+            Assert.Equal(expectedInk, Assert.IsType<SolidColorBrush>(gotItBtn.Foreground).Color);
 
             var checkBorder = Assert.IsType<Border>(dontShowCheck.Template.FindName("CheckBoxBorder", dontShowCheck));
             var checkMark = Assert.IsType<System.Windows.Shapes.Path>(dontShowCheck.Template.FindName("CheckMark", dontShowCheck));
