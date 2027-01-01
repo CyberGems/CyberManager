@@ -30,6 +30,22 @@ internal static class HeaderContextMenu
         return true;
     }
 
+    /// <summary>
+    /// Version used by the grid preview handler, which sees the key before the header does.
+    /// Finds the focused header from the event source too, and leaves unrelated keys alone.
+    /// </summary>
+    internal static bool TryNavigateFocusedHeader(DataGrid grid, KeyEventArgs e, DependencyObject? source)
+    {
+        if (e.Key is not (Key.Left or Key.Right)) return false;
+        if (Keyboard.Modifiers != ModifierKeys.None) return false;
+        var focused = Keyboard.FocusedElement as DataGridColumnHeader
+            ?? (source is null ? null : FindAncestor<DataGridColumnHeader>(source));
+        if (focused?.Column is null || !grid.Columns.Contains(focused.Column)) return false;
+        if (!focused.IsKeyboardFocused && !focused.IsKeyboardFocusWithin) return false;
+        MoveFocus(grid, focused, e.Key == Key.Right ? 1 : -1);
+        return true;
+    }
+
     /// <summary>Moves focus one visible column left or right, clamped at the ends.</summary>
     internal static bool MoveFocus(DataGrid grid, DataGridColumnHeader current, int direction)
     {
@@ -76,6 +92,20 @@ internal static class HeaderContextMenu
         }
 
         return right;
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? node)
+        where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T match) return match;
+            node = node is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(node)
+                : LogicalTreeHelper.GetParent(node);
+        }
+
+        return null;
     }
 
     private static T? FindDescendant<T>(DependencyObject parent)

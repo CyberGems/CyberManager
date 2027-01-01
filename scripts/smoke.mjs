@@ -380,7 +380,7 @@ if (APP === 'CyberManager') {
       !headerContextMenu.includes('IsMenuGesture') ||
       !headerContextMenu.includes('TryNavigate') ||
       !headerContextMenu.includes('MoveFocus') ||
-      !keyboardSource.includes('TryNavigateFocusedHeader(grid, e)') ||
+      !keyboardSource.includes('HeaderContextMenu.TryNavigateFocusedHeader(grid, e,') ||
       !compactSource.includes('HeaderContextMenu.TryNavigate') ||
       !mainSource.includes('HeaderContextMenu.TryNavigate') ||
       !shortcutSheet.includes('header-navigate') ||

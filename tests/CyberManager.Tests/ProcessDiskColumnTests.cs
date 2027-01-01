@@ -62,7 +62,7 @@ public class ProcessDiskColumnTests
         Assert.Contains("HeaderContextMenu.IsMenuGesture", compact);
         Assert.Contains("HeaderContextMenu.TryNavigate", compact);
         Assert.Contains("HeaderContextMenu.TryNavigate", source);
-        Assert.Contains("TryNavigateFocusedHeader(grid, e)", keyboard);
+        Assert.Contains("HeaderContextMenu.TryNavigateFocusedHeader(grid, e,", keyboard);
         Assert.Contains("TryNavigate", headerMenu);
         Assert.Contains("MoveFocus", headerMenu);
     }
