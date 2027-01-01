@@ -258,6 +258,10 @@ if (APP === 'CyberManager') {
       compactLayout.includes('DiskMetricChip') ||
       !mainSource.includes('ResponsiveMetricsToolbar.Arrange') ||
       !diskDisplay.includes('DiskMetricsCollector.SampleInterval') ||
+      !diskDisplay.includes('LabelFontSizeProperty') ||
+      !widgetLayout.includes('LabelFontSize="11"') ||
+      !widgetLayout.includes('LabelFontWeight="SemiBold"') ||
+      !widgetLayout.includes('LedSize="8.4"') ||
       !widgetLayout.includes('DiskActivityIndicator') || compactSearch.includes('new RoutedEventArgs()')) {
     console.error('SMOKE FAIL CyberManager - disk card, compact header lamp, widget LED and compact history event must remain wired');
     process.exit(1);
