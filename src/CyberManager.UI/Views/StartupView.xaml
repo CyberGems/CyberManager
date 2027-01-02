@@ -185,7 +185,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="⌕" Style="{DynamicResource SearchFieldGlyphStyle}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <Path Grid.Column="0" Style="{DynamicResource SearchFieldIconStyle}" Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
                     <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" BorderThickness="0" FocusVisualStyle="{x:Null}"
                              Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}"
                              VerticalAlignment="Center" VerticalContentAlignment="Center" TextChanged="SearchBox_TextChanged"/>
