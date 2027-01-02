@@ -206,7 +206,8 @@ public class FloatingMetricsLayoutTests
     [Fact]
     public Task EveryMetricOpensItsCorrespondingPerformanceViewInEverySize() => OnSta(() =>
     {
-        var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateResources(AppTheme.CyberManager));
+        var settings = new AppSettings { WidgetAlwaysOnTop = false, WidgetShowGpu = true };
+        var window = new FloatingMetricsWindow(settings, CreateResources(AppTheme.CyberManager));
         var actions = new List<WidgetMenuAction>();
         window.MenuActionRequested += actions.Add;
         try
@@ -221,18 +222,21 @@ public class FloatingMetricsLayoutTests
                     window.SetLayoutMode(layout);
                     var cpu = (Button)window.FindName(layout == WidgetLayout.Expanded ? "CpuMetricButton" : layout == WidgetLayout.Compact ? "CpuRingButton" : "CpuBarButton");
                     var ram = (Button)window.FindName(layout == WidgetLayout.Expanded ? "RamMetricButton" : layout == WidgetLayout.Compact ? "RamRingButton" : "RamBarButton");
+                    var gpu = (Button)window.FindName(layout == WidgetLayout.Expanded ? "GpuMetricButton" : layout == WidgetLayout.Compact ? "GpuRingButton" : "GpuBarButton");
                     var disk = layout == WidgetLayout.Minimal ? (Button)window.FindName("DiskBarButton")
                         : (Button)((UserControl)window.FindName(layout == WidgetLayout.Expanded ? "DiskGraph" : "DiskActivityLed")).FindName("ActivityButton");
                     Assert.Equal(Strings.T("OpenCpuPerformance"), System.Windows.Automation.AutomationProperties.GetName(cpu));
                     Assert.Equal(Strings.T("OpenMemoryPerformance"), System.Windows.Automation.AutomationProperties.GetName(ram));
-                    foreach (var button in new[] { cpu, ram, disk })
+                    Assert.Equal(Strings.T("OpenGpuPerformance"), System.Windows.Automation.AutomationProperties.GetName(gpu));
+                    foreach (var button in new[] { cpu, ram, gpu, disk })
                     {
                         Assert.True(Assert.IsType<CyberManager.UI.Controls.DraggableWidgetButton>(button).IsWindowDragEnabled);
                         Assert.Same(style, button.Style);
                         button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     }
-                    Assert.Equal(WidgetMenuAction.CpuPerformance, actions[^3]);
-                    Assert.Equal(WidgetMenuAction.MemoryPerformance, actions[^2]);
+                    Assert.Equal(WidgetMenuAction.CpuPerformance, actions[^4]);
+                    Assert.Equal(WidgetMenuAction.MemoryPerformance, actions[^3]);
+                    Assert.Equal(WidgetMenuAction.GpuPerformance, actions[^2]);
                     Assert.Equal(WidgetMenuAction.DiskPerformance, actions[^1]);
                 }
             }
@@ -254,8 +258,9 @@ public class FloatingMetricsLayoutTests
             var cpuRow = (FrameworkElement)window.FindName("CpuMetricButton");
             var ramRow = (FrameworkElement)window.FindName("RamMetricButton");
             var diskRow = (FrameworkElement)window.FindName("DiskGraph");
-            var cpuRamSeparator = (FrameworkElement)window.FindName("CpuRamSeparator");
-            var ramDiskSeparator = (FrameworkElement)window.FindName("RamDiskSeparator");
+            var ramTopSeparator = (FrameworkElement)window.FindName("RamTopSeparator");
+            var gpuTopSeparator = (FrameworkElement)window.FindName("GpuTopSeparator");
+            var diskTopSeparator = (FrameworkElement)window.FindName("DiskTopSeparator");
             var cpuRing = (FrameworkElement)window.FindName("CpuRingButton");
             var ramRing = (FrameworkElement)window.FindName("RamRingButton");
             var diskLed = (FrameworkElement)window.FindName("DiskActivityLed");
@@ -264,6 +269,7 @@ public class FloatingMetricsLayoutTests
             var diskBar = (FrameworkElement)window.FindName("DiskBarButton");
             var cpuItem = (MenuItem)window.FindName("WidgetCpuMeterItem");
             var ramItem = (MenuItem)window.FindName("WidgetRamMeterItem");
+            var gpuItem = (MenuItem)window.FindName("WidgetGpuMeterItem");
             var diskItem = (MenuItem)window.FindName("WidgetDiskMeterItem");
 
             foreach (var layout in Enum.GetValues<WidgetLayout>())
@@ -271,9 +277,12 @@ public class FloatingMetricsLayoutTests
                 window.SetLayoutMode(layout);
                 foreach (var element in new[] { cpuRow, ramRow, diskRow, cpuRing, ramRing, cpuBar, ramBar, diskBar })
                     Assert.Equal(Visibility.Visible, element.Visibility);
+                Assert.Equal(Visibility.Collapsed, ((FrameworkElement)window.FindName("GpuMetricButton")).Visibility);
+                Assert.Equal(Visibility.Collapsed, gpuTopSeparator.Visibility);
                 Assert.Equal(layout == WidgetLayout.Compact ? Visibility.Visible : Visibility.Collapsed, diskLed.Visibility);
                 Assert.True(cpuItem.IsChecked && ramItem.IsChecked && diskItem.IsChecked);
-                Assert.True(cpuItem.IsEnabled && ramItem.IsEnabled && diskItem.IsEnabled);
+                Assert.False(gpuItem.IsChecked);
+                Assert.True(cpuItem.IsEnabled && ramItem.IsEnabled && gpuItem.IsEnabled && diskItem.IsEnabled);
 
                 // The menu path hides a meter, refreshes the layout and persists through the shared settings.
                 ramItem.IsChecked = false;
@@ -285,8 +294,9 @@ public class FloatingMetricsLayoutTests
                 Assert.Equal(Visibility.Visible, cpuRow.Visibility);
                 Assert.Equal(Visibility.Collapsed, ramRow.Visibility);
                 Assert.Equal(Visibility.Collapsed, diskRow.Visibility);
-                Assert.Equal(Visibility.Collapsed, cpuRamSeparator.Visibility);
-                Assert.Equal(Visibility.Collapsed, ramDiskSeparator.Visibility);
+                Assert.Equal(Visibility.Collapsed, ramTopSeparator.Visibility);
+                Assert.Equal(Visibility.Collapsed, gpuTopSeparator.Visibility);
+                Assert.Equal(Visibility.Collapsed, diskTopSeparator.Visibility);
                 Assert.Equal(Visibility.Collapsed, ramRing.Visibility);
                 Assert.Equal(Visibility.Collapsed, diskLed.Visibility);
                 Assert.Equal(Visibility.Collapsed, ramBar.Visibility);
@@ -301,7 +311,7 @@ public class FloatingMetricsLayoutTests
                 Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Ram, true));
                 Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Disk, true));
                 window.RefreshMetricVisibility();
-                Assert.True(cpuItem.IsEnabled && ramItem.IsEnabled && diskItem.IsEnabled);
+                Assert.True(cpuItem.IsEnabled && ramItem.IsEnabled && gpuItem.IsEnabled && diskItem.IsEnabled);
                 Assert.Null(cpuItem.ToolTip);
             }
         }

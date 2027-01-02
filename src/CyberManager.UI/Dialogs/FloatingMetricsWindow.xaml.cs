@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -23,7 +24,8 @@ public enum WidgetMenuAction
     About,
     Exit,
     CpuPerformance,
-    MemoryPerformance
+    MemoryPerformance,
+    GpuPerformance
 }
 
 /// <summary>
@@ -52,21 +54,34 @@ public partial class FloatingMetricsWindow : Window
 
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
+    private static readonly Color GpuFallback = Color.FromRgb(0xF4, 0x72, 0xB6);
+
+    private const int GpuHistoryCapacity = 60;
 
     private readonly MetricToolTipContent _cpuTip;
     private readonly MetricToolTipContent _ramTip;
+    private readonly MetricToolTipContent _gpuTip;
     // The compact layout shows its own cards: a ToolTip can belong to one element at a time,
     // so sharing the expanded rows' tips between layouts would steal them back and forth.
     private readonly MetricToolTipContent _cpuRingTip;
     private readonly MetricToolTipContent _ramRingTip;
+    private readonly MetricToolTipContent _gpuRingTip;
+    private readonly List<float> _gpuHistory = new();
+    private readonly object _gpuResetSample = new();
+    private GpuTelemetrySnapshot? _gpuSnapshot;
+    private GpuTelemetrySnapshot? _gpuHistorySnapshot;
+    private bool _gpuPaused;
+    private bool _gpuAvailable;
+    private double _gpuPercent;
+    private string _gpuStatusKey = "GpuWarmingUp";
     private bool _positionApplied;
     private bool _hasMetricSample;
     private WidgetLayout _layoutMode;
     private bool _compactMode => _layoutMode == WidgetLayout.Compact;
     private int VisibleRingCount =>
-        (_settings.WidgetShowCpu ? 1 : 0) + (_settings.WidgetShowRam ? 1 : 0);
+        (_settings.WidgetShowCpu ? 1 : 0) + (_settings.WidgetShowRam ? 1 : 0) + (_settings.WidgetShowGpu ? 1 : 0);
     private int VisibleBarCount =>
-        (_settings.WidgetShowCpu ? 1 : 0) + (_settings.WidgetShowRam ? 1 : 0) + (_settings.WidgetShowDisk ? 1 : 0);
+        (_settings.WidgetShowCpu ? 1 : 0) + (_settings.WidgetShowRam ? 1 : 0) + (_settings.WidgetShowGpu ? 1 : 0) + (_settings.WidgetShowDisk ? 1 : 0);
     private double LayoutWidth => _layoutMode == WidgetLayout.Minimal
         ? Math.Max(MinimalWidth, BarWidth + VisibleBarCount * BarWidth)
         : _compactMode ? Math.Max(CompactWidth, CompactChromeWidth + VisibleRingCount * RingWidth) : ExpandedWidth;
@@ -126,8 +141,8 @@ public partial class FloatingMetricsWindow : Window
         var metricStyle = (Style)FindResource("WidgetMetricButton");
         DiskGraph.ApplyInteractionStyle(metricStyle);
         DiskActivityLed.ApplyInteractionStyle(metricStyle);
-        foreach (var button in new[] { CpuMetricButton, RamMetricButton, CpuRingButton, RamRingButton,
-            CpuBarButton, RamBarButton, DiskBarButton, DiskGraph.InteractionButton, DiskActivityLed.InteractionButton })
+        foreach (var button in new[] { CpuMetricButton, RamMetricButton, GpuMetricButton, CpuRingButton, RamRingButton, GpuRingButton,
+            CpuBarButton, RamBarButton, GpuBarButton, DiskBarButton, DiskGraph.InteractionButton, DiskActivityLed.InteractionButton })
             button.EnableWindowDrag(StopWidgetAnimationBeforeDrag, SyncLayoutToCurrentMonitor);
         _topmostGuard = new TopmostGuard(this);
         Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(WidgetMenu, (_, e) =>
@@ -138,8 +153,10 @@ public partial class FloatingMetricsWindow : Window
         });
         CpuRow.ToolTip = MetricToolTipContent.Create(out _cpuTip);
         RamRow.ToolTip = MetricToolTipContent.Create(out _ramTip);
+        GpuRow.ToolTip = MetricToolTipContent.Create(out _gpuTip);
         CpuRingColumn.ToolTip = MetricToolTipContent.Create(out _cpuRingTip);
         RamRingColumn.ToolTip = MetricToolTipContent.Create(out _ramRingTip);
+        GpuRingColumn.ToolTip = MetricToolTipContent.Create(out _gpuRingTip);
         CyberManagerWindowChrome.Apply(this, 12);
         _layoutMode = _settings.ResolveWidgetLayout(null);
         ApplyCompactLayout();
@@ -292,6 +309,7 @@ public partial class FloatingMetricsWindow : Window
             UpdateBarValues();
             UpdateMetricToolTips();
         }
+        UpdateGpuPresentation();
     }
 
     /// <summary>
@@ -303,22 +321,28 @@ public partial class FloatingMetricsWindow : Window
         _settings.EnsureVisibleWidgetMetric();
         var cpu = _settings.WidgetShowCpu;
         var ram = _settings.WidgetShowRam;
+        var gpu = _settings.WidgetShowGpu;
         var disk = _settings.WidgetShowDisk;
 
         CpuMetricButton.Visibility = Visible(cpu);
         RamMetricButton.Visibility = Visible(ram);
+        GpuMetricButton.Visibility = Visible(gpu);
         DiskGraph.Visibility = Visible(disk);
-        CpuRamSeparator.Visibility = Visible(cpu && ram);
-        RamDiskSeparator.Visibility = Visible(ram && disk);
+        RamTopSeparator.Visibility = Visible(ram && cpu);
+        GpuTopSeparator.Visibility = Visible(gpu && (cpu || ram));
+        DiskTopSeparator.Visibility = Visible(disk && (cpu || ram || gpu));
         CpuRingButton.Visibility = Visible(cpu);
         RamRingButton.Visibility = Visible(ram);
+        GpuRingButton.Visibility = Visible(gpu);
         CpuBarButton.Visibility = Visible(cpu);
         RamBarButton.Visibility = Visible(ram);
+        GpuBarButton.Visibility = Visible(gpu);
         DiskBarButton.Visibility = Visible(disk);
         DiskActivityLed.Visibility = _compactMode && disk ? Visibility.Visible : Visibility.Collapsed;
 
         WidgetCpuMeterItem.IsChecked = cpu;
         WidgetRamMeterItem.IsChecked = ram;
+        WidgetGpuMeterItem.IsChecked = gpu;
         WidgetDiskMeterItem.IsChecked = disk;
         UpdateMeterMenuAvailability();
     }
@@ -336,6 +360,7 @@ public partial class FloatingMetricsWindow : Window
             UpdateBarValues();
             UpdateMetricToolTips();
         }
+        UpdateGpuPresentation();
     }
 
     private void UpdateMeterMenuAvailability()
@@ -351,6 +376,7 @@ public partial class FloatingMetricsWindow : Window
 
         Apply(WidgetCpuMeterItem, _settings.WidgetShowCpu);
         Apply(WidgetRamMeterItem, _settings.WidgetShowRam);
+        Apply(WidgetGpuMeterItem, _settings.WidgetShowGpu);
         Apply(WidgetDiskMeterItem, _settings.WidgetShowDisk);
     }
 
@@ -392,18 +418,22 @@ public partial class FloatingMetricsWindow : Window
         Title = Strings.T("FloatingWidget");
         DiskActivityLed.RefreshLocalization();
         DiskGraph.RefreshLocalization();
-        CpuBarLabel.Text = Strings.T("Cpu"); RamBarLabel.Text = Strings.T("Ram"); DiskBarLabel.Text = Strings.T("DiskLedLabel");
+        CpuBarLabel.Text = Strings.T("Cpu"); RamBarLabel.Text = Strings.T("Ram"); GpuBarLabel.Text = Strings.T("Gpu"); DiskBarLabel.Text = Strings.T("DiskLedLabel");
         Brand.ToolTip = Strings.T("WidgetBrandHint");
         AutomationProperties.SetName(Brand, Strings.T("AboutCyberManager"));
         foreach (var button in new[] { CpuMetricButton, CpuRingButton, CpuBarButton })
             AutomationProperties.SetName(button, Strings.T("OpenCpuPerformance"));
         foreach (var button in new[] { RamMetricButton, RamRingButton, RamBarButton })
             AutomationProperties.SetName(button, Strings.T("OpenMemoryPerformance"));
+        foreach (var button in new[] { GpuMetricButton, GpuRingButton, GpuBarButton })
+            AutomationProperties.SetName(button, Strings.T("OpenGpuPerformance"));
         AutomationProperties.SetName(DiskBarButton, Strings.T("OpenDiskPerformance"));
         CpuLabel.Text = Strings.T("Cpu");
         RamLabel.Text = Strings.T("Ram");
+        GpuLabel.Text = Strings.T("Gpu");
         CpuRingLabel.Text = Strings.T("Cpu");
         RamRingLabel.Text = Strings.T("Ram");
+        GpuRingLabel.Text = Strings.T("Gpu");
         CloseButton.ToolTip = HotkeyToolTipContent.WithShortcut(Strings.T("CloseWidget"), KeyboardShortcuts.Close);
         AutomationProperties.SetName(CloseButton, Strings.T("CloseWidget"));
         MoreButton.ToolTip = Strings.T("MoreOptions");
@@ -418,6 +448,7 @@ public partial class FloatingMetricsWindow : Window
         WidgetSmallItem.Header = Strings.T("WidgetSmall");
         WidgetCpuMeterItem.Header = Strings.T("Cpu");
         WidgetRamMeterItem.Header = Strings.T("Ram");
+        WidgetGpuMeterItem.Header = Strings.T("Gpu");
         WidgetDiskMeterItem.Header = Strings.T("DiskLedLabel");
         UpdateMeterMenuAvailability();
         WidgetShowItem.Header = Strings.T("ShowMainWindow");
@@ -436,6 +467,99 @@ public partial class FloatingMetricsWindow : Window
             UpdateMetricValueColors();
             UpdateMetricToolTips();
         }
+        UpdateGpuPresentation();
+    }
+
+    /// <summary>
+    /// Pushes a GPU sample into the widget. The displayed value is the busiest hardware adapter,
+    /// software adapters are excluded, and the history resets whenever sampling stops or the
+    /// counters are unavailable so the sparkline never draws stale data.
+    /// </summary>
+    public void UpdateGpuMetrics(GpuTelemetrySnapshot? snapshot, bool paused = false)
+    {
+        _gpuSnapshot = snapshot;
+        _gpuPaused = paused;
+        var fresh = snapshot is not null && Stopwatch.GetElapsedTime(snapshot.Timestamp) <= TimeSpan.FromSeconds(3);
+        var admissible = snapshot is not null && fresh && !paused && snapshot.Status == GpuMetricsStatus.Ready
+            ? HardwareGpuAdapters(snapshot).Where(adapter => adapter.Usage is not null).ToArray()
+            : [];
+        _gpuAvailable = admissible.Length > 0;
+        _gpuPercent = _gpuAvailable ? admissible.Max(adapter => Math.Clamp(adapter.Usage!.Percent, 0, 100)) : 0;
+        _gpuStatusKey = paused ? "GpuPaused"
+            : snapshot is null ? "GpuWarmingUp"
+            : !fresh ? "GpuUnavailable"
+            : snapshot.Status == GpuMetricsStatus.WarmingUp ? "GpuWarmingUp"
+            : _gpuAvailable ? "" : "GpuUnavailable";
+
+        UpdateGpuHistory(snapshot);
+        UpdateGpuPresentation();
+    }
+
+    private static GpuAdapterMeasurement[] HardwareGpuAdapters(GpuTelemetrySnapshot snapshot) =>
+        snapshot.Adapters.Where(adapter => adapter.Hardware?.IsSoftware != true).ToArray();
+
+    private void UpdateGpuHistory(GpuTelemetrySnapshot? snapshot)
+    {
+        if (_gpuAvailable && snapshot is not null)
+        {
+            if (ReferenceEquals(snapshot, _gpuHistorySnapshot)) return;
+            _gpuHistorySnapshot = snapshot;
+            _gpuHistory.Add((float)_gpuPercent);
+            if (_gpuHistory.Count > GpuHistoryCapacity)
+                _gpuHistory.RemoveRange(0, _gpuHistory.Count - GpuHistoryCapacity);
+            GpuSparkline.UpdateHistory(_gpuHistory.ToArray(), null, snapshot, GpuMetricsCollector.SampleInterval);
+            return;
+        }
+
+        if (_gpuHistory.Count == 0 && _gpuHistorySnapshot is null) return;
+        _gpuHistory.Clear();
+        _gpuHistorySnapshot = null;
+        GpuSparkline.UpdateHistory(Array.Empty<float>(), null, _gpuResetSample, GpuMetricsCollector.SampleInterval);
+    }
+
+    private void UpdateGpuPresentation()
+    {
+        var gpuBrush = UsageHeat.Solid(_gpuPercent, UsageHeat.FromResource("GpuColor", GpuFallback));
+        var value = _gpuAvailable ? $"{_gpuPercent:F1}%" : "—";
+        GpuValueText.Text = value;
+        GpuValueText.Foreground = gpuBrush;
+        GpuRing.Percent = _gpuAvailable ? _gpuPercent : 0;
+        GpuRingValueText.Text = value;
+        GpuRingValueText.Foreground = gpuBrush;
+        GpuBarFill.Height = _gpuAvailable ? Math.Clamp(_gpuPercent, 0, 100) * 0.64 : 0;
+        GpuBarValue.Text = _gpuAvailable ? $"{_gpuPercent:F0}%" : "—";
+        GpuBar.ToolTip = _gpuAvailable
+            ? Strings.T("Gpu") + $": {_gpuPercent:F1}%"
+            : Strings.T(_gpuStatusKey);
+
+        var detail = BuildGpuDetail();
+        _gpuTip.SetContent(Strings.T("Gpu"), value, gpuBrush, detail,
+            _gpuAvailable ? Strings.T("HistorySamples", _gpuHistory.Count) : null);
+        _gpuRingTip.SetContent(Strings.T("Gpu"), value, gpuBrush, detail);
+    }
+
+    private string BuildGpuDetail()
+    {
+        if (_gpuPaused) return Strings.T("GpuPaused");
+        if (_gpuSnapshot is null) return Strings.T("GpuWarmingUp");
+        if (Stopwatch.GetElapsedTime(_gpuSnapshot.Timestamp) > TimeSpan.FromSeconds(3)) return Strings.T("GpuUnavailable");
+        if (_gpuSnapshot.Status == GpuMetricsStatus.WarmingUp) return Strings.T("GpuWarmingUp");
+        if (_gpuSnapshot.Status != GpuMetricsStatus.Ready) return Strings.T("GpuUnavailable");
+
+        var adapters = HardwareGpuAdapters(_gpuSnapshot);
+        if (adapters.Length == 0) return Strings.T("GpuUnavailable");
+        var lines = new List<string>(adapters.Length);
+        for (var index = 0; index < adapters.Length; index++)
+        {
+            var adapter = adapters[index];
+            var label = Strings.T("GpuNumber", index);
+            if (!string.IsNullOrWhiteSpace(adapter.Hardware?.Model)) label += $" · {adapter.Hardware.Model}";
+            var usage = adapter.Usage;
+            var line = $"{label}: {(usage is null ? "—" : $"{usage.Percent:F1}%")}";
+            if (usage?.BusiestEngine is { } engine) line += $" · {engine.Kind}";
+            lines.Add(line);
+        }
+        return string.Join("\n", lines);
     }
 
     public void ApplyAlwaysOnTop(bool onTop)
@@ -581,7 +705,11 @@ public partial class FloatingMetricsWindow : Window
 
     private void Window_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (!IsVisible) StopLayoutTransition();
+        if (!IsVisible)
+        {
+            StopLayoutTransition();
+            UpdateGpuMetrics(null);
+        }
         // Coming back from a hidden period, the display layout may have changed meanwhile.
         if (IsVisible && _positionApplied) MoveOnScreen(Left, Top);
     }
@@ -667,6 +795,9 @@ public partial class FloatingMetricsWindow : Window
     /// </summary>
     public bool ShowsDiskLamp => IsVisible && _settings.WidgetShowDisk && _layoutMode != WidgetLayout.Minimal;
 
+    /// <summary>Whether the host should sample GPU counters for this widget.</summary>
+    public bool ShowsGpu => IsVisible && _settings.WidgetShowGpu;
+
     private void UpdateBarValues()
     {
         CpuBarFill.Height = Math.Clamp(_cpuPercent, 0, 100) * 0.64;
@@ -681,6 +812,7 @@ public partial class FloatingMetricsWindow : Window
     }
     private void CpuActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.CpuPerformance);
     private void RamActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.MemoryPerformance);
+    private void GpuActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.GpuPerformance);
     private void DiskActivity_Click(object sender, RoutedEventArgs e) => MenuActionRequested?.Invoke(WidgetMenuAction.DiskPerformance);
 
     private void Root_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -754,7 +886,8 @@ public partial class FloatingMetricsWindow : Window
     private void WidgetMeter_Click(object sender, RoutedEventArgs e)
     {
         var metric = ReferenceEquals(sender, WidgetCpuMeterItem) ? WidgetMetric.Cpu
-            : ReferenceEquals(sender, WidgetRamMeterItem) ? WidgetMetric.Ram : WidgetMetric.Disk;
+            : ReferenceEquals(sender, WidgetRamMeterItem) ? WidgetMetric.Ram
+            : ReferenceEquals(sender, WidgetGpuMeterItem) ? WidgetMetric.Gpu : WidgetMetric.Disk;
         var item = (MenuItem)sender;
         var visible = item.IsChecked;
         if (!_settings.SetWidgetMetricVisible(metric, visible))

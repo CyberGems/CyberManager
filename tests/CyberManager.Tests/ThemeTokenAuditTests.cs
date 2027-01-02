@@ -34,13 +34,34 @@ public class ThemeTokenAuditTests
         Assert.Equal(expected, brush.Color);
     }
 
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public void EveryFaceSeedsGpuBrushFillAndColor(AppTheme theme)
+    {
+        var resources = new ResourceDictionary();
+        ThemeManager.FillResources(resources, theme, AccentTints.DefaultId);
+
+        var brush = Assert.IsType<SolidColorBrush>(resources["GpuBrush"]);
+        var fill = Assert.IsType<SolidColorBrush>(resources["GpuFillBrush"]);
+        var color = Assert.IsType<Color>(resources["GpuColor"]);
+        Assert.Equal(brush.Color, color);
+        Assert.Equal(brush.Color.R, fill.Color.R);
+        Assert.Equal(brush.Color.G, fill.Color.G);
+        Assert.Equal(brush.Color.B, fill.Color.B);
+        Assert.True(fill.Color.A < 255, "the GPU fill must stay translucent");
+        foreach (var other in new[] { "CpuBrush", "RamBrush", "DiskBrush" })
+            Assert.NotEqual(((SolidColorBrush)resources[other]).Color, brush.Color);
+    }
+
     [Fact]
     public void SparklineHosts_UseTheThemeGraphGridBrush()
     {
         foreach (var (file, count) in new[]
         {
             ("MainWindow.xaml", 2),
-            (Path.Combine("Dialogs", "FloatingMetricsWindow.xaml"), 2),
+            (Path.Combine("Dialogs", "FloatingMetricsWindow.xaml"), 3),
             (Path.Combine("Controls", "DiskMetricDisplay.xaml"), 1),
         })
         {

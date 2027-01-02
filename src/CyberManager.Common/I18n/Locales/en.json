@@ -380,6 +380,7 @@
   "OpenCpuPerformance": "Open CPU performance",
   "OpenMemoryPerformance": "Open memory performance",
   "OpenDiskPerformance": "Open disk performance",
+  "OpenGpuPerformance": "Open GPU performance",
   "AllDisksCombined": "All disks combined",
   "DiskNumber": "Disk {0}",
   "DiskSelection": "Select a physical disk or all disks",
