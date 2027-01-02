@@ -175,6 +175,9 @@ public class AppSettingsTests
             WidgetVisible = true,
             WidgetAlwaysOnTop = false,
             WidgetCompactMode = true,
+            WidgetShowCpu = false,
+            WidgetShowRam = false,
+            WidgetShowDisk = false,
             WidgetBoundsSaved = true,
             WidgetLeft = 400,
             WidgetTop = 300,
@@ -210,6 +213,9 @@ public class AppSettingsTests
         Assert.False(settings.WidgetVisible);
         Assert.True(settings.WidgetAlwaysOnTop);
         Assert.False(settings.WidgetCompactMode);
+        Assert.True(settings.WidgetShowCpu);
+        Assert.True(settings.WidgetShowRam);
+        Assert.True(settings.WidgetShowDisk);
         Assert.False(settings.WidgetBoundsSaved);
         Assert.Equal(0, settings.WidgetLeft);
         Assert.Equal(0, settings.WidgetTop);
@@ -248,6 +254,26 @@ public class AppSettingsTests
         Assert.False(settings.WidgetCompactMode);
         Assert.Empty(settings.WidgetCompactByMonitor);
         Assert.False(settings.WidgetBoundsSaved);
+        Assert.True(settings.WidgetShowCpu);
+        Assert.True(settings.WidgetShowRam);
+        Assert.True(settings.WidgetShowDisk);
+    }
+
+    [Fact]
+    public void AppSettings_WidgetMeters_KeepAtLeastOneVisible()
+    {
+        var settings = new AppSettings();
+        Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Ram, false));
+        Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Disk, false));
+        Assert.Equal(1, settings.VisibleWidgetMetricCount);
+        Assert.False(settings.SetWidgetMetricVisible(WidgetMetric.Cpu, false));
+        Assert.True(settings.WidgetShowCpu);
+        Assert.False(settings.SetWidgetMetricVisible((WidgetMetric)99, false));
+
+        Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Ram, true));
+        Assert.Equal(2, settings.VisibleWidgetMetricCount);
+        Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Cpu, false));
+        Assert.False(settings.WidgetShowCpu);
     }
 
     [Fact]

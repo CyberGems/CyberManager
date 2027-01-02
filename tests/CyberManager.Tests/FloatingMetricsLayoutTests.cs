@@ -240,6 +240,74 @@ public class FloatingMetricsLayoutTests
         finally { window.Close(); }
     });
 
+    [Theory]
+    [InlineData(AppTheme.CyberManager)]
+    [InlineData(AppTheme.Gray)]
+    [InlineData(AppTheme.Light)]
+    public Task HiddenMetersCollapseEveryLayoutAndKeepOneVisible(AppTheme theme) => OnSta(() =>
+    {
+        using var scope = Strings.UseLanguage(Lang.English);
+        var settings = new AppSettings { WidgetAlwaysOnTop = false };
+        var window = new FloatingMetricsWindow(settings, CreateResources(theme));
+        try
+        {
+            var cpuRow = (FrameworkElement)window.FindName("CpuMetricButton");
+            var ramRow = (FrameworkElement)window.FindName("RamMetricButton");
+            var diskRow = (FrameworkElement)window.FindName("DiskGraph");
+            var cpuRamSeparator = (FrameworkElement)window.FindName("CpuRamSeparator");
+            var ramDiskSeparator = (FrameworkElement)window.FindName("RamDiskSeparator");
+            var cpuRing = (FrameworkElement)window.FindName("CpuRingButton");
+            var ramRing = (FrameworkElement)window.FindName("RamRingButton");
+            var diskLed = (FrameworkElement)window.FindName("DiskActivityLed");
+            var cpuBar = (FrameworkElement)window.FindName("CpuBarButton");
+            var ramBar = (FrameworkElement)window.FindName("RamBarButton");
+            var diskBar = (FrameworkElement)window.FindName("DiskBarButton");
+            var cpuItem = (MenuItem)window.FindName("WidgetCpuMeterItem");
+            var ramItem = (MenuItem)window.FindName("WidgetRamMeterItem");
+            var diskItem = (MenuItem)window.FindName("WidgetDiskMeterItem");
+
+            foreach (var layout in Enum.GetValues<WidgetLayout>())
+            {
+                window.SetLayoutMode(layout);
+                foreach (var element in new[] { cpuRow, ramRow, diskRow, cpuRing, ramRing, cpuBar, ramBar, diskBar })
+                    Assert.Equal(Visibility.Visible, element.Visibility);
+                Assert.Equal(layout == WidgetLayout.Compact ? Visibility.Visible : Visibility.Collapsed, diskLed.Visibility);
+                Assert.True(cpuItem.IsChecked && ramItem.IsChecked && diskItem.IsChecked);
+                Assert.True(cpuItem.IsEnabled && ramItem.IsEnabled && diskItem.IsEnabled);
+
+                // The menu path hides a meter, refreshes the layout and persists through the shared settings.
+                ramItem.IsChecked = false;
+                ramItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Assert.False(settings.WidgetShowRam);
+                Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Disk, false));
+                window.RefreshMetricVisibility();
+
+                Assert.Equal(Visibility.Visible, cpuRow.Visibility);
+                Assert.Equal(Visibility.Collapsed, ramRow.Visibility);
+                Assert.Equal(Visibility.Collapsed, diskRow.Visibility);
+                Assert.Equal(Visibility.Collapsed, cpuRamSeparator.Visibility);
+                Assert.Equal(Visibility.Collapsed, ramDiskSeparator.Visibility);
+                Assert.Equal(Visibility.Collapsed, ramRing.Visibility);
+                Assert.Equal(Visibility.Collapsed, diskLed.Visibility);
+                Assert.Equal(Visibility.Collapsed, ramBar.Visibility);
+                Assert.Equal(Visibility.Collapsed, diskBar.Visibility);
+                Assert.Equal(Visibility.Visible, cpuBar.Visibility);
+                Assert.True(cpuItem.IsChecked);
+                Assert.False(cpuItem.IsEnabled);
+                Assert.NotNull(cpuItem.ToolTip);
+                Assert.False(settings.SetWidgetMetricVisible(WidgetMetric.Cpu, false));
+                Assert.True(settings.WidgetShowCpu);
+
+                Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Ram, true));
+                Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Disk, true));
+                window.RefreshMetricVisibility();
+                Assert.True(cpuItem.IsEnabled && ramItem.IsEnabled && diskItem.IsEnabled);
+                Assert.Null(cpuItem.ToolTip);
+            }
+        }
+        finally { window.Close(); }
+    });
+
     private static ResourceDictionary CreateResources(AppTheme theme)
     {
         var resources = new ResourceDictionary

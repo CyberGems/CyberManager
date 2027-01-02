@@ -304,6 +304,8 @@
   "WidgetLarge": "Grande · grafici",
   "WidgetMedium": "Medio · anelli",
   "WidgetSmall": "Piccolo · barre",
+  "WidgetMeters": "Indicatori",
+  "WidgetKeepOneMetric": "Almeno un indicatore deve rimanere visibile.",
   "WidgetBrandHint": "Fai clic per aprire Informazioni; trascina per spostare.",
   "StartupOpenLocation": "Apri percorso file",
   "StartupFileProperties": "Proprietà",

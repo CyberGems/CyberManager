@@ -304,6 +304,8 @@
   "WidgetLarge": "Grande · gráficos",
   "WidgetMedium": "Mediano · anillos",
   "WidgetSmall": "Pequeño · barras",
+  "WidgetMeters": "Medidores",
+  "WidgetKeepOneMetric": "Al menos un medidor debe permanecer visible.",
   "WidgetBrandHint": "Haz clic para abrir Acerca de; arrastra para mover.",
   "StartupOpenLocation": "Abrir ubicación del archivo",
   "StartupFileProperties": "Propiedades",

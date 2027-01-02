@@ -304,6 +304,8 @@
   "WidgetLarge": "Groß · Diagramme",
   "WidgetMedium": "Mittel · Ringe",
   "WidgetSmall": "Klein · Balken",
+  "WidgetMeters": "Anzeigen",
+  "WidgetKeepOneMetric": "Mindestens eine Anzeige muss sichtbar bleiben.",
   "WidgetBrandHint": "Klicken für die App-Informationen; ziehen zum Verschieben.",
   "StartupOpenLocation": "Dateipfad öffnen",
   "StartupFileProperties": "Eigenschaften",
