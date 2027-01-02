@@ -181,7 +181,7 @@ Plenty of task managers freeze under heavy load or bury basic features behind co
 
 ### 📊 System Monitoring
 - **Animated Metric Histories**: CPU, RAM, and system activity graphs move smoothly between real samples across the main window, Performance views, and floating widget. Sampling frequency is unchanged; animation pauses for hidden graphs or minimized windows and respects Windows animation settings. Graph and metric tooltips appear after a short dwell and close as soon as the pointer leaves their target, even if it would land over the tooltip
-- **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium CPU/RAM rings with a disk LED, or three small vertical usage bars.
+- **Floating Metrics Widget**: choose large CPU/RAM/disk graphs, medium usage rings with a disk LED, or small vertical usage bars. Turn on an optional GPU meter and show or hide each meter from the **Meters** submenu as long as one stays visible.
   Size is remembered per display; double-click the background to cycle sizes. Click a metric to open its Performance section. Click the
   branding for About; drag the branding or any metric to move. More opens and closes its menu; `Alt+Shift+F1` toggles the widget
 - **Disk Activity LED**: See read (green), write (red), or simultaneous activity (amber) beside the DISK caption in the Full card, the Compact Disk column header and the widget's expanded graph, plus the widget's compact layout. The Compact header carries the system-wide CPU, RAM and disk totals one step above the row text. Its own 100 ms probe keeps short bursts visible, and the tooltip names the current state. Click the Full card, widget or Compact header LED, or press `Ctrl+4`, to open disk performance
