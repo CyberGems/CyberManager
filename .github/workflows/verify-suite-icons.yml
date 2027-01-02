@@ -29,6 +29,6 @@ jobs:
         run: ./.github/scripts/verify-installer-icon.ps1
 
       - name: Refresh About icons from official app repositories
-        uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@f2d1d8996030ae8a4edc269c20634fd5a005ac2e
+        uses: CyberGems/CyberSnap/.github/actions/sync-suite-icons@a1a65d4f4ba86ea200a06bbc4f8043725833ab8c
         with:
           config: .github/about-icons.json
