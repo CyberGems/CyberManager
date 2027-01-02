@@ -29,6 +29,22 @@ public partial class DiskMetricDisplay : UserControl
     public static readonly DependencyProperty LedSizeProperty = DependencyProperty.Register(
         nameof(LedSize), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(8.0));
     public double LedSize { get => (double)GetValue(LedSizeProperty); set => SetValue(LedSizeProperty, value); }
+
+    public static readonly DependencyProperty ValueFontSizeProperty = DependencyProperty.Register(
+        nameof(ValueFontSize), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(13.5));
+    public double ValueFontSize { get => (double)GetValue(ValueFontSizeProperty); set => SetValue(ValueFontSizeProperty, value); }
+
+    public static readonly DependencyProperty ContentMarginProperty = DependencyProperty.Register(
+        nameof(ContentMargin), typeof(Thickness), typeof(DiskMetricDisplay), new PropertyMetadata(new Thickness(10, 3, 10, 3)));
+    public Thickness ContentMargin { get => (Thickness)GetValue(ContentMarginProperty); set => SetValue(ContentMarginProperty, value); }
+
+    public static readonly DependencyProperty LabelMarginProperty = DependencyProperty.Register(
+        nameof(LabelMargin), typeof(Thickness), typeof(DiskMetricDisplay), new PropertyMetadata(new Thickness(0, 0, 10, 0)));
+    public Thickness LabelMargin { get => (Thickness)GetValue(LabelMarginProperty); set => SetValue(LabelMarginProperty, value); }
+
+    public static readonly DependencyProperty GraphHeightProperty = DependencyProperty.Register(
+        nameof(GraphHeight), typeof(double), typeof(DiskMetricDisplay), new PropertyMetadata(28.0));
+    public double GraphHeight { get => (double)GetValue(GraphHeightProperty); set => SetValue(GraphHeightProperty, value); }
     private readonly MetricToolTipContent _tip;
     private readonly ContentControl _actionHint = new() { Margin = new Thickness(0, 8, 0, 0) };
     private DiskTelemetrySnapshot _snapshot = new();
