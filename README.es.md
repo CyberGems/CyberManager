@@ -181,8 +181,8 @@ Muchos gestores de tareas se congelan bajo carga intensiva o esconden funciones 
 
 ### 📊 Monitorización del sistema
 - **Historiales de métricas animados**: los gráficos de CPU, RAM y actividad del sistema avanzan suavemente entre muestras reales en la ventana principal, Rendimiento y el widget flotante. Se conserva la frecuencia de muestreo; la animación se pausa cuando el gráfico está oculto o su ventana minimizada y respeta la configuración de animaciones de Windows. Los tooltips de los gráficos y las métricas aparecen tras una breve pausa y se cierran en cuanto el puntero sale de su elemento de activación, aunque caiga sobre el propio tooltip
-- **Widget flotante de métricas**: elige gráficos grandes de CPU/RAM/disco, anillos medianos de CPU/RAM con LED de disco o tres barras
-  verticales pequeñas. El tamaño se recuerda por pantalla; un doble clic en el fondo alterna los tamaños. Pulsa una métrica para abrir su
+- **Widget flotante de métricas**: elige gráficos grandes de CPU/RAM/disco, anillos medianos de uso con LED de disco o barras
+  verticales pequeñas. Activa un medidor GPU opcional y muestra u oculta cada medidor desde el submenú **Medidores** mientras quede al menos uno visible. El tamaño se recuerda por pantalla; un doble clic en el fondo alterna los tamaños. Pulsa una métrica para abrir su
   sección de Rendimiento. Pulsa el branding para abrir Acerca de; arrastra el branding o cualquier métrica para mover. More abre y cierra su
   menú; `Alt+Shift+F1` muestra u oculta el widget
 - **LED de actividad de discos**: distingue lectura (verde), escritura (rojo) o ambas (ámbar) junto al texto DISK de la tarjeta del modo Completo, de la cabecera de la columna Disco en modo Compacto y del gráfico expandido del widget, además del diseño compacto del widget. La cabecera compacta muestra los totales del sistema de CPU, RAM y disco un paso por encima del texto de las filas. Su propio sondeo a 100 ms mantiene visibles los destellos breves y el tooltip nombra el estado actual. Pulsa el LED de la tarjeta completa, del widget o de la cabecera compacta, o usa `Ctrl+4`, para abrir el rendimiento de discos
