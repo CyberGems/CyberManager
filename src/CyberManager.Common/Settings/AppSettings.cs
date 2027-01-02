@@ -10,7 +10,7 @@ namespace CyberManager.Common.Settings;
 
 public enum WidgetLayout { Expanded, Compact, Minimal }
 
-public enum WidgetMetric { Cpu, Ram, Disk }
+public enum WidgetMetric { Cpu, Ram, Disk, Gpu }
 
 public enum AppTheme { CyberManager, Gray, Light }
 
@@ -124,6 +124,7 @@ public sealed class AppSettings
     public bool WidgetShowCpu { get; set; } = true;
     public bool WidgetShowRam { get; set; } = true;
     public bool WidgetShowDisk { get; set; } = true;
+    public bool WidgetShowGpu { get; set; }
     /// <summary>
     /// Layout the user picked on each display, keyed by the monitor device name. The widget is
     /// moved between screens often, and a small secondary display usually wants the compact
@@ -554,6 +555,7 @@ public sealed class AppSettings
         WidgetShowCpu = defaults.WidgetShowCpu;
         WidgetShowRam = defaults.WidgetShowRam;
         WidgetShowDisk = defaults.WidgetShowDisk;
+        WidgetShowGpu = defaults.WidgetShowGpu;
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;
@@ -601,11 +603,12 @@ public sealed class AppSettings
         WidgetMetric.Cpu => WidgetShowCpu,
         WidgetMetric.Ram => WidgetShowRam,
         WidgetMetric.Disk => WidgetShowDisk,
+        WidgetMetric.Gpu => WidgetShowGpu,
         _ => false
     };
 
     public int VisibleWidgetMetricCount =>
-        (WidgetShowCpu ? 1 : 0) + (WidgetShowRam ? 1 : 0) + (WidgetShowDisk ? 1 : 0);
+        (WidgetShowCpu ? 1 : 0) + (WidgetShowRam ? 1 : 0) + (WidgetShowDisk ? 1 : 0) + (WidgetShowGpu ? 1 : 0);
 
     /// <summary>
     /// Toggles one widget meter. Turning off the last visible meter is refused so the widget
@@ -621,6 +624,7 @@ public sealed class AppSettings
             case WidgetMetric.Cpu: WidgetShowCpu = visible; break;
             case WidgetMetric.Ram: WidgetShowRam = visible; break;
             case WidgetMetric.Disk: WidgetShowDisk = visible; break;
+            case WidgetMetric.Gpu: WidgetShowGpu = visible; break;
         }
         return true;
     }

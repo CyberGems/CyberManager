@@ -178,6 +178,7 @@ public class AppSettingsTests
             WidgetShowCpu = false,
             WidgetShowRam = false,
             WidgetShowDisk = false,
+            WidgetShowGpu = true,
             WidgetBoundsSaved = true,
             WidgetLeft = 400,
             WidgetTop = 300,
@@ -216,6 +217,7 @@ public class AppSettingsTests
         Assert.True(settings.WidgetShowCpu);
         Assert.True(settings.WidgetShowRam);
         Assert.True(settings.WidgetShowDisk);
+        Assert.False(settings.WidgetShowGpu);
         Assert.False(settings.WidgetBoundsSaved);
         Assert.Equal(0, settings.WidgetLeft);
         Assert.Equal(0, settings.WidgetTop);
@@ -257,6 +259,7 @@ public class AppSettingsTests
         Assert.True(settings.WidgetShowCpu);
         Assert.True(settings.WidgetShowRam);
         Assert.True(settings.WidgetShowDisk);
+        Assert.False(settings.WidgetShowGpu);
     }
 
     [Fact]
@@ -274,6 +277,9 @@ public class AppSettingsTests
         Assert.Equal(2, settings.VisibleWidgetMetricCount);
         Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Cpu, false));
         Assert.False(settings.WidgetShowCpu);
+        Assert.True(settings.SetWidgetMetricVisible(WidgetMetric.Gpu, true));
+        Assert.Equal(2, settings.VisibleWidgetMetricCount);
+        Assert.True(settings.WidgetShowGpu);
     }
 
     [Fact]

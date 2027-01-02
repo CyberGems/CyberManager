@@ -433,13 +433,16 @@ if (APP === 'CyberManager') {
   if (!gpuSampling.includes('Task.Run(() => collector.Sample(identities, includeAdapters))') ||
       !gpuSampling.includes('Interlocked.Exchange(ref _gpuInFlight, 1)') ||
       !gpuSampling.includes('CurrentTab == MainTab.Processes') ||
+      !gpuSampling.includes('SamplingWidgetGpu') ||
+      !gpuSampling.includes('_metricsWidget?.UpdateGpuMetrics') ||
       !gpuSampling.includes('_gpuTimer.Stop()') ||
       !mainSource.includes('StopGpuSampling()') ||
       !mainSource.includes('App.Settings.ShowGpuPercentColumn = column.Visibility == Visibility.Visible') ||
       !mainSource.includes('App.Settings.ShowGpuEngineColumn = column.Visibility == Visibility.Visible') ||
       !gpuPreferences.includes('public bool ShowGpuPercentColumn { get; set; }') ||
-      !gpuPreferences.includes('public bool ShowGpuEngineColumn { get; set; }')) {
-    console.error('SMOKE FAIL CyberManager - optional GPU columns must default off, persist independently and control background sampling');
+      !gpuPreferences.includes('public bool ShowGpuEngineColumn { get; set; }') ||
+      !gpuPreferences.includes('public bool WidgetShowGpu { get; set; }')) {
+    console.error('SMOKE FAIL CyberManager - optional GPU columns and widget meter must default off, persist independently and share background sampling');
     process.exit(1);
   }
   console.log('SMOKE PASS CyberManager optional GPU column preferences and sampling lifecycle');
@@ -802,6 +805,14 @@ if (APP === 'CyberManager') {
       !widgetCsSource.includes('SetWidgetMetricVisible') ||
       !widgetCsSource.includes('EnsureVisibleWidgetMetric')) {
     console.error('SMOKE FAIL CyberManager - the widget lost its per-meter visibility menu or minimum-one guard');
+    process.exit(1);
+  }
+  if (!widgetXamlSource.includes('x:Name="GpuMetricButton"') ||
+      !widgetXamlSource.includes('x:Name="GpuRing"') ||
+      !widgetXamlSource.includes('x:Name="GpuBarButton"') ||
+      !widgetCsSource.includes('ShowsGpu => IsVisible && _settings.WidgetShowGpu') ||
+      !widgetCsSource.includes('GpuHistoryCapacity')) {
+    console.error('SMOKE FAIL CyberManager - the widget lost its optional GPU meter or history');
     process.exit(1);
   }
   if (!widgetCsSource.includes('ResolveWidgetLayout') || !widgetCsSource.includes('SizeToContent.Manual')) {

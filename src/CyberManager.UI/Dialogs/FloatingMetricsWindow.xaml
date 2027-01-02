@@ -127,6 +127,7 @@
                 </MenuItem.Icon>
                 <MenuItem x:Name="WidgetCpuMeterItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetMeter_Click"/>
                 <MenuItem x:Name="WidgetRamMeterItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetMeter_Click"/>
+                <MenuItem x:Name="WidgetGpuMeterItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetMeter_Click"/>
                 <MenuItem x:Name="WidgetDiskMeterItem" IsCheckable="True" Style="{StaticResource ModernMenuItem}" Click="WidgetMeter_Click"/>
             </MenuItem>
 
@@ -284,7 +285,7 @@
                 </Grid>
                 </controls:DraggableWidgetButton>
 
-                <Border x:Name="CpuRamSeparator" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10"/>
+                <Border x:Name="RamTopSeparator" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10"/>
 
                 <controls:DraggableWidgetButton x:Name="RamMetricButton" Style="{StaticResource WidgetMetricButton}" Click="RamActivity_Click">
                 <Grid x:Name="RamRow"
@@ -316,7 +317,38 @@
                 </Grid>
                 </controls:DraggableWidgetButton>
 
-                <Border x:Name="RamDiskSeparator" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10"/>
+                <Border x:Name="GpuTopSeparator" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10"/>
+
+                <controls:DraggableWidgetButton x:Name="GpuMetricButton" Style="{StaticResource WidgetMetricButton}" Click="GpuActivity_Click">
+                <Grid x:Name="GpuRow"
+                      ToolTipService.InitialShowDelay="300"
+                      ToolTipService.BetweenShowDelay="300"
+                      ToolTipService.ShowDuration="20000">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Width="76" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="GpuLabel"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SubTextBrush}"/>
+                        <TextBlock x:Name="GpuValueText"
+                                   Text="—"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource GpuBrush}"/>
+                    </StackPanel>
+                    <controls:SparklineControl x:Name="GpuSparkline"
+                                               Grid.Column="1"
+                                               Height="34"
+                                               GridLinesBrush="{DynamicResource GraphGridBrush}"
+                                               StrokeBrush="{DynamicResource GpuBrush}"
+                                               FillBrush="{DynamicResource GpuFillBrush}"/>
+                </Grid>
+                </controls:DraggableWidgetButton>
+
+                <Border x:Name="DiskTopSeparator" Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10"/>
 
                 <!-- Match the CPU and RAM rows in the large widget: same left rail, same value type
                      and same graph height, while the shared toolbar card keeps its own defaults. -->
@@ -326,10 +358,11 @@
                                             OpenRequested="DiskActivity_Click"/>
             </StackPanel>
 
-            <!-- Compact layout: the values over two usage rings instead of the elongated
+            <!-- Compact layout: the values over usage rings instead of the elongated
                  sparklines, so the widget keeps the readings in a squarer footprint. -->
             <Grid x:Name="CompactPanel" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Center">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
@@ -391,6 +424,34 @@
                                Foreground="{DynamicResource SubTextBrush}"/>
                 </StackPanel>
                 </controls:DraggableWidgetButton>
+
+                <controls:DraggableWidgetButton x:Name="GpuRingButton" Grid.Column="2" Margin="6,0" Style="{StaticResource WidgetMetricButton}" Click="GpuActivity_Click">
+                <StackPanel x:Name="GpuRingColumn"
+                            ToolTipService.InitialShowDelay="300"
+                            ToolTipService.BetweenShowDelay="300"
+                            ToolTipService.ShowDuration="20000">
+                    <Grid Width="86" Height="86">
+                        <controls:UsageRingControl x:Name="GpuRing"
+                                                   Percent="0"
+                                                   Thickness="7"
+                                                   TrackBrush="{DynamicResource SwitchTrackBrush}"
+                                                   AccentBrush="{DynamicResource GpuBrush}"/>
+                        <TextBlock x:Name="GpuRingValueText"
+                                   Text="—"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource GpuBrush}"/>
+                    </Grid>
+                    <TextBlock x:Name="GpuRingLabel"
+                               Margin="0,4,0,0"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource SubTextBrush}"/>
+                </StackPanel>
+                </controls:DraggableWidgetButton>
             </Grid>
             <StackPanel x:Name="MinimalPanel" Grid.Row="1" Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Center">
                 <controls:DraggableWidgetButton x:Name="CpuBarButton" Width="36" Style="{StaticResource WidgetMetricButton}" Click="CpuActivity_Click">
@@ -409,6 +470,15 @@
                         <Border x:Name="RamBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource RamBrush}"/>
                     </Border>
                     <TextBlock x:Name="RamBarValue" Width="36" Text="0%" FontSize="10.5" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource RamBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                </controls:DraggableWidgetButton>
+                <controls:DraggableWidgetButton x:Name="GpuBarButton" Width="36" Style="{StaticResource WidgetMetricButton}" Click="GpuActivity_Click">
+                <StackPanel x:Name="GpuBar">
+                    <TextBlock x:Name="GpuBarLabel" FontSize="10.5" TextAlignment="Center" Foreground="{DynamicResource SubTextBrush}" Margin="0,0,0,4"/>
+                    <Border Height="64" Width="18" CornerRadius="4" Background="{DynamicResource SwitchTrackBrush}" ClipToBounds="True">
+                        <Border x:Name="GpuBarFill" Height="0" VerticalAlignment="Bottom" CornerRadius="3" Background="{DynamicResource GpuBrush}"/>
+                    </Border>
+                    <TextBlock x:Name="GpuBarValue" Width="36" Text="—" FontSize="10.5" TextAlignment="Center" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource GpuBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
                 </controls:DraggableWidgetButton>
                 <controls:DraggableWidgetButton x:Name="DiskBarButton" Width="36" Style="{StaticResource WidgetMetricButton}" Click="DiskActivity_Click">

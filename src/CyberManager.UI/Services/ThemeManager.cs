@@ -201,6 +201,14 @@ public static class ThemeManager
         };
         Set("DiskBrush", disk); Set("DiskFillBrush", diskFill);
         res["DiskColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(disk)!;
+        var (gpu, gpuFill) = theme switch
+        {
+            AppTheme.CyberManager => ("#F472B6", "#20F472B6"),
+            AppTheme.Gray => ("#F472B6", "#20F472B6"),
+            _ => ("#BE185D", "#20BE185D")
+        };
+        Set("GpuBrush", gpu); Set("GpuFillBrush", gpuFill);
+        res["GpuColor"] = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(gpu)!;
         Set("CpuBrush", p.Cpu);
         Set("CpuFillBrush", p.CpuFill); Set("CpuSecondaryBrush", p.CpuSecondary);
         Set("CpuSecondaryFillBrush", p.CpuSecondaryFill);

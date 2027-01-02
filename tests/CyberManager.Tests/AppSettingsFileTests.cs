@@ -150,14 +150,15 @@ public class AppSettingsFileTests : IDisposable
     [Fact]
     public void WidgetMeterVisibilityPersistsAndAProfileWithNoMetersIsRepaired()
     {
-        var settings = new AppSettings { WidgetShowCpu = false, WidgetShowRam = false, WidgetShowDisk = true };
+        var settings = new AppSettings { WidgetShowCpu = false, WidgetShowRam = false, WidgetShowDisk = true, WidgetShowGpu = true };
         settings.Save();
         var loaded = AppSettings.Load();
         Assert.False(loaded.WidgetShowCpu);
         Assert.False(loaded.WidgetShowRam);
         Assert.True(loaded.WidgetShowDisk);
+        Assert.True(loaded.WidgetShowGpu);
 
-        File.WriteAllText(SettingsFile, """{"WidgetShowCpu":false,"WidgetShowRam":false,"WidgetShowDisk":false}""");
+        File.WriteAllText(SettingsFile, """{"WidgetShowCpu":false,"WidgetShowRam":false,"WidgetShowDisk":false,"WidgetShowGpu":false}""");
         var repaired = AppSettings.Load();
         Assert.True(repaired.WidgetShowCpu);
         Assert.Equal(1, repaired.VisibleWidgetMetricCount);
@@ -166,6 +167,7 @@ public class AppSettingsFileTests : IDisposable
         Assert.True(repaired.WidgetShowCpu);
         Assert.True(repaired.WidgetShowRam);
         Assert.True(repaired.WidgetShowDisk);
+        Assert.False(repaired.WidgetShowGpu);
     }
 
     [Fact]

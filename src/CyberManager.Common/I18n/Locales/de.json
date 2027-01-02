@@ -380,6 +380,7 @@
   "OpenCpuPerformance": "CPU-Leistung öffnen",
   "OpenMemoryPerformance": "Arbeitsspeicherleistung öffnen",
   "OpenDiskPerformance": "Datenträgerleistung öffnen",
+  "OpenGpuPerformance": "GPU-Leistung öffnen",
   "AllDisksCombined": "Alle Datenträger zusammen",
   "DiskNumber": "Datenträger {0}",
   "DiskSelection": "Physischen Datenträger oder alle Datenträger auswählen",

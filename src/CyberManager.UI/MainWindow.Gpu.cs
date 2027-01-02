@@ -19,10 +19,13 @@ public partial class MainWindow
 
     private static bool IsGpuColumn(DataGridColumn column) => column.SortMemberPath is "GpuPercent" or "GpuEngineFormatted";
     private bool GpuColumnsVisible => GpuPercentColumn.Visibility == Visibility.Visible || GpuEngineColumn.Visibility == Visibility.Visible;
-    private bool ShouldSampleGpu => _isLoaded && !_isClosed && IsVisible &&
-        WindowState != WindowState.Minimized && !_isCompactMode && !_detectionPaused &&
-        ((CurrentTab == MainTab.Processes && GpuColumnsVisible) ||
-         (CurrentTab == MainTab.Performance && PerformanceTabContent.IsGpuSummaryActive));
+    private bool MainWindowVisibleForGpu => _isLoaded && !_isClosed && IsVisible &&
+        WindowState != WindowState.Minimized && !_isCompactMode;
+    private bool SamplingGpuColumns => MainWindowVisibleForGpu && CurrentTab == MainTab.Processes && GpuColumnsVisible;
+    private bool SamplingGpuSummary => MainWindowVisibleForGpu && CurrentTab == MainTab.Performance && PerformanceTabContent.IsGpuSummaryActive;
+    private bool SamplingWidgetGpu => _isLoaded && !_isClosed && _metricsWidget?.ShowsGpu == true;
+    private bool ShouldSampleGpu => !_isClosed && !_detectionPaused &&
+        (SamplingGpuColumns || SamplingGpuSummary || SamplingWidgetGpu);
 
     private void InitializeGpuSampling()
     {
@@ -33,6 +36,7 @@ public partial class MainWindow
     {
         if (!_isLoaded || _isClosed) return;
         if (CurrentTab != MainTab.Performance || !ShouldSampleGpu) PerformanceTabContent.UpdateGpuMetrics(null, _detectionPaused);
+        if (!ShouldSampleGpu) _metricsWidget?.UpdateGpuMetrics(null, _detectionPaused);
         if (ShouldSampleGpu)
         {
             if (!_gpuTimer.IsEnabled) { _gpuTimer.Start(); _ = RefreshGpuAsync(); }
@@ -61,17 +65,23 @@ public partial class MainWindow
                 ApplyGpuToRows();
                 return;
             }
-            var includeAdapters = CurrentTab == MainTab.Performance;
-            var identities = includeAdapters ? new Dictionary<int, DateTime>() : _all.Where(p => !p.IsTerminating && p.Pid > 0)
-                .GroupBy(p => p.Pid).ToDictionary(g => g.Key, g => g.First().StartTime);
+            var includeAdapters = SamplingGpuSummary || SamplingWidgetGpu;
+            var sampleProcesses = SamplingGpuColumns;
+            var identities = sampleProcesses ? _all.Where(p => !p.IsTerminating && p.Pid > 0)
+                .GroupBy(p => p.Pid).ToDictionary(g => g.Key, g => g.First().StartTime) : new Dictionary<int, DateTime>();
             _gpuCollector ??= new();
             var collector = _gpuCollector;
             var snapshot = await Task.Run(() => collector.Sample(identities, includeAdapters));
             if (_isClosed || !ShouldSampleGpu) return;
-            if (includeAdapters != (CurrentTab == MainTab.Performance)) return;
+            // Drop a sample whose shape changed while the driver query ran; the next tick asks
+            // for the current combination. The widget only needs adapter summaries, while the
+            // process columns also need matching identities.
+            if ((SamplingGpuSummary || SamplingWidgetGpu) && !includeAdapters) return;
+            if (SamplingGpuColumns && !sampleProcesses) return;
             _gpuSnapshot = snapshot;
-            if (CurrentTab == MainTab.Performance) PerformanceTabContent.UpdateGpuMetrics(snapshot);
-            else
+            if (SamplingWidgetGpu) _metricsWidget?.UpdateGpuMetrics(snapshot);
+            if (SamplingGpuSummary) PerformanceTabContent.UpdateGpuMetrics(snapshot);
+            if (SamplingGpuColumns)
             {
                 ApplyGpuToRows();
                 if (_sortColumn is "GpuPercent" or "GpuEngineFormatted") ApplySortingAndFilter();
@@ -84,7 +94,9 @@ public partial class MainWindow
             if (!_isClosed)
             {
                 ApplyGpuToRows();
-                PerformanceTabContent.UpdateGpuMetrics(new(GpuMetricsStatus.Unavailable, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>()));
+                var unavailable = new GpuTelemetrySnapshot(GpuMetricsStatus.Unavailable, Stopwatch.GetTimestamp(), new Dictionary<int, GpuProcessMeasurement>());
+                PerformanceTabContent.UpdateGpuMetrics(unavailable);
+                if (SamplingWidgetGpu) _metricsWidget?.UpdateGpuMetrics(unavailable);
             }
         }
         finally

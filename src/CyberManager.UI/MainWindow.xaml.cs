@@ -1075,6 +1075,10 @@ public partial class MainWindow : Window
                 ShowFromTray();
                 NavigateToTab(MainTab.Performance, "Memory");
                 break;
+            case WidgetMenuAction.GpuPerformance:
+                ShowFromTray();
+                NavigateToTab(MainTab.Performance, "Summary");
+                break;
             case WidgetMenuAction.DiskPerformance:
                 OpenDiskPerformance();
                 break;
