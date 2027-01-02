@@ -147,7 +147,7 @@ public class FloatingMetricsLayoutTests
     }
 
     [Fact]
-    public Task LargeWidgetDiskCaptionMatchesCpuAndRamLabelsAndScalesItsLamp() => OnSta(() =>
+    public Task LargeWidgetDiskRowAlignsAndMatchesCpuAndRamTypography() => OnSta(() =>
     {
         var window = new FloatingMetricsWindow(new AppSettings { WidgetAlwaysOnTop = false }, CreateResources(AppTheme.CyberManager));
         try
@@ -159,8 +159,13 @@ public class FloatingMetricsLayoutTests
             card.UpdateLayout();
             var cpuLabel = (TextBlock)window.FindName("CpuLabel");
             var ramLabel = (TextBlock)window.FindName("RamLabel");
+            var cpuValue = (TextBlock)window.FindName("CpuValueText");
+            var ramValue = (TextBlock)window.FindName("RamValueText");
+            var cpuSpark = (FrameworkElement)window.FindName("CpuSparkline");
             var diskGraph = (CyberManager.UI.Controls.DiskMetricDisplay)window.FindName("DiskGraph");
             var diskLabel = (TextBlock)diskGraph.FindName("FullLabel");
+            var diskValue = (TextBlock)diskGraph.FindName("FullValue");
+            var diskSpark = (FrameworkElement)diskGraph.FindName("ActivityGraph");
             var led = (CyberManager.UI.Controls.DiskActivityLed)diskGraph.FindName("FullActivityLed");
             Assert.Equal(cpuLabel.FontSize, diskLabel.FontSize);
             Assert.Equal(ramLabel.FontSize, diskLabel.FontSize);
@@ -169,6 +174,31 @@ public class FloatingMetricsLayoutTests
             Assert.Equal(11, diskLabel.FontSize, 1);
             Assert.True(led.LensSize > 8, "the disk lamp did not grow with the caption");
             Assert.Equal(8.4 / 11, led.LensSize / diskLabel.FontSize, 2);
+
+            Assert.Equal(cpuValue.FontSize, diskValue.FontSize);
+            Assert.Equal(ramValue.FontSize, diskValue.FontSize);
+            Assert.Equal(19, diskValue.FontSize, 1);
+            Assert.Equal(cpuValue.FontWeight, diskValue.FontWeight);
+            Assert.Equal(ramValue.FontWeight, diskValue.FontWeight);
+
+            Rect Bounds(FrameworkElement element) =>
+                element.TransformToAncestor(card).TransformBounds(new Rect(element.RenderSize));
+            var cpuLabelBounds = Bounds(cpuLabel);
+            var ramLabelBounds = Bounds(ramLabel);
+            var diskLabelBounds = Bounds(diskLabel);
+            var cpuValueBounds = Bounds(cpuValue);
+            var ramValueBounds = Bounds(ramValue);
+            var diskValueBounds = Bounds(diskValue);
+            var cpuSparkBounds = Bounds(cpuSpark);
+            var diskSparkBounds = Bounds(diskSpark);
+            Assert.Equal(cpuLabelBounds.Left, ramLabelBounds.Left, 1);
+            Assert.Equal(cpuLabelBounds.Left, diskLabelBounds.Left, 1);
+            Assert.Equal(cpuValueBounds.Left, ramValueBounds.Left, 1);
+            Assert.Equal(cpuValueBounds.Left, diskValueBounds.Left, 1);
+            Assert.Equal(cpuValueBounds.Top - cpuLabelBounds.Top, diskValueBounds.Top - diskLabelBounds.Top, 1);
+            Assert.Equal(cpuSparkBounds.Left, diskSparkBounds.Left, 1);
+            Assert.Equal(cpuSparkBounds.Height, diskSparkBounds.Height, 1);
+            Assert.Equal(34, diskSparkBounds.Height, 1);
         }
         finally { window.Close(); }
     });

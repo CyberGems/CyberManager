@@ -85,21 +85,35 @@ public class DiskMetricDisplayTests
         display.Arrange(new Rect(0, 0, 260, 38));
         display.UpdateLayout();
         var label = Assert.IsType<TextBlock>(display.FindName("FullLabel"));
+        var value = Assert.IsType<TextBlock>(display.FindName("FullValue"));
         var led = Assert.IsType<DiskActivityLed>(display.FindName("FullActivityLed"));
+        var graph = Assert.IsType<SparklineControl>(display.FindName("ActivityGraph"));
         Assert.Equal(10.5, display.LabelFontSize);
         Assert.Equal(FontWeights.Bold, display.LabelFontWeight);
         Assert.Equal(8, display.LedSize);
+        Assert.Equal(13.5, display.ValueFontSize);
+        Assert.Equal(new Thickness(10, 3, 10, 3), display.ContentMargin);
+        Assert.Equal(new Thickness(0, 0, 10, 0), display.LabelMargin);
+        Assert.Equal(28, display.GraphHeight);
         Assert.Equal(10.5, label.FontSize);
         Assert.Equal(FontWeights.Bold, label.FontWeight);
         Assert.Equal(8, led.LensSize);
+        Assert.Equal(13.5, value.FontSize);
+        Assert.Equal(28, graph.Height);
 
         display.LabelFontSize = 11;
         display.LabelFontWeight = FontWeights.SemiBold;
         display.LedSize = 8.4;
+        display.ValueFontSize = 19;
+        display.ContentMargin = new Thickness(0);
+        display.LabelMargin = new Thickness(0, 0, 12, 0);
+        display.GraphHeight = 34;
         display.UpdateLayout();
         Assert.Equal(11, label.FontSize);
         Assert.Equal(FontWeights.SemiBold, label.FontWeight);
         Assert.Equal(8.4, led.LensSize, 1);
+        Assert.Equal(19, value.FontSize);
+        Assert.Equal(34, graph.Height);
     });
 
     [Fact]
