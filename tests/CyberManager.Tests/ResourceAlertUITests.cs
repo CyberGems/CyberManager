@@ -51,6 +51,21 @@ public class ResourceAlertUITests
         AssertBrush(resources, "CardBrush", ((SolidColorBrush)view.FrameElement.Background).Color);
         Assert.NotEqual(((SolidColorBrush)cpu.IconGlyphElement.Stroke).Color,
             ((SolidColorBrush)ram.IconGlyphElement.Stroke).Color);
+
+        // The alert data must outweigh the app branding inside the notification.
+        var brandTile = Assert.IsType<Border>(view.FindName("BrandTile"));
+        var brandName = Assert.IsType<TextBlock>(view.FindName("BrandName"));
+        var subtitle = Assert.IsType<TextBlock>(view.FindName("SubtitleText"));
+        var title = Assert.IsType<TextBlock>(cpu.FindName("TitleText"));
+        var detail = Assert.IsType<TextBlock>(cpu.FindName("DetailText"));
+        var action = Assert.IsType<TextBlock>(cpu.FindName("ActionText"));
+        Assert.True(brandTile.Width < cpu.IconTileElement.Width, "the brand tile is as large as the alert tile");
+        Assert.True(subtitle.FontSize < brandName.FontSize, "the subtitle should stay quieter than the app name");
+        Assert.True(title.FontSize > brandName.FontSize, "the alert title is not larger than the app name");
+        Assert.True(detail.FontSize > title.FontSize, "the alert value is not larger than its condition label");
+        Assert.True(detail.FontSize >= 15, "the alert value is too small");
+        Assert.True(action.FontSize >= 11, "the alert action is too small");
+        Assert.Equal(((SolidColorBrush)resources["TextBrush"]).Color, ((SolidColorBrush)detail.Foreground).Color);
     });
 
     [Fact]

@@ -1118,10 +1118,12 @@ if (process.platform === 'win32') {
       !alertCardSource.includes('ResourceAlertKind.Cpu') ||
       !alertCardSource.includes('CpuFillBrush') ||
       !alertCardSource.includes('FromCaption') ||
+      !alertViewXaml.includes('x:Name="BrandTile"') ||
       !alertViewXaml.includes('x:Name="BrandIcon"') ||
       !alertViewXaml.includes('Text="CyberManager"') ||
       !alertViewXaml.includes('x:Name="SubtitleText"') ||
       !alertViewXaml.includes('x:Name="AlertCards"') ||
+      !alertCardXaml.includes('FontSize="15.5"') ||
       !alertViewSource.includes('AppIconHelper.CreateManagerImageSource(64)') ||
       !alertViewSource.includes('DismissRequested') ||
       !alertPresenterSource.includes('ResourceAlertNotificationView') ||
