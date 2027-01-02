@@ -56,8 +56,15 @@ public static class MonitorPlacement
 
     private delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdc, ref NativeRect rect, IntPtr data);
 
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoZOrder = 0x0004;
+    private const uint SwpNoActivate = 0x0010;
+
     [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromPoint(NativePoint point, uint flags);
@@ -213,6 +220,53 @@ public static class MonitorPlacement
         if (!GetMonitorInfo(monitor, ref monitorInfo)) return null;
 
         return (monitorInfo.Monitor.Left, monitorInfo.Monitor.Top);
+    }
+
+    /// <summary>
+    /// Work area of the monitor nearest a physical-pixel point, in physical pixels. A window
+    /// placed from these values does not depend on the DPI of the monitor it happened to be
+    /// created on, which is unknown before the window is shown.
+    /// </summary>
+    public static Int32Rect? GetWorkAreaPixelsForDevicePoint(int deviceX, int deviceY)
+    {
+        var monitor = MonitorFromPoint(
+            new NativePoint { X = deviceX, Y = deviceY },
+            MonitorDefaultToNearest);
+        if (monitor == IntPtr.Zero) return null;
+
+        var monitorInfo = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref monitorInfo)) return null;
+
+        var width = monitorInfo.Work.Right - monitorInfo.Work.Left;
+        var height = monitorInfo.Work.Bottom - monitorInfo.Work.Top;
+        return width > 0 && height > 0
+            ? new Int32Rect(monitorInfo.Work.Left, monitorInfo.Work.Top, width, height)
+            : null;
+    }
+
+    /// <summary>
+    /// True when the window sits on the monitor whose work area is given, in physical pixels.
+    /// </summary>
+    public static bool IsWindowOnWorkArea(IntPtr hwnd, Int32Rect workAreaPixels)
+    {
+        if (hwnd == IntPtr.Zero) return false;
+        var monitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
+        if (monitor == IntPtr.Zero) return false;
+
+        var monitorInfo = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref monitorInfo)) return false;
+
+        return monitorInfo.Work.Left == workAreaPixels.X &&
+               monitorInfo.Work.Top == workAreaPixels.Y &&
+               monitorInfo.Work.Right == workAreaPixels.X + workAreaPixels.Width &&
+               monitorInfo.Work.Bottom == workAreaPixels.Y + workAreaPixels.Height;
+    }
+
+    /// <summary>Moves a window to a physical-pixel origin without changing its size or z-order.</summary>
+    public static void MoveWindowPhysical(IntPtr hwnd, int leftPx, int topPx)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        SetWindowPos(hwnd, IntPtr.Zero, leftPx, topPx, 0, 0, SwpNoSize | SwpNoZOrder | SwpNoActivate);
     }
 
     /// <summary>

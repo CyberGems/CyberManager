@@ -20,7 +20,7 @@ public partial class TrayPinTipWindow : Window
     private HwndSource? _hwndSource;
     private readonly bool _automatic;
     private readonly Action<bool> _onMarkSeen;
-    private Rect _workArea = SystemParameters.WorkArea;
+    private Int32Rect? _workAreaPixels;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct NativePoint
@@ -60,13 +60,10 @@ public partial class TrayPinTipWindow : Window
 
     public void Present(Int32Rect? trayIconRect = null)
     {
-        _workArea = ResolveWorkArea(trayIconRect);
-        var workArea = _workArea;
+        _workAreaPixels = ResolveWorkAreaPixels(trayIconRect);
         if (!IsVisible)
         {
             Opacity = 0;
-            Left = Math.Max(workArea.Left + EdgeMargin, workArea.Right - EdgeMargin - Width);
-            Top = Math.Max(workArea.Top + EdgeMargin, workArea.Bottom - EdgeMargin - 400);
             Show();
         }
         UpdateLayout();
@@ -75,23 +72,23 @@ public partial class TrayPinTipWindow : Window
     }
 
     /// <summary>
-    /// Work area of the display that owns the tray icon, falling back to the cursor's display
-    /// and then to the primary display.
+    /// Work area in physical pixels of the display that owns the tray icon, falling back to the
+    /// cursor's display and then to the primary display. Kept in physical pixels because the
+    /// window has no presentation source before it is shown, so WPF cannot tell its DPI yet.
     /// </summary>
-    private Rect ResolveWorkArea(Int32Rect? trayIconRect)
+    private static Int32Rect? ResolveWorkAreaPixels(Int32Rect? trayIconRect)
     {
         if (trayIconRect is { Width: > 0, Height: > 0 } anchor)
         {
-            return MonitorPlacement.GetWorkAreaForDevicePoint(
-                this,
+            return MonitorPlacement.GetWorkAreaPixelsForDevicePoint(
                 anchor.X + anchor.Width / 2,
                 anchor.Y + anchor.Height / 2);
         }
         if (GetCursorPos(out var cursor))
         {
-            return MonitorPlacement.GetWorkAreaForDevicePoint(this, cursor.X, cursor.Y);
+            return MonitorPlacement.GetWorkAreaPixelsForDevicePoint(cursor.X, cursor.Y);
         }
-        return SystemParameters.WorkArea;
+        return MonitorPlacement.GetWorkAreaPixelsForDevicePoint(0, 0);
     }
 
     public void RefreshLanguage()
@@ -135,10 +132,32 @@ public partial class TrayPinTipWindow : Window
 
     private void PositionBottomRight()
     {
-        if (!IsVisible) return;
-        var workArea = _workArea;
-        Left = Math.Max(workArea.Left + EdgeMargin, workArea.Right - EdgeMargin - ActualWidth);
-        Top = Math.Max(workArea.Top + EdgeMargin, workArea.Bottom - EdgeMargin - ActualHeight);
+        if (!IsVisible || _workAreaPixels is not { } workPixels) return;
+
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero && !MonitorPlacement.IsWindowOnWorkArea(hwnd, workPixels))
+        {
+            // Move onto the target monitor first so WPF switches DPI context before measuring.
+            MonitorPlacement.MoveWindowPhysical(hwnd, workPixels.X, workPixels.Y);
+            UpdateLayout();
+        }
+
+        if (PresentationSource.FromVisual(this) is null) return;
+
+        Point PhysicalToWindowDip(int x, int y)
+        {
+            var client = PointFromScreen(new Point(x, y));
+            return new Point(Left + client.X, Top + client.Y);
+        }
+
+        var topLeft = PhysicalToWindowDip(workPixels.X, workPixels.Y);
+        var bottomRight = PhysicalToWindowDip(workPixels.X + workPixels.Width, workPixels.Y + workPixels.Height);
+        var workArea = new Rect(topLeft, bottomRight);
+        var width = ActualWidth > 0 ? ActualWidth : Width;
+        var height = ActualHeight > 0 ? ActualHeight : 400;
+
+        Left = Math.Max(workArea.Left + EdgeMargin, workArea.Right - EdgeMargin - width);
+        Top = Math.Max(workArea.Top + EdgeMargin, workArea.Bottom - EdgeMargin - height);
     }
 
     private void OnKeyDown(object sender, KeyEventArgs e)
