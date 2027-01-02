@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -42,8 +43,12 @@ public partial class FloatingMetricsWindow : Window
     /// <summary>Width of the sparkline layout. The XAML declares the same value.</summary>
     private const double ExpandedWidth = 330;
 
-    /// <summary>Width of the ring layout: the two rings and the header buttons, nothing else.</summary>
+    /// <summary>Width of the ring layout: the rings and the header buttons, nothing else.</summary>
     private const double CompactWidth = 244;
+    private const double CompactChromeWidth = 48;
+    private const double RingWidth = 98;
+    private const double MinimalWidth = 144;
+    private const double BarWidth = 36;
 
     private static readonly Color CpuFallback = Color.FromRgb(0x10, 0xB9, 0x81);
     private static readonly Color RamFallback = Color.FromRgb(0x24, 0xA6, 0xB5);
@@ -58,7 +63,13 @@ public partial class FloatingMetricsWindow : Window
     private bool _hasMetricSample;
     private WidgetLayout _layoutMode;
     private bool _compactMode => _layoutMode == WidgetLayout.Compact;
-    private double LayoutWidth => _layoutMode == WidgetLayout.Minimal ? 144 : _compactMode ? CompactWidth : ExpandedWidth;
+    private int VisibleRingCount =>
+        (_settings.WidgetShowCpu ? 1 : 0) + (_settings.WidgetShowRam ? 1 : 0);
+    private int VisibleBarCount =>
+        (_settings.WidgetShowCpu ? 1 : 0) + (_settings.WidgetShowRam ? 1 : 0) + (_settings.WidgetShowDisk ? 1 : 0);
+    private double LayoutWidth => _layoutMode == WidgetLayout.Minimal
+        ? Math.Max(MinimalWidth, BarWidth + VisibleBarCount * BarWidth)
+        : _compactMode ? Math.Max(CompactWidth, CompactChromeWidth + VisibleRingCount * RingWidth) : ExpandedWidth;
     private bool _draggingBrand;
     private bool _brandMoved;
     private bool _dismissedByMorePress;
@@ -95,6 +106,9 @@ public partial class FloatingMetricsWindow : Window
     /// and its resolution. The host persists both keys.
     /// </summary>
     public event Action<WidgetLayout, string?, string?>? LayoutModeChanged;
+
+    /// <summary>Raised when the user shows or hides one widget meter from the context menu.</summary>
+    public event Action<WidgetMetric, bool>? MetricVisibilityChanged;
 
     /// <summary>Raised when the widget is moved, with its new screen position.</summary>
     public event Action<double, double>? PositionChanged;
@@ -263,10 +277,10 @@ public partial class FloatingMetricsWindow : Window
         CompactPanel.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
         MinimalPanel.Visibility = _layoutMode == WidgetLayout.Minimal ? Visibility.Visible : Visibility.Collapsed;
         BrandName.Visibility = _layoutMode == WidgetLayout.Expanded ? Visibility.Visible : Visibility.Collapsed;
-        DiskActivityLed.Visibility = _compactMode ? Visibility.Visible : Visibility.Collapsed;
         WidgetLargeItem.IsChecked = _layoutMode == WidgetLayout.Expanded;
         WidgetMediumItem.IsChecked = _compactMode;
         WidgetSmallItem.IsChecked = _layoutMode == WidgetLayout.Minimal;
+        ApplyMetricVisibilityCore();
 
         // The rings need far less room than a sparkline row, so the whole widget narrows with
         // the layout instead of leaving empty card on both sides.
@@ -279,6 +293,68 @@ public partial class FloatingMetricsWindow : Window
             UpdateMetricToolTips();
         }
     }
+
+    /// <summary>
+    /// Applies the visible-meter settings to every layout, keeps the menu checks in sync and
+    /// enforces the minimum of one visible meter. A corrupt profile is repaired in place.
+    /// </summary>
+    private void ApplyMetricVisibilityCore()
+    {
+        _settings.EnsureVisibleWidgetMetric();
+        var cpu = _settings.WidgetShowCpu;
+        var ram = _settings.WidgetShowRam;
+        var disk = _settings.WidgetShowDisk;
+
+        CpuMetricButton.Visibility = Visible(cpu);
+        RamMetricButton.Visibility = Visible(ram);
+        DiskGraph.Visibility = Visible(disk);
+        CpuRamSeparator.Visibility = Visible(cpu && ram);
+        RamDiskSeparator.Visibility = Visible(ram && disk);
+        CpuRingButton.Visibility = Visible(cpu);
+        RamRingButton.Visibility = Visible(ram);
+        CpuBarButton.Visibility = Visible(cpu);
+        RamBarButton.Visibility = Visible(ram);
+        DiskBarButton.Visibility = Visible(disk);
+        DiskActivityLed.Visibility = _compactMode && disk ? Visibility.Visible : Visibility.Collapsed;
+
+        WidgetCpuMeterItem.IsChecked = cpu;
+        WidgetRamMeterItem.IsChecked = ram;
+        WidgetDiskMeterItem.IsChecked = disk;
+        UpdateMeterMenuAvailability();
+    }
+
+    /// <summary>Recomputes the width and clamps the widget after meter visibility changes.</summary>
+    public void RefreshMetricVisibility()
+    {
+        ApplyMetricVisibilityCore();
+        ResizeWidth(LayoutWidth);
+        UpdateLayout();
+        if (_positionApplied) MoveOnScreen(Left, Top);
+        if (_hasMetricSample)
+        {
+            UpdateRingValues();
+            UpdateBarValues();
+            UpdateMetricToolTips();
+        }
+    }
+
+    private void UpdateMeterMenuAvailability()
+    {
+        var onlyOne = _settings.VisibleWidgetMetricCount <= 1;
+        void Apply(MenuItem item, bool visible)
+        {
+            item.IsEnabled = !(visible && onlyOne);
+            var hint = visible && onlyOne ? Strings.T("WidgetKeepOneMetric") : string.Empty;
+            item.ToolTip = string.IsNullOrEmpty(hint) ? null : hint;
+            AutomationProperties.SetHelpText(item, hint);
+        }
+
+        Apply(WidgetCpuMeterItem, _settings.WidgetShowCpu);
+        Apply(WidgetRamMeterItem, _settings.WidgetShowRam);
+        Apply(WidgetDiskMeterItem, _settings.WidgetShowDisk);
+    }
+
+    private static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// Changes the window width while <see cref="Window.SizeToContent"/> is <c>Height</c>.
@@ -340,6 +416,10 @@ public partial class FloatingMetricsWindow : Window
         WidgetLargeItem.Header = Strings.T("WidgetLarge");
         WidgetMediumItem.Header = Strings.T("WidgetMedium");
         WidgetSmallItem.Header = Strings.T("WidgetSmall");
+        WidgetCpuMeterItem.Header = Strings.T("Cpu");
+        WidgetRamMeterItem.Header = Strings.T("Ram");
+        WidgetDiskMeterItem.Header = Strings.T("DiskLedLabel");
+        UpdateMeterMenuAvailability();
         WidgetShowItem.Header = Strings.T("ShowMainWindow");
         WidgetShowItem.InputGestureText = _settings.GlobalHotkey;
         WidgetSysInfoItem.Header = $"{Strings.T("SystemInformation")}...";
@@ -585,7 +665,7 @@ public partial class FloatingMetricsWindow : Window
     /// the minimal bars do not, so the host stops the fast probe while the widget is hidden or
     /// in the minimal layout.
     /// </summary>
-    public bool ShowsDiskLamp => IsVisible && _layoutMode != WidgetLayout.Minimal;
+    public bool ShowsDiskLamp => IsVisible && _settings.WidgetShowDisk && _layoutMode != WidgetLayout.Minimal;
 
     private void UpdateBarValues()
     {
@@ -670,6 +750,22 @@ public partial class FloatingMetricsWindow : Window
 
     private void WidgetMenu_Closed(object sender, RoutedEventArgs e) =>
         MenuButtonToggle.TrackDismissal(WidgetMenu);
+
+    private void WidgetMeter_Click(object sender, RoutedEventArgs e)
+    {
+        var metric = ReferenceEquals(sender, WidgetCpuMeterItem) ? WidgetMetric.Cpu
+            : ReferenceEquals(sender, WidgetRamMeterItem) ? WidgetMetric.Ram : WidgetMetric.Disk;
+        var item = (MenuItem)sender;
+        var visible = item.IsChecked;
+        if (!_settings.SetWidgetMetricVisible(metric, visible))
+        {
+            item.IsChecked = true;
+            return;
+        }
+
+        RefreshMetricVisibility();
+        MetricVisibilityChanged?.Invoke(metric, visible);
+    }
 
     private void WidgetSize_Click(object sender, RoutedEventArgs e)
     {

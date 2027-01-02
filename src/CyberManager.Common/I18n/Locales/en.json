@@ -304,6 +304,8 @@
   "WidgetLarge": "Large · graphs",
   "WidgetMedium": "Medium · rings",
   "WidgetSmall": "Small · bars",
+  "WidgetMeters": "Meters",
+  "WidgetKeepOneMetric": "At least one meter must stay visible.",
   "WidgetBrandHint": "Click to open About; drag to move.",
   "StartupOpenLocation": "Open file location",
   "StartupFileProperties": "Properties",

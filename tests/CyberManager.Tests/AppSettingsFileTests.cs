@@ -148,6 +148,27 @@ public class AppSettingsFileTests : IDisposable
     }
 
     [Fact]
+    public void WidgetMeterVisibilityPersistsAndAProfileWithNoMetersIsRepaired()
+    {
+        var settings = new AppSettings { WidgetShowCpu = false, WidgetShowRam = false, WidgetShowDisk = true };
+        settings.Save();
+        var loaded = AppSettings.Load();
+        Assert.False(loaded.WidgetShowCpu);
+        Assert.False(loaded.WidgetShowRam);
+        Assert.True(loaded.WidgetShowDisk);
+
+        File.WriteAllText(SettingsFile, """{"WidgetShowCpu":false,"WidgetShowRam":false,"WidgetShowDisk":false}""");
+        var repaired = AppSettings.Load();
+        Assert.True(repaired.WidgetShowCpu);
+        Assert.Equal(1, repaired.VisibleWidgetMetricCount);
+
+        repaired.ResetToDefaults();
+        Assert.True(repaired.WidgetShowCpu);
+        Assert.True(repaired.WidgetShowRam);
+        Assert.True(repaired.WidgetShowDisk);
+    }
+
+    [Fact]
     public void PinModesPersistSeparately()
     {
         var settings = new AppSettings { AlwaysOnTop = false, CompactAlwaysOnTop = true };

@@ -798,6 +798,12 @@ if (APP === 'CyberManager') {
     console.error('SMOKE FAIL CyberManager - the widget lost the compact row or its usage ring');
     process.exit(1);
   }
+  if (!widgetXamlSource.includes('x:Name="WidgetMetersItem"') ||
+      !widgetCsSource.includes('SetWidgetMetricVisible') ||
+      !widgetCsSource.includes('EnsureVisibleWidgetMetric')) {
+    console.error('SMOKE FAIL CyberManager - the widget lost its per-meter visibility menu or minimum-one guard');
+    process.exit(1);
+  }
   if (!widgetCsSource.includes('ResolveWidgetLayout') || !widgetCsSource.includes('SizeToContent.Manual')) {
     console.error('SMOKE FAIL CyberManager - the widget compact mode is not persisted or cannot resize');
     process.exit(1);

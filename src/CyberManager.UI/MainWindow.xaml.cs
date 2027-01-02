@@ -1029,6 +1029,14 @@ public partial class MainWindow : Window
             // The disk lamp is hidden only in the widget's minimal layout; the probe follows the layout.
             UpdateTimerState();
         };
+        widget.MetricVisibilityChanged += (_, _) =>
+        {
+            if (_isClosed) return;
+
+            ThrottledSaveSettings();
+            // Hiding the disk row or compact lamp removes the last disk indicator on screen.
+            UpdateTimerState();
+        };
         // The widget hides and shows on its own (tray, close button); the probe must follow.
         widget.IsVisibleChanged += (_, _) =>
         {
@@ -2264,6 +2272,8 @@ public partial class MainWindow : Window
         {
             widget.ApplyAlwaysOnTop(App.Settings.WidgetAlwaysOnTop);
             widget.SetLayoutMode(App.Settings.ResolveWidgetLayout(null));
+            widget.RefreshMetricVisibility();
+            UpdateTimerState();
             if (widget.IsVisible != App.Settings.WidgetVisible)
             {
                 SetMetricsWidgetVisible(App.Settings.WidgetVisible);

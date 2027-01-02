@@ -10,6 +10,8 @@ namespace CyberManager.Common.Settings;
 
 public enum WidgetLayout { Expanded, Compact, Minimal }
 
+public enum WidgetMetric { Cpu, Ram, Disk }
+
 public enum AppTheme { CyberManager, Gray, Light }
 
 public sealed class DriveLimit
@@ -118,6 +120,10 @@ public sealed class AppSettings
     public WidgetLayout? WidgetLayoutMode { get; set; }
     public Dictionary<string, WidgetLayout> WidgetLayoutByMonitor { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, WidgetLayout> WidgetLayoutByScreenSize { get; set; } = new(StringComparer.Ordinal);
+    /// <summary>Whether each meter row, ring or bar is shown in the floating widget.</summary>
+    public bool WidgetShowCpu { get; set; } = true;
+    public bool WidgetShowRam { get; set; } = true;
+    public bool WidgetShowDisk { get; set; } = true;
     /// <summary>
     /// Layout the user picked on each display, keyed by the monitor device name. The widget is
     /// moved between screens often, and a small secondary display usually wants the compact
@@ -461,6 +467,7 @@ public sealed class AppSettings
             foreach (var key in map.Where(pair => !Enum.IsDefined(pair.Value)).Select(pair => pair.Key).ToArray()) map.Remove(key);
         WidgetCompactByMonitor ??= new(StringComparer.Ordinal);
         WidgetCompactByScreenSize ??= new(StringComparer.Ordinal);
+        EnsureVisibleWidgetMetric();
         SearchText ??= "";
         if (!Enum.IsDefined(StartupFilter)) StartupFilter = StartupEntryFilter.All;
         SortColumn = NormalizeSortColumn(SortColumn);
@@ -544,6 +551,9 @@ public sealed class AppSettings
         WidgetLayoutByScreenSize = new(StringComparer.Ordinal);
         WidgetCompactByMonitor = new(StringComparer.Ordinal);
         WidgetCompactByScreenSize = new(StringComparer.Ordinal);
+        WidgetShowCpu = defaults.WidgetShowCpu;
+        WidgetShowRam = defaults.WidgetShowRam;
+        WidgetShowDisk = defaults.WidgetShowDisk;
         WidgetBoundsSaved = defaults.WidgetBoundsSaved;
         WidgetLeft = defaults.WidgetLeft;
         WidgetTop = defaults.WidgetTop;
@@ -584,6 +594,41 @@ public sealed class AppSettings
         if (!string.IsNullOrWhiteSpace(monitorName)) WidgetLayoutByMonitor[monitorName] = layout;
         if (!string.IsNullOrWhiteSpace(screenSize)) WidgetLayoutByScreenSize[screenSize] = layout;
         SetWidgetCompactMode(monitorName, layout != WidgetLayout.Expanded, screenSize);
+    }
+
+    public bool IsWidgetMetricVisible(WidgetMetric metric) => metric switch
+    {
+        WidgetMetric.Cpu => WidgetShowCpu,
+        WidgetMetric.Ram => WidgetShowRam,
+        WidgetMetric.Disk => WidgetShowDisk,
+        _ => false
+    };
+
+    public int VisibleWidgetMetricCount =>
+        (WidgetShowCpu ? 1 : 0) + (WidgetShowRam ? 1 : 0) + (WidgetShowDisk ? 1 : 0);
+
+    /// <summary>
+    /// Toggles one widget meter. Turning off the last visible meter is refused so the widget
+    /// never opens an empty card; returns false when the request was rejected.
+    /// </summary>
+    public bool SetWidgetMetricVisible(WidgetMetric metric, bool visible)
+    {
+        if (!Enum.IsDefined(metric)) return false;
+        if (!visible && IsWidgetMetricVisible(metric) && VisibleWidgetMetricCount <= 1) return false;
+
+        switch (metric)
+        {
+            case WidgetMetric.Cpu: WidgetShowCpu = visible; break;
+            case WidgetMetric.Ram: WidgetShowRam = visible; break;
+            case WidgetMetric.Disk: WidgetShowDisk = visible; break;
+        }
+        return true;
+    }
+
+    /// <summary>Repairs a profile that disabled every widget meter.</summary>
+    public void EnsureVisibleWidgetMetric()
+    {
+        if (VisibleWidgetMetricCount == 0) WidgetShowCpu = true;
     }
 
     public bool ResolveWidgetCompactMode(string? monitorName, string? screenSize = null)
