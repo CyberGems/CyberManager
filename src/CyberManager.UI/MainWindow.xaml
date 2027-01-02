@@ -992,7 +992,13 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="⌕" Style="{DynamicResource SearchFieldGlyphStyle}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <!-- Two arcs draw the full circle: an arc whose start and end
+                                 point are identical is discarded by WPF, leaving only the handle. -->
+                            <Path Grid.Column="0" Style="{DynamicResource SearchFieldIconStyle}"
+                                  Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21"
+                                  Width="14" Height="14" Stretch="Uniform"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <!-- No history button: the recent-searches panel opens on focus. -->
                             <TextBox x:Name="SearchBox" Grid.Column="1" AutomationProperties.Name="{Binding [SearchProcesses], Source={x:Static i18n:Loc.Instance}}" Background="Transparent" BorderThickness="0" FocusVisualStyle="{x:Null}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12.5" VerticalAlignment="Center" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" LostKeyboardFocus="SearchBox_LostKeyboardFocus"/>
                             <TextBlock x:Name="SearchHint" Grid.Column="1" Text="{Binding [SearchPlaceholder], Source={x:Static i18n:Loc.Instance}}" Foreground="{DynamicResource SubTextBrush}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,0,0,0"/>

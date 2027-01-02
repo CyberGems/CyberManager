@@ -137,7 +137,7 @@
      <ColumnDefinition Width="*"/>
      <ColumnDefinition Width="Auto"/>
     </Grid.ColumnDefinitions>
-    <TextBlock Text="⌕" Style="{DynamicResource SearchFieldGlyphStyle}" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+    <Path Grid.Column="0" Style="{DynamicResource SearchFieldIconStyle}" Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21" Width="13" Height="13" Stretch="Uniform" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
     <TextBlock x:Name="SearchHint" Grid.Column="1" Text="{Binding [ServicesSearch], Source={x:Static i18n:Loc.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource SubTextBrush}" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
     <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" BorderThickness="0" FocusVisualStyle="{x:Null}" Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource AccentBrush}" VerticalAlignment="Center" VerticalContentAlignment="Center" TextChanged="Search_Changed" AutomationProperties.Name="{Binding [ServicesSearch], Source={x:Static i18n:Loc.Instance}}"/>
     <Button x:Name="ClearSearch" Grid.Column="2" Visibility="Collapsed" Width="24" Padding="0" Style="{StaticResource ServicesSecondaryButton}" Click="ClearSearch_Click" ToolTip="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}" AutomationProperties.Name="{Binding [ClearSearch], Source={x:Static i18n:Loc.Instance}}"><Path Data="M 2 2 L 12 12 M 12 2 L 2 12" Stroke="{DynamicResource SubTextBrush}" StrokeThickness="1.4" Width="10" Height="10" Stretch="Uniform"/></Button>

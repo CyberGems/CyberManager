@@ -160,6 +160,30 @@ public class SearchFieldTests
         Assert.Contains("FocusVisualStyle", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("src/CyberManager.UI/MainWindow.xaml")]
+    [InlineData("src/CyberManager.UI/Controls/CompactProcessView.xaml")]
+    [InlineData("src/CyberManager.UI/Views/ServicesView.xaml")]
+    [InlineData("src/CyberManager.UI/Views/StartupView.xaml")]
+    [InlineData("src/CyberManager.UI/Views/SettingsView.xaml")]
+    [InlineData("src/CyberManager.UI/Dialogs/KeyboardShortcutsWindow.xaml")]
+    public void EachSearchSurfaceShowsAMagnifier(string relativePath)
+    {
+        // Every search box carries a magnifier that stays muted at rest and takes the
+        // accent while the field has focus. SearchFieldIconStyle covers the Path glyph
+        // and SearchFieldGlyphStyle the font glyph, both keyed on the SearchField ancestor.
+        var text = File.ReadAllText(FindRepositoryFile(relativePath.Replace('/', Path.DirectorySeparatorChar)));
+        var start = text.IndexOf("<controls:SearchField", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"SearchField not found in {relativePath}");
+        var end = text.IndexOf("</controls:SearchField>", start, StringComparison.Ordinal);
+        Assert.True(end > start, $"SearchField block is not closed in {relativePath}");
+        var block = text[start..end];
+        Assert.True(
+            block.Contains("SearchFieldIconStyle", StringComparison.Ordinal) ||
+            block.Contains("SearchFieldGlyphStyle", StringComparison.Ordinal),
+            $"{relativePath} search field has no magnifier icon");
+    }
+
     [Fact]
     public void ServicesStartupAndShortcutsHostTheirBoxInsideASearchField() => OnSta(() =>
     {
